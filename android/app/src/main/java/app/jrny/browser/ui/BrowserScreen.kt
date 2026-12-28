@@ -169,6 +169,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         openIn = { browser.openInProfile(current.selected, it) },
         linkOffer = browser.linkOffer?.takeIf { it.tab == current.selected.id },
         dismissIncomingLink = browser::dismissIncomingLink,
+        addressLoaded = { browser.addressLoaded(current.selected, it) },
         acceptRuleOffer = browser::acceptRuleOffer,
         recording = browser::recordingIn,
         pins = PinsUi(
@@ -706,6 +707,7 @@ fun BrowserWindow(
     val load: (String?) -> Unit = { address ->
         if (address != null) {
             tab.load(address)
+            tabs.addressLoaded(address)
             draft.value = null
             suggestions = emptyList()
             // As after Go: the page takes the focus, and the keyboard closes.
@@ -893,7 +895,7 @@ fun BrowserWindow(
                         if (links.signInNotice && !private) add(PageBar.SignInNotice)
                         if (behind != null) add(PageBar.OpenedBehind)
                         // With one Profile there's nowhere to move the page to, so nothing to offer.
-                        if (offer is LinkOffer.Opened && profiles.all.size > 1) add(PageBar.IncomingLink)
+                        if ((offer is LinkOffer.Opened || offer is LinkOffer.Covered) && profiles.all.size > 1) add(PageBar.IncomingLink)
                         if (offer is LinkOffer.Always) add(PageBar.RuleOffer)
                         if (offer is LinkOffer.RuleSaved) add(PageBar.RuleSaved)
                         // An Incoming Link's own offer comes before the page's.
@@ -1020,10 +1022,11 @@ fun BrowserWindow(
                             )
                         }
                         PageBar.IncomingLink -> IncomingLinkPrompt(
-                            profiles.active.name,
+                            (offer as? LinkOffer.Covered)?.profile?.name ?: profiles.active.name,
                             onMove = { pick = ProfilePick.Move },
                             onDismiss = tabs.dismissIncomingLink,
-                            byRule = (offer as LinkOffer.Opened).rule != null,
+                            byRule = (offer as? LinkOffer.Opened)?.rule != null,
+                            covered = offer is LinkOffer.Covered,
                         )
                         PageBar.RuleOffer -> (offer as LinkOffer.Always).let {
                             SiteRuleOfferPrompt(it.pattern.text, it.profile.name, onAlways = tabs.acceptRuleOffer, onDismiss = tabs.dismissIncomingLink)

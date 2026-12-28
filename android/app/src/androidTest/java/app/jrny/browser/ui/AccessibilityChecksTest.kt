@@ -363,7 +363,7 @@ class AccessibilityChecksTest {
         // A backup file the person opened: first its password, then what it holds.
         val file = android.net.Uri.fromFile(java.io.File(context.cacheDir, "$settingsFile.okapibackup"))
         onMain { browser.exportBackup(file, "a long backup password".toCharArray(), history = true) }
-        await("the backup", 15_000) { browser.backupStep == BackupStep.Exported }
+        await("the backup", 15_000) { browser.backupStep == BackupStep.Exported() }
         compose.waitUntil(5_000) { shows("backup-ok") }
         check("the backup's done")
         tap("backup-ok")

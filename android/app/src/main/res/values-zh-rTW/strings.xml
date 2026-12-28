@@ -106,6 +106,7 @@
     <string name="open_in_profile_body">頁面會在你選擇的設定檔的新分頁中開啟。這個分頁保持開啟。</string>
     <string name="incoming_link_opened_in">已在 %1$s 中開啟</string>
     <string name="incoming_link_opened_by_rule">已依規則在 %1$s 中開啟</string>
+    <string name="address_covered_by_rule">網站規則會在 %1$s 中開啟此網站</string>
     <string name="always_open_offer">一律在 %2$s 中開啟 %1$s 的連結？</string>
     <string name="always">一律</string>
     <string name="rule_saved_prompt">%1$s 的連結現在會在 %2$s 中開啟</string>
@@ -573,6 +574,7 @@
     <string name="backup_importing">正在匯入備份…</string>
     <string name="backup_exported">備份已儲存</string>
     <string name="backup_exported_body">請將檔案存放在安全的地方：它包含你的歷史紀錄和書籤。</string>
+    <string name="backup_visits_left_out">若包含全部內容，檔案會大到無法再匯入。已略去歷史紀錄中最早的造訪：%1$d</string>
     <string name="backup_imported">備份已匯入</string>
     <string name="backup_merged_body">備份中有而這部裝置上沒有的內容現在已在這裡。</string>
     <string name="backup_replaced_body">備份中的設定檔已取代這裡原有的設定檔。</string>

@@ -916,6 +916,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - The start after an update Okapi installed says once which version it now is.
 - A download the connection broke goes on by itself with Okapi in the background too. From Android 14 a user-initiated data transfer job holds downloads, without Android's six-hour daily limit.
 - Settings, Tabs, has a "Home page", off at first. While it is set, "Home page" heads the page menu and loads it in the shown Tab. New Tabs still open the Start Page.
+- An app's next link loads in the Tab its last link opened, while that Tab is still on the site, unless the app asks for a new Tab.
+- An address typed for a site that a Site Rule sends to another Profile says so, with "Move to Profile…". Nothing moves by itself.
+- A backup too large with all its history keeps the newest visits that fit and says how many it left out, as Sync does. Before, it wasn't saved.
+- SPEC and the store text say that Okapi runs on 64-bit ARM, and the Custom Tabs service's warm-up is documented: binding starts the engine.
 
 ### Known limits
 

@@ -109,6 +109,7 @@
     <string name="open_in_profile_body">De pagina opent als nieuw tabblad in het profiel dat je kiest. Dit tabblad blijft open.</string>
     <string name="incoming_link_opened_in">Geopend in %1$s</string>
     <string name="incoming_link_opened_by_rule">Door een regel geopend in %1$s</string>
+    <string name="address_covered_by_rule">Een siteregel opent deze site in %1$s</string>
     <string name="always_open_offer">Links van %1$s altijd openen in %2$s?</string>
     <string name="always">Altijd</string>
     <string name="rule_saved_prompt">Links van %1$s openen nu in %2$s</string>
@@ -586,6 +587,7 @@
     <string name="backup_importing">De back-up importeren…</string>
     <string name="backup_exported">Back-up opgeslagen</string>
     <string name="backup_exported_body">Bewaar het bestand op een veilige plek: het bevat je geschiedenis en bladwijzers.</string>
+    <string name="backup_visits_left_out">Met alles erin zou het bestand te groot zijn om weer te importeren. De oudste bezoeken in je geschiedenis zijn weggelaten: %1$d</string>
     <string name="backup_imported">Back-up geïmporteerd</string>
     <string name="backup_merged_body">Wat de back-up had en dit apparaat niet, staat nu hier.</string>
     <string name="backup_replaced_body">De profielen uit de back-up hebben die van hier vervangen.</string>

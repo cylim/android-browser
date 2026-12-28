@@ -121,6 +121,7 @@
     <string name="open_in_profile_body">تُفتح الصفحة في علامة تبويب جديدة في الملف الشخصي الذي تختاره. تبقى علامة التبويب هذه مفتوحة.</string>
     <string name="incoming_link_opened_in">فُتح في %1$s</string>
     <string name="incoming_link_opened_by_rule">فُتح في %1$s بقاعدة</string>
+    <string name="address_covered_by_rule">تفتح قاعدة موقع هذا الموقع في %1$s</string>
     <string name="always_open_offer">هل تريد فتح روابط %1$s دائمًا في %2$s؟</string>
     <string name="always">دائمًا</string>
     <string name="rule_saved_prompt">تُفتح روابط %1$s الآن في %2$s</string>
@@ -638,6 +639,7 @@
     <string name="backup_importing">جارٍ استيراد النسخة الاحتياطية…</string>
     <string name="backup_exported">حُفظت النسخة الاحتياطية</string>
     <string name="backup_exported_body">احتفظ بالملف في مكان آمن: فهو يحتوي على سجلك وإشاراتك المرجعية.</string>
+    <string name="backup_visits_left_out">مع السجل كله كان الملف سيصبح أكبر من أن يُستورد مجددًا. تُركت أقدم الزيارات في سجلك: %1$d</string>
     <string name="backup_imported">استُوردت النسخة الاحتياطية</string>
     <string name="backup_merged_body">ما كان في النسخة الاحتياطية ولم يكن على هذا الجهاز صار هنا الآن.</string>
     <string name="backup_replaced_body">حلّت الملفات الشخصية في النسخة الاحتياطية محل التي كانت هنا.</string>

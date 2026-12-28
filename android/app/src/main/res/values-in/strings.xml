@@ -106,6 +106,7 @@
     <string name="open_in_profile_body">Halaman dibuka di tab baru di profil yang Anda pilih. Tab ini tetap terbuka.</string>
     <string name="incoming_link_opened_in">Dibuka di %1$s</string>
     <string name="incoming_link_opened_by_rule">Dibuka di %1$s menurut aturan</string>
+    <string name="address_covered_by_rule">Aturan situs membuka situs ini di %1$s</string>
     <string name="always_open_offer">Selalu buka tautan %1$s di %2$s?</string>
     <string name="always">Selalu</string>
     <string name="rule_saved_prompt">Tautan %1$s sekarang dibuka di %2$s</string>
@@ -573,6 +574,7 @@
     <string name="backup_importing">Mengimpor cadangan…</string>
     <string name="backup_exported">Cadangan disimpan</string>
     <string name="backup_exported_body">Simpan file di tempat yang aman: file berisi riwayat dan bookmark Anda.</string>
+    <string name="backup_visits_left_out">Dengan semuanya, file akan terlalu besar untuk diimpor lagi. Kunjungan terlama dalam riwayat Anda tidak disertakan: %1$d</string>
     <string name="backup_imported">Cadangan diimpor</string>
     <string name="backup_merged_body">Yang ada di cadangan tetapi tidak ada di perangkat ini sekarang ada di sini.</string>
     <string name="backup_replaced_body">Profil cadangan menggantikan profil yang ada di sini.</string>

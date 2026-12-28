@@ -106,6 +106,7 @@
     <string name="open_in_profile_body">The page opens as a new Tab in the Profile you choose. This Tab stays open.</string>
     <string name="incoming_link_opened_in">Opened in %1$s</string>
     <string name="incoming_link_opened_by_rule">Opened in %1$s by a rule</string>
+    <string name="address_covered_by_rule">A Site Rule opens this site in %1$s</string>
     <string name="always_open_offer">Always open %1$s links in %2$s?</string>
     <string name="always">Always</string>
     <string name="rule_saved_prompt">%1$s links now open in %2$s</string>
@@ -605,6 +606,7 @@
     <string name="backup_importing">Importing the backup…</string>
     <string name="backup_exported">Backup saved</string>
     <string name="backup_exported_body">Keep the file somewhere safe: it holds your history and bookmarks.</string>
+    <string name="backup_visits_left_out">With all of it, the file would be too large to import again. The oldest visits in your history were left out: %1$d</string>
     <string name="backup_imported">Backup imported</string>
     <string name="backup_merged_body">What the backup had and this device didn\'t is here now.</string>
     <string name="backup_replaced_body">The backup\'s Profiles have replaced the ones that were here.</string>

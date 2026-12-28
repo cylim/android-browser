@@ -112,6 +112,7 @@
     <string name="open_in_profile_body">La página se abre en una nueva pestaña del perfil que elijas. Esta pestaña sigue abierta.</string>
     <string name="incoming_link_opened_in">Abierto en %1$s</string>
     <string name="incoming_link_opened_by_rule">Abierto en %1$s por una regla</string>
+    <string name="address_covered_by_rule">Una regla de sitio abre este sitio en %1$s</string>
     <string name="always_open_offer">¿Abrir siempre los enlaces de %1$s en %2$s?</string>
     <string name="always">Siempre</string>
     <string name="rule_saved_prompt">Los enlaces de %1$s ahora se abren en %2$s</string>
@@ -599,6 +600,7 @@
     <string name="backup_importing">Importando la copia de seguridad…</string>
     <string name="backup_exported">Copia de seguridad guardada</string>
     <string name="backup_exported_body">Guarda el archivo en un lugar seguro: contiene tu historial y tus marcadores.</string>
+    <string name="backup_visits_left_out">Con todo, el archivo sería demasiado grande para volver a importarlo. Se dejaron fuera las visitas más antiguas de tu historial: %1$d</string>
     <string name="backup_imported">Copia de seguridad importada</string>
     <string name="backup_merged_body">Lo que tenía la copia de seguridad y no tenía este dispositivo ya está aquí.</string>
     <string name="backup_replaced_body">Los perfiles de la copia de seguridad han sustituido a los que había aquí.</string>

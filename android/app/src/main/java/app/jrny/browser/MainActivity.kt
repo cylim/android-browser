@@ -383,7 +383,11 @@ open class MainActivity : ComponentActivity() {
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val address = intent.data ?: return
         if (!WebAddress.isWebScheme(address.scheme)) return
-        browser?.openIncomingLink(address.toString())
+        // The app names itself so that its next link can take the same Tab, as in Chrome. Any app
+        // can give any name: it only picks the Tab, never the Profile.
+        val app = runCatching { intent.getStringExtra(android.provider.Browser.EXTRA_APPLICATION_ID) }.getOrNull()?.takeIf { it.length <= 256 }
+        val newTab = runCatching { intent.getBooleanExtra(android.provider.Browser.EXTRA_CREATE_NEW_TAB, false) }.getOrDefault(false)
+        browser?.openIncomingLink(address.toString(), app, newTab)
     }
 
     /** True while Android would let the person make Okapi the default browser, and it isn't. */

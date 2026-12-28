@@ -115,6 +115,7 @@
     <string name="open_in_profile_body">Страница откроется в новой вкладке выбранного профиля. Эта вкладка останется открытой.</string>
     <string name="incoming_link_opened_in">Открыто в %1$s</string>
     <string name="incoming_link_opened_by_rule">Открыто в %1$s по правилу</string>
+    <string name="address_covered_by_rule">Правило сайта открывает этот сайт в профиле %1$s</string>
     <string name="always_open_offer">Всегда открывать ссылки %1$s в %2$s?</string>
     <string name="always">Всегда</string>
     <string name="rule_saved_prompt">Ссылки %1$s теперь открываются в %2$s</string>
@@ -612,6 +613,7 @@
     <string name="backup_importing">Импорт резервной копии…</string>
     <string name="backup_exported">Резервная копия сохранена</string>
     <string name="backup_exported_body">Храните файл в надёжном месте: в нём ваша история и закладки.</string>
+    <string name="backup_visits_left_out">Со всем содержимым файл был бы слишком большим для повторного импорта. Самые старые посещения из истории не вошли: %1$d</string>
     <string name="backup_imported">Резервная копия импортирована</string>
     <string name="backup_merged_body">То, что было в резервной копии и чего не было на этом устройстве, теперь здесь.</string>
     <string name="backup_replaced_body">Профили из резервной копии заменили те, что были здесь.</string>

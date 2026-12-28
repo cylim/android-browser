@@ -112,6 +112,7 @@
     <string name="open_in_profile_body">La pagina si apre in una nuova scheda del profilo che scegli. Questa scheda resta aperta.</string>
     <string name="incoming_link_opened_in">Aperto in %1$s</string>
     <string name="incoming_link_opened_by_rule">Aperto in %1$s da una regola</string>
+    <string name="address_covered_by_rule">Una regola del sito apre questo sito in %1$s</string>
     <string name="always_open_offer">Aprire sempre i link di %1$s in %2$s?</string>
     <string name="always">Sempre</string>
     <string name="rule_saved_prompt">I link di %1$s ora si aprono in %2$s</string>
@@ -599,6 +600,7 @@
     <string name="backup_importing">Importazione del backup…</string>
     <string name="backup_exported">Backup salvato</string>
     <string name="backup_exported_body">Conserva il file in un posto sicuro: contiene la tua cronologia e i tuoi segnalibri.</string>
+    <string name="backup_visits_left_out">Con tutto, il file sarebbe troppo grande per essere reimportato. Le visite più vecchie della cronologia sono state escluse: %1$d</string>
     <string name="backup_imported">Backup importato</string>
     <string name="backup_merged_body">Ciò che il backup aveva e questo dispositivo no ora è qui.</string>
     <string name="backup_replaced_body">I profili del backup hanno sostituito quelli che c\'erano qui.</string>

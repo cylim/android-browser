@@ -202,7 +202,7 @@ class BrowserStateTest {
         val uri = android.net.Uri.fromFile(file)
         try {
             onMain { browser.exportBackup(uri, "correct horse".toCharArray(), history = true) }
-            await("exported", BACKUP_WAIT_MS) { browser.backupStep == BackupStep.Exported }
+            await("exported", BACKUP_WAIT_MS) { browser.backupStep == BackupStep.Exported() }
             assertFalse(file.readText().contains("kept.example"))
 
             onMain {
@@ -816,6 +816,43 @@ class BrowserStateTest {
             // The news page counts as seen a moment after it loads, which may be after Work opened.
             await("news visit recorded") { runBlocking { repositories.history.visits(personal.id).first() }.isNotEmpty() }
             assertEquals(listOf(server.url("/news")), runBlocking { repositories.history.visits(personal.id).first() }.map { it.url })
+        }
+    }
+
+    @Test
+    fun anAddressTypedForASiteARuleSendsElsewhereOffersAMoveButStays() {
+        TestServer(mapOf("/work/board" to "<title>board</title>", "/news" to "<title>news</title>")).use { server ->
+            val (personal, work) = personalAndWork()
+            val browser = newBrowser()
+            val site = SitePattern.forSiteOf(server.url("/"))!!.text
+            onMain { browser.saveSiteRule(null, SitePattern.parse("$site/work")!!, work) }
+            await("rule saved") { browser.siteRules.value.size == 1 }
+            onMain { browser.openTab(personal) }
+            await("a Tab in Personal") { browser.active.value?.let { it.profile.id == personal.id && it.selected.url == null } == true }
+            val typedIn = active(browser).selected
+            show(browser, typedIn.id)
+
+            // No rule covers it: nothing is said.
+            onMain { browser.addressLoaded(typedIn, server.url("/news")) }
+            Thread.sleep(500)
+            assertEquals(null, onMain { browser.linkOffer })
+
+            // The rule sends it to Work: the window says so and offers a Move, and the Tab stays.
+            onMain { browser.addressLoaded(typedIn, server.url("/work/board")) }
+            await("move offered") { browser.linkOffer is LinkOffer.Covered }
+            val covered = onMain { browser.linkOffer } as LinkOffer.Covered
+            assertEquals(typedIn.id to work.id, covered.tab to covered.profile.id)
+            assertEquals(personal.id, active(browser).profile.id)
+            assertTrue(active(browser).tabs.any { it.id == typedIn.id })
+            onMain { browser.dismissIncomingLink() }
+
+            // A Private Tab's address is never judged.
+            onMain { browser.openPrivateTab(personal) }
+            await("a Private Tab") { browser.active.value?.selected?.isPrivate == true }
+            val private = active(browser).selected
+            onMain { browser.addressLoaded(private, server.url("/work/board")) }
+            Thread.sleep(500)
+            assertEquals(null, onMain { browser.linkOffer })
         }
     }
 

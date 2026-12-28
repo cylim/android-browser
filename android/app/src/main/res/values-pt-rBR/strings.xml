@@ -112,6 +112,7 @@
     <string name="open_in_profile_body">A página abre em uma nova aba no perfil que você escolher. Esta aba continua aberta.</string>
     <string name="incoming_link_opened_in">Aberto em %1$s</string>
     <string name="incoming_link_opened_by_rule">Aberto em %1$s por uma regra</string>
+    <string name="address_covered_by_rule">Uma regra de site abre este site em %1$s</string>
     <string name="always_open_offer">Sempre abrir links de %1$s em %2$s?</string>
     <string name="always">Sempre</string>
     <string name="rule_saved_prompt">Links de %1$s agora abrem em %2$s</string>
@@ -599,6 +600,7 @@
     <string name="backup_importing">Importando o backup…</string>
     <string name="backup_exported">Backup salvo</string>
     <string name="backup_exported_body">Guarde o arquivo em um lugar seguro: ele contém seu histórico e seus favoritos.</string>
+    <string name="backup_visits_left_out">Com tudo, o arquivo ficaria grande demais para importar de novo. As visitas mais antigas do seu histórico ficaram de fora: %1$d</string>
     <string name="backup_imported">Backup importado</string>
     <string name="backup_merged_body">O que o backup tinha e este dispositivo não tinha agora está aqui.</string>
     <string name="backup_replaced_body">Os perfis do backup substituíram os que estavam aqui.</string>

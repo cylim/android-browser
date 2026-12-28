@@ -106,6 +106,7 @@
     <string name="open_in_profile_body">页面会在你选择的个人资料的新标签页中打开。此标签页保持打开。</string>
     <string name="incoming_link_opened_in">已在 %1$s 中打开</string>
     <string name="incoming_link_opened_by_rule">已按规则在 %1$s 中打开</string>
+    <string name="address_covered_by_rule">网站规则会在 %1$s 中打开此网站</string>
     <string name="always_open_offer">始终在 %2$s 中打开 %1$s 的链接？</string>
     <string name="always">始终</string>
     <string name="rule_saved_prompt">%1$s 的链接现在会在 %2$s 中打开</string>
@@ -573,6 +574,7 @@
     <string name="backup_importing">正在导入备份…</string>
     <string name="backup_exported">备份已保存</string>
     <string name="backup_exported_body">请将文件保存在安全的地方：它包含你的历史记录和书签。</string>
+    <string name="backup_visits_left_out">若包含全部内容，文件会大到无法再导入。已略去历史记录中最早的访问：%1$d</string>
     <string name="backup_imported">备份已导入</string>
     <string name="backup_merged_body">备份中有而此设备上没有的内容现在已在这里。</string>
     <string name="backup_replaced_body">备份中的个人资料已替换这里原有的个人资料。</string>

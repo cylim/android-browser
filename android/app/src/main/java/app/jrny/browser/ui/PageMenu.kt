@@ -404,9 +404,17 @@ internal fun Modifier.bleed(by: Dp): Modifier = layout { measurable, constraints
  * sent it there ([byRule]), and a one-tap "Move to Profile…" (SPEC, "Incoming Links").
  */
 @Composable
-fun IncomingLinkPrompt(profileName: String, onMove: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, byRule: Boolean = false) {
+fun IncomingLinkPrompt(profileName: String, onMove: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, byRule: Boolean = false, covered: Boolean = false) {
     PagePrompt(
-        text = stringResource(if (byRule) R.string.incoming_link_opened_by_rule else R.string.incoming_link_opened_in, profileName),
+        text = stringResource(
+            when {
+                // [profileName] is then the Profile a Site Rule sends this address to.
+                covered -> R.string.address_covered_by_rule
+                byRule -> R.string.incoming_link_opened_by_rule
+                else -> R.string.incoming_link_opened_in
+            },
+            profileName,
+        ),
         action = stringResource(R.string.move_to_profile),
         onAction = onMove,
         onDismiss = onDismiss,

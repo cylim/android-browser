@@ -109,6 +109,7 @@
     <string name="open_in_profile_body">Die Seite öffnet sich als neuer Tab im gewählten Profil. Dieser Tab bleibt offen.</string>
     <string name="incoming_link_opened_in">In %1$s geöffnet</string>
     <string name="incoming_link_opened_by_rule">Durch eine Regel in %1$s geöffnet</string>
+    <string name="address_covered_by_rule">Eine Website-Regel öffnet diese Website in %1$s</string>
     <string name="always_open_offer">Links von %1$s immer in %2$s öffnen?</string>
     <string name="always">Immer</string>
     <string name="rule_saved_prompt">Links von %1$s öffnen sich jetzt in %2$s</string>
@@ -586,6 +587,7 @@
     <string name="backup_importing">Sicherung wird importiert…</string>
     <string name="backup_exported">Sicherung gespeichert</string>
     <string name="backup_exported_body">Bewahre die Datei sicher auf: Sie enthält deinen Verlauf und deine Lesezeichen.</string>
+    <string name="backup_visits_left_out">Mit allem wäre die Datei zu groß, um sie wieder zu importieren. Die ältesten Besuche in deinem Verlauf wurden weggelassen: %1$d</string>
     <string name="backup_imported">Sicherung importiert</string>
     <string name="backup_merged_body">Was die Sicherung hatte und dieses Gerät nicht, ist jetzt hier.</string>
     <string name="backup_replaced_body">Die Profile der Sicherung haben die ersetzt, die hier waren.</string>

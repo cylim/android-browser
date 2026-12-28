@@ -109,6 +109,7 @@
     <string name="open_in_profile_body">Sayfa, seçtiğiniz profilde yeni bir sekmede açılır. Bu sekme açık kalır.</string>
     <string name="incoming_link_opened_in">Açıldığı profil: %1$s</string>
     <string name="incoming_link_opened_by_rule">Kurala göre açıldığı profil: %1$s</string>
+    <string name="address_covered_by_rule">Bir site kuralı bu siteyi %1$s içinde açar</string>
     <string name="always_open_offer">%1$s bağlantıları her zaman %2$s profilinde açılsın mı?</string>
     <string name="always">Her zaman</string>
     <string name="rule_saved_prompt">%1$s bağlantıları artık %2$s profilinde açılıyor</string>
@@ -586,6 +587,7 @@
     <string name="backup_importing">Yedek içe aktarılıyor…</string>
     <string name="backup_exported">Yedek kaydedildi</string>
     <string name="backup_exported_body">Dosyayı güvenli bir yerde saklayın: geçmişinizi ve yer işaretlerinizi içerir.</string>
+    <string name="backup_visits_left_out">Hepsiyle birlikte dosya yeniden içe aktarılamayacak kadar büyük olurdu. Geçmişinizdeki en eski ziyaretler dışarıda bırakıldı: %1$d</string>
     <string name="backup_imported">Yedek içe aktarıldı</string>
     <string name="backup_merged_body">Yedekte olup bu cihazda olmayanlar artık burada.</string>
     <string name="backup_replaced_body">Yedeğin profilleri buradakilerin yerini aldı.</string>

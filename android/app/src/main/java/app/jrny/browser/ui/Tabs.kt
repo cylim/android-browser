@@ -134,6 +134,8 @@ class TabsUi(
     /** What the window offers for the selected Tab, while it is one an Incoming Link just opened. */
     val linkOffer: LinkOffer? = null,
     val dismissIncomingLink: () -> Unit = {},
+    /** The person loaded this address from the address field in the selected Tab, so a Site Rule may offer a Move. */
+    val addressLoaded: (String) -> Unit = {},
     /** Takes up the offered Site Rule ([LinkOffer.Always]). */
     val acceptRuleOffer: () -> Unit = {},
     /** The Profile's bookmarks as its Pinned Tabs. */

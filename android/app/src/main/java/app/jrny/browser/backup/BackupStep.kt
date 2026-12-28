@@ -5,7 +5,8 @@ sealed interface BackupStep {
     /** Writing the file the person chose. */
     data object Exporting : BackupStep
 
-    data object Exported : BackupStep
+    /** Written. [visitsLeftOut] of the oldest visits stayed out, so the file isn't too large to import again. */
+    data class Exported(val visitsLeftOut: Int = 0) : BackupStep
 
     /** Reading the file the person chose, or trying their password on it. */
     data object Reading : BackupStep

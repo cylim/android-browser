@@ -113,6 +113,45 @@ object BackupFile {
         return json.encodeToString(SealedBackup.serializer(), header).toByteArray(Charsets.UTF_8).size + data <= MAX_BYTES
     }
 
+    /** Whether [write] takes [backup], encrypted or not, told without the work of a key. */
+    fun fits(backup: Backup, encrypted: Boolean, iterations: Int = ITERATIONS): Boolean =
+        if (encrypted) {
+            fitsEncrypted(backup, iterations)
+        } else {
+            backup.withinLimits && json.encodeToString(Backup.serializer(), backup.versioned()).toByteArray(Charsets.UTF_8).size <= MAX_BYTES
+        }
+
+    /**
+     * [backup] as [write] takes it (SPEC, "Backup"): whole when it fits, or else with the newest
+     * visits that fit across all Profiles, as a sync file keeps them, and how many older visits
+     * stay out. Null when it doesn't fit even without any visit.
+     */
+    fun newestVisitsThatFit(backup: Backup, encrypted: Boolean, iterations: Int = ITERATIONS): Pair<Backup, Int>? {
+        if (fits(backup, encrypted, iterations)) return backup to 0
+        val newest = backup.profiles.flatMap { it.history }.map { it.visitedAt }.sortedDescending()
+        // The visits at least as new as the [count]th newest, at most [count] of them.
+        fun first(count: Int): Backup {
+            if (count == 0) return backup.copy(profiles = backup.profiles.map { it.copy(history = emptyList()) })
+            val since = newest[count - 1]
+            var atSince = count - newest.indexOfFirst { it == since }
+            return backup.copy(
+                profiles = backup.profiles.map { profile ->
+                    profile.copy(history = profile.history.filter { visit -> visit.visitedAt > since || visit.visitedAt == since && atSince-- > 0 })
+                },
+            )
+        }
+        if (!fits(first(0), encrypted, iterations)) return null
+        // The largest count that fits, found to within a percent: each look writes the JSON once.
+        var fitting = 0
+        var tooMany = newest.size
+        val close = maxOf(1, newest.size / 100)
+        while (tooMany - fitting > close) {
+            val middle = (fitting + tooMany) / 2
+            if (fits(first(middle), encrypted, iterations)) fitting = middle else tooMany = middle
+        }
+        return first(fitting) to newest.size - fitting
+    }
+
     /** No file is written that [read] would refuse: Base64 makes an encrypted one about a third larger. */
     private fun fitsTheLimit(file: ByteArray) {
         if (file.size > MAX_BYTES) throw BackupException(BackupProblem.TooLarge)

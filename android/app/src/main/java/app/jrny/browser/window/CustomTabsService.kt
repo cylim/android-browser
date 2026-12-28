@@ -15,6 +15,10 @@ import android.os.Parcel
  * Tab can tell whether the caller's menu items are its own. Nothing a caller sends here reaches a
  * Profile: it can't load or preload a page ("may launch", prefetch), open a message channel to a
  * page, hand over a file or hear of what the page does. Okapi never calls the caller's callback.
+ *
+ * Warming up is answered yes and needs nothing more: binding starts Okapi's process, whose
+ * Application starts the engine, so the Custom Tab that follows doesn't wait for it. A preload
+ * stays refused, as it would load a page of the caller's choice in a Profile unseen.
  */
 class CustomTabsService : Service() {
     override fun onBind(intent: Intent?): IBinder = Stub()

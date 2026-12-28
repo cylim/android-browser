@@ -105,6 +105,35 @@ class BackupFileTest {
     }
 
     @Test
+    fun aBackupTooLargeWithAllItsHistoryKeepsTheNewestVisitsThatFitAcrossProfiles() {
+        // 20,000 visits of about 1 KB each: some 20 MB, over the 16 MB a file may hold.
+        val title = "t".repeat(1_000)
+        fun visits(from: Int) = (from until 20_000 step 2).map { BackupVisit("https://example.com/$it", title, visitedAt = it.toLong()) }
+        val large = backup.copy(profiles = listOf(backup.profiles[0].copy(history = visits(0)), backup.profiles[0].copy(name = "Home", active = false, history = visits(1))))
+        assertFalse(BackupFile.fits(large, encrypted = false))
+
+        for (encrypted in listOf(false, true)) {
+            val (kept, leftOut) = BackupFile.newestVisitsThatFit(large, encrypted, iterations)!!
+            assertTrue(BackupFile.fits(kept, encrypted, iterations))
+            val visits = kept.profiles.flatMap { it.history }
+            assertEquals(20_000, visits.size + leftOut)
+            assertTrue("some left out: $leftOut", leftOut in 1 until 20_000)
+            // The newest stay, from both Profiles: every one left out is older than every one kept.
+            val newest = (20_000 - visits.size until 20_000).map(Int::toLong).toSet()
+            assertEquals(newest, visits.map { it.visitedAt }.toSet())
+            assertTrue(kept.profiles.all { it.history.isNotEmpty() })
+            // Within a percent, 200 visits, of all that fits.
+            val since = 20_000L - visits.size - 200
+            val more = large.copy(profiles = large.profiles.map { profile -> profile.copy(history = profile.history.filter { it.visitedAt >= since }) })
+            assertFalse(BackupFile.fits(more, encrypted, iterations))
+            // Everything else came along.
+            assertEquals(large.profiles.map { it.copy(history = emptyList()) }, kept.profiles.map { it.copy(history = emptyList()) })
+        }
+        // A backup that fits is written whole.
+        assertEquals(backup to 0, BackupFile.newestVisitsThatFit(backup, encrypted = true, iterations))
+    }
+
+    @Test
     fun aLargeFileThatIsNoBackupIsToldWithoutFillingTheMemory() {
         // 8 million numbers would be a tree of several hundred MB; unit tests run with 256 MB.
         val zeros = "0,".repeat(BackupFile.MAX_BYTES / 2 - 16)

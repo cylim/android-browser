@@ -109,6 +109,7 @@
     <string name="open_in_profile_body">पेज आपकी चुनी प्रोफ़ाइल में नए टैब में खुलता है। यह टैब खुला रहता है।</string>
     <string name="incoming_link_opened_in">%1$s में खोला गया</string>
     <string name="incoming_link_opened_by_rule">नियम के अनुसार %1$s में खोला गया</string>
+    <string name="address_covered_by_rule">एक साइट नियम यह साइट %1$s में खोलता है</string>
     <string name="always_open_offer">%1$s के लिंक हमेशा %2$s में खोलें?</string>
     <string name="always">हमेशा</string>
     <string name="rule_saved_prompt">%1$s के लिंक अब %2$s में खुलते हैं</string>
@@ -586,6 +587,7 @@
     <string name="backup_importing">बैकअप इंपोर्ट हो रहा है…</string>
     <string name="backup_exported">बैकअप सेव हुआ</string>
     <string name="backup_exported_body">फ़ाइल को सुरक्षित जगह रखें: इसमें आपका इतिहास और बुकमार्क हैं।</string>
+    <string name="backup_visits_left_out">सब कुछ के साथ फ़ाइल इतनी बड़ी होती कि उसे फिर से इंपोर्ट नहीं किया जा सकता। आपके इतिहास की सबसे पुरानी विज़िट छोड़ दी गईं: %1$d</string>
     <string name="backup_imported">बैकअप इंपोर्ट हुआ</string>
     <string name="backup_merged_body">जो बैकअप में था और इस डिवाइस पर नहीं था, वह अब यहां है।</string>
     <string name="backup_replaced_body">बैकअप की प्रोफ़ाइल ने यहां की प्रोफ़ाइल की जगह ले ली।</string>

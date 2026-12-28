@@ -106,6 +106,7 @@
     <string name="open_in_profile_body">Trang mở trong một thẻ mới ở hồ sơ bạn chọn. Thẻ này vẫn mở.</string>
     <string name="incoming_link_opened_in">Đã mở trong %1$s</string>
     <string name="incoming_link_opened_by_rule">Đã mở trong %1$s theo quy tắc</string>
+    <string name="address_covered_by_rule">Một quy tắc trang mở trang này trong %1$s</string>
     <string name="always_open_offer">Luôn mở liên kết %1$s trong %2$s?</string>
     <string name="always">Luôn luôn</string>
     <string name="rule_saved_prompt">Liên kết %1$s giờ mở trong %2$s</string>
@@ -573,6 +574,7 @@
     <string name="backup_importing">Đang nhập bản sao lưu…</string>
     <string name="backup_exported">Đã lưu bản sao lưu</string>
     <string name="backup_exported_body">Hãy cất tệp ở nơi an toàn: tệp chứa lịch sử và dấu trang của bạn.</string>
+    <string name="backup_visits_left_out">Nếu có tất cả, tệp sẽ quá lớn để nhập lại. Các lượt truy cập cũ nhất trong lịch sử đã bị bỏ ra: %1$d</string>
     <string name="backup_imported">Đã nhập bản sao lưu</string>
     <string name="backup_merged_body">Những gì bản sao lưu có mà thiết bị này chưa có giờ đã ở đây.</string>
     <string name="backup_replaced_body">Các hồ sơ của bản sao lưu đã thay thế các hồ sơ ở đây.</string>

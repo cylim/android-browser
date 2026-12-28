@@ -115,6 +115,7 @@
     <string name="open_in_profile_body">Strona otworzy się w nowej karcie w wybranym profilu. Ta karta pozostanie otwarta.</string>
     <string name="incoming_link_opened_in">Otwarto w %1$s</string>
     <string name="incoming_link_opened_by_rule">Otwarto w %1$s według reguły</string>
+    <string name="address_covered_by_rule">Reguła witryny otwiera tę witrynę w profilu %1$s</string>
     <string name="always_open_offer">Zawsze otwierać linki z %1$s w %2$s?</string>
     <string name="always">Zawsze</string>
     <string name="rule_saved_prompt">Linki z %1$s otwierają się teraz w %2$s</string>
@@ -612,6 +613,7 @@
     <string name="backup_importing">Importowanie kopii zapasowej…</string>
     <string name="backup_exported">Zapisano kopię zapasową</string>
     <string name="backup_exported_body">Przechowuj plik w bezpiecznym miejscu: zawiera Twoją historię i zakładki.</string>
+    <string name="backup_visits_left_out">Ze wszystkim plik byłby za duży, aby go ponownie zaimportować. Pominięto najstarsze odwiedziny z historii: %1$d</string>
     <string name="backup_imported">Zaimportowano kopię zapasową</string>
     <string name="backup_merged_body">To, co miała kopia zapasowa, a czego nie miało to urządzenie, jest teraz tutaj.</string>
     <string name="backup_replaced_body">Profile z kopii zapasowej zastąpiły te, które tu były.</string>

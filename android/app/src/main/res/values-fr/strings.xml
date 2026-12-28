@@ -112,6 +112,7 @@
     <string name="open_in_profile_body">La page s\'ouvre dans un nouvel onglet du profil que vous choisissez. Cet onglet reste ouvert.</string>
     <string name="incoming_link_opened_in">Ouvert dans %1$s</string>
     <string name="incoming_link_opened_by_rule">Ouvert dans %1$s par une règle</string>
+    <string name="address_covered_by_rule">Une règle de site ouvre ce site dans %1$s</string>
     <string name="always_open_offer">Toujours ouvrir les liens de %1$s dans %2$s ?</string>
     <string name="always">Toujours</string>
     <string name="rule_saved_prompt">Les liens de %1$s s\'ouvrent maintenant dans %2$s</string>
@@ -599,6 +600,7 @@
     <string name="backup_importing">Importation de la sauvegarde…</string>
     <string name="backup_exported">Sauvegarde enregistrée</string>
     <string name="backup_exported_body">Gardez le fichier en lieu sûr : il contient votre historique et vos marque-pages.</string>
+    <string name="backup_visits_left_out">Avec tout, le fichier serait trop volumineux pour être réimporté. Les visites les plus anciennes de votre historique ont été laissées de côté : %1$d</string>
     <string name="backup_imported">Sauvegarde importée</string>
     <string name="backup_merged_body">Ce que la sauvegarde avait et que cet appareil n\'avait pas est maintenant ici.</string>
     <string name="backup_replaced_body">Les profils de la sauvegarde ont remplacé ceux qui étaient ici.</string>

@@ -36,14 +36,42 @@ class IncomingLinkTest {
         return browser().active.value!!.tabs
     }
 
-    /** Sends [address] to the running app the way another app's link does. */
-    private fun view(address: String) {
+    /** Sends [address] to the running app the way another app's link does, named [app] if it names itself. */
+    private fun view(address: String, app: String? = null, newTab: Boolean = false) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         context.startActivity(
             Intent(Intent.ACTION_VIEW, Uri.parse(address))
                 .setClass(context, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .apply {
+                    if (app != null) putExtra(android.provider.Browser.EXTRA_APPLICATION_ID, app)
+                    if (newTab) putExtra(android.provider.Browser.EXTRA_CREATE_NEW_TAB, true)
+                },
         )
+    }
+
+    @Test
+    fun anAppsNextLinkLoadsInTheTabItsLastOneOpenedUnlessItAsksForANewOne() {
+        TestServer(mapOf("/a" to "<title>a</title>", "/b" to "<title>b</title>", "/c" to "<title>c</title>", "/d" to "<title>d</title>")).use { server ->
+            val before = tabs().map { it.id }
+            view(server.url("/a"), app = "org.example.chat")
+            compose.waitUntil(10_000) { tabs().size == before.size + 1 }
+            val first = tabs().single { it.id !in before }
+            compose.waitUntil(15_000) { tabs().single { it.id == first.id }.title == "a" }
+
+            // The same app's next link takes that Tab: no new one.
+            view(server.url("/b"), app = "org.example.chat")
+            compose.waitUntil(15_000) { tabs().single { it.id == first.id }.title == "b" }
+            assertEquals(before.size + 1, tabs().size)
+            compose.waitUntil(10_000) { browser().incomingLinkTab == first.id }
+
+            // Another app, or the same one asking for a new Tab, gets a Tab of its own.
+            view(server.url("/c"), app = "org.example.mail")
+            compose.waitUntil(10_000) { tabs().size == before.size + 2 }
+            view(server.url("/d"), app = "org.example.chat", newTab = true)
+            compose.waitUntil(10_000) { tabs().size == before.size + 3 }
+            assertEquals("b", tabs().single { it.id == first.id }.title)
+        }
     }
 
     @Test

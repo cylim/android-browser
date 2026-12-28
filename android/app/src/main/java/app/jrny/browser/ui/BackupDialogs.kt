@@ -207,7 +207,14 @@ fun BackupStepDialog(ui: BackupUi) {
         BackupStep.Exporting -> Working(R.string.backup_exporting)
         BackupStep.Reading -> Working(R.string.backup_reading)
         BackupStep.Importing -> Working(R.string.backup_importing)
-        BackupStep.Exported -> Done(R.string.backup_exported, stringResource(R.string.backup_exported_body), ui.dismiss)
+        is BackupStep.Exported -> Done(
+            R.string.backup_exported,
+            listOfNotNull(
+                stringResource(R.string.backup_exported_body),
+                step.visitsLeftOut.takeIf { it > 0 }?.let { stringResource(R.string.backup_visits_left_out, it) },
+            ).joinToString("\n\n"),
+            ui.dismiss,
+        )
         is BackupStep.Imported -> Done(
             R.string.backup_imported,
             stringResource(if (step.mode == ImportMode.Replace) R.string.backup_replaced_body else R.string.backup_merged_body),

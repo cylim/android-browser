@@ -179,6 +179,12 @@ sealed interface LinkOffer {
 
     /** That rule was just made. The window says so, with a way to the Site Rules. */
     data class RuleSaved(override val tab: TabId, val pattern: SitePattern, val profile: Profile) : LinkOffer
+
+    /**
+     * The person loaded an address in this Tab that a Site Rule sends to another [profile]. The
+     * window says so and offers "Move to Profile…", but nothing moves by itself (SPEC, "Site Rules").
+     */
+    data class Covered(override val tab: TabId, val profile: Profile) : LinkOffer
 }
 
 /**
@@ -2238,10 +2244,13 @@ class BrowserState(
         backupStep = BackupStep.Exporting
         backupWork = scope.launch {
             backupStep = try {
-                val backup = backups.snapshot(history)
+                val whole = backups.snapshot(history)
+                // Too large with all the history, it keeps the newest visits that fit.
+                val (backup, leftOut) = withContext(Dispatchers.Default) { BackupFile.newestVisitsThatFit(whole, password != null) }
+                    ?: throw BackupException(BackupProblem.TooLarge)
                 val bytes = withContext(Dispatchers.Default) { BackupFile.write(backup, password) }
                 withContext(Dispatchers.IO) { writeTo(target, bytes) }
-                BackupStep.Exported
+                BackupStep.Exported(leftOut)
             } catch (_: BackupException) {
                 // Only TooLarge: nothing else is thrown while writing.
                 BackupStep.Failed(BackupFailure.TooLargeToSave)
@@ -2672,7 +2681,7 @@ class BrowserState(
      * Profile; without one the link opens in the Active Profile. The caller checks that [link] is
      * a web address.
      */
-    fun openIncomingLink(link: String) {
+    fun openIncomingLink(link: String, app: String? = null, newTab: Boolean = false) {
         scope.launch {
             // Before the rule is chosen, so it judges the address the Tab loads.
             val url = linkWrappers.value.wrappers.withoutTracking(link)
@@ -2681,8 +2690,20 @@ class BrowserState(
             repeat(INCOMING_LINK_ATTEMPTS) {
                 val rule = siteRuleRepository.ruleFor(url, linkWrappers.value.wrappers)
                 val target = rule?.profileId ?: activeProfile.filterNotNull().first().id
+                appTab(app.takeUnless { newTab }, target)?.let { reused ->
+                    reused.tab.load(url)
+                    appTabs[app!!] = reused.saved.id to WebAddress.hostOf(url)
+                    tabRepository.select(reused.saved.id, listFor(target).slot)
+                    offer(LinkOffer.Opened(reused.saved.id, rule))
+                    privateTabs.select(listFor(target), null)
+                    return@launch
+                }
                 val opened = if (rule != null) tabRepository.openIn(listFor(target), url) else tabRepository.openUrl(listFor(target), url)
                 if (opened != null) {
+                    if (app != null) {
+                        appTabs[app] = opened to WebAddress.hostOf(url)
+                        if (appTabs.size > MAX_APP_TABS) appTabs.remove(appTabs.keys.first())
+                    }
                     // In the window that will show the Tab: this one, while it shows the Profile too.
                     (windows.windowFor(target)?.takeIf { profile != target } ?: this@BrowserState).offer(LinkOffer.Opened(opened, rule))
                     // Never in a Private Tab, even if that is what the person left the app from.
@@ -2692,6 +2713,40 @@ class BrowserState(
                 }
             }
         }
+    }
+
+    /**
+     * After the person loads [url] in [tab] from the address field: says so when a Site Rule sends
+     * its site to another Profile, and offers a Move. A Private Tab is never offered one.
+     */
+    fun addressLoaded(tab: SavedTab, url: String) {
+        if (tab.isPrivate || !WebAddress.isWebAddress(url)) return
+        scope.launch {
+            val rule = siteRuleRepository.ruleFor(url, linkWrappers.value.wrappers) ?: return@launch
+            if (rule.profileId == tab.profileId) return@launch
+            val target = profiles.value.firstOrNull { it.id == rule.profileId } ?: return@launch
+            // Only while that Tab is shown. Its address may already be another, after https or a redirect.
+            if (shownId == tab.id) offer(LinkOffer.Covered(tab.id, target))
+        }
+    }
+
+    /**
+     * The Tab each app's latest Incoming Link opened, by the name the app gave
+     * (`Browser.EXTRA_APPLICATION_ID`), with the site the link opened. In memory only, so no
+     * app's name reaches the disk.
+     */
+    private val appTabs = LinkedHashMap<String, Pair<TabId, String>>()
+
+    /**
+     * [app]'s Tab from its latest link, which its next link loads in (SPEC, "Incoming Links"):
+     * while the Tab is live in this window, shown in [profile], an ordinary Tab, and still on the
+     * site the link opened, so the person hasn't taken it to another one.
+     */
+    private fun appTab(app: String?, profile: ProfileId): LiveTab? {
+        val (id, host) = appTabs[app ?: return null] ?: return null
+        if (this.profile != profile) return null
+        val held = live[id]?.takeIf { !it.saved.isPrivate && !it.saved.isPinned && it.saved.profileId == profile } ?: return null
+        return held.takeIf { WebAddress.hostOf(it.tab.url) == host }
     }
 
     /**
@@ -3451,6 +3506,9 @@ class BrowserState(
 
     companion object {
         private const val INCOMING_LINK_ATTEMPTS = 3
+
+        /** At most this many apps' Tabs are remembered for their next link. */
+        private const val MAX_APP_TABS = 16
 
         /** How often a Private Tab's download is checked, to tell the person once it is saved. */
         private const val SAVED_CHECK_MS = 250L
