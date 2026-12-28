@@ -131,10 +131,8 @@ class SelfUpdateTest {
             assertEquals(SelfUpdater.sha256Of(newer), session.openRead("base.apk").use(SelfUpdater::sha256Of))
             session.abandon()
 
-            // A ready file that changed while it waited goes no further.
-            File(dir, "ready.apk").writeBytes(apk("stranger"))
-            assertEquals(SelfUpdater.Staged.Refused(UpdateFailure.NotInstallable), runBlocking(Dispatchers.IO) { updater.stage() })
-            File(dir, "ready.apk").writeBytes(newer.copyOf().also { it[it.size - 1] = (it[it.size - 1] + 1).toByte() })
+            // A ready file that changed while it waited goes no further, even one that would pass the checks.
+            File(dir, "ready.apk").writeBytes(apk("rotated"))
             assertEquals(SelfUpdater.Staged.Refused(UpdateFailure.NotInstallable), runBlocking(Dispatchers.IO) { updater.stage() })
         }
     }
@@ -196,7 +194,9 @@ class SelfUpdateTest {
         FileServer(mapOf()).use { github ->
             val updater = updater(github)
             assertEquals(UpdateState.Idle, updater.state.value)
-            assertFalse(packages.packageInstaller.mySessions.any { it.sessionId == left })
+            // Android drops an abandoned session from its list a moment later, on its own thread.
+            val gone = (1..50).any { packages.packageInstaller.mySessions.none { it.sessionId == left } || run { Thread.sleep(100); false } }
+            assertTrue(gone)
             // A ready version this copy already is, as after an update, goes too.
             assertTrue(dir.list().orEmpty().isEmpty())
         }
