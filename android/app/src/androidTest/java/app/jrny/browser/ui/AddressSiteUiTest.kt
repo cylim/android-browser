@@ -294,6 +294,27 @@ class AddressSiteUiTest {
         assertFalse(compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).textLayout().isCutOnOneLine())
     }
 
+    /**
+     * A site opened past a Safe Browsing warning says "Dangerous site", cut short in a narrow
+     * field rather than swapped for the milder "Not secure" (SPEC, "Safe Browsing").
+     */
+    @Test
+    fun aDangerousSiteIsNeverCalledOnlyNotSecure() {
+        val host = "www.itisatrap.org"
+        compose.setContent {
+            JrnyTheme {
+                Box(Modifier.width(230.dp)) {
+                    SiteWithWarning(host, notSecure = true, label = app.jrny.browser.R.string.error_dangerous_title, insist = true, orNotSecure = false)
+                }
+            }
+        }
+        val label = compose.onNodeWithTag("not-secure-label", useUnmergedTree = true).assertIsDisplayed()
+        val shown = label.fetchSemanticsNode().config[SemanticsProperties.Text].single().text
+        assertEquals(string(app.jrny.browser.R.string.error_dangerous_title), shown)
+        assertTrue("the words are cut short to fit", label.textLayout().isCutOnOneLine())
+        assertFalse(compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).textLayout().isCutOnOneLine())
+    }
+
     @Test
     fun theFieldShowsTheSiteAndTheWholeAddressOnceTapped() {
         TestServer(mapOf("/a/long/path?q=1" to "<title>page</title>")).use { server ->

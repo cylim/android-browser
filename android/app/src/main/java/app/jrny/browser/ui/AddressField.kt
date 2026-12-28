@@ -185,6 +185,8 @@ fun AddressField(
                     label = if (dangerous) R.string.error_dangerous_title else password ?: R.string.not_secure,
                     // A password field's warning is cut short rather than left out.
                     insist = dangerous || password != null,
+                    // "Dangerous site" is cut short, never swapped for the milder "Not secure".
+                    orNotSecure = !dangerous,
                 )
             }
         },
@@ -313,12 +315,13 @@ fun AddressField(
  * that fits: the site's name comes first, and the crossed lock before the field still marks the
  * page (SPEC, "Error pages"). With [insist], as while the person types a password on a page that
  * isn't secure, the label is cut short to the room the whole host leaves, rather than left out, so
- * the person sees both the warning and the site the password would go to.
+ * the person sees both the warning and the site the password would go to. Without [orNotSecure],
+ * [label] never gives way to "Not secure", as for a site Safe Browsing reported.
  */
 @Composable
-internal fun SiteWithWarning(host: String, notSecure: Boolean, label: Int = R.string.not_secure, insist: Boolean = false) {
+internal fun SiteWithWarning(host: String, notSecure: Boolean, label: Int = R.string.not_secure, insist: Boolean = false, orNotSecure: Boolean = true) {
     if (!notSecure) return SiteName(host)
-    val labels = listOf(stringResource(label), stringResource(R.string.not_secure)).distinct()
+    val labels = listOfNotNull(stringResource(label), stringResource(R.string.not_secure).takeIf { orNotSecure }).distinct()
     val style = LocalTextStyle.current
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
