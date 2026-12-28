@@ -89,7 +89,10 @@ object CheckoutForms {
     fun assertFilled(tab: Tab) {
         fun values() = TestPages.runInPage(tab, "['n','e','t','a','z','cc','x','o','q','h1','h2','h3','h4'].map(id => document.getElementById(id).value).concat(document.getElementById('c').value).join('|')")
         val wanted = "\"Ada Lovelace|ada@example.com|+44 20 7946 0000|12 Analytical Row|NW1 6XE|4111111111111111|12/30|123456|||||" + "|United Kingdom\""
-        runCatching { TestPages.await("filled", 10_000) { values() == wanted } }
+        // Polled from the test's thread: runInPage waits on the main thread, so TestPages.await,
+        // which checks on the main thread, would fail at once and never wait.
+        val deadline = System.currentTimeMillis() + 10_000
+        while (values() != wanted && System.currentTimeMillis() < deadline) Thread.sleep(200)
         assertEquals(wanted, values())
     }
 
