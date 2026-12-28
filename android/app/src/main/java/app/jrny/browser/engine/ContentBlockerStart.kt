@@ -2,6 +2,9 @@ package app.jrny.browser.engine
 
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
 
@@ -11,47 +14,60 @@ import org.mozilla.geckoview.GeckoResult
  * starts it before any page, and it holds each request until its lists are ready. At the first
  * start it is still being installed, so a page would load unblocked: here a page waits until the
  * engine has installed it and its background page runs, which is when it starts holding
- * requests, or until its install failed, and never longer than [MAX_WAIT_MS] after [hold].
+ * requests, or until its install failed.
+ *
+ * A page never loads unblocked on its own: after [SLOW_MS] the Tab says that it waits, and
+ * loads it without blocking only if the person asks ([letGo]).
  *
  * Use it on the main thread, where GeckoView calls it too.
  */
 object ContentBlockerStart {
-    /** The longest pages wait, from [hold]. */
-    const val MAX_WAIT_MS = 5_000L
+    /** How long pages wait before the Tab says so and offers to load without blocking. */
+    const val SLOW_MS = 5_000L
 
     private val main = Handler(Looper.getMainLooper())
     private var holding = false
     private val waiting = mutableListOf<GeckoResult<AllowOrDeny>>()
-    private val timeUp = Runnable { release() }
+    private val tooLong = Runnable { slow = true }
 
-    /** Pages wait from now on, until [release], or for [MAX_WAIT_MS] at most. */
+    /** True once pages have waited [SLOW_MS], until [release]. */
+    var slow by mutableStateOf(false)
+        private set
+
+    /** Pages wait from now on, until [release]. */
     fun hold() {
         if (holding) return
         holding = true
-        main.postDelayed(timeUp, MAX_WAIT_MS)
+        main.postDelayed(tooLong, SLOW_MS)
     }
 
     /** uBlock Origin holds requests itself, or never will this run: every page waiting loads. */
     fun release() {
         if (!holding) return
         holding = false
-        main.removeCallbacks(timeUp)
+        slow = false
+        main.removeCallbacks(tooLong)
         val held = waiting.toList()
         waiting.clear()
         held.forEach { it.complete(AllowOrDeny.ALLOW) }
     }
 
+    /** The person chose to load a waiting page without blocking: only that one goes on. */
+    fun letGo(held: GeckoResult<AllowOrDeny>) {
+        if (waiting.remove(held)) held.complete(AllowOrDeny.ALLOW)
+    }
+
     /**
-     * A page's load: allowed at once, or once pages no longer wait. [waits] hears true when it
-     * waits, and false once it goes on.
+     * A page's load: allowed at once, or once pages no longer wait. [waits] hears the load that
+     * waits, for [letGo], with true, and the same load with false once it goes on.
      */
-    fun allow(waits: (Boolean) -> Unit): GeckoResult<AllowOrDeny> {
+    fun allow(waits: (held: GeckoResult<AllowOrDeny>, waiting: Boolean) -> Unit): GeckoResult<AllowOrDeny> {
         if (!holding) return GeckoResult.allow()
         val held = GeckoResult<AllowOrDeny>()
         waiting += held
-        waits(true)
+        waits(held, true)
         return held.map { answer ->
-            waits(false)
+            waits(held, false)
             answer
         }
     }

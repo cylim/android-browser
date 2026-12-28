@@ -1028,6 +1028,8 @@
     <string name="reader_background_app">Jak w aplikacji</string>
     <string name="reader_background_sepia">Sepia</string>
     <string name="content_blocker_off_note">Tam, gdzie uBlock Origin jest wyłączony albo nie jest włączony w profilu, strony wczytują swoje reklamy i elementy śledzące. Okapi nadal blokuje skrypty zbierające odciski palców przeglądarki i koparki kryptowalut oraz oddziela pliki cookie każdej witryny, więc elementy śledzące nie mogą za ich pomocą śledzić cię między witrynami.</string>
+    <string name="content_blocker_starting">uBlock Origin wciąż się uruchamia. Strona wczyta się, gdy będzie mógł blokować reklamy i elementy śledzące.</string>
+    <string name="content_blocker_load_now">Wczytaj bez blokowania</string>
     <string name="folder_name_fallback">Folder</string>
     <string name="default_browser">Domyślna przeglądarka</string>
     <string name="default_browser_on">Okapi otwiera linki klikane w innych aplikacjach</string>

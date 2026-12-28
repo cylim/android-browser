@@ -1005,6 +1005,8 @@
     <string name="reader_background_app">Como la aplicación</string>
     <string name="reader_background_sepia">Sepia</string>
     <string name="content_blocker_off_note">Donde uBlock Origin está desactivado, o no está activado en un Perfil, las páginas cargan sus anuncios y rastreadores. Okapi sigue bloqueando los rastreadores de huella digital y los criptomineros, y separa las cookies de cada sitio, así que los rastreadores no pueden seguirte de un sitio a otro con ellas.</string>
+    <string name="content_blocker_starting">uBlock Origin todavía se está iniciando. La página se carga en cuanto pueda bloquear anuncios y rastreadores.</string>
+    <string name="content_blocker_load_now">Cargar sin bloquear</string>
     <string name="folder_name_fallback">Carpeta</string>
     <string name="default_browser">Navegador predeterminado</string>
     <string name="default_browser_on">Okapi abre los enlaces que tocas en otras aplicaciones</string>

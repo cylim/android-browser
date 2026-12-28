@@ -959,6 +959,8 @@
     <string name="reader_background_app">アプリと同じ</string>
     <string name="reader_background_sepia">セピア</string>
     <string name="content_blocker_off_note">uBlock Origin がオフのとき、またはプロファイルでオンになっていないとき、ページは広告とトラッカーを読み込みます。Okapi はそれでもフィンガープリント採取と暗号通貨マイニングをブロックし、サイトごとに Cookie を分けるので、トラッカーは Cookie を使ってサイトをまたいで追跡できません。</string>
+    <string name="content_blocker_starting">uBlock Origin はまだ起動中です。広告とトラッカーをブロックできるようになり次第、ページを読み込みます。</string>
+    <string name="content_blocker_load_now">ブロックせずに読み込む</string>
     <string name="folder_name_fallback">フォルダー</string>
     <string name="default_browser">既定のブラウザ</string>
     <string name="default_browser_on">ほかのアプリでタップしたリンクを Okapi で開きます</string>

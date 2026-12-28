@@ -897,6 +897,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Error page buttons have 16dp between them when they wrap.
 - An HTML file from another app can't make the engine look up a link's site before a tap. SPEC and the privacy texts say that an extension allowed in Private Tabs runs in that window too.
 
+### Security round nine, 2026-12-29
+
+- At the first start, a page waits for uBlock Origin however long its install takes. After 5 seconds a bar says so and offers "Load without blocking". The APK stores uBlock Origin and the engine's own files uncompressed, so the install is done sooner.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
@@ -905,7 +909,6 @@ Everything below is new in 0.1.0, in the order it landed.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.
 - Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. uBlock Origin's trusted sites and settings apply in every Profile it works in.
-- On a device so slow that installing uBlock Origin takes more than 5 seconds at the first start, a page can load before it is ready, unblocked.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
 - Okapi has two browser windows at most. A Tab moves to the other window from its menu, not by dragging. Moved to another Profile's window, it loads again there.

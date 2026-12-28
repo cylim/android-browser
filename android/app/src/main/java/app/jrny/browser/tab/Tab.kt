@@ -915,10 +915,21 @@ class Tab(
 
     /**
      * True while the Tab's page waits for uBlock Origin at the first start after the install,
-     * a few seconds at most: the page's progress bar runs meanwhile (ContentBlockerStart).
+     * a few seconds on most devices: the page's progress bar runs meanwhile (ContentBlockerStart).
      */
     var waitsForContentBlocker by mutableStateOf(false)
         private set
+
+    /** The load that waits for uBlock Origin, which [loadWithoutContentBlocker] lets go. */
+    private var heldByContentBlocker: GeckoResult<AllowOrDeny>? = null
+
+    /** True once the person closed the bar that says the page waits, until another load waits. */
+    var contentBlockerNoteClosed by mutableStateOf(false)
+
+    /** Loads the waiting page now, before uBlock Origin runs: the person chose it, on the bar that says so. */
+    fun loadWithoutContentBlocker() {
+        heldByContentBlocker?.let(ContentBlockerStart::letGo)
+    }
 
     /**
      * The shown page's password field, for the warning on a page that isn't secure (SPEC,
@@ -1890,7 +1901,18 @@ class Tab(
         if (from == session && tappedLoad && (request.hasUserGesture || request.isRedirect)) offerAppFor(request.uri)
         // At the first start, until uBlock Origin holds the page's requests itself.
         if (!WebAddress.isWebAddress(request.uri)) return GeckoResult.allow()
-        return ContentBlockerStart.allow { waits -> if (from == session) waitsForContentBlocker = waits }
+        return ContentBlockerStart.allow { held, waits ->
+            if (from != session) return@allow
+            if (waits) {
+                heldByContentBlocker = held
+                contentBlockerNoteClosed = false
+            } else if (heldByContentBlocker === held) {
+                heldByContentBlocker = null
+            } else {
+                return@allow
+            }
+            waitsForContentBlocker = waits
+        }
     }
 
     /** Navigation of the Tab's page. */
