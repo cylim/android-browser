@@ -152,7 +152,7 @@ A page can only offer a file. Nothing is saved until you agree. The engine asks 
 
 ### Protected video (DRM)
 
-Some streaming sites protect their videos against copying (DRM). The engine plays them through Android's own DRM system (Widevine on most devices), once you allow the site: Okapi asks the first time a site wants it, and keeps your answer in the site's settings. To play such a video, your device's DRM system asks the site's licence server for a key. The request carries information about your device's DRM system, which the site and its DRM provider can use to tell devices apart. The first time a video needs it, Android may also ask Google to set up the DRM system on your device. Pages without protected video send none of this.
+Some streaming sites protect their videos against copying (DRM). The engine plays them through Android's own DRM system (Widevine on most devices), once you allow the site: Okapi asks the first time a site wants it, and keeps your answer in the site's settings. Ticking "Protected content (DRM)" in Settings → Pages → "Site permissions" refuses it to every site you haven't answered, without asking. To play such a video, your device's DRM system asks the site's licence server for a key. The request carries information about your device's DRM system, which the site and its DRM provider can use to tell devices apart. The first time a video needs it, Android may also ask Google to set up the DRM system on your device. Pages without protected video send none of this.
 
 ## Private Tabs
 
