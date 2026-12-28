@@ -141,6 +141,13 @@ class Tab(
      * link. Without one, as for a Private Tab, no link shows as visited.
      */
     private val visitedOf: (suspend (List<String>) -> Set<String>)? = null,
+    /**
+     * The one `content:` address of a file another app opened in Okapi (SPEC, "Files from other
+     * apps"), or null for a web page's Tab. Such a Tab loads that address only, and no frame: a
+     * web link the person taps goes to [onFileLink], and anything else the file asks for is dropped.
+     */
+    private val localFile: String? = null,
+    private val onFileLink: (address: String) -> Unit = {},
 ) {
     private val runtime = Engine.runtime(context)
     private val main = Handler(Looper.getMainLooper())
@@ -1737,6 +1744,11 @@ class Tab(
     private fun decideLoad(from: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
         // GeckoView asks once more, with no address, while it turns a response into a download.
         if (request.uri.isBlank()) return GeckoResult.allow()
+        if (localFile != null) {
+            if (request.uri == localFile && request.target == NavigationDelegate.TARGET_WINDOW_CURRENT) return GeckoResult.allow()
+            if (from == session && request.hasUserGesture && WebAddress.isWebAddress(request.uri)) main.post { onFileLink(request.uri) }
+            return GeckoResult.deny()
+        }
         // A dangerous site's "Go back": to the page before, or to the Start Page in a Tab with
         // none (SPEC, "Error pages"). Only Okapi's error page, shown in place of a page, has it.
         if (request.uri == ErrorPages.GO_BACK) {
@@ -1889,6 +1901,7 @@ class Tab(
             decideLoad(session, request)
 
         override fun onSubframeLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> = when {
+            localFile != null -> GeckoResult.deny()
             loadsHere(request.uri) || request.uri.startsWith("about:") -> GeckoResult.allow()
             schemeOf(request.uri) == "moz-extension" -> extensionFrame(request)
             else -> GeckoResult.deny()

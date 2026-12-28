@@ -18,7 +18,7 @@ Tabs
 - A new Tab opens on a Start Page with the Profile's Pinned Tabs and recent pages.
 
 Blocking and extensions
-- uBlock Origin comes installed and blocks ads, trackers and known malware sites. Turn it off for a site from its popup.
+- uBlock Origin comes installed and blocks ads, trackers and known malware sites.
 - Add other extensions from addons.mozilla.org, and choose the Profiles each works in.
 
 Layouts
@@ -27,8 +27,9 @@ Layouts
 Settings
 - Search engine: Google, Bing, DuckDuckGo, Brave Search, Startpage, Ecosia, Qwant or your own, each with a keyword.
 - Suggestions from the Profile's bookmarks and history, then from the search engine.
-- Safe Browsing, theme, text size, dark pages and compact rows.
-- Export an encrypted backup of your Profiles, bookmarks, history and open Tabs, and import it.
+- Safe Browsing, theme, text size and dark pages.
+- Export an encrypted backup of your Profiles and import it.
+- Import and export bookmarks as the HTML file Chrome, Firefox, Edge, Safari and Brave use.
 - Sync through an encrypted file in a folder that an app such as Syncthing carries.
 
 Privacy

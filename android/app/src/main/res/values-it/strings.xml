@@ -1147,4 +1147,33 @@
     <string name="extension_optional_permissions">Solo se lo consenti</string>
     <string name="no_window_memory">Questo dispositivo ha troppa poca memoria per una seconda finestra.</string>
     <string name="no_window_room">Su questo telefono, una seconda finestra coprirebbe questa. Avvia prima lo schermo diviso.</string>
+    <!-- Bookmark files: export and import (2026-12-28) -->
+    <string name="export_bookmarks">Esporta segnalibri</string>
+    <string name="export_bookmarks_explanation">I segnalibri e le cartelle di %1$s, nel file HTML che gli altri browser importano.</string>
+    <string name="import_bookmarks">Importa segnalibri</string>
+    <string name="import_bookmarks_explanation">In %1$s, dal file HTML che esporta Chrome, Firefox, Edge, Safari o Brave. Prima vedi cosa arriva.</string>
+    <string name="bookmarks_exporting">Salvataggio dei segnalibri…</string>
+    <string name="bookmarks_exported">Segnalibri salvati</string>
+    <string name="bookmarks_exported_body">Importa il file in un altro browser, dalle sue impostazioni dei segnalibri. Non ha password: chiunque abbia il file può leggere questi segnalibri.</string>
+    <string name="bookmarks_reading">Lettura del file dei segnalibri…</string>
+    <string name="bookmarks_importing">Importazione dei segnalibri…</string>
+    <plurals name="bookmarks_import_new">
+        <item quantity="one">Arriva %1$d nuovo segnalibro in %2$s.</item>
+        <item quantity="many">Arrivano %1$d nuovi segnalibri in %2$s.</item>
+        <item quantity="other">Arrivano %1$d nuovi segnalibri in %2$s.</item>
+    </plurals>
+    <string name="bookmarks_import_folders">Nuove cartelle: %1$d</string>
+    <string name="bookmarks_import_already">Già in %1$s, quindi lasciati come sono: %2$d</string>
+    <string name="bookmarks_import_not_web">Esclusi perché non sono indirizzi web: %1$d</string>
+    <string name="bookmarks_import_over_limit">Esclusi perché un profilo ha al massimo 10.000 segnalibri e 1.000 cartelle: %1$d</string>
+    <string name="bookmarks_import_how">Arrivano dopo i segnalibri di qui, nell\'ordine del file. Una cartella dentro un\'altra arriva come una cartella sola con il nome del suo percorso, come \"Lavoro / Clienti\". Nessuna pagina o icona viene caricata.</string>
+    <string name="bookmarks_imported">Segnalibri importati</string>
+    <string name="bookmarks_imported_body">I nuovi segnalibri e le nuove cartelle sono in fondo ai segnalibri di %1$s. Annulla li toglie di nuovo.</string>
+    <string name="bookmarks_import_undone">L\'importazione è annullata: i segnalibri e le cartelle che ha aggiunto non ci sono più.</string>
+    <string name="bookmarks_cant_write">Impossibile salvare i segnalibri lì.</string>
+    <string name="bookmarks_none">Questo file non contiene segnalibri. Scegli il file HTML che esporta un altro browser.</string>
+    <string name="bookmarks_too_large">Questo file supera i 64 MB, più di qualsiasi file di segnalibri.</string>
+    <string name="bookmarks_cant_import">Impossibile importare i segnalibri, quindi non è cambiato nulla. Controlla che il dispositivo abbia spazio libero e riprova.</string>
+    <string name="file_window_note">Mostrato separato dai tuoi profili. Nulla viene caricato dal web.</string>
+    <string name="file_cant_open">Okapi non può aprire questo file.</string>
 </resources>

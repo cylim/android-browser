@@ -868,6 +868,22 @@ Everything below is new in 0.1.0, in the order it landed.
 - A frame of another site that tries to move the whole page without a tap, as a frame-buster does, is held back with a bar that says where it would go, and "Open".
 - "Hide cookie notices" now also hides the notices that about 17,600 sites wrote themselves, by the EasyList Cookie List's rules for each site, carried inside the app. Nothing is downloaded for them.
 
+### Bookmark files, 2026-12-28
+
+- Settings → Export bookmarks saves the Active Profile's bookmarks and Folders, in their order and with their dates, as the HTML file Chrome, Firefox, Edge, Safari and Brave import.
+- Settings → Import bookmarks reads that file from another browser into the Active Profile. A dialog counts what comes in and what is left out before anything changes; the import is one step, adds nothing twice and offers Undo. A Folder inside another one comes in as one Folder named by its path, such as "Work / Clients".
+- The file is read as a stream with bounds on its size, depth, count and names. Nothing in it runs and no icon is fetched, and only `http` and `https` addresses come in.
+- Both wait for the Profile's lock to open.
+
+### Everyday use, round eight, 2026-12-28
+
+- A PDF or an HTML file opened from a file manager or another app opens in Okapi, over that app, apart from every Profile and kept nowhere. An HTML file loads nothing from the web and runs no script, and a link tapped in it opens as a Private Tab.
+- The Sidebar has a menu beside its "Tabs" label with "Select Tabs" and "Close all Tabs", as the Tab Overview has.
+- Selecting Tabs ends when another Profile shows, so that Profile's list starts with nothing picked.
+- The Profile sheet has an "Open in new window" row under "New Profile", so a second window doesn't hide behind a hold. When both windows show one Profile, its row says the other window has it too, and its menu brings that window to the front.
+- The Settings search finds "Site permissions" by a permission's name, such as "camera".
+- History and bookmark rows start with their site's icon, as Tab rows do.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

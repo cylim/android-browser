@@ -59,6 +59,9 @@ class TestServer(
     /** Every request so far: its path and the `Cookie` header it carried (empty when none). */
     val requests: MutableList<Pair<String, String>> = java.util.concurrent.CopyOnWriteArrayList()
 
+    /** How many connections clients opened so far, a request on them or not, such as a page's preconnect. */
+    val connections = java.util.concurrent.atomic.AtomicInteger()
+
     /** Every request so far: its path and the `Referer` header it carried (empty when none). */
     val referrers: MutableList<Pair<String, String>> = java.util.concurrent.CopyOnWriteArrayList()
 
@@ -99,7 +102,7 @@ class TestServer(
             // WebView may open spare connections, so keep answering until the test closes us.
             while (!socket.isClosed) {
                 val connection = try {
-                    socket.accept()
+                    socket.accept().also { connections.incrementAndGet() }
                 } catch (_: SocketException) {
                     break
                 }

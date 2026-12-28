@@ -53,6 +53,7 @@ import app.jrny.browser.backup.BackupFailure
 import app.jrny.browser.backup.BackupFile
 import app.jrny.browser.backup.BackupStep
 import app.jrny.browser.backup.BackupSummary
+import app.jrny.browser.backup.BookmarkSummary
 import app.jrny.browser.backup.ImportMode
 import app.jrny.browser.settings.DnsProvider
 import app.jrny.browser.settings.Settings
@@ -74,6 +75,14 @@ class BackupUi(
     val dismiss: () -> Unit = {},
     /** The app settings here, which the import dialog compares with the backup's. */
     val here: Settings = Settings(),
+    /** Writes the Active Profile's bookmarks to the chosen file, as other browsers import them (SPEC, "Bookmark files"). */
+    val exportBookmarks: (Uri) -> Unit = {},
+    /** Reads the chosen bookmark file, to import it into the Active Profile. */
+    val openBookmarks: (Uri) -> Unit = {},
+    /** Imports the bookmark file the person said yes to. */
+    val importBookmarks: () -> Unit = {},
+    /** Takes out what the last bookmark import added. */
+    val undoBookmarks: () -> Unit = {},
 )
 
 /**
@@ -198,15 +207,22 @@ fun BackupStepDialog(ui: BackupUi) {
         BackupStep.Exporting -> Working(R.string.backup_exporting)
         BackupStep.Reading -> Working(R.string.backup_reading)
         BackupStep.Importing -> Working(R.string.backup_importing)
-        BackupStep.Exported -> Done(R.string.backup_exported, R.string.backup_exported_body, ui.dismiss)
+        BackupStep.Exported -> Done(R.string.backup_exported, stringResource(R.string.backup_exported_body), ui.dismiss)
         is BackupStep.Imported -> Done(
             R.string.backup_imported,
-            if (step.mode == ImportMode.Replace) R.string.backup_replaced_body else R.string.backup_merged_body,
+            stringResource(if (step.mode == ImportMode.Replace) R.string.backup_replaced_body else R.string.backup_merged_body),
             ui.dismiss,
         )
-        is BackupStep.Failed -> Done(R.string.backup_failed, step.failure.message, ui.dismiss, tag = "backup-failed")
+        is BackupStep.Failed -> Done(step.failure.title, stringResource(step.failure.message), ui.dismiss, tag = "backup-failed")
         is BackupStep.NeedsPassword -> UnlockDialog(step.wrong, ui)
         is BackupStep.Ready -> ImportDialog(step.summary, ui)
+        BackupStep.ExportingBookmarks -> Working(R.string.bookmarks_exporting)
+        BackupStep.ReadingBookmarks -> Working(R.string.bookmarks_reading)
+        BackupStep.ImportingBookmarks -> Working(R.string.bookmarks_importing)
+        BackupStep.BookmarksExported -> Done(R.string.bookmarks_exported, stringResource(R.string.bookmarks_exported_body), ui.dismiss)
+        is BackupStep.BookmarksReady -> ImportBookmarksDialog(step.summary, ui)
+        is BackupStep.BookmarksImported -> Done(R.string.bookmarks_imported, stringResource(R.string.bookmarks_imported_body, step.profile), ui.dismiss, undo = ui.undoBookmarks)
+        BackupStep.BookmarksUndone -> Done(R.string.import_bookmarks, stringResource(R.string.bookmarks_import_undone), ui.dismiss)
     }
 }
 
@@ -219,6 +235,18 @@ private val BackupFailure.message: Int
         BackupFailure.TooNew -> R.string.backup_too_new
         BackupFailure.TooLarge -> R.string.backup_too_large
         BackupFailure.TooLargeToSave -> R.string.backup_too_large_to_save
+        BackupFailure.CantWriteBookmarks -> R.string.bookmarks_cant_write
+        BackupFailure.NoBookmarks -> R.string.bookmarks_none
+        BackupFailure.BookmarksTooLarge -> R.string.bookmarks_too_large
+        BackupFailure.CantImportBookmarks -> R.string.bookmarks_cant_import
+    }
+
+/** A bookmark file's failure is titled by what the person was doing; a backup's by the backup. */
+private val BackupFailure.title: Int
+    get() = when (this) {
+        BackupFailure.CantWriteBookmarks -> R.string.export_bookmarks
+        BackupFailure.NoBookmarks, BackupFailure.BookmarksTooLarge, BackupFailure.CantImportBookmarks -> R.string.import_bookmarks
+        else -> R.string.backup_failed
     }
 
 /** Work that takes a moment: deriving the key takes about a second. It can't be dismissed. */
@@ -239,13 +267,47 @@ private fun Working(text: Int) {
 }
 
 @Composable
-private fun Done(title: Int, body: Int, onDismiss: () -> Unit, tag: String = "backup-done") {
+private fun Done(title: Int, body: String, onDismiss: () -> Unit, tag: String = "backup-done", undo: (() -> Unit)? = null) {
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(tag),
         title = { Text(stringResource(title)) },
-        text = { Text(stringResource(body)) },
+        text = { Text(body) },
         confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("backup-ok")) { Text(stringResource(R.string.ok)) } },
+        dismissButton = undo?.let { { TextButton(onClick = it, modifier = Modifier.testTag("backup-undo")) { Text(stringResource(R.string.undo)) } } },
+    )
+}
+
+/**
+ * Says what a bookmark file adds to which Profile, and what it leaves out, before anything
+ * changes (SPEC, "Bookmark files"). "Import" is there only when something would come in.
+ */
+@Composable
+private fun ImportBookmarksDialog(summary: BookmarkSummary, ui: BackupUi) {
+    AlertDialog(
+        onDismissRequest = ui.dismiss,
+        modifier = Modifier.testTag("import-bookmarks-dialog"),
+        title = { Text(stringResource(R.string.import_bookmarks)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    pluralStringResource(R.plurals.bookmarks_import_new, summary.bookmarks, summary.bookmarks, summary.profile),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.testTag("bookmarks-summary"),
+                )
+                if (summary.folders > 0) Text(stringResource(R.string.bookmarks_import_folders, summary.folders))
+                if (summary.already > 0) Text(stringResource(R.string.bookmarks_import_already, summary.profile, summary.already))
+                if (summary.notWeb > 0) Text(stringResource(R.string.bookmarks_import_not_web, summary.notWeb), modifier = Modifier.testTag("bookmarks-not-web"))
+                if (summary.overLimit > 0) Text(stringResource(R.string.bookmarks_import_over_limit, summary.overLimit))
+                Text(stringResource(R.string.bookmarks_import_how), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        confirmButton = {
+            if (summary.bookmarks > 0) {
+                TextButton(onClick = ui.importBookmarks, modifier = Modifier.testTag("confirm-import-bookmarks")) { Text(stringResource(R.string.backup_import)) }
+            }
+        },
+        dismissButton = { TextButton(onClick = ui.dismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

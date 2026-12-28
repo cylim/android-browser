@@ -103,7 +103,9 @@ class ProfilesUi(
  * Sidebar's menu and the Bottom Bar's Profile sheet. Rows are 56dp; avatars sit in 48dp slots
  * 4dp in, so they line up with the avatars around them. A long press on a row offers "Move up"
  * and "Move down", and "Open in new window" where there is room, for the Profile on screen too
- * while no other window is open. [onDone] runs after any choice.
+ * while no other window is open. While there is room and one window, a row under "New Profile"
+ * opens the second window too. The other window's Profile says it is there, the one on screen too,
+ * whose Tabs that window lists. [onDone] runs after any choice.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -115,8 +117,9 @@ fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = M
             var menu by remember { mutableStateOf(false) }
             fun moved(by: Int): (() -> Unit)? =
                 if (index + by !in profiles.all.indices) null else ({ profiles.reorder(profiles.all.toMutableList().apply { add(index + by, removeAt(index)) }) })
-            // The Profile on screen opens in a new window too, beside this one (ADR 0018).
-            val window = profiles.openInWindow?.takeIf { profile.id != profiles.elsewhere && (!active || profiles.elsewhere == null) }
+            // The Profile on screen opens in a new window too, beside this one (ADR 0018), and
+            // while the other window shows it too, the item brings that window to the front.
+            val window = profiles.openInWindow?.takeIf { if (active) profiles.elsewhere == null || profiles.elsewhere == profile.id else profile.id != profiles.elsewhere }
             val hasMenu = profiles.all.size > 1 || window != null
             Box {
                 Row(
@@ -139,8 +142,8 @@ fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = M
                     ProfileAvatar(profile)
                     Column(Modifier.weight(1f).padding(start = 4.dp)) {
                         Text(profile.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        // The Profile on screen is here, whether or not the other window shows it too.
-                        if (profile.id == profiles.elsewhere && !active) {
+                        // The other window's Profile, the one on screen too: its Tabs there are listed only there.
+                        if (profile.id == profiles.elsewhere) {
                             Text(
                                 stringResource(if (profiles.elsewhereOnScreen) R.string.in_other_window else R.string.in_window_off_screen),
                                 style = MaterialTheme.typography.bodySmall,
@@ -203,6 +206,32 @@ fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = M
                 Icon(Icons.Filled.Add, contentDescription = null)
             }
             Text(stringResource(R.string.new_profile), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 4.dp))
+        }
+        // A second window shows, not only behind a hold: the first other Profile, or the one on
+        // screen when there is none, as Ctrl+N opens (SPEC, "Two browser windows").
+        val newWindow = profiles.openInWindow?.takeIf { profiles.elsewhere == null }
+        if (newWindow != null) {
+            val first = profiles.all.firstOrNull { it.id != profiles.active.id } ?: profiles.active
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .clickable(role = Role.Button) {
+                        newWindow(first)
+                        onDone()
+                    }
+                    .padding(start = 4.dp, end = 16.dp)
+                    .testTag("profile-new-window"),
+            ) {
+                Box(Modifier.size(AVATAR_SLOT), contentAlignment = Alignment.Center) {
+                    Icon(JrnyIcons.OpenInNew, contentDescription = null)
+                }
+                Column(Modifier.padding(start = 4.dp)) {
+                    Text(stringResource(R.string.open_in_new_window), style = MaterialTheme.typography.bodyLarge)
+                    Text(first.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
         if (profiles.pendingDeletions > 0) {
             Text(

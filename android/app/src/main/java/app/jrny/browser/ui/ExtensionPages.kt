@@ -156,7 +156,7 @@ fun ExtensionsPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp),
             )
-            Link(R.string.find_extensions, stringResource(R.string.find_extensions_explanation), "", "find-extensions", onFindMore)
+            Link(R.string.find_extensions, stringResource(R.string.find_extensions_explanation), "", "find-extensions", onClick = onFindMore)
             Link(R.string.install_from_file, stringResource(R.string.install_from_file_explanation), "", "install-extension-file") {
                 pickFile.launch(arrayOf("application/x-xpinstall", "application/zip", "application/octet-stream"))
             }

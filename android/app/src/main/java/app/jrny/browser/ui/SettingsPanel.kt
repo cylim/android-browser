@@ -236,6 +236,12 @@ fun SettingsPanel(
     val openBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { source ->
         if (source != null) ui.backup.open(source)
     }
+    val saveBookmarks = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BOOKMARKS_TYPE)) { target ->
+        if (target != null) ui.backup.exportBookmarks(target)
+    }
+    val openBookmarks = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { source ->
+        if (source != null) ui.backup.openBookmarks(source)
+    }
     if (askingExport) {
         ExportBackupDialog(
             onExport = { password, history ->
@@ -465,6 +471,7 @@ fun SettingsPanel(
                 explanation = sitePermissionsSummary(settings.blockedPermissions),
                 value = "",
                 tag = "setting-site-permissions",
+                keywords = permissionLabels(),
                 onClick = { choosingPermissions = true },
             )
             Link(
@@ -534,6 +541,21 @@ fun SettingsPanel(
                 // Some file managers don't call a .json file JSON.
                 onClick = { openBackup.launch(arrayOf(BACKUP_TYPE, "application/octet-stream", "text/plain")) },
             )
+            Link(
+                title = R.string.export_bookmarks,
+                explanation = stringResource(R.string.export_bookmarks_explanation, profileName),
+                value = "",
+                tag = "setting-export-bookmarks",
+                onClick = { saveBookmarks.launch(bookmarksFileName()) },
+            )
+            Link(
+                title = R.string.import_bookmarks,
+                explanation = stringResource(R.string.import_bookmarks_explanation, profileName),
+                value = "",
+                tag = "setting-import-bookmarks",
+                // Some file managers call a .html file something else.
+                onClick = { openBookmarks.launch(arrayOf(BOOKMARKS_TYPE, "application/xhtml+xml", "application/octet-stream", "text/plain")) },
+            )
             if (ui.pendingDeletions > 0) {
                 Note(pluralStringResource(R.plurals.profiles_pending_removal, ui.pendingDeletions, ui.pendingDeletions), "settings-pending-removal")
             }
@@ -557,6 +579,12 @@ private const val BACKUP_TYPE = "application/json"
 
 /** The name the save dialog offers, with today's date: `okapi-backup-2026-11-25.json`. */
 private fun backupFileName(): String = "okapi-backup-${java.time.LocalDate.now()}.json"
+
+/** Bookmarks for other browsers are the HTML file they all import (SPEC, "Bookmark files"). */
+private const val BOOKMARKS_TYPE = "text/html"
+
+/** The name the save dialog offers, with today's date and no Profile's name: `okapi-bookmarks-2026-12-28.html`. */
+private fun bookmarksFileName(): String = "okapi-bookmarks-${java.time.LocalDate.now()}.html"
 
 @Composable
 internal fun Section(title: Int) = Section(stringResource(title))
@@ -619,8 +647,9 @@ private fun Choice(label: String, selected: Boolean, tag: String, onChoose: () -
  * set there now and an arrow. The arrow ends on the same line as the switches.
  */
 @Composable
-internal fun Link(title: Int, explanation: String, value: String, tag: String, onClick: () -> Unit) {
-    if (!LocalSettingsFilter.current.matches(stringResource(title), explanation, value)) return
+internal fun Link(title: Int, explanation: String, value: String, tag: String, keywords: List<String> = emptyList(), onClick: () -> Unit) {
+    // [keywords]: what the screen behind the row holds, which the search finds it by too.
+    if (!LocalSettingsFilter.current.matches(stringResource(title), explanation, value, *keywords.toTypedArray())) return
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

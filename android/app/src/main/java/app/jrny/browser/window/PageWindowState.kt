@@ -61,6 +61,8 @@ class PageWindowState(
      * the window's own, which the window's activity ends when it closes.
      */
     val store: WebProfile = WebProfile.of(profile.id),
+    /** The `content:` address of a file from another app, the one thing the window loads ([LocalFileActivity]). */
+    private val localFile: String? = null,
 ) {
     /**
      * An ephemeral Custom Tab's window: as a Private Tab, it writes nothing to the Profile's
@@ -159,6 +161,9 @@ class PageWindowState(
             onCloseWindow = ::closeWindow,
             window = window,
             displayMode = displayMode,
+            localFile = localFile,
+            // A web link tapped in the file opens as a Private Tab: the file came from outside every Profile.
+            onFileLink = { OpenInOkapi.open(context, profile.id, it, private = true) },
         )
         // The lock screen's media controls never name a locked Profile's page.
         if (locked) MediaPlayback.hidden += tab

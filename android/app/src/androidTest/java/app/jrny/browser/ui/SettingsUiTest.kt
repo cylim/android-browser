@@ -189,6 +189,10 @@ class SettingsUiTest {
         // An engine's name finds the engine rows, and the device theme its row.
         compose.onNodeWithTag("settings-search").performTextReplacement("startpage")
         compose.onNodeWithTag("engine-Startpage").assertIsDisplayed()
+        // A permission's name finds the row that refuses it to every site, though the row says only that sites ask.
+        compose.onNodeWithTag("settings-search").performTextReplacement("camera")
+        compose.onNodeWithTag("setting-site-permissions").assertIsDisplayed()
+        compose.onNodeWithTag("settings-no-match").assertDoesNotExist()
         compose.onNodeWithTag("settings-search").performTextReplacement("same as the device")
         compose.onNodeWithTag("theme-System").assertIsDisplayed()
         compose.onNodeWithTag("settings-search").performTextReplacement("zzqx")
@@ -283,6 +287,11 @@ class SettingsUiTest {
         openSettings()
         compose.onNodeWithTag("setting-import-backup").performScrollTo().assertExists()
         compose.onNodeWithText("Bring back a backup file. You choose whether it joins what is here or replaces it.").assertExists()
+        // The Active Profile's bookmarks, to and from other browsers (SPEC, "Bookmark files").
+        compose.onNodeWithTag("setting-export-bookmarks").performScrollTo().assertExists()
+        compose.onNodeWithText("Personal's bookmarks and Folders, in the HTML file other browsers import.").assertExists()
+        compose.onNodeWithTag("setting-import-bookmarks").performScrollTo().assertExists()
+        compose.onNodeWithText("Into Personal, from the HTML file Chrome, Firefox, Edge, Safari or Brave exports. You see what comes in first.").assertExists()
         compose.onNodeWithTag("setting-export-backup").performScrollTo().performClick()
         compose.onNodeWithTag("export-backup-dialog").assertExists()
     }

@@ -1147,4 +1147,33 @@
     <string name="extension_optional_permissions">Seulement si vous l\'autorisez</string>
     <string name="no_window_memory">Cet appareil n\'a pas assez de mémoire pour une deuxième fenêtre.</string>
     <string name="no_window_room">Sur ce téléphone, une deuxième fenêtre couvrirait celle-ci. Passez d\'abord en écran partagé.</string>
+    <!-- Bookmark files: export and import (2026-12-28) -->
+    <string name="export_bookmarks">Exporter les marque-pages</string>
+    <string name="export_bookmarks_explanation">Les marque-pages et dossiers de %1$s, dans le fichier HTML que les autres navigateurs importent.</string>
+    <string name="import_bookmarks">Importer des marque-pages</string>
+    <string name="import_bookmarks_explanation">Dans %1$s, depuis le fichier HTML qu\'exporte Chrome, Firefox, Edge, Safari ou Brave. Vous voyez d\'abord ce qui arrive.</string>
+    <string name="bookmarks_exporting">Enregistrement des marque-pages…</string>
+    <string name="bookmarks_exported">Marque-pages enregistrés</string>
+    <string name="bookmarks_exported_body">Importez le fichier dans un autre navigateur, depuis ses paramètres de marque-pages. Il n\'a pas de mot de passe : toute personne qui a le fichier peut lire ces marque-pages.</string>
+    <string name="bookmarks_reading">Lecture du fichier de marque-pages…</string>
+    <string name="bookmarks_importing">Importation des marque-pages…</string>
+    <plurals name="bookmarks_import_new">
+        <item quantity="one">%1$d nouveau marque-page arrive dans %2$s.</item>
+        <item quantity="many">%1$d nouveaux marque-pages arrivent dans %2$s.</item>
+        <item quantity="other">%1$d nouveaux marque-pages arrivent dans %2$s.</item>
+    </plurals>
+    <string name="bookmarks_import_folders">Nouveaux dossiers : %1$d</string>
+    <string name="bookmarks_import_already">Déjà dans %1$s, donc laissés tels quels : %2$d</string>
+    <string name="bookmarks_import_not_web">Laissés de côté, car ce ne sont pas des adresses web : %1$d</string>
+    <string name="bookmarks_import_over_limit">Laissés de côté, car un profil a au plus 10 000 marque-pages et 1 000 dossiers : %1$d</string>
+    <string name="bookmarks_import_how">Ils arrivent après les marque-pages d\'ici, dans l\'ordre du fichier. Un dossier dans un autre arrive comme un seul dossier nommé par son chemin, par exemple \"Travail / Clients\". Aucune page ni icône n\'est chargée.</string>
+    <string name="bookmarks_imported">Marque-pages importés</string>
+    <string name="bookmarks_imported_body">Les nouveaux marque-pages et dossiers sont à la fin des marque-pages de %1$s. Annuler les retire.</string>
+    <string name="bookmarks_import_undone">L\'importation est annulée : les marque-pages et dossiers qu\'elle a ajoutés ont disparu.</string>
+    <string name="bookmarks_cant_write">Les marque-pages n\'ont pas pu être enregistrés à cet endroit.</string>
+    <string name="bookmarks_none">Ce fichier ne contient aucun marque-page. Choisissez le fichier HTML qu\'exporte un autre navigateur.</string>
+    <string name="bookmarks_too_large">Ce fichier dépasse 64 Mo, plus que tout fichier de marque-pages.</string>
+    <string name="bookmarks_cant_import">Les marque-pages n\'ont pas pu être importés, donc rien n\'a été modifié. Vérifiez que l\'appareil a de l\'espace libre et réessayez.</string>
+    <string name="file_window_note">Affiché à l\'écart de vos profils. Rien n\'est chargé depuis le Web.</string>
+    <string name="file_cant_open">Okapi ne peut pas ouvrir ce fichier.</string>
 </resources>

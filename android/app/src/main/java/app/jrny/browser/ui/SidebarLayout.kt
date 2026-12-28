@@ -32,6 +32,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -264,6 +266,8 @@ private fun Sidebar(tab: Tab, tabs: TabsUi, profiles: ProfilesUi, slots: WindowS
             slots.pasteAndGo?.invoke(Modifier.padding(top = GUTTER))
             // While several Tabs are picked, what can be done with them sits above the list (SPEC, "Select Tabs").
             val selection = rememberTabSelection()
+            // Selecting ends with the Profile: another Profile's list starts with nothing picked.
+            LaunchedEffect(tabs.selected.profileId) { selection.end() }
             if (selection.active) TabSelectionBar(selection, tabs, profiles.all.filter { it.id != profiles.active.id }, Modifier.padding(top = GUTTER))
             // "Pinned" comes first, once something is pinned. The "Tabs" label's text starts on
             // the content line; the new-Tab button sits in the icon column at the end, under the
@@ -279,6 +283,9 @@ private fun Sidebar(tab: Tab, tabs: TabsUi, profiles: ProfilesUi, slots: WindowS
                     selection = selection,
                     tabsHeader = {
                         SectionLabel(stringResource(R.string.tabs)) {
+                            OverviewMenu(tabs, onSelectTabs = { selection.start() }) { open ->
+                                ListActionButton(Icons.Filled.MoreVert, stringResource(R.string.more), onClick = open, modifier = Modifier.testTag("sidebar-tabs-menu"))
+                            }
                             ListActionButton(Icons.Filled.Add, stringResource(R.string.open_new_tab), onClick = tabs.open, modifier = Modifier.testTag("new-tab"))
                         }
                     },

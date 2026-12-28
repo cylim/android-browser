@@ -1091,4 +1091,31 @@
     <string name="extension_optional_permissions">許可した場合のみ</string>
     <string name="no_window_memory">このデバイスはメモリが少ないため、2 つ目のウィンドウを開けません。</string>
     <string name="no_window_room">このスマートフォンでは、2 つ目のウィンドウがこのウィンドウを覆います。先に分割画面にしてください。</string>
+    <!-- Bookmark files: export and import (2026-12-28) -->
+    <string name="export_bookmarks">ブックマークをエクスポート</string>
+    <string name="export_bookmarks_explanation">%1$s のブックマークとフォルダーを、ほかのブラウザーがインポートできる HTML ファイルに。</string>
+    <string name="import_bookmarks">ブックマークをインポート</string>
+    <string name="import_bookmarks_explanation">Chrome、Firefox、Edge、Safari、Brave がエクスポートする HTML ファイルから %1$s へ。先に追加される内容が表示されます。</string>
+    <string name="bookmarks_exporting">ブックマークを保存しています…</string>
+    <string name="bookmarks_exported">ブックマークを保存しました</string>
+    <string name="bookmarks_exported_body">ほかのブラウザーのブックマーク設定から、このファイルをインポートしてください。パスワードはないため、ファイルを持つ人は誰でもこれらのブックマークを読めます。</string>
+    <string name="bookmarks_reading">ブックマークファイルを読み込んでいます…</string>
+    <string name="bookmarks_importing">ブックマークをインポートしています…</string>
+    <plurals name="bookmarks_import_new">
+        <item quantity="other">%1$d 件の新しいブックマークが %2$s に追加されます。</item>
+    </plurals>
+    <string name="bookmarks_import_folders">新しいフォルダー: %1$d</string>
+    <string name="bookmarks_import_already">%1$s にすでにあるため、そのままにするもの: %2$d</string>
+    <string name="bookmarks_import_not_web">ウェブアドレスではないため除外: %1$d</string>
+    <string name="bookmarks_import_over_limit">1 つのプロファイルはブックマーク 10,000 件、フォルダー 1,000 個までのため除外: %1$d</string>
+    <string name="bookmarks_import_how">ここにあるブックマークの後に、ファイルの順序で追加されます。フォルダーの中のフォルダーは、\"仕事 / 顧客\" のようにパスを名前にした 1 つのフォルダーになります。ページやアイコンは読み込まれません。</string>
+    <string name="bookmarks_imported">ブックマークをインポートしました</string>
+    <string name="bookmarks_imported_body">新しいブックマークとフォルダーは %1$s のブックマークの最後にあります。元に戻すと再び取り除かれます。</string>
+    <string name="bookmarks_import_undone">インポートを元に戻しました。追加されたブックマークとフォルダーは削除されました。</string>
+    <string name="bookmarks_cant_write">そこにブックマークを保存できませんでした。</string>
+    <string name="bookmarks_none">このファイルにはブックマークがありません。ほかのブラウザーがエクスポートした HTML ファイルを選んでください。</string>
+    <string name="bookmarks_too_large">このファイルは 64 MB を超えており、どのブックマークファイルよりも大きいです。</string>
+    <string name="bookmarks_cant_import">ブックマークをインポートできなかったため、何も変更されていません。端末の空き容量を確認して、もう一度お試しください。</string>
+    <string name="file_window_note">プロファイルとは別に表示しています。ウェブからは何も読み込みません。</string>
+    <string name="file_cant_open">Okapi はこのファイルを開けません。</string>
 </resources>

@@ -1,6 +1,7 @@
 package app.jrny.browser.ui
 
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertHasClickAction
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -133,9 +134,15 @@ class ProfilesUiTest {
             }
         }
         compose.onNodeWithTag("profile-switcher").performClick()
+        // The row under "New Profile" names the first other Profile, which it opens, as Ctrl+N does.
+        compose.onNodeWithTag("profile-new-window").assert(androidx.compose.ui.test.hasText("Work"))
         compose.onNodeWithTag("profile-row-test-2").performTouchInput { longClick() }
         compose.onNodeWithTag("profile-open-window").assertTextEquals("Open in new window").performClick()
         assertEquals(listOf(TestProfiles.work), opened)
+        compose.onNodeWithTag("profile-switcher").performClick()
+        compose.onNodeWithTag("profile-new-window").performClick()
+        assertEquals(listOf(TestProfiles.work, TestProfiles.work), opened)
+        opened.removeAt(1)
         assertEquals(emptyList<Profile>(), switched)
 
         // Work now shows in the other window: its row says so, and the Bank's item opens it there.
@@ -169,17 +176,26 @@ class ProfilesUiTest {
             }
         }
         compose.onNodeWithTag("profile-switcher").performClick()
+        // Shown without a hold too, under "New Profile", with the Profile it opens.
+        compose.onNodeWithTag("profile-new-window").assertIsDisplayed().assertHasClickAction()
+        compose.onNodeWithTag("profile-new-window").performClick()
+        assertEquals(listOf(TestProfiles.personal), opened)
+        compose.onNodeWithTag("profile-switcher").performClick()
         compose.onNodeWithTag("profile-row-test-1").performTouchInput { longClick() }
         compose.onNodeWithTag("profile-open-window").assertTextEquals("Open in new window").performClick()
-        assertEquals(listOf(TestProfiles.personal), opened)
+        assertEquals(listOf(TestProfiles.personal, TestProfiles.personal), opened)
         assertEquals(emptyList<Profile>(), switched)
 
-        // Both windows show it now: its row says nothing of the other window and offers no window.
+        // Both windows show it now: its row says the other window has it too, whose Tabs are
+        // listed only there, and its item brings that window to the front. The row under
+        // "New Profile" goes, as no third window opens.
         elsewhere = TestProfiles.personal.id
         compose.onNodeWithTag("profile-switcher").performClick()
-        compose.onNodeWithTag("profile-elsewhere-test-1", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("profile-elsewhere-test-1", useUnmergedTree = true).assertTextEquals("In the other window")
+        compose.onNodeWithTag("profile-new-window").assertDoesNotExist()
         compose.onNodeWithTag("profile-row-test-1").performTouchInput { longClick() }
-        compose.onNodeWithTag("profile-open-window").assertDoesNotExist()
+        compose.onNodeWithTag("profile-open-window").assertTextEquals("Open in the other window").performClick()
+        assertEquals(listOf(TestProfiles.personal, TestProfiles.personal, TestProfiles.personal), opened)
     }
 
     /** Once the other window is off the screen, Work's row says where it is without pointing at a window the person can't see. */

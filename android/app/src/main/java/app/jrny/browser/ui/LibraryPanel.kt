@@ -367,6 +367,8 @@ internal fun PanelRow(
     /** Whether the row is picked while its list selects several, or null while it doesn't. A tap then picks it or leaves it. */
     checked: Boolean? = null,
     onToggle: () -> Unit = {},
+    /** Whether the row starts with its site's icon, or its letter, as a Tab's row does (SPEC, "Site icons"). */
+    siteIcon: Boolean = false,
 ) {
     val host = displayHost(url)
     val name = title.ifBlank { host.ifEmpty { url } }
@@ -396,6 +398,7 @@ internal fun PanelRow(
                 actions.forEach { action -> HoldMenuItem(action.label, action.tag, action.icon, close = { held = false }, onClick = action.run) }
             }
         }
+        if (siteIcon) SiteIcon(url, Modifier.padding(start = PANEL_TEXT_INSET))
         Column(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.weight(1f).padding(start = PANEL_TEXT_INSET, top = 8.dp, bottom = 8.dp),

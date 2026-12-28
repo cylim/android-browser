@@ -281,6 +281,11 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         },
         dismiss = browser::dismissBackup,
         here = appSettings,
+        // The Active Profile's bookmarks, only once its lock is open (SPEC, "Bookmark files").
+        exportBookmarks = { target -> guarded(browser.locksBefore(profile)) { browser.exportBookmarks(profile, target) } },
+        openBookmarks = { source -> guarded(browser.locksBefore(profile)) { browser.openBookmarks(profile, source) } },
+        importBookmarks = { guarded(browser.locksBefore(profile)) { browser.importBookmarks() } },
+        undoBookmarks = browser::undoBookmarkImport,
     )
     // Okapi's installer of its own new versions, in the GitHub build only (ADR 0020).
     val selfUpdate = browser.updater?.let { updater ->

@@ -73,6 +73,9 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
      */
     protected open val private: Boolean = false
 
+    /** The `content:` address of the file the window shows, the only thing it loads, or null for web pages ([LocalFileActivity]). */
+    protected open val localFile: String? = null
+
     /** The window's private store, from its first page until the window closes. */
     private var privateStore: WebProfile? = null
 
@@ -198,7 +201,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         // Counted with the other asks, so a lock's own ask that ends doesn't clear it (SecureWindow).
         if (private && privateStore == null) app.jrny.browser.ui.keepSecure(window)
         val store = if (private) privateStore ?: WebProfile.ephemeralOf(profile.id, nextPrivateWindow.incrementAndGet()).also(::holdStore) else WebProfile.of(profile.id)
-        pages = PageWindowState(this, profile, lifecycleScope, onClosed = ::finish, displayMode = displayMode, store = store).also { it.open(url) }
+        pages = PageWindowState(this, profile, lifecycleScope, onClosed = ::finish, displayMode = displayMode, store = store, localFile = localFile).also { it.open(url) }
         OpenWindows.pagesLive()
     }
 

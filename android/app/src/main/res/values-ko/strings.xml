@@ -1091,4 +1091,31 @@
     <string name="extension_optional_permissions">허용한 경우에만</string>
     <string name="no_window_memory">이 기기는 메모리가 부족해 두 번째 창을 열 수 없습니다.</string>
     <string name="no_window_room">이 휴대전화에서는 두 번째 창이 이 창을 가립니다. 먼저 화면 분할을 시작하세요.</string>
+    <!-- Bookmark files: export and import (2026-12-28) -->
+    <string name="export_bookmarks">북마크 내보내기</string>
+    <string name="export_bookmarks_explanation">%1$s의 북마크와 폴더를 다른 브라우저가 가져오는 HTML 파일로 저장합니다.</string>
+    <string name="import_bookmarks">북마크 가져오기</string>
+    <string name="import_bookmarks_explanation">Chrome, Firefox, Edge, Safari 또는 Brave가 내보낸 HTML 파일에서 %1$s(으)로 가져옵니다. 무엇이 들어오는지 먼저 보여 줍니다.</string>
+    <string name="bookmarks_exporting">북마크 저장 중…</string>
+    <string name="bookmarks_exported">북마크를 저장했습니다</string>
+    <string name="bookmarks_exported_body">다른 브라우저의 북마크 설정에서 이 파일을 가져오세요. 비밀번호가 없으므로 파일을 가진 사람은 누구나 이 북마크를 읽을 수 있습니다.</string>
+    <string name="bookmarks_reading">북마크 파일 읽는 중…</string>
+    <string name="bookmarks_importing">북마크 가져오는 중…</string>
+    <plurals name="bookmarks_import_new">
+        <item quantity="other">새 북마크 %1$d개가 %2$s에 들어옵니다.</item>
+    </plurals>
+    <string name="bookmarks_import_folders">새 폴더: %1$d</string>
+    <string name="bookmarks_import_already">%1$s에 이미 있어 그대로 두는 북마크: %2$d</string>
+    <string name="bookmarks_import_not_web">웹 주소가 아니어서 제외: %1$d</string>
+    <string name="bookmarks_import_over_limit">프로필 하나에는 북마크 10,000개와 폴더 1,000개까지만 있어 제외: %1$d</string>
+    <string name="bookmarks_import_how">여기 있는 북마크 다음에 파일의 순서대로 들어옵니다. 다른 폴더 안의 폴더는 \"업무 / 고객\"처럼 경로를 이름으로 한 폴더 하나가 됩니다. 페이지나 아이콘은 불러오지 않습니다.</string>
+    <string name="bookmarks_imported">북마크를 가져왔습니다</string>
+    <string name="bookmarks_imported_body">새 북마크와 폴더는 %1$s 북마크의 끝에 있습니다. 실행취소를 누르면 다시 빠집니다.</string>
+    <string name="bookmarks_import_undone">가져오기를 취소했습니다. 추가된 북마크와 폴더가 삭제되었습니다.</string>
+    <string name="bookmarks_cant_write">그곳에 북마크를 저장할 수 없습니다.</string>
+    <string name="bookmarks_none">이 파일에는 북마크가 없습니다. 다른 브라우저가 내보낸 HTML 파일을 선택하세요.</string>
+    <string name="bookmarks_too_large">이 파일은 64MB보다 커서 어떤 북마크 파일보다도 큽니다.</string>
+    <string name="bookmarks_cant_import">북마크를 가져올 수 없어 아무것도 바뀌지 않았습니다. 기기에 여유 공간이 있는지 확인하고 다시 시도하세요.</string>
+    <string name="file_window_note">프로필과 분리해서 표시합니다. 웹에서 아무것도 불러오지 않습니다.</string>
+    <string name="file_cant_open">Okapi에서 이 파일을 열 수 없습니다.</string>
 </resources>

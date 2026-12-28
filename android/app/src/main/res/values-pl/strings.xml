@@ -1175,4 +1175,34 @@
     <string name="extension_optional_permissions">Tylko jeśli na to pozwolisz</string>
     <string name="no_window_memory">To urządzenie ma za mało pamięci na drugie okno.</string>
     <string name="no_window_room">Na tym telefonie drugie okno zasłoniłoby to okno. Najpierw włącz podzielony ekran.</string>
+    <!-- Bookmark files: export and import (2026-12-28) -->
+    <string name="export_bookmarks">Eksportuj zakładki</string>
+    <string name="export_bookmarks_explanation">Zakładki i foldery profilu %1$s, w pliku HTML, który importują inne przeglądarki.</string>
+    <string name="import_bookmarks">Importuj zakładki</string>
+    <string name="import_bookmarks_explanation">Do profilu %1$s, z pliku HTML, który eksportuje Chrome, Firefox, Edge, Safari lub Brave. Najpierw widzisz, co zostanie dodane.</string>
+    <string name="bookmarks_exporting">Zapisywanie zakładek…</string>
+    <string name="bookmarks_exported">Zakładki zapisane</string>
+    <string name="bookmarks_exported_body">Zaimportuj plik w innej przeglądarce, w jej ustawieniach zakładek. Plik nie ma hasła: każdy, kto go ma, może przeczytać te zakładki.</string>
+    <string name="bookmarks_reading">Odczytywanie pliku zakładek…</string>
+    <string name="bookmarks_importing">Importowanie zakładek…</string>
+    <plurals name="bookmarks_import_new">
+        <item quantity="one">%1$d nowa zakładka trafi do profilu %2$s.</item>
+        <item quantity="few">%1$d nowe zakładki trafią do profilu %2$s.</item>
+        <item quantity="many">%1$d nowych zakładek trafi do profilu %2$s.</item>
+        <item quantity="other">%1$d nowej zakładki trafi do profilu %2$s.</item>
+    </plurals>
+    <string name="bookmarks_import_folders">Nowe foldery: %1$d</string>
+    <string name="bookmarks_import_already">Już w profilu %1$s, więc zostają bez zmian: %2$d</string>
+    <string name="bookmarks_import_not_web">Pominięte, bo to nie są adresy internetowe: %1$d</string>
+    <string name="bookmarks_import_over_limit">Pominięte, bo profil ma najwyżej 10 000 zakładek i 1000 folderów: %1$d</string>
+    <string name="bookmarks_import_how">Trafią za zakładki, które już tu są, w kolejności z pliku. Folder w innym folderze staje się jednym folderem nazwanym jego ścieżką, np. \"Praca / Klienci\". Żadna strona ani ikona nie jest wczytywana.</string>
+    <string name="bookmarks_imported">Zakładki zaimportowane</string>
+    <string name="bookmarks_imported_body">Nowe zakładki i foldery są na końcu zakładek profilu %1$s. Cofnij usuwa je z powrotem.</string>
+    <string name="bookmarks_import_undone">Import cofnięty: dodane przez niego zakładki i foldery zniknęły.</string>
+    <string name="bookmarks_cant_write">Nie udało się tam zapisać zakładek.</string>
+    <string name="bookmarks_none">Ten plik nie zawiera zakładek. Wybierz plik HTML, który eksportuje inna przeglądarka.</string>
+    <string name="bookmarks_too_large">Ten plik ma ponad 64 MB, więcej niż jakikolwiek plik zakładek.</string>
+    <string name="bookmarks_cant_import">Nie udało się zaimportować zakładek, więc nic nie zmieniono. Sprawdź, czy urządzenie ma wolne miejsce, i spróbuj ponownie.</string>
+    <string name="file_window_note">Wyświetlany osobno od twoich profili. Nic nie jest wczytywane z sieci.</string>
+    <string name="file_cant_open">Okapi nie może otworzyć tego pliku.</string>
 </resources>

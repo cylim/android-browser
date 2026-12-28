@@ -1091,4 +1091,31 @@
     <string name="extension_optional_permissions">Hanya jika Anda izinkan</string>
     <string name="no_window_memory">Memori perangkat ini terlalu kecil untuk jendela kedua.</string>
     <string name="no_window_room">Di ponsel ini, jendela kedua akan menutupi jendela ini. Mulai layar terpisah terlebih dahulu.</string>
+    <!-- Bookmark files: export and import (2026-12-28) -->
+    <string name="export_bookmarks">Ekspor bookmark</string>
+    <string name="export_bookmarks_explanation">Bookmark dan folder %1$s, dalam file HTML yang diimpor browser lain.</string>
+    <string name="import_bookmarks">Impor bookmark</string>
+    <string name="import_bookmarks_explanation">Ke %1$s, dari file HTML yang diekspor Chrome, Firefox, Edge, Safari, atau Brave. Anda melihat dulu apa yang masuk.</string>
+    <string name="bookmarks_exporting">Menyimpan bookmark…</string>
+    <string name="bookmarks_exported">Bookmark disimpan</string>
+    <string name="bookmarks_exported_body">Impor file ini di browser lain, dari pengaturan bookmark-nya. File ini tidak punya sandi: siapa pun yang memiliki file ini dapat membaca bookmark ini.</string>
+    <string name="bookmarks_reading">Membaca file bookmark…</string>
+    <string name="bookmarks_importing">Mengimpor bookmark…</string>
+    <plurals name="bookmarks_import_new">
+        <item quantity="other">%1$d bookmark baru masuk ke %2$s.</item>
+    </plurals>
+    <string name="bookmarks_import_folders">Folder baru: %1$d</string>
+    <string name="bookmarks_import_already">Sudah ada di %1$s, jadi dibiarkan seperti adanya: %2$d</string>
+    <string name="bookmarks_import_not_web">Tidak dimasukkan karena bukan alamat web: %1$d</string>
+    <string name="bookmarks_import_over_limit">Tidak dimasukkan karena satu profil memuat paling banyak 10.000 bookmark dan 1.000 folder: %1$d</string>
+    <string name="bookmarks_import_how">Bookmark ini masuk setelah bookmark yang ada di sini, sesuai urutan file. Folder di dalam folder lain masuk sebagai satu folder yang dinamai dengan jalurnya, misalnya \"Kerja / Klien\". Tidak ada halaman atau ikon yang dimuat.</string>
+    <string name="bookmarks_imported">Bookmark diimpor</string>
+    <string name="bookmarks_imported_body">Bookmark dan folder baru ada di akhir bookmark %1$s. Urungkan akan mengeluarkannya lagi.</string>
+    <string name="bookmarks_import_undone">Impor diurungkan: bookmark dan folder yang ditambahkannya sudah hilang.</string>
+    <string name="bookmarks_cant_write">Bookmark tidak dapat disimpan di sana.</string>
+    <string name="bookmarks_none">File ini tidak berisi bookmark. Pilih file HTML yang diekspor browser lain.</string>
+    <string name="bookmarks_too_large">File ini lebih besar dari 64 MB, lebih dari file bookmark mana pun.</string>
+    <string name="bookmarks_cant_import">Bookmark tidak dapat diimpor, jadi tidak ada yang berubah. Periksa apakah perangkat punya ruang kosong dan coba lagi.</string>
+    <string name="file_window_note">Ditampilkan terpisah dari profil Anda. Tidak ada yang dimuat dari web.</string>
+    <string name="file_cant_open">Okapi tidak dapat membuka file ini.</string>
 </resources>

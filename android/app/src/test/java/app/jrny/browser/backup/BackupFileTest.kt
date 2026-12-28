@@ -224,4 +224,27 @@ class BackupFileTest {
         val text = BackupFile.write(backup, "correct horse".toCharArray()).toString(Charsets.UTF_8)
         if (!text.contains("\"iterations\":${BackupFile.ITERATIONS}")) fail(text.take(200))
     }
+
+    /**
+     * What an encrypted backup holds with history (SPEC, "Backup"): a Profile's whole history,
+     * 50,000 visits, with 100-character addresses and 40-character titles, fits, and so does a
+     * second Profile with 10,000 more; two Profiles with full histories don't, and the export says
+     * to leave history out.
+     */
+    @Test
+    fun aFullHistoryOfOneProfileFitsAnEncryptedBackupAndTwoDont() {
+        fun profile(name: String, visits: Int) = BackupProfile(
+            name = name,
+            color = "Teal",
+            icon = "Build",
+            history = (1..visits).map { i ->
+                val url = "https://www.example.com/articles/" + "$name-$i-".padEnd(100 - 33, 'a')
+                BackupVisit(url.take(100), "Title $i".padEnd(40, 't'), visitedAt = 1_700_000_000_000 + i)
+            },
+        )
+        val full = profile("one", app.jrny.browser.library.HistoryRepository.MAX_VISITS)
+        assertEquals(100, full.history.first().url.length)
+        assertTrue(BackupFile.fitsEncrypted(Backup(createdAt = 1, settings = BackupSettings(), profiles = listOf(full, profile("two", 10_000)))))
+        assertFalse(BackupFile.fitsEncrypted(Backup(createdAt = 1, settings = BackupSettings(), profiles = listOf(full, profile("two", app.jrny.browser.library.HistoryRepository.MAX_VISITS)))))
+    }
 }

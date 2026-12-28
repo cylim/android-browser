@@ -13,6 +13,16 @@
         <activity
             android:name="app.jrny.browser.window.TestCustomTabItem"
             android:exported="false" />
+        <!-- Stands in for a file manager, with its own user id: it opens its files in Okapi (LocalFileTest). -->
+        <activity
+            android:name="app.jrny.browser.window.TestFileApp"
+            android:exported="true"
+            android:label="Test file app" />
+        <provider
+            android:name="app.jrny.browser.window.TestFileApp$Files"
+            android:authorities="app.jrny.browser.test.files"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <!-- Stands in for a UnifiedPush distributor such as ntfy, with its own user id (PushTest). -->
         <receiver
             android:name="app.jrny.browser.push.TestDistributor"

@@ -40,6 +40,10 @@ private fun permissionLabel(setting: SiteSetting): String = stringResource(
     },
 )
 
+/** The name of each permission Settings can refuse, which the Settings search finds its row by. */
+@Composable
+internal fun permissionLabels(): List<String> = DEFAULT_PERMISSIONS.map { permissionLabel(it) }
+
 /** What Settings' row says of [blocked]: that sites ask, or which permissions they are refused. */
 @Composable
 internal fun sitePermissionsSummary(blocked: Set<SiteSetting>): String {

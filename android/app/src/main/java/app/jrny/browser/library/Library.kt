@@ -7,6 +7,7 @@ import app.jrny.browser.data.BookmarkEntity
 import app.jrny.browser.data.HistoryBound
 import app.jrny.browser.data.HistoryDao
 import app.jrny.browser.data.HistoryEntity
+import app.jrny.browser.data.ImportedBookmarks
 import app.jrny.browser.data.Placed
 import app.jrny.browser.data.RecordedVisit
 import app.jrny.browser.data.RemovedBookmark
@@ -21,8 +22,8 @@ import kotlinx.coroutines.flow.map
 /** A page visit in a Profile's history. */
 data class Visit(val id: Long, val url: String, val title: String, val visitedAt: Long)
 
-/** A bookmarked address in a Profile, at the top level or in the Folder [folderId]. */
-data class Bookmark(val id: Long, val url: String, val title: String, val folderId: Long? = null)
+/** A bookmarked address in a Profile, at the top level or in the Folder [folderId]. [createdAt] is when it was bookmarked. */
+data class Bookmark(val id: Long, val url: String, val title: String, val folderId: Long? = null, val createdAt: Long = 0)
 
 /** A named group of a Profile's bookmarks, in their order. The Sidebar hides them while it is [collapsed]. */
 data class Folder(
@@ -32,6 +33,8 @@ data class Folder(
     val bookmarks: List<Bookmark> = emptyList(),
     /** The color its rows and cards are marked with, one of the Profile colors, or null. */
     val color: ProfileColor? = null,
+    /** When it was made. */
+    val createdAt: Long = 0,
 )
 
 /** An entry of a Profile's top level of bookmarks: a bookmark, or a Folder with its bookmarks. */
@@ -188,7 +191,7 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
             val inFolders = bookmarks.filter { it.folderId in known }.groupBy { it.folderId }
             val pages = bookmarks.filter { it.folderId !in known }.map { it.position to PinnedItem.Page(toBookmark(it).copy(folderId = null)) }
             val groups = folders.map { folder ->
-                folder.position to PinnedItem.Group(Folder(folder.id, folder.name, folder.collapsed, inFolders[folder.id].orEmpty().map(::toBookmark), ProfileColor.named(folder.color)))
+                folder.position to PinnedItem.Group(Folder(folder.id, folder.name, folder.collapsed, inFolders[folder.id].orEmpty().map(::toBookmark), ProfileColor.named(folder.color), folder.createdAt))
             }
             // Both lists are in order already, and a stable sort keeps that among equal places.
             (pages + groups).sortedBy { it.first }.map { it.second }
@@ -302,7 +305,16 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
     suspend fun reorderIn(profile: ProfileId, bookmarks: List<Bookmark>) =
         dao.reorder(profile.toLong(), bookmarks.map { Placed(it.id, folder = false) })
 
-    private fun toBookmark(row: BookmarkEntity) = Bookmark(row.id, row.url, row.title, row.folderId)
+    /** What [file] would add to [profile] now, or null for a Profile that is gone (SPEC, "Bookmark files"). */
+    suspend fun planImport(profile: ProfileId, file: BookmarkFile): BookmarkImport? = dao.planImport(profile.toLong(), file)
+
+    /** Adds what [file] holds and [profile] doesn't, in one step. Null for a Profile that is gone. */
+    suspend fun importFile(profile: ProfileId, file: BookmarkFile): ImportedBookmarks? = dao.importFile(profile.toLong(), file, now())
+
+    /** Takes out again what [importFile] added. */
+    suspend fun undoImport(imported: ImportedBookmarks) = dao.undoImport(imported)
+
+    private fun toBookmark(row: BookmarkEntity) = Bookmark(row.id, row.url, row.title, row.folderId, row.createdAt)
 }
 
 private fun ProfileId.toLong(): Long = value.toLong()

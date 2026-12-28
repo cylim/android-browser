@@ -80,6 +80,7 @@ fun BookmarkList(
                     url = row.url,
                     detail = null,
                     deleteLabel = R.string.delete_bookmark,
+                    siteIcon = true,
                     // A bookmark opens as its Pinned Tab, not over the page in the shown Tab.
                     onOpen = { onOpen(row) },
                     onDelete = { onDelete(row) },
