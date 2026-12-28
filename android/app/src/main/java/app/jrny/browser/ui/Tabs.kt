@@ -136,6 +136,8 @@ class TabsUi(
     val dismissIncomingLink: () -> Unit = {},
     /** The person loaded this address from the address field in the selected Tab, so a Site Rule may offer a Move. */
     val addressLoaded: (String) -> Unit = {},
+    /** A copied link as it loads: without its tracking parameters, unless a Link Wrapper covers it (SPEC, "Tracking parameters"). */
+    val withoutTracking: (String) -> String = app.jrny.browser.address.TrackingParameters::strip,
     /** Takes up the offered Site Rule ([LinkOffer.Always]). */
     val acceptRuleOffer: () -> Unit = {},
     /** The Profile's bookmarks as its Pinned Tabs. */

@@ -2715,6 +2715,9 @@ class BrowserState(
         }
     }
 
+    /** [url] without its tracking parameters, unless a Link Wrapper covers it, whose site may check its whole link. */
+    fun withoutTracking(url: String): String = linkWrappers.value.wrappers.withoutTracking(url)
+
     /**
      * After the person loads [url] in [tab] from the address field: says so when a Site Rule sends
      * its site to another Profile, and offers a Move. A Private Tab is never offered one.

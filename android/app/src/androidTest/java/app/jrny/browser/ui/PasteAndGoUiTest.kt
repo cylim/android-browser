@@ -26,6 +26,7 @@ import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -76,6 +77,19 @@ class PasteAndGoUiTest {
         compose.onNodeWithTag("address").performTextReplacement("")
         compose.onNodeWithTag("paste-and-go").assertIsDisplayed().performClick()
         compose.waitUntil(15_000) { tab.url == "https://example.com/copied" }
+    }
+
+    @Test
+    fun aCopiedLinkOpensWithoutItsTrackingParameters() {
+        app.jrny.browser.TestServer(mapOf("/p?id=3" to "<title>clean</title>")).use { server ->
+            show(private = false, ClipData.newPlainText("link", server.url("/p?id=3&fbclid=9")))
+            compose.onNodeWithTag("address").performClick()
+            compose.waitUntil(5_000) { compose.onAllNodesWithTagExists("paste-and-go") }
+            compose.onNodeWithTag("paste-and-go").performClick()
+            compose.waitUntil(15_000) { server.requests.any { it.first == "/p?id=3" } }
+            // The site never heard of the ids.
+            assertEquals(emptyList<String>(), server.requests.map { it.first }.filter { "fbclid" in it })
+        }
     }
 
     @Test

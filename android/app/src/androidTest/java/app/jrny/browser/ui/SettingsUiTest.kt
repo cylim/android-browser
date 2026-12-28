@@ -275,8 +275,14 @@ class SettingsUiTest {
             "setting-autoplay" to "Pages",
             "setting-site-permissions" to "Pages",
             "setting-translations" to "Pages",
+            "setting-site-settings" to "Only in Personal",
+            "setting-clear-data" to "Only in Personal",
+            // A bookmark file is the Active Profile's alone, a backup every Profile's.
+            "setting-export-bookmarks" to "Only in Personal",
+            "setting-import-bookmarks" to "Only in Personal",
             "setting-sync" to "Sync",
             "setting-export-backup" to "Backup",
+            "setting-import-backup" to "Backup",
         )
         // Android 10 to 12 have no per-app language, so no Language row.
         val language = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) mapOf("setting-language" to "General") else emptyMap()

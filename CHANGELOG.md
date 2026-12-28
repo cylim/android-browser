@@ -920,6 +920,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - An address typed for a site that a Site Rule sends to another Profile says so, with "Move to Profile…". Nothing moves by itself.
 - A backup too large with all its history keeps the newest visits that fit and says how many it left out, as Sync does. Before, it wasn't saved.
 - SPEC and the store text say that Okapi runs on 64-bit ARM, and the Custom Tabs service's warm-up is documented: binding starts the engine.
+- "Paste and go" loads a copied link without its click ids, as a tapped link does.
+- Export bookmarks and Import bookmarks sit under "Only in <Profile>" in Settings, since a bookmark file holds one Profile's bookmarks, not under Backup.
 
 ### Known limits
 

@@ -55,6 +55,7 @@ import app.jrny.browser.backup.ImportMode
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.LocalShortcutRequests
 import app.jrny.browser.R
+import app.jrny.browser.address.WebAddress
 import androidx.compose.ui.res.stringResource
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.tab.Tab
@@ -170,6 +171,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         linkOffer = browser.linkOffer?.takeIf { it.tab == current.selected.id },
         dismissIncomingLink = browser::dismissIncomingLink,
         addressLoaded = { browser.addressLoaded(current.selected, it) },
+        withoutTracking = browser::withoutTracking,
         acceptRuleOffer = browser::acceptRuleOffer,
         recording = browser::recordingIn,
         pins = PinsUi(
@@ -1098,7 +1100,16 @@ fun BrowserWindow(
                     null
                 },
                 pasteAndGo = if (pasteOffered && typed.let { it != null && (it.isEmpty() || it == tab.url) }) {
-                    { modifier -> PasteAndGoRow(onPaste = { openSuggestion(Suggestion(it, null, Suggestion.Kind.Search)) }, modifier) }
+                    { modifier ->
+                        PasteAndGoRow(
+                            onPaste = { copied ->
+                                // A copied link loses its tracking parameters, as a tapped one does. Other text is searched for as typed.
+                                val address = AddressInput.toAddress(copied, "search:%s")?.takeIf(WebAddress::isWebAddress)
+                                if (address != null) load(tabs.withoutTracking(address)) else openSuggestion(Suggestion(copied, null, Suggestion.Kind.Search))
+                            },
+                            modifier,
+                        )
+                    }
                 } else {
                     null
                 },
