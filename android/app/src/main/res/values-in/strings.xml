@@ -36,6 +36,8 @@
     <string name="out_of_folder">Di luar folder</string>
     <string name="new_folder">Folder baru</string>
     <string name="new_folder_ellipsis">Folder baru…</string>
+    <string name="tree_level">%1$s, level %2$d</string>
+    <string name="level_alone">Level %1$d</string>
     <string name="folder_name">Nama folder</string>
     <string name="rename_folder">Ganti nama folder</string>
     <string name="delete_folder">Hapus folder</string>

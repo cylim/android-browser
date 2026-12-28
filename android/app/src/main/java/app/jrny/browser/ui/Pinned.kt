@@ -44,7 +44,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -71,8 +75,10 @@ import app.jrny.browser.library.AddressChange
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
 import app.jrny.browser.library.FolderName
+import app.jrny.browser.library.FolderTree
 import app.jrny.browser.library.PinnedItem
 import app.jrny.browser.library.allBookmarks
+import app.jrny.browser.library.parents
 import app.jrny.browser.library.allFolders
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.tab.SavedTab
@@ -117,6 +123,10 @@ class PinsUi(
     val moveTab: (SavedTab, Folder?) -> Unit = { _, _ -> },
     /** A new Folder with that name, the Tabs grouped in it. */
     val addFolderWithTabs: (name: String, List<SavedTab>) -> Unit = { _, _ -> },
+    /** A new, empty Folder with that name inside the Folder (ADR 0021). */
+    val addFolderIn: (name: String, Folder) -> Unit = { _, _ -> },
+    /** Moves the Folder, with what it holds, to the end of that Folder, or of the top level with null. */
+    val moveFolder: (Folder, Folder?) -> Unit = { _, _ -> },
 ) {
     /** Every Folder, each before the Folders it holds. */
     val folders: List<Folder> get() = items.allFolders()
@@ -134,9 +144,12 @@ sealed interface PinDialog {
     data class EditAddress(val bookmark: Bookmark) : PinDialog
     data class Move(val bookmark: Bookmark) : PinDialog
 
-    /** A new Folder, which [first] moves into right away. */
-    data class NewFolder(val first: Bookmark?) : PinDialog
+    /** A new Folder, which [first] moves into right away, inside [parent] or at the top level. */
+    data class NewFolder(val first: Bookmark?, val parent: Folder? = null) : PinDialog
     data class RenameFolder(val folder: Folder) : PinDialog
+
+    /** Where a Folder goes, with what it holds (ADR 0021). */
+    data class MoveFolder(val folder: Folder) : PinDialog
 
     /** The color the Folder's rows and cards are marked with. */
     data class FolderColor(val folder: Folder) : PinDialog
@@ -208,10 +221,12 @@ fun PinnedRow(
     onToggle: () -> Unit = {},
     /** The color of the Folder it is in, which marks its start edge, or null. */
     folderColor: ProfileColor? = null,
+    /** Its level in the tree: 1 at the top level, 2 in a top-level Folder, and so on (ADR 0021). */
+    level: Int = 1,
 ) {
     val label = bookmarkLabel(bookmark)
     var menu by remember { mutableStateOf(false) }
-    val state = stringResource(if (openTab != null) R.string.pinned_open else R.string.pinned_closed)
+    val state = withLevel(stringResource(if (openTab != null) R.string.pinned_open else R.string.pinned_closed), level)
     val moreActions = stringResource(R.string.more_actions)
     Box(drag?.takeIf { !selecting }?.invoke { menu = true } ?: Modifier) {
         Surface(
@@ -317,9 +332,13 @@ fun FolderRow(
     tabCount: Int = 0,
     /** Closes every open Tab in it, or null when it has none. */
     onCloseTabs: (() -> Unit)? = null,
+    /** Its level in the tree: 1 at the top level (ADR 0021). A Folder at the deepest level holds no Folder. */
+    level: Int = 1,
+    /** How far it is set in: its parents' indent. */
+    indent: Dp = 0.dp,
 ) {
     var menu by remember { mutableStateOf(false) }
-    val state = stringResource(if (folder.collapsed) R.string.folder_collapsed else R.string.folder_expanded)
+    val state = withLevel(stringResource(if (folder.collapsed) R.string.folder_collapsed else R.string.folder_expanded), level)
     val moreActions = stringResource(R.string.more_actions)
     val background = when {
         dropTarget -> MaterialTheme.colorScheme.primaryContainer
@@ -354,7 +373,7 @@ fun FolderRow(
                 if (folder.collapsed) JrnyIcons.Folder else JrnyIcons.FolderOpen,
                 contentDescription = null,
                 tint = folder.color?.let { folderMarkColor(it) } ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = LIST_TEXT_INSET).size(listIconSize()),
+                modifier = Modifier.padding(start = LIST_TEXT_INSET + indent).size(listIconSize()),
             )
             Text(
                 folder.name,
@@ -364,9 +383,9 @@ fun FolderRow(
                 modifier = Modifier.weight(1f).padding(start = listIconGap()),
             )
             // How many it holds, while they are hidden.
-            if (folder.collapsed && folder.bookmarks.size + tabCount > 0) {
+            if (folder.collapsed && folder.allBookmarks.size + tabCount > 0) {
                 Text(
-                    (folder.bookmarks.size + tabCount).toString(),
+                    (folder.allBookmarks.size + tabCount).toString(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 8.dp),
@@ -392,6 +411,24 @@ fun FolderRow(
                 },
                 modifier = Modifier.testTag("folder-color"),
             )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.move_to_folder)) },
+                onClick = {
+                    menu = false
+                    onDialog(PinDialog.MoveFolder(folder))
+                },
+                modifier = Modifier.testTag("folder-move"),
+            )
+            if (level < FolderTree.MAX_DEPTH) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.new_folder_ellipsis)) },
+                    onClick = {
+                        menu = false
+                        onDialog(PinDialog.NewFolder(null, parent = folder))
+                    },
+                    modifier = Modifier.testTag("folder-new-inside"),
+                )
+            }
             if (onMoveUp != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.move_up)) },
@@ -434,16 +471,20 @@ fun FolderRow(
     }
 }
 
-/** Under an open Folder that holds nothing yet: how something gets there. */
+/** Under an open Folder that holds nothing yet: how something gets there. [indent] is the Folder's own. */
 @Composable
-fun EmptyFolderHint() {
+fun EmptyFolderHint(indent: Dp = 0.dp) {
     Text(
         stringResource(R.string.folder_empty),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = LIST_TEXT_INSET + FOLDER_INDENT, end = LIST_TEXT_INSET, top = 4.dp, bottom = 12.dp),
+        modifier = Modifier.padding(start = LIST_TEXT_INSET + indent + FOLDER_INDENT, end = LIST_TEXT_INSET, top = 4.dp, bottom = 12.dp),
     )
 }
+
+/** What a screen reader says of a row's state, with its level in the tree once it is inside a Folder (ADR 0021). */
+@Composable
+internal fun withLevel(state: String, level: Int): String = if (level > 1) stringResource(R.string.tree_level, state, level) else state
 
 /** The dialog [dialog] of the Pinned section, until [onDone]. */
 @Composable
@@ -468,7 +509,7 @@ fun PinDialogs(dialog: PinDialog, pins: PinsUi, onDialog: (PinDialog) -> Unit, o
             confirm = R.string.create,
             maxLength = FolderName.MAX_LENGTH,
             onConfirm = {
-                pins.addFolder(it, dialog.first)
+                if (dialog.parent != null) pins.addFolderIn(it, dialog.parent) else pins.addFolder(it, dialog.first)
                 onDone()
             },
             onDismiss = onDone,
@@ -487,7 +528,7 @@ fun PinDialogs(dialog: PinDialog, pins: PinsUi, onDialog: (PinDialog) -> Unit, o
         )
         is PinDialog.MoveTabs -> MoveToFolderDialog(
             current = dialog.tabs.map { it.folderId }.distinct().singleOrNull(),
-            folders = pins.folders,
+            items = pins.items,
             onMove = { folder ->
                 dialog.tabs.forEach { pins.moveTab(it, folder) }
                 onDone()
@@ -519,7 +560,7 @@ fun PinDialogs(dialog: PinDialog, pins: PinsUi, onDialog: (PinDialog) -> Unit, o
         )
         is PinDialog.Move -> MoveToFolderDialog(
             current = dialog.bookmark.folderId,
-            folders = pins.folders,
+            items = pins.items,
             onMove = {
                 pins.move(dialog.bookmark, it)
                 onDone()
@@ -527,6 +568,21 @@ fun PinDialogs(dialog: PinDialog, pins: PinsUi, onDialog: (PinDialog) -> Unit, o
             onNewFolder = { onDialog(PinDialog.NewFolder(dialog.bookmark)) },
             onDismiss = onDone,
         )
+        is PinDialog.MoveFolder -> {
+            // Never into itself, a Folder inside it, or so deep the tree would pass its bound.
+            val tree = pins.items.parents()
+            MoveToFolderDialog(
+                current = dialog.folder.parentId,
+                items = pins.items,
+                onMove = {
+                    pins.moveFolder(dialog.folder, it)
+                    onDone()
+                },
+                onNewFolder = null,
+                onDismiss = onDone,
+                takes = { FolderTree.canMove(tree, dialog.folder.id, it.id) },
+            )
+        }
     }
 }
 
@@ -566,19 +622,29 @@ internal fun NameDialog(title: Int, label: Int, initial: String, confirm: Int, m
 }
 
 /**
- * Chooses where a Pinned Tab goes: one of the Profile's other Folders, out of its Folder, or a
- * new Folder. Rows are 56dp, with the icon on the dialog's text line.
+ * Chooses where a Pinned Tab, a Tab or a Folder goes: one of the Profile's other Folders, each set
+ * in under the one it is in, out of its Folder, or a new Folder. Rows are 56dp, with the icon on
+ * the dialog's text line. A screen reader hears each Folder's path, as two can share a name.
  */
 @Composable
 private fun MoveToFolderDialog(
     current: Long?,
-    folders: List<Folder>,
+    items: List<PinnedItem>,
     onMove: (Folder?) -> Unit,
-    onNewFolder: () -> Unit,
+    onNewFolder: (() -> Unit)?,
     onDismiss: () -> Unit,
     /** Whether "Out of Folder" is offered: for what is in a Folder. */
     offerOut: Boolean = current != null,
+    /** Whether a Folder can take what moves. */
+    takes: (Folder) -> Boolean = { true },
 ) {
+    // Each Folder with its path, in the order the list shows them.
+    val folders = buildList {
+        fun add(entries: List<PinnedItem>, path: List<String>) {
+            entries.filterIsInstance<PinnedItem.Group>().forEach { add(it.folder to path + it.folder.name); add(it.folder.items, path + it.folder.name) }
+        }
+        add(items, emptyList())
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("move-to-folder"),
@@ -586,15 +652,18 @@ private fun MoveToFolderDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 @Composable
-                fun Destination(icon: ImageVector, name: String, tag: String, onClick: () -> Unit) {
+                fun Destination(icon: ImageVector, name: String, tag: String, depth: Int = 0, path: String? = null, onClick: () -> Unit) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
+                            .testTag(tag)
                             .fillMaxWidth()
-                            .height(56.dp)
+                            .heightIn(min = 56.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .clickable(role = Role.Button, onClick = onClick)
-                            .testTag(tag),
+                            // The path in place of the name; the row keeps its click and role.
+                            .then(if (path != null) Modifier.clearAndSetSemantics { contentDescription = path } else Modifier)
+                            .padding(start = FOLDER_INDENT * depth),
                     ) {
                         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
@@ -610,10 +679,10 @@ private fun MoveToFolderDialog(
                 if (offerOut) {
                     Destination(JrnyIcons.Pin, stringResource(R.string.out_of_folder), "move-to-top") { onMove(null) }
                 }
-                folders.filter { it.id != current }.forEach { folder ->
-                    Destination(JrnyIcons.Folder, folder.name, "move-to-folder-${folder.id}") { onMove(folder) }
+                folders.filter { (folder, _) -> folder.id != current && takes(folder) }.forEach { (folder, path) ->
+                    Destination(JrnyIcons.Folder, folder.name, "move-to-folder-${folder.id}", depth = path.size - 1, path = path.joinToString(", ")) { onMove(folder) }
                 }
-                Destination(Icons.Filled.Add, stringResource(R.string.new_folder_ellipsis), "move-to-new-folder", onNewFolder)
+                onNewFolder?.let { Destination(Icons.Filled.Add, stringResource(R.string.new_folder_ellipsis), "move-to-new-folder", onClick = it) }
             }
         },
         confirmButton = {},

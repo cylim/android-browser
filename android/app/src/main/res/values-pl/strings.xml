@@ -36,6 +36,8 @@
     <string name="out_of_folder">Poza folderem</string>
     <string name="new_folder">Nowy folder</string>
     <string name="new_folder_ellipsis">Nowy folder…</string>
+    <string name="tree_level">%1$s, poziom %2$d</string>
+    <string name="level_alone">Poziom %1$d</string>
     <string name="folder_name">Nazwa folderu</string>
     <string name="rename_folder">Zmień nazwę folderu</string>
     <string name="delete_folder">Usuń folder</string>

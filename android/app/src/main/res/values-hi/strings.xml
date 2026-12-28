@@ -36,6 +36,8 @@
     <string name="out_of_folder">फ़ोल्डर से बाहर</string>
     <string name="new_folder">नया फ़ोल्डर</string>
     <string name="new_folder_ellipsis">नया फ़ोल्डर…</string>
+    <string name="tree_level">%1$s, स्तर %2$d</string>
+    <string name="level_alone">स्तर %1$d</string>
     <string name="folder_name">फ़ोल्डर का नाम</string>
     <string name="rename_folder">फ़ोल्डर का नाम बदलें</string>
     <string name="delete_folder">फ़ोल्डर मिटाएं</string>

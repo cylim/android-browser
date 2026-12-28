@@ -36,6 +36,8 @@
     <string name="out_of_folder">Klasörün dışına</string>
     <string name="new_folder">Yeni klasör</string>
     <string name="new_folder_ellipsis">Yeni klasör…</string>
+    <string name="tree_level">%1$s, düzey %2$d</string>
+    <string name="level_alone">Düzey %1$d</string>
     <string name="folder_name">Klasör adı</string>
     <string name="rename_folder">Klasörü yeniden adlandır</string>
     <string name="delete_folder">Klasörü sil</string>

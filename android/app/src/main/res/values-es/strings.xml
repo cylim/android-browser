@@ -36,6 +36,8 @@
     <string name="out_of_folder">Fuera de su carpeta</string>
     <string name="new_folder">Nueva carpeta</string>
     <string name="new_folder_ellipsis">Nueva carpeta…</string>
+    <string name="tree_level">%1$s, nivel %2$d</string>
+    <string name="level_alone">Nivel %1$d</string>
     <string name="folder_name">Nombre de la carpeta</string>
     <string name="rename_folder">Cambiar nombre de la carpeta</string>
     <string name="delete_folder">Eliminar carpeta</string>

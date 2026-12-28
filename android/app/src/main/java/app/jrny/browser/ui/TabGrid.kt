@@ -94,8 +94,9 @@ internal fun TabGrid(
     val folders = tabs.pins.folders.map { it.id }.toSet()
     val ordinary = order.filter { !it.isPrivate && it.bookmarkId !in bookmarks && it.folderId !in folders }
     // A card of a Folder's Tab or Pinned Tab wears the Folder's color, as its row does.
-    val folderColors = tabs.pins.folders.filter { it.color != null }.flatMap { folder -> (listOf("f${folder.id}") + folder.bookmarks.map { "b${it.id}" }).map { it to folder.color } }.toMap()
-    fun folderColorOf(tab: SavedTab) = folderColors[tab.bookmarkId?.let { "b$it" }] ?: folderColors[tab.folderId?.let { "f$it" }]
+    // A Folder inside another wears its own color, or else the one of the Folder it is in.
+    val folderColors = remember(tabs.pins.items) { app.jrny.browser.library.FolderColors.of(tabs.pins.items) }
+    fun folderColorOf(tab: SavedTab) = tab.bookmarkId?.let(folderColors::bookmark) ?: tab.folderId?.let(folderColors::folder)
     val state = rememberLazyGridState(initialFirstVisibleItemIndex = order.indexOfFirst { it.id == tabs.selected.id }.coerceAtLeast(0))
     val drag = remember(state) { GridDragState(state) }
     var dragged by remember { mutableStateOf<List<SavedTab>?>(null) }

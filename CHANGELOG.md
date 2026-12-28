@@ -897,6 +897,12 @@ Everything below is new in 0.1.0, in the order it landed.
 - Error page buttons have 16dp between them when they wrap.
 - An HTML file from another app can't make the engine look up a link's site before a tap. SPEC and the privacy texts say that an extension allowed in Private Tabs runs in that window too.
 
+### Folders within Folders, 2026-12-29
+
+- A Folder can hold Folders, up to 8 deep, in the Sidebar, the Tab Overview, the Bookmarks panel and on the Start Page. Each level is set in 16 dp, and TalkBack says a row's level. A Folder's menu moves it into another Folder or makes a new one inside it, and a Folder dragged onto a Folder's row goes in, carrying what it holds. Deleting a Folder leaves what it held in the Folder it was in. No order of moves, deletes, Undo and sync puts a Folder inside itself (ADR 0021).
+- Bookmark files from other browsers keep their Folders within Folders, and the export writes the real tree. A Folder named by a path, such as "Work / Clients", is no longer made.
+- Backups and sync carry each Folder's place, matching Folders between devices by their path of names. A backup or sync file with a Folder inside a Folder is version 2: an Okapi from before this refuses the backup and skips the sync file. Files without nesting stay version 1, and every older file still reads.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

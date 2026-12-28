@@ -102,8 +102,8 @@ class PinnedDragState(private val list: LazyListState) {
  * moving, it calls [onHeld], which opens its menu. Dragged, it follows the finger above the other
  * rows, [onDrag] runs for every move, and [onDrop] when it is let go. Held near the list's top
  * or bottom edge, the list scrolls under it, and [onDrag] runs for every step, so a row can be
- * taken past what is in view in one gesture. A row drawn [with] another key moves along with that
- * one: a Folder's rows with their Folder.
+ * taken past what is in view in one gesture. A row drawn [with] other keys moves along with any
+ * of them: a Folder's rows with their Folder and with each Folder that one is in.
  *
  * The gesture outlives the composition it started in, so it calls the handlers of the latest one:
  * a drop judges where the row lands by the list as it is now, not as it was at the first touch.
@@ -115,7 +115,7 @@ fun Modifier.pinnedDrag(
     onHeld: () -> Unit,
     onDrag: () -> Unit,
     onDrop: () -> Unit,
-    with: String? = null,
+    with: List<String> = emptyList(),
 ): Modifier = composed {
     val held by rememberUpdatedState(onHeld)
     val dragged by rememberUpdatedState(onDrag)
@@ -130,10 +130,10 @@ private fun Modifier.dragGesture(
     onHeld: () -> Unit,
     onDrag: () -> Unit,
     onDrop: () -> Unit,
-    with: String?,
+    with: List<String>,
 ): Modifier = this
-    .zIndex(if (state.key == key || (with != null && state.key == with)) 1f else 0f)
-    .graphicsLayer { translationY = state.translationOf(key) + (with?.let(state::translationOf) ?: 0f) }
+    .zIndex(if (state.key == key || state.key in with) 1f else 0f)
+    .graphicsLayer { translationY = state.translationOf(key) + with.sumOf { state.translationOf(it).toDouble() }.toFloat() }
     .pointerInput(key) {
         val zone = AUTOSCROLL_ZONE.toPx()
         coroutineScope {

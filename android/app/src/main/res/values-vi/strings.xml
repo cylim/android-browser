@@ -36,6 +36,8 @@
     <string name="out_of_folder">Ngoài thư mục</string>
     <string name="new_folder">Thư mục mới</string>
     <string name="new_folder_ellipsis">Thư mục mới…</string>
+    <string name="tree_level">%1$s, cấp %2$d</string>
+    <string name="level_alone">Cấp %1$d</string>
     <string name="folder_name">Tên thư mục</string>
     <string name="rename_folder">Đổi tên thư mục</string>
     <string name="delete_folder">Xóa thư mục</string>

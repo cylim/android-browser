@@ -85,6 +85,19 @@ class StartPageTest {
     }
 
     @Test
+    fun aFolderInAFolderFollowsItUnderItsPathAndAnEmptyOuterOneIsLeftOut() {
+        val alpha = Bookmark(7, "https://alpha.example.com/", "Alpha", folderId = 8)
+        val clients = Folder(8, "Clients", items = listOf(PinnedItem.Page(alpha)), parentId = 5)
+        val outer = Folder(9, "Outer", items = listOf(PinnedItem.Group(clients.copy(parentId = 9))))
+        val withClients = work.copy(items = listOf(PinnedItem.Page(board), PinnedItem.Group(clients)))
+        val groups = StartPage.pinnedGroups(listOf(PinnedItem.Group(withClients), PinnedItem.Group(outer)))
+        assertEquals(listOf("Work", "Work / Clients", "Outer / Clients"), groups.map { it.name })
+        assertEquals(listOf(listOf(board), listOf(alpha), listOf(alpha)), groups.map { it.bookmarks })
+        // Bookmarks only in a Folder within a Folder still fill the page.
+        assertTrue(StartPage.content(private = false, pinned = listOf(PinnedItem.Group(outer)), visits = emptyList()) is StartPageContent.Sections)
+    }
+
+    @Test
     fun aCollapsedFolderStillShowsItsBookmarks() {
         val hidden = work.copy(collapsed = true)
         assertEquals(listOf(PinnedGroup(hidden, listOf(board))), StartPage.pinnedGroups(listOf(PinnedItem.Group(hidden))))

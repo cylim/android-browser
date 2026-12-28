@@ -36,6 +36,8 @@
     <string name="out_of_folder">Uit de map</string>
     <string name="new_folder">Nieuwe map</string>
     <string name="new_folder_ellipsis">Nieuwe map…</string>
+    <string name="tree_level">%1$s, niveau %2$d</string>
+    <string name="level_alone">Niveau %1$d</string>
     <string name="folder_name">Mapnaam</string>
     <string name="rename_folder">Naam van map wijzigen</string>
     <string name="delete_folder">Map verwijderen</string>

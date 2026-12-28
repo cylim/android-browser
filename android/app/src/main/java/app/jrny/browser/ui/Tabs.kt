@@ -18,6 +18,12 @@ import androidx.compose.ui.semantics.Role
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.PinnedItem
+import app.jrny.browser.library.FolderTree
+import app.jrny.browser.library.FolderColors
+import app.jrny.browser.library.parents
+import app.jrny.browser.library.withItemsOf
+import app.jrny.browser.library.folderOf
+import app.jrny.browser.library.allFolders
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -79,6 +85,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -253,16 +260,22 @@ fun TabList(
     val grouped = others.filter { !it.isPrivate && it.folderId in folderIds }.groupBy { it.folderId!! }
     val groupedIds = grouped.values.flatten().map { it.id }.toSet()
 
-    /** The Tabs listed under [folder]: all of them, or while it is collapsed only the shown Tab, which never hides. */
-    fun listedIn(folder: Folder): List<SavedTab> =
-        grouped[folder.id].orEmpty().let { inIt -> if (folder.collapsed) inIt.filter { it.id == tabs.selected.id } else inIt }
+    /**
+     * The Tabs listed under [folder]: all of its own, or while it is collapsed only the shown Tab,
+     * which never hides, also from a Folder inside it.
+     */
+    fun listedIn(folder: Folder): List<SavedTab> = if (folder.collapsed) {
+        (listOf(folder) + folder.items.allFolders()).flatMap { grouped[it.id].orEmpty() }.filter { it.id == tabs.selected.id }
+    } else {
+        grouped[folder.id].orEmpty()
+    }
 
     /**
-     * A Folder that holds open Tabs and no Pinned Tab. It is listed at the top of the Tabs, under
-     * their label, not under "Pinned" (SPEC, "Tabs in Folders").
+     * A Folder that holds open Tabs and no Pinned Tab or Folder. It is listed at the top of the
+     * Tabs, under their label, not under "Pinned" (SPEC, "Tabs in Folders").
      */
     fun holdsOnlyTabs(entry: PinnedItem): Boolean =
-        entry is PinnedItem.Group && entry.folder.bookmarks.isEmpty() && grouped[entry.folder.id].orEmpty().isNotEmpty()
+        entry is PinnedItem.Group && entry.folder.items.isEmpty() && grouped[entry.folder.id].orEmpty().isNotEmpty()
     val inactive = if (tabs.inactiveTabs) others.filter { it.id !in groupedIds && it.isInactive(now) } else emptyList()
     val inactiveIds = inactive.map { it.id }.toSet()
     val ordinary = others.filter { !it.isPrivate && it.id !in inactiveIds && it.id !in groupedIds }
@@ -295,10 +308,10 @@ fun TabList(
                 is PinnedItem.Page -> add("pin-${entry.bookmark.id}")
                 is PinnedItem.Group -> {
                     add("folder-${entry.folder.id}")
-                    if (!entry.folder.collapsed) entry.folder.bookmarks.forEach { add("pin-${it.id}") }
+                    if (!entry.folder.collapsed) entry.folder.items.forEach(::addEntry)
                     val inIt = listedIn(entry.folder)
                     inIt.forEach { add(tabKey(it)) }
-                    if (!entry.folder.collapsed && entry.folder.bookmarks.isEmpty() && inIt.isEmpty()) add("folder-empty-${entry.folder.id}")
+                    if (!entry.folder.collapsed && entry.folder.items.isEmpty() && inIt.isEmpty()) add("folder-empty-${entry.folder.id}")
                 }
             }
         }
@@ -355,6 +368,8 @@ fun TabList(
     var dropFolder by remember { mutableStateOf<Long?>(null) }
     val slop = LocalViewConfiguration.current.touchSlop
 
+    val colors = remember(pins.items) { FolderColors.of(pins.items) }
+
     fun pinKey(bookmark: Bookmark) = "pin-${bookmark.id}"
     fun folderKey(folder: Folder) = "folder-${folder.id}"
     fun keyOf(entry: PinnedItem) = when (entry) {
@@ -364,27 +379,45 @@ fun TabList(
     fun <T> List<T>.swapped(a: Int, b: Int): List<T> = toMutableList().apply { this[a] = this@swapped[b]; this[b] = this@swapped[a] }
     fun ClosedFloatingPointRange<Float>.middle() = (start + endInclusive) / 2
 
+    /** The entries of the list [parent] holds in [order]: the top level with null, or a Folder's own. */
+    fun entriesOf(order: List<PinnedItem>, parent: Long?): List<PinnedItem>? = if (parent == null) order else order.folderOf(parent)?.items
+
+    /** [order] with the list [parent] holds made [entries]. */
+    fun withEntries(order: List<PinnedItem>, parent: Long?, entries: List<PinnedItem>): List<PinnedItem> =
+        if (parent == null) entries else order.withItemsOf(parent, entries)
+
+    /** The keys of the rows of [folder]'s Pinned Tabs and Folders, at every level below it, as the list lays them out. */
+    fun rowKeysIn(folder: Folder): List<String> = folder.items.flatMap { entry ->
+        when (entry) {
+            is PinnedItem.Page -> listOf(pinKey(entry.bookmark))
+            is PinnedItem.Group -> listOf(folderKey(entry.folder)) + if (entry.folder.collapsed) emptyList() else rowKeysIn(entry.folder)
+        }
+    }
+
     /**
-     * A top-level row is being dragged. Past the middle of the Pinned Tab next to it, the two
-     * change places. A Folder next to it is passed once its own row is passed; while a Pinned Tab
-     * is over that row, the Folder is where it would be dropped.
+     * A row of the list [parent] holds, the top level with null, is being dragged. Past the middle
+     * of the Pinned Tab next to it, the two change places. A Folder next to it is passed once its
+     * own row is passed; while the held row is over that row, the Folder is where it would be
+     * dropped, unless the held row is a Folder that can't go there (ADR 0021).
      */
-    fun dragTop(key: String) {
+    fun dragIn(parent: Long?, key: String) {
         val center = drag.center() ?: return
         val order = orderNow()
-        val index = order.indexOfFirst { keyOf(it) == key }
+        val list = entriesOf(order, parent) ?: return
+        val index = list.indexOfFirst { keyOf(it) == key }
         if (index < 0) return
-        // Its neighbours in the Pinned section: a Folder of only Tabs is listed with the Tabs.
-        val nextAt = (index + 1 until order.size).firstOrNull { !holdsOnlyTabs(order[it]) }
-        val previousAt = (index - 1 downTo 0).firstOrNull { !holdsOnlyTabs(order[it]) }
-        val next = nextAt?.let(order::get)
-        val previous = previousAt?.let(order::get)
-        dropFolder = if (order[index] !is PinnedItem.Page) {
-            null
-        } else {
-            listOfNotNull(next, previous).filterIsInstance<PinnedItem.Group>()
-                .firstOrNull { drag.bounds(folderKey(it.folder))?.contains(center) == true }?.folder?.id
-        }
+        // Its neighbours in the Pinned section: a top-level Folder of only Tabs is listed with the Tabs.
+        fun listed(at: Int) = parent != null || !holdsOnlyTabs(list[at])
+        val nextAt = (index + 1 until list.size).firstOrNull(::listed)
+        val previousAt = (index - 1 downTo 0).firstOrNull(::listed)
+        val next = nextAt?.let(list::get)
+        val previous = previousAt?.let(list::get)
+        val held = list[index]
+        val tree = order.parents()
+        dropFolder = listOfNotNull(next, previous).filterIsInstance<PinnedItem.Group>().firstOrNull {
+            drag.bounds(folderKey(it.folder))?.contains(center) == true &&
+                (held !is PinnedItem.Group || FolderTree.canMove(tree, held.folder.id, it.folder.id))
+        }?.folder?.id
         if (dropFolder != null) return
         fun edge(entry: PinnedItem, below: Boolean): Float? = when (entry) {
             is PinnedItem.Page -> drag.bounds(pinKey(entry.bookmark))?.middle()
@@ -393,64 +426,45 @@ fun TabList(
         val down = next?.let { edge(it, below = true) }
         val up = previous?.let { edge(it, below = false) }
         when {
-            down != null && center > down -> draggedOrder = order.swapped(index, nextAt!!)
-            up != null && center < up -> draggedOrder = order.swapped(index, previousAt!!)
+            down != null && center > down -> draggedOrder = withEntries(order, parent, list.swapped(index, nextAt!!))
+            up != null && center < up -> draggedOrder = withEntries(order, parent, list.swapped(index, previousAt!!))
         }
     }
 
-    /** Let go: into the Folder it was over, or to its new place. */
-    fun dropTop(key: String) {
+    /** Moves a Pinned Tab or a Folder to the end of [into], or of the top level with null. */
+    fun moveEntry(entry: PinnedItem, into: Folder?) = when (entry) {
+        is PinnedItem.Page -> latestPins.move(entry.bookmark, into)
+        is PinnedItem.Group -> latestPins.moveFolder(entry.folder, into)
+    }
+
+    /**
+     * A row of the list [parent] holds is let go: into the Folder it was over; out of its Folder, to
+     * the Folder that one is in, when dragged above the Folder's row or below its last row; or to
+     * its new place.
+     */
+    fun dropIn(parent: Long?, key: String) {
         val target = dropFolder
         dropFolder = null
-        val order = draggedOrder
-        val dropped = latestPins.items.firstOrNull { keyOf(it) == key }
-        val folder = latestPins.folders.firstOrNull { it.id == target }
-        if (folder != null && dropped is PinnedItem.Page) {
+        val saved = latestPins.items
+        val held = entriesOf(saved, parent)?.firstOrNull { keyOf(it) == key }
+        val into = saved.folderOf(target)
+        if (held != null && into != null) {
             draggedOrder = null
-            latestPins.move(dropped.bookmark, folder)
-        } else if (order != null && order.map(::keyOf) != latestPins.items.map(::keyOf)) {
-            latestPins.reorder(order)
-        } else {
-            draggedOrder = null
+            return moveEntry(held, into)
         }
-    }
-
-    /** A Folder's row is being dragged: it changes places with the rows next to it in the Folder. */
-    fun dragInFolder(folderId: Long, key: String) {
-        val center = drag.center() ?: return
-        val order = orderNow()
-        val at = order.indexOfFirst { it is PinnedItem.Group && it.folder.id == folderId }
-        val folder = (order.getOrNull(at) as? PinnedItem.Group)?.folder ?: return
-        val index = folder.bookmarks.indexOfFirst { pinKey(it) == key }
-        if (index < 0) return
-        val down = folder.bookmarks.getOrNull(index + 1)?.let { drag.bounds(pinKey(it)) }?.middle()
-        val up = folder.bookmarks.getOrNull(index - 1)?.let { drag.bounds(pinKey(it)) }?.middle()
-        val swapped = when {
-            down != null && center > down -> folder.bookmarks.swapped(index, index + 1)
-            up != null && center < up -> folder.bookmarks.swapped(index, index - 1)
-            else -> return
+        val shown = parent?.let { orderNow().folderOf(it) }
+        if (held != null && shown != null) {
+            val center = drag.center()
+            // The Folder's rows as the list has laid them out, the held one's own place among them.
+            val top = drag.bounds(folderKey(shown))?.start
+            val bottom = rowKeysIn(shown).mapNotNull { drag.bounds(it)?.endInclusive }.maxOrNull()
+            if (center != null && top != null && bottom != null && (center < top || center > bottom)) {
+                draggedOrder = null
+                return moveEntry(held, saved.folderOf(shown.parentId))
+            }
         }
-        draggedOrder = order.toMutableList().also { it[at] = PinnedItem.Group(folder.copy(items = swapped.map { b -> PinnedItem.Page(b) })) }
-    }
-
-    /** Let go: out of the Folder, when dragged past its first or last row, or to its new place in it. */
-    fun dropInFolder(folderId: Long, key: String) {
-        val center = drag.center()
-        val shown = (orderNow().firstOrNull { it is PinnedItem.Group && it.folder.id == folderId } as? PinnedItem.Group)?.folder
-        val saved = latestPins.folders.firstOrNull { it.id == folderId }
-        val bookmark = saved?.bookmarks?.firstOrNull { pinKey(it) == key }
-        // The Folder's rows as the list has laid them out, the held one's own place among them.
-        val top = shown?.let { drag.bounds(folderKey(it)) }?.start
-        val bottom = shown?.bookmarks?.mapNotNull { drag.bounds(pinKey(it))?.endInclusive }?.maxOrNull()
-        val outside = center != null && top != null && bottom != null && (center < top || center > bottom)
-        if (bookmark != null && outside) {
-            draggedOrder = null
-            latestPins.move(bookmark, null)
-        } else if (shown != null && saved != null && shown.bookmarks.map { it.id } != saved.bookmarks.map { it.id }) {
-            latestPins.reorder(shown.items)
-        } else {
-            draggedOrder = null
-        }
+        val order = draggedOrder?.let { entriesOf(it, parent) }
+        if (order != null && order.map(::keyOf) != entriesOf(saved, parent)?.map(::keyOf)) latestPins.reorder(order) else draggedOrder = null
     }
 
     /** An ordinary Tab's row is being dragged: over a Folder's row it would go in, else it changes places with the rows next to it. */
@@ -482,8 +496,12 @@ fun TabList(
         if (order != null && order.map { it.id } != latestTabs.map { it.id }) tabs.reorder(order.map { it.id }) else draggedTabs = null
     }
 
+    /** The keys of the Folder [id] and of the Folders that hold it, outermost first: the rows a row moves along with. */
+    fun foldersAbove(id: Long?): List<String> =
+        generateSequence(latestPins.items.folderOf(id)) { latestPins.items.folderOf(it.parentId) }.take(FolderTree.MAX_DEPTH).map(::folderKey).toList().asReversed()
+
     @Composable
-    fun Pinned(bookmark: Bookmark, inFolder: Folder? = null, onMoveUp: (() -> Unit)?, onMoveDown: (() -> Unit)?) {
+    fun Pinned(bookmark: Bookmark, inFolder: Folder? = null, level: Int = 1, onMoveUp: (() -> Unit)?, onMoveDown: (() -> Unit)?) {
         val open = openTabs[bookmark.id]
         val key = pinKey(bookmark)
         PinnedRow(
@@ -500,10 +518,11 @@ fun TabList(
             onClose = { open?.let { tabs.close(it.id) } },
             onDialog = { dialog = it },
             selecting = selection.active,
-            folderColor = inFolder?.color,
+            folderColor = colors.bookmark(bookmark.id),
             checked = open?.let(selection::checked),
             onToggle = { open?.let { selection.toggle(it.id) } },
-            indent = if (inFolder != null) FOLDER_INDENT else 0.dp,
+            indent = FOLDER_INDENT * (level - 1),
+            level = level,
             onMoveUp = onMoveUp,
             onMoveDown = onMoveDown,
             drag = { openMenu ->
@@ -512,10 +531,10 @@ fun TabList(
                     key,
                     slop,
                     onHeld = openMenu,
-                    onDrag = { if (inFolder != null) dragInFolder(inFolder.id, key) else dragTop(key) },
-                    onDrop = { if (inFolder != null) dropInFolder(inFolder.id, key) else dropTop(key) },
-                    // A Folder's rows go along while the Folder is dragged.
-                    with = inFolder?.let(::folderKey),
+                    onDrag = { dragIn(inFolder?.id, key) },
+                    onDrop = { dropIn(inFolder?.id, key) },
+                    // A Folder's rows go along while the Folder, or one it is in, is dragged.
+                    with = foldersAbove(inFolder?.id),
                 )
             },
             lifted = drag.key == key && drag.moved,
@@ -550,10 +569,11 @@ fun TabList(
         val order = groupedOrder(folder.id)
         val center = drag.center()
         val top = drag.bounds(folderKey(folder))?.start
-        val bottom = (folder.bookmarks.map(::pinKey) + order.map(::tabKey)).mapNotNull { drag.bounds(it)?.endInclusive }.maxOrNull()
+        val bottom = (rowKeysIn(folder) + order.map(::tabKey)).mapNotNull { drag.bounds(it)?.endInclusive }.maxOrNull()
         if (center != null && top != null && bottom != null && (center < top || center > bottom)) {
             draggedGrouped = null
-            latestPins.moveTab(tab, null)
+            // Out to the Folder it is in, or out of every Folder.
+            latestPins.moveTab(tab, latestPins.items.folderOf(folder.parentId))
         } else if (order.map { it.id } != latestGrouped[folder.id].orEmpty().map { it.id }) {
             tabs.reorder(order.map { it.id })
         } else {
@@ -571,6 +591,7 @@ fun TabList(
         lifted: Boolean = false,
         indent: Dp = 0.dp,
         folderColor: ProfileColor? = null,
+        level: Int = 1,
     ) {
         val checked = selection.checked(tab)
         SwipeToClose(swipeToClose && checked == null, onClose = { tabs.close(tab.id) }) { TabRow(
@@ -596,6 +617,7 @@ fun TabList(
             drag = drag.takeIf { checked == null },
             lifted = lifted,
             indent = indent,
+            level = level,
             checked = checked,
             onToggle = { selection.toggle(tab.id) },
             onSelectTabs = { selection.start(tab.id) },
@@ -617,14 +639,18 @@ fun TabList(
                 }
             }
         } else {
-            /** A Folder's row, then its Pinned Tabs and its Tabs. [reorderable] lets it be dragged among the Pinned. */
-            fun folderItems(entry: PinnedItem.Group, up: (() -> Unit)?, down: (() -> Unit)?, reorderable: Boolean) {
+            /**
+             * A Folder's row at [level], then what it holds in its order, Pinned Tabs and Folders, and
+             * its Tabs. [reorderable] lets it be dragged in its list.
+             */
+            fun folderItems(entry: PinnedItem.Group, up: (() -> Unit)?, down: (() -> Unit)?, reorderable: Boolean, level: Int = 1) {
                 val folder = entry.folder
                 val key = folderKey(folder)
+                val indent = FOLDER_INDENT * (level - 1)
                 item(key = key) {
-                    val inIt = grouped[folder.id].orEmpty()
-                    // Its Tabs and its Pinned Tabs' open ones; their bookmarks stay.
-                    val open = inIt.map { it.id } + folder.bookmarks.mapNotNull { openTabs[it.id]?.id }
+                    // Its Tabs at every level in it, and its Pinned Tabs' open ones; their bookmarks stay.
+                    val inIt = (listOf(folder) + folder.items.allFolders()).flatMap { grouped[it.id].orEmpty() }
+                    val open = inIt.map { it.id } + folder.allBookmarks.mapNotNull { openTabs[it.id]?.id }
                     FolderRow(
                         folder,
                         shape,
@@ -635,22 +661,31 @@ fun TabList(
                         onMoveUp = up,
                         onMoveDown = down,
                         drag = if (reorderable) {
-                            { openMenu -> Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragTop(key) }, onDrop = { dropTop(key) }) }
+                            { openMenu ->
+                                Modifier.pinnedDrag(
+                                    drag, key, slop, onHeld = openMenu, onDrag = { dragIn(folder.parentId, key) }, onDrop = { dropIn(folder.parentId, key) },
+                                    with = foldersAbove(folder.parentId),
+                                )
+                            }
                         } else {
                             null
                         },
                         lifted = drag.key == key && drag.moved,
                         dropTarget = dropFolder == folder.id,
+                        level = level,
+                        indent = indent,
                     )
                 }
                 if (!folder.collapsed) {
-                    itemsIndexed(folder.bookmarks, key = { _, bookmark -> pinKey(bookmark) }) { place, bookmark ->
-                        Pinned(
-                            bookmark,
-                            inFolder = folder,
-                            onMoveUp = mover(folder.items, place, -1, pins.reorder),
-                            onMoveDown = mover(folder.items, place, 1, pins.reorder),
-                        )
+                    folder.items.forEachIndexed { place, inner ->
+                        val innerUp = mover(folder.items, place, -1, pins.reorder)
+                        val innerDown = mover(folder.items, place, 1, pins.reorder)
+                        when (inner) {
+                            is PinnedItem.Page -> item(key = pinKey(inner.bookmark)) {
+                                Pinned(inner.bookmark, inFolder = folder, level = level + 1, onMoveUp = innerUp, onMoveDown = innerDown)
+                            }
+                            is PinnedItem.Group -> folderItems(inner, innerUp, innerDown, reorderable = true, level = level + 1)
+                        }
                     }
                 }
                 val inIt = listedIn(folder).let { listed -> groupedOrder(folder.id).filter { tab -> listed.any { it.id == tab.id } } }
@@ -663,14 +698,15 @@ fun TabList(
                         onMoveUp = moved(-1),
                         onMoveDown = moved(1),
                         drag = { openMenu ->
-                            Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragGrouped(folder, key) }, onDrop = { dropGrouped(folder, tab) }, with = folderKey(folder))
+                            Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragGrouped(folder, key) }, onDrop = { dropGrouped(folder, tab) }, with = foldersAbove(folder.id))
                         },
                         lifted = drag.key == key && drag.moved,
-                        indent = FOLDER_INDENT,
-                        folderColor = folder.color,
+                        indent = indent + FOLDER_INDENT,
+                        folderColor = colors.folder(folder.id),
+                        level = level + 1,
                     )
                 }
-                if (!folder.collapsed && folder.bookmarks.isEmpty() && inIt.isEmpty()) item(key = "folder-empty-${folder.id}") { EmptyFolderHint() }
+                if (!folder.collapsed && folder.items.isEmpty() && inIt.isEmpty()) item(key = "folder-empty-${folder.id}") { EmptyFolderHint(indent) }
             }
             val pinned = items.filterNot(::holdsOnlyTabs)
             if (pinned.isNotEmpty()) {
@@ -773,8 +809,11 @@ private fun TabRow(
     onSelectTabs: (() -> Unit)? = null,
     /** The color of the Folder it is grouped in, which marks its start edge, or null. */
     folderColor: ProfileColor? = null,
+    /** Its level in the list: 1 at the top, one more in each Folder it is in. TalkBack hears it below the top. */
+    level: Int = 1,
 ) {
     val label = if (named) tabLabel(tab) else stringResource(R.string.private_tab)
+    val levelText = if (level > 1) stringResource(R.string.level_alone, level) else null
     var menu by remember { mutableStateOf(false) }
     val compact = LocalCompactTabs.current
     val hasMenu = onPin != null || onFolder != null || onOtherWindow != null || onMoveUp != null || onMoveDown != null || onSelectTabs != null
@@ -816,7 +855,10 @@ private fun TabRow(
                                 onLongClick = if (hasMenu) ({ if (drag == null) menu = true }) else null,
                                 onClick = onSelect,
                             )
-                            .semantics { this.selected = selected }
+                            .semantics {
+                                this.selected = selected
+                                if (levelText != null) stateDescription = levelText
+                            }
                     },
                 )
                 .testTag("tab-row-${tab.id.value}"),

@@ -36,6 +36,8 @@
     <string name="out_of_folder">Aus dem Ordner nehmen</string>
     <string name="new_folder">Neuer Ordner</string>
     <string name="new_folder_ellipsis">Neuer Ordner…</string>
+    <string name="tree_level">%1$s, Ebene %2$d</string>
+    <string name="level_alone">Ebene %1$d</string>
     <string name="folder_name">Ordnername</string>
     <string name="rename_folder">Ordner umbenennen</string>
     <string name="delete_folder">Ordner löschen</string>

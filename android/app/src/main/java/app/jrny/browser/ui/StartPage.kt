@@ -75,9 +75,10 @@ sealed interface StartPageContent {
 
 /**
  * Pinned Tabs that the Start Page shows together: a run of top-level bookmarks, with no [folder],
- * or the bookmarks of one Folder, under its name.
+ * or the bookmarks of one Folder, under its [name]: a Folder inside another is named by its path,
+ * "Work / Clients" (ADR 0021).
  */
-data class PinnedGroup(val folder: Folder?, val bookmarks: List<Bookmark>)
+data class PinnedGroup(val folder: Folder?, val bookmarks: List<Bookmark>, val name: String? = folder?.name)
 
 /**
  * What decides the Start Page: whether a Tab shows it, and what is on it. The rules live here,
@@ -126,7 +127,8 @@ object StartPage {
 
     /**
      * [items] in the Tab list's order: each run of top-level bookmarks is one group, and each
-     * Folder another, even a collapsed one. A Folder without bookmarks is left out.
+     * Folder's own bookmarks another, even a collapsed one's, followed by the Folders in it. A
+     * Folder without bookmarks of its own is left out.
      */
     fun pinnedGroups(items: List<PinnedItem>): List<PinnedGroup> {
         val groups = mutableListOf<PinnedGroup>()
@@ -140,7 +142,11 @@ object StartPage {
                 is PinnedItem.Page -> run += item.bookmark
                 is PinnedItem.Group -> {
                     endRun()
-                    if (item.folder.bookmarks.isNotEmpty()) groups += PinnedGroup(item.folder, item.folder.bookmarks)
+                    fun add(folder: Folder, path: List<String>) {
+                        if (folder.bookmarks.isNotEmpty()) groups += PinnedGroup(folder, folder.bookmarks, path.joinToString(" / "))
+                        folder.items.filterIsInstance<PinnedItem.Group>().forEach { add(it.folder, path + it.folder.name) }
+                    }
+                    add(item.folder, listOf(item.folder.name))
                 }
             }
         }
@@ -320,7 +326,7 @@ private fun LazyListScope.pinnedSection(
         if (folder != null) {
             item(key = "folder-${folder.id}") {
                 Text(
-                    folder.name,
+                    group.name ?: folder.name,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

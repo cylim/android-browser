@@ -36,6 +36,8 @@
     <string name="out_of_folder">移出文件夹</string>
     <string name="new_folder">新建文件夹</string>
     <string name="new_folder_ellipsis">新建文件夹…</string>
+    <string name="tree_level">%1$s，第 %2$d 级</string>
+    <string name="level_alone">第 %1$d 级</string>
     <string name="folder_name">文件夹名称</string>
     <string name="rename_folder">重命名文件夹</string>
     <string name="delete_folder">删除文件夹</string>

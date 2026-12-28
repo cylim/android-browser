@@ -36,6 +36,8 @@
     <string name="out_of_folder">إخراج من المجلد</string>
     <string name="new_folder">مجلد جديد</string>
     <string name="new_folder_ellipsis">مجلد جديد…</string>
+    <string name="tree_level">%1$s، المستوى %2$d</string>
+    <string name="level_alone">المستوى %1$d</string>
     <string name="folder_name">اسم المجلد</string>
     <string name="rename_folder">إعادة تسمية المجلد</string>
     <string name="delete_folder">حذف المجلد</string>

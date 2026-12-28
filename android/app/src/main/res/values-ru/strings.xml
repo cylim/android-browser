@@ -36,6 +36,8 @@
     <string name="out_of_folder">Вне папки</string>
     <string name="new_folder">Новая папка</string>
     <string name="new_folder_ellipsis">Новая папка…</string>
+    <string name="tree_level">%1$s, уровень %2$d</string>
+    <string name="level_alone">Уровень %1$d</string>
     <string name="folder_name">Название папки</string>
     <string name="rename_folder">Переименовать папку</string>
     <string name="delete_folder">Удалить папку</string>

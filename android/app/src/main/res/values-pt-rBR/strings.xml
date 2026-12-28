@@ -36,6 +36,8 @@
     <string name="out_of_folder">Fora da pasta</string>
     <string name="new_folder">Nova pasta</string>
     <string name="new_folder_ellipsis">Nova pasta…</string>
+    <string name="tree_level">%1$s, nível %2$d</string>
+    <string name="level_alone">Nível %1$d</string>
     <string name="folder_name">Nome da pasta</string>
     <string name="rename_folder">Renomear pasta</string>
     <string name="delete_folder">Excluir pasta</string>

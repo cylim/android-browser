@@ -194,6 +194,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             openHere = { browser.openPinnedHere(profile, current.selected, it) },
             moveTab = browser::moveTabToFolder,
             addFolderWithTabs = { name, tabs -> browser.addFolderWithTabs(profile, name, tabs) },
+            addFolderIn = { name, parent -> browser.addFolder(profile, name, parent = parent) },
+            moveFolder = browser::moveFolder,
         ),
     )
 
