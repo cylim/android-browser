@@ -32,19 +32,23 @@ class BookmarksHtmlReaderTest {
     private fun fixture(name: String): BookmarkFile =
         BookmarksHtmlReader.read(checkNotNull(javaClass.getResourceAsStream("/bookmarks/$name")) { name }, now)
 
+    /** A bookmark in the Folder at [folder], its path written "Work / Clients". */
     private fun bookmark(url: String, title: String, seconds: Long? = null, folder: String? = null) =
-        FileEntry.Bookmark(url, title, seconds?.let { it * 1000 }, folder)
+        FileEntry.Bookmark(url, title, seconds?.let { it * 1000 }, folder?.split(" / "))
 
-    /** What Chromium's file holds: the bar's bookmarks at the top, then the other and mobile ones, Folders within Folders by their path. */
+    /** A Folder at [path], written "Work / Clients". */
+    private fun folder(path: String, addedAt: Long? = null) = FileEntry.Folder(path.split(" / "), addedAt)
+
+    /** What Chromium's file holds: the bar's bookmarks at the top, then the other and mobile ones, Folders within Folders inside them. */
     private val chromium = listOf(
         bookmark("https://news.example/", "News & weather", 1650000000),
-        Folder("Work", 1650000100_000),
+        folder("Work", 1650000100_000),
         bookmark("https://mail.example/inbox", "Mail", 1650000200, "Work"),
-        Folder("Work / Clients", 1650000300_000),
+        folder("Work / Clients", 1650000300_000),
         bookmark("https://alpha.example/", "Alpha <AG>", 1650000400, "Work / Clients"),
         bookmark("https://wiki.example/?a=1&b=2", "Wiki", 1650000500, "Work"),
         bookmark("https://recipes.example/", "Recipes", 1650000700),
-        Folder("Reading", 1650000800_000),
+        folder("Reading", 1650000800_000),
         bookmark("https://blog.example/post", "Long read", 1650000900, "Reading"),
         bookmark("https://m.example/", "From the phone", 1650001000),
     )
@@ -64,16 +68,16 @@ class BookmarksHtmlReaderTest {
         val file = fixture("firefox.html")
         assertEquals(
             listOf(
-                Folder("Mozilla Firefox", 1650000000_000),
+                folder("Mozilla Firefox", 1650000000_000),
                 bookmark("https://support.mozilla.org/products/firefox", "Get Help", 1650000010, "Mozilla Firefox"),
                 bookmark("https://www.mozilla.org/about/", "About Us", 1650000020, "Mozilla Firefox"),
                 bookmark("https://search.example/?q=%s", "Search \"quoted\" 'single'", 1650000040),
                 bookmark("https://news.example/", "News", 1650000110),
-                Folder("Work", 1650000120_000),
+                folder("Work", 1650000120_000),
                 bookmark("https://mail.example/inbox", "Mail", 1650000140, "Work"),
-                Folder("Work / Clients", 1650000150_000),
+                folder("Work / Clients", 1650000150_000),
                 bookmark("https://alpha.example/", "Alpha", 1650000170, "Work / Clients"),
-                Folder("Other Bookmarks", 1650000300_000),
+                folder("Other Bookmarks", 1650000300_000),
                 bookmark("https://recipes.example/", "Recipes", 1650000310, "Other Bookmarks"),
             ),
             file.entries,
@@ -86,11 +90,11 @@ class BookmarksHtmlReaderTest {
     fun aSafariFileComesInWithoutDates() {
         assertEquals(
             listOf(
-                Folder("Favourites"),
+                folder("Favourites"),
                 bookmark("https://www.apple.com/", "Apple", folder = "Favourites"),
-                Folder("Favourites / Work"),
+                folder("Favourites / Work"),
                 bookmark("https://mail.example/inbox", "Mail", folder = "Favourites / Work"),
-                Folder("Reading List"),
+                folder("Reading List"),
                 bookmark("https://blog.example/post", "Long read", folder = "Reading List"),
             ),
             fixture("safari.html").entries,
@@ -109,7 +113,7 @@ class BookmarksHtmlReaderTest {
         assertEquals(
             listOf(
                 bookmark("https://example.com/?a=1&b=%222%22", "Tom & \"Jerry\" <3", 1_700_000_000),
-                Folder("Docs", 1_700_000_100_000),
+                folder("Docs", 1_700_000_100_000),
                 bookmark("https://kotlinlang.org/", "Kotlin", 1_700_000_200, "Docs"),
                 // Without a title, it is named by its address; without a date, it has none.
                 bookmark("https://example.org/", "https://example.org/"),
@@ -119,24 +123,26 @@ class BookmarksHtmlReaderTest {
     }
 
     @Test
-    fun aFolderNamedByAPathGoesOutNestedAndComesBackByItsName() {
+    fun foldersWithinFoldersGoOutNestedAndComeBackInTheirPlaces() {
+        val alpha = Bookmark(2, "https://alpha.example/", "Alpha", 3, 1_700_000_200_000)
+        val clients = OkapiFolder(3, "Clients", createdAt = 1_700_000_100_000, items = listOf(PinnedItem.Page(alpha)), parentId = 1)
+        val mail = Bookmark(4, "https://mail.example/", "Mail", 1, 1_700_000_300_000)
         val html = BookmarksHtml.write(
             listOf(
-                PinnedItem.Group(OkapiFolder(1, "Work / Clients", createdAt = 1_700_000_100_000, items = listOf(Bookmark(2, "https://alpha.example/", "Alpha", 1, 1_700_000_200_000)).map { PinnedItem.Page(it) })),
-                PinnedItem.Group(OkapiFolder(3, "Work", createdAt = 1_700_000_000_000, items = listOf(Bookmark(4, "https://mail.example/", "Mail", 3, 1_700_000_300_000)).map { PinnedItem.Page(it) })),
-                PinnedItem.Group(OkapiFolder(5, "… / Deep / Down", items = listOf(Bookmark(6, "https://deep.example/", "Deep", 5, 0)).map { PinnedItem.Page(it) })),
+                PinnedItem.Group(OkapiFolder(1, "Work", createdAt = 1_700_000_000_000, items = listOf(PinnedItem.Group(clients), PinnedItem.Page(mail)))),
+                // A name with the old separator in it is one Folder's name.
+                PinnedItem.Group(OkapiFolder(5, "A / B", items = listOf(PinnedItem.Page(Bookmark(6, "https://ab.example/", "AB", 5, 0))))),
             ),
         )
-        // Clients is inside Work in the file, as another browser nests it.
         assertTrue(html, html.contains("<H3 ADD_DATE=\"1700000000\">Work</H3>\n    <DL><p>\n        <DT><H3 ADD_DATE=\"1700000100\">Clients</H3>"))
         assertEquals(
             listOf(
-                Folder("Work", 1_700_000_000_000),
-                Folder("Work / Clients", 1_700_000_100_000),
+                folder("Work", 1_700_000_000_000),
+                folder("Work / Clients", 1_700_000_100_000),
                 bookmark("https://alpha.example/", "Alpha", 1_700_000_200, "Work / Clients"),
                 bookmark("https://mail.example/", "Mail", 1_700_000_300, "Work"),
-                Folder("… / Deep / Down"),
-                bookmark("https://deep.example/", "Deep", null, "… / Deep / Down"),
+                FileEntry.Folder(listOf("A / B")),
+                FileEntry.Bookmark("https://ab.example/", "AB", null, listOf("A / B")),
             ),
             read(html).entries,
         )
@@ -211,7 +217,7 @@ class BookmarksHtmlReaderTest {
             listOf(
                 bookmark("https://a.example/", "A"),
                 bookmark("https://b.example/", "B"),
-                Folder("F"),
+                folder("F"),
                 bookmark("https://c.example/", "C", folder = "F"),
                 // A heading without a list after it is no Folder: what follows stays where it is.
                 bookmark("https://d.example/", "D", folder = "F"),
@@ -237,15 +243,15 @@ class BookmarksHtmlReaderTest {
     }
 
     @Test
-    fun aNameIsBoundedAndAFoldersNameFitsByItsLastFolders() {
+    fun aNameIsBounded() {
         val long = "x".repeat(100_000)
         val file = read("<DT><A HREF=\"https://a.example/\" ICON=\"data:image/png;base64,${"A".repeat(1_000_000)}\">$long</A><DT><A HREF=\"https://b.example/${"p".repeat(70_000)}\">too long</A>")
         assertEquals(BookmarksHtmlReader.MAX_TITLE, (file.entries.single() as FileEntry.Bookmark).title.length)
         assertEquals(1, file.notWeb)
 
-        assertEquals("Work / Clients", BookmarksHtmlReader.folderName("Work / Clients"))
-        assertEquals("… / Projects / Clients / Alpha", BookmarksHtmlReader.folderName("Company archive 2019 / Projects / Clients / Alpha"))
-        assertEquals("y".repeat(FolderName.MAX_LENGTH - 1) + "…", BookmarksHtmlReader.folderName("Top / " + "y".repeat(60)))
+        // A Folder's name keeps its first 40 characters.
+        val folder = read("<DT><H3>${"y".repeat(60)}</H3><DL><p><DT><A HREF=\"https://c.example/\">C</A></DL>").entries.first() as FileEntry.Folder
+        assertEquals(listOf("y".repeat(FolderName.MAX_LENGTH)), folder.path)
     }
 
     @Test
@@ -259,8 +265,8 @@ class BookmarksHtmlReaderTest {
         }
         val file = read(html)
         val deep = file.entries.filterIsInstance<FileEntry.Bookmark>()
-        assertEquals("L${BookmarksHtmlReader.MAX_DEPTH - 1}", deep[0].folder!!.substringAfterLast(" / "))
-        assertTrue(deep[0].folder!!.length <= FolderName.MAX_LENGTH)
+        assertEquals((0 until BookmarksHtmlReader.MAX_DEPTH).map { "L$it" }, deep[0].folder)
+        assertEquals(BookmarksHtmlReader.MAX_DEPTH, file.entries.count { it is FileEntry.Folder })
         // Every list closed, the last bookmark is at the top level again.
         assertNull(deep[1].folder)
     }
@@ -275,7 +281,8 @@ class BookmarksHtmlReaderTest {
             repeat(42) { append("</DL><p>\n") }
         }
         val deep = read(html).entries.filterIsInstance<FileEntry.Bookmark>().single()
-        assertEquals("L${BookmarksHtmlReader.MAX_DEPTH - 1}", deep.folder!!.substringAfterLast(" / "))
+        assertEquals("L${BookmarksHtmlReader.MAX_DEPTH - 1}", deep.folder!!.last())
+        assertEquals(BookmarksHtmlReader.MAX_DEPTH, deep.folder!!.size)
         // Lists without a name nest only so far, too.
         val bare = buildString {
             repeat(10_000) { append("<DL><p>\n") }

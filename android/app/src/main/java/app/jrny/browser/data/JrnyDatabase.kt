@@ -1236,32 +1236,46 @@ abstract class BookmarkDao {
     @Query("SELECT * FROM folders WHERE profileId = :profileId")
     protected abstract suspend fun foldersOf(profileId: Long): List<FolderEntity>
 
+    /** The ids of the Profile's Folders by the keys of their paths ([FolderTree.key]); the first of two at one path. */
+    private suspend fun folderKeys(profileId: Long): MutableMap<String, Long> {
+        val rows = foldersOf(profileId).sortedBy { it.id }
+        val byId = rows.associateBy { it.id }
+        val keys = HashMap<String, Long>()
+        rows.forEach { folder ->
+            val path = generateSequence(folder) { it.parentId?.let(byId::get) }.take(FolderTree.MAX_DEPTH).map { it.name }.toList().asReversed()
+            keys.putIfAbsent(FolderTree.key(path), folder.id)
+        }
+        return keys
+    }
+
     /** What [file] would add to the Profile now, or null for a Profile that is gone (SPEC, "Bookmark files"). */
     @Transaction
     open suspend fun planImport(profileId: Long, file: BookmarkFile): BookmarkImport? {
         if (!profileIsLive(profileId)) return null
-        return BookmarkImport.plan(file, urls(profileId).toSet(), foldersOf(profileId).associate { BookmarkImport.key(it.name) to it.name })
+        return BookmarkImport.plan(file, urls(profileId).toSet(), folderKeys(profileId).keys)
     }
 
     /**
      * Adds what [file] holds and the Profile doesn't, in one step: after the Profile's own
      * bookmarks and Folders, in the file's order, each with the file's date or else [now]. A
-     * Folder the Profile has, by name ignoring case, takes the file's bookmarks of that name, at
-     * its end. Returns what was added, or null for a Profile that is gone.
+     * Folder the Profile has at a path, ignoring case, takes the file's bookmarks there, at its
+     * end, and a new Folder goes inside the one it is in. Returns what was added, or null for a
+     * Profile that is gone.
      */
     @Transaction
     open suspend fun importFile(profileId: Long, file: BookmarkFile, now: Long): ImportedBookmarks? {
         if (!profileIsLive(profileId)) return null
-        val here = foldersOf(profileId)
-        val folders = here.associateTo(HashMap()) { BookmarkImport.key(it.name) to it.id }
-        val plan = BookmarkImport.plan(file, urls(profileId).toSet(), here.associate { BookmarkImport.key(it.name) to it.name })
+        val folders = folderKeys(profileId)
+        val plan = BookmarkImport.plan(file, urls(profileId).toSet(), folders.keys.toSet())
         var position = nextPosition(profileId)
         val bookmarks = ArrayList<Long>()
         val added = ArrayList<Long>()
         plan.steps.forEach { step ->
             when (step) {
                 is BookmarkImport.Step.NewFolder -> {
-                    val id = insertFolder(FolderEntity(profileId = profileId, name = step.name, position = position++, createdAt = step.addedAt ?: now))
+                    // The plan names a parent before its Folders, so its id is known.
+                    val parent = step.parent?.let(folders::get)
+                    val id = insertFolder(FolderEntity(profileId = profileId, name = step.name, position = position++, createdAt = step.addedAt ?: now, parentId = parent))
                     folders[step.key] = id
                     added += id
                 }
@@ -1292,7 +1306,8 @@ abstract class BookmarkDao {
             unpinTabs(id)
             deleteRow(id)
         }
-        imported.folders.forEach { deleteFolder(it) }
+        // The deepest first, so none of them is left inside another.
+        imported.folders.asReversed().forEach { deleteFolder(it) }
     }
 
     /**

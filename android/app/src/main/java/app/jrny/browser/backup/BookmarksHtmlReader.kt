@@ -5,6 +5,7 @@ import app.jrny.browser.library.BookmarkFile
 import app.jrny.browser.library.BookmarkImport
 import app.jrny.browser.library.FileEntry
 import app.jrny.browser.library.FolderName
+import app.jrny.browser.library.FolderTree
 import java.io.BufferedInputStream
 import java.io.FilterInputStream
 import java.io.IOException
@@ -26,16 +27,16 @@ class BookmarkFileTooLarge : IOException("Larger than a bookmark file")
  * decoded. The file's byte order mark, or else its `charset`, gives its encoding, UTF-8 when it
  * names none.
  *
- * Okapi's Folders don't nest, so a Folder inside another one comes as one Folder named by its
- * path, "Work / Clients". The bookmarks bar's own Folder (`PERSONAL_TOOLBAR_FOLDER`) at the top
- * is the top level, as Okapi's Pinned Tabs are its bar.
+ * A Folder inside another one comes inside it, named by its path (ADR 0021). The bookmarks bar's
+ * own Folder (`PERSONAL_TOOLBAR_FOLDER`) at the top is the top level, as Okapi's Pinned Tabs are
+ * its bar.
  */
 object BookmarksHtmlReader {
     /** The largest file read: Chrome's and Firefox's files carry each site's icon, so 10,000 bookmarks can take tens of MB. */
     const val MAX_BYTES = 64 * 1024 * 1024
 
-    /** Folders deeper than this join the Folder at this depth. Only named Folders count, not the file's own lists. */
-    const val MAX_DEPTH = 32
+    /** Folders deeper than this join the Folder at this depth, as deep as Okapi's go. Only named Folders count, not the file's own lists. */
+    const val MAX_DEPTH = FolderTree.MAX_DEPTH
 
     /** Lists deeper than this, named or not, join the one at this depth, so no file nests without end. */
     private const val MAX_LISTS = 2 * MAX_DEPTH
@@ -43,9 +44,6 @@ object BookmarksHtmlReader {
     /** The longest address and name kept, as a backup keeps them: a longer address is left out, a longer name cut. */
     const val MAX_URL = 64 * 1024
     const val MAX_TITLE = 1_000
-
-    /** What joins the names of Folders within Folders. */
-    const val PATH_SEPARATOR = BookmarkImport.PATH_SEPARATOR
 
     /** The most characters of a name read, before it is cleaned and shortened. */
     private const val MAX_TEXT = 4 * 1024
@@ -136,10 +134,9 @@ object BookmarksHtmlReader {
         private var notWeb = 0
         private var overLimit = 0
 
-        /** The open Folders' names, null for a list without one, each one's path, and the Folder name that path gets. */
+        /** The open lists' Folder names, null for a list without one, and the path of the Folder each one is in. */
         private val names = ArrayList<String?>()
-        private val paths = ArrayList<String?>()
-        private val folderNames = ArrayList<String?>()
+        private val paths = ArrayList<List<String>?>()
         private var named = 0
         private var tooDeep = 0
 
@@ -364,14 +361,12 @@ object BookmarksHtmlReader {
             }
             val parent = paths.lastOrNull()
             // The bookmarks bar at the top is Okapi's top level; a heading without a name adds none.
-            // No part of a path is longer than a whole Folder's name, so a path stays short.
             val name = heading?.name?.takeIf { it.isNotEmpty() && !(heading.toolbar && parent == null) }?.take(FolderName.MAX_LENGTH)?.trimEnd()
-            val path = if (name == null) parent else listOfNotNull(parent, name).joinToString(PATH_SEPARATOR)
+            val path = if (name == null) parent else parent.orEmpty() + name
             names += name
             if (name != null) named++
             paths += path
-            folderNames += if (name == null) folderNames.lastOrNull() else folderName(path!!)
-            if (name != null) folder(folderNames.last()!!, heading?.addedAt)
+            if (path != null && name != null) folder(path, heading?.addedAt)
         }
 
         private fun close() {
@@ -380,16 +375,15 @@ object BookmarksHtmlReader {
             } else if (names.isNotEmpty()) {
                 if (names.removeAt(names.lastIndex) != null) named--
                 paths.removeAt(paths.lastIndex)
-                folderNames.removeAt(folderNames.lastIndex)
             }
         }
 
-        private fun folder(name: String, addedAt: Long?) {
-            val key = BookmarkImport.key(name)
-            // A Folder past the most a Profile keeps isn't listed, so its bookmarks go to the top level.
+        private fun folder(path: List<String>, addedAt: Long?) {
+            val key = FolderTree.key(path)
+            // A Folder past the most a Profile keeps isn't listed, so its bookmarks go to the Folder it is in.
             if (key in folders || folders.size >= BookmarkImport.MAX_FOLDERS) return
             folders += key
-            entries += FileEntry.Folder(name, addedAt)
+            entries += FileEntry.Folder(path, addedAt)
         }
 
         private fun bookmark(link: Capture.Link) {
@@ -407,11 +401,10 @@ object BookmarksHtmlReader {
             urls += url
             bookmarks++
             val title = clean(link.text).take(MAX_TITLE)
-            // A Folder past the most a Profile keeps is left out, and counted so, and its bookmarks go to the top level.
-            val folder = folderNames.lastOrNull()?.takeIf { name ->
-                val key = BookmarkImport.key(name)
-                (key in folders).also { listed -> if (!listed && droppedFolders.add(key)) overLimit++ }
-            }
+            // A Folder past the most a Profile keeps is left out, and counted so, and its bookmarks go to the Folder it is in.
+            val path = paths.lastOrNull()
+            val folder = path?.let { (it.size downTo 1).firstOrNull { depth -> FolderTree.key(it.take(depth)) in folders }?.let(it::take) }
+            if (path != null && folder?.size != path.size && droppedFolders.add(FolderTree.key(path))) overLimit++
             entries += FileEntry.Bookmark(url, title, link.addedAt, folder)
         }
 
@@ -431,28 +424,6 @@ object BookmarksHtmlReader {
 
     /** Marks an address longer than any Okapi keeps, which is left out as one that isn't a web address. */
     private const val TOO_LONG = ""
-
-    /**
-     * The name a Folder at [path] gets: the path whole when it fits, or else its last Folders,
-     * after "… / ", and a last Folder's own name cut short when even that doesn't fit.
-     */
-    internal fun folderName(path: String): String {
-        if (path.length <= FolderName.MAX_LENGTH) return path
-        val parts = path.split(PATH_SEPARATOR)
-        val last = parts.last()
-        if (last.length + ELLIPSIS.length + PATH_SEPARATOR.length > FolderName.MAX_LENGTH) {
-            return last.take(FolderName.MAX_LENGTH - ELLIPSIS.length).trimEnd() + ELLIPSIS
-        }
-        var name = last
-        for (part in parts.dropLast(1).asReversed()) {
-            val longer = part + PATH_SEPARATOR + name
-            if (ELLIPSIS.length + PATH_SEPARATOR.length + longer.length > FolderName.MAX_LENGTH) break
-            name = longer
-        }
-        return ELLIPSIS + PATH_SEPARATOR + name
-    }
-
-    private const val ELLIPSIS = "…"
 
     /** Text as a person reads it: entities decoded, controls and runs of white space made one space. */
     internal fun clean(raw: CharSequence): String {

@@ -77,6 +77,9 @@ abstract class SyncDao(private val database: RoomDatabase) {
     @Query("SELECT id FROM folders WHERE profileId = :profileId AND parentId IS :parentId AND name = :name COLLATE NOCASE ORDER BY id LIMIT 1")
     protected abstract suspend fun folderIn(profileId: Long, parentId: Long?, name: String): Long?
 
+    @Query("SELECT EXISTS(SELECT 1 FROM folders WHERE parentId = :id)")
+    protected abstract suspend fun holdsFolders(id: Long): Boolean
+
     /** The Folder at [path], names from the top level down, or null. */
     private suspend fun folderAt(profileId: Long, path: List<String>): Long? {
         var at: Long? = null
@@ -168,8 +171,11 @@ abstract class SyncDao(private val database: RoomDatabase) {
                     folderIn(id, parent, change.name)?.let { setFolder(it, change.name, change.position, change.color) }
                         ?: insertFolder(FolderEntity(profileId = id, name = change.name, position = change.position, createdAt = now, color = change.color, parentId = parent))
                 }
-                // As a person deletes one: what it held goes to its parent.
-                is SyncChange.FolderGone -> folderAt(id, change.parents + change.name)?.let { jrny.bookmarks().deleteFolder(it) }
+                // As a person deletes one: what it held goes to its parent. A Folder that still holds
+                // Folders after the deepest went first is the parent of one another device kept or
+                // moved in meanwhile: it stays, and the next sync writes it again, so every device
+                // keeps that Folder's path (ADR 0021).
+                is SyncChange.FolderGone -> folderAt(id, change.parents + change.name)?.takeUnless { holdsFolders(it) }?.let { jrny.bookmarks().deleteFolder(it) }
                 is SyncChange.Bookmark -> {
                     val folder = change.folder?.let { folderAt(id, change.parents + it) }
                     bookmarkOf(id, change.url)?.let { setBookmark(it, change.title, change.createdAt, folder, change.position) }

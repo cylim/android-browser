@@ -185,10 +185,24 @@ class SyncTest {
             phone.sync.syncNow()
             tablet.sync.syncNow()
         }
-        // Both end the same, and no Folder is within itself: each move kept its own path.
-        assertEquals(tree(phone, personal), tree(tablet, there))
-        assertTrue(tree(phone, personal).containsAll(listOf("Home > Work > Clients", "Work > Clients > Home")))
+        // Both end the same, with no Folder within itself and one Folder to a path: each move kept
+        // its own path, and the parents each path needs stayed.
+        val both = listOf("Home", "Home > Work", "Home > Work > Clients", "Work", "Work > Clients", "Work > Clients > Home")
+        assertEquals(both, tree(phone, personal))
+        assertEquals(both, tree(tablet, there))
         assertEquals("Clients", on(phone, personal, "https://acme.example/"))
+
+        // A Folder deleted on one device goes on the other, with its bookmark going to its parent.
+        val inner = phone.database.bookmarks().observeFolders(personal).first().single { it.name == "Clients" && it.id != clients }
+        marks.deleteFolder(inner.id)
+        repeat(2) {
+            phone.sync.syncNow()
+            tablet.sync.syncNow()
+        }
+        val after = listOf("Home", "Home > Work", "Work", "Work > Clients", "Work > Clients > Home")
+        assertEquals(after, tree(phone, personal))
+        assertEquals(after, tree(tablet, there))
+        assertEquals("Work", on(tablet, there, "https://acme.example/"))
     }
 
     @Test
