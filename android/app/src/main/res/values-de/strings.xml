@@ -278,6 +278,7 @@
     <string name="extension_works_in_every_explanation">Entferne das Häkchen bei einem Profil, um die Erweiterung von seinen Seiten fernzuhalten.</string>
     <string name="extension_works_in_limited_explanation">Sie stoppt, während ein anderes Profil gezeigt wird, und startet wieder, wenn du zurückkommst, daher fragt sie dich vielleicht erneut nach Anmeldung oder Entsperrung. Wird eines dieser Profile gezeigt, laden die offenen Seiten der anderen neu. Ein neues Profil bekommt sie nicht.</string>
     <string name="extension_works_in_none_explanation">Die für sie gewählten Profile wurden gelöscht. Hake eines an, um sie wieder zu verwenden.</string>
+    <string name="extension_one_store">Sie hat eine einzige Sammlung von Einstellungen und Daten für alle Profile, in denen sie läuft. Was sie in einem speichert, sehen die anderen.</string>
     <string name="extension_cannot_limit">Sie kann die Cookies jedes Profils lesen, also kann sie nicht auf einige beschränkt werden. Sie wirkt in jedem Profil.</string>
     <string name="extension_not_here">Nicht in %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">Sie kann dann die Cookies jedes Profils lesen und wirkt daher wieder in jedem Profil.</string>

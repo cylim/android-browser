@@ -272,6 +272,7 @@
     <string name="extension_works_in_every_explanation">チェックを外したプロファイルのページでは、この拡張機能は動作しません。</string>
     <string name="extension_works_in_limited_explanation">ほかのプロファイルを表示している間は停止し、戻ると再開するため、もう一度ログインやロック解除を求められることがあります。これらのプロファイルのどれかを表示すると、ほかのプロファイルの開いているページが再読み込みされます。新しいプロファイルでは動作しません。</string>
     <string name="extension_works_in_none_explanation">選んでいたプロファイルは削除されました。もう一度使うには、どれかにチェックを入れてください。</string>
+    <string name="extension_one_store">この拡張機能は、動作するすべてのプロファイルで設定とデータを 1 つだけ持ちます。あるプロファイルで保存したものは、ほかのプロファイルからも見えます。</string>
     <string name="extension_cannot_limit">すべてのプロファイルの Cookie を読み取れるため、一部のプロファイルに限定できません。すべてのプロファイルで動作します。</string>
     <string name="extension_not_here">%1$s では動作しません。%2$s</string>
     <string name="extension_allow_ends_limit">すると、すべてのプロファイルの Cookie を読み取れるようになるため、再びすべてのプロファイルで動作します。</string>

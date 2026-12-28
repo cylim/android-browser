@@ -279,6 +279,7 @@
     <string name="extension_works_in_every_explanation">Untick a Profile to keep the extension out of its pages.</string>
     <string name="extension_works_in_limited_explanation">It stops while another Profile is shown and starts again when you come back, so it may ask you to sign in or unlock it again. Showing one of these Profiles reloads the open pages of the others. A new Profile doesn\'t get it.</string>
     <string name="extension_works_in_none_explanation">The Profiles chosen for it were deleted. Tick one to use it again.</string>
+    <string name="extension_one_store">It keeps one set of settings and data for all the Profiles it works in. What it saves in one, the others can see.</string>
     <string name="extension_cannot_limit">It can read the cookies of every Profile, so it can\'t be kept to some of them. It works in every Profile.</string>
     <string name="extension_not_here">Not in %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">It can then read the cookies of every Profile, so it will work in every Profile again.</string>

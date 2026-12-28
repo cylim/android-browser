@@ -302,6 +302,7 @@
     <string name="extension_works_in_every_explanation">ألغِ تحديد ملف شخصي لإبعاد الإضافة عن صفحاته.</string>
     <string name="extension_works_in_limited_explanation">تتوقف أثناء عرض ملف شخصي آخر وتبدأ من جديد عند عودتك، لذا قد تطلب منك تسجيل الدخول أو إلغاء القفل مرة أخرى. عرض أحد هذه الملفات الشخصية يعيد تحميل الصفحات المفتوحة في الملفات الأخرى. الملف الشخصي الجديد لا يحصل عليها.</string>
     <string name="extension_works_in_none_explanation">حُذفت الملفات الشخصية التي اختيرت لها. حدّد أحدها لاستخدامها من جديد.</string>
+    <string name="extension_one_store">يحتفظ بمجموعة واحدة من الإعدادات والبيانات لكل الملفات الشخصية التي يعمل فيها. ما يحفظه في ملف شخصي تراه الملفات الأخرى.</string>
     <string name="extension_cannot_limit">يمكنها قراءة ملفات تعريف الارتباط لكل ملف شخصي، لذا لا يمكن قصرها على بعضها. تعمل في كل ملف شخصي.</string>
     <string name="extension_not_here">ليست في %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">ستتمكن عندها من قراءة ملفات تعريف الارتباط لكل ملف شخصي، فتعمل في كل ملف شخصي من جديد.</string>

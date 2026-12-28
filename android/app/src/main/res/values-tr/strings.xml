@@ -278,6 +278,7 @@
     <string name="extension_works_in_every_explanation">Uzantıyı bir profilin sayfalarından uzak tutmak için o profilin işaretini kaldırın.</string>
     <string name="extension_works_in_limited_explanation">Başka bir profil gösterildiğinde durur ve geri döndüğünüzde yeniden başlar, bu yüzden yeniden oturum açmanızı veya kilidi açmanızı isteyebilir. Bu profillerden birini göstermek, diğerlerinin açık sayfalarını yeniden yükler. Yeni bir profil onu almaz.</string>
     <string name="extension_works_in_none_explanation">Onun için seçilen profiller silindi. Yeniden kullanmak için birini işaretleyin.</string>
+    <string name="extension_one_store">Çalıştığı tüm profiller için tek bir ayar ve veri kümesi tutar. Birinde kaydettiğini diğerleri de görebilir.</string>
     <string name="extension_cannot_limit">Her profilin çerezlerini okuyabildiği için bazı profillerle sınırlandırılamaz. Her profilde çalışır.</string>
     <string name="extension_not_here">%1$s içinde değil. %2$s</string>
     <string name="extension_allow_ends_limit">O zaman her profilin çerezlerini okuyabilir, bu yüzden yeniden her profilde çalışır.</string>

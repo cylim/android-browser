@@ -284,6 +284,7 @@
     <string name="extension_works_in_every_explanation">Desmarca un perfil para que la extensión no entre en sus páginas.</string>
     <string name="extension_works_in_limited_explanation">Se detiene mientras se muestra otro perfil y vuelve a empezar cuando regresas, así que puede pedirte que inicies sesión o la desbloquees de nuevo. Mostrar uno de estos perfiles recarga las páginas abiertas de los demás. Un perfil nuevo no la recibe.</string>
     <string name="extension_works_in_none_explanation">Los perfiles elegidos para ella se eliminaron. Marca uno para volver a usarla.</string>
+    <string name="extension_one_store">Guarda un solo conjunto de ajustes y datos para todos los perfiles en los que funciona. Lo que guarda en uno, los demás pueden verlo.</string>
     <string name="extension_cannot_limit">Puede leer las cookies de todos los perfiles, así que no se puede limitar a algunos. Funciona en todos los perfiles.</string>
     <string name="extension_not_here">No está en %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">Entonces podrá leer las cookies de todos los perfiles, así que volverá a funcionar en todos los perfiles.</string>

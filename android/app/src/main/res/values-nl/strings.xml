@@ -278,6 +278,7 @@
     <string name="extension_works_in_every_explanation">Vink een profiel uit om de extensie uit de pagina\'s ervan te houden.</string>
     <string name="extension_works_in_limited_explanation">Ze stopt terwijl een ander profiel wordt getoond en start weer als je terugkomt, dus ze kan je vragen opnieuw aan te melden of haar te ontgrendelen. Een van deze profielen tonen laadt de open pagina\'s van de andere opnieuw. Een nieuw profiel krijgt haar niet.</string>
     <string name="extension_works_in_none_explanation">De profielen die voor haar waren gekozen, zijn verwijderd. Vink er een aan om haar weer te gebruiken.</string>
+    <string name="extension_one_store">Deze houdt één set instellingen en gegevens bij voor alle profielen waarin hij werkt. Wat hij in het ene opslaat, zien de andere.</string>
     <string name="extension_cannot_limit">Ze kan de cookies van elk profiel lezen, dus ze kan niet tot een paar worden beperkt. Ze werkt in elk profiel.</string>
     <string name="extension_not_here">Niet in %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">Ze kan dan de cookies van elk profiel lezen, dus ze werkt weer in elk profiel.</string>

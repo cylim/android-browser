@@ -272,6 +272,7 @@
     <string name="extension_works_in_every_explanation">Bỏ chọn một hồ sơ để giữ tiện ích tránh xa các trang của hồ sơ đó.</string>
     <string name="extension_works_in_limited_explanation">Tiện ích dừng khi một hồ sơ khác được hiện và chạy lại khi bạn quay về, nên có thể yêu cầu bạn đăng nhập hoặc mở khóa lại. Hiện một trong các hồ sơ này sẽ tải lại các trang đang mở của những hồ sơ còn lại. Hồ sơ mới không có tiện ích này.</string>
     <string name="extension_works_in_none_explanation">Các hồ sơ được chọn cho tiện ích đã bị xóa. Hãy chọn một hồ sơ để dùng lại.</string>
+    <string name="extension_one_store">Tiện ích này giữ một bộ cài đặt và dữ liệu chung cho mọi hồ sơ mà nó hoạt động. Những gì nó lưu trong một hồ sơ, các hồ sơ khác đều thấy.</string>
     <string name="extension_cannot_limit">Tiện ích có thể đọc cookie của mọi hồ sơ nên không thể giới hạn ở một số hồ sơ. Tiện ích chạy trong mọi hồ sơ.</string>
     <string name="extension_not_here">Không có trong %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">Khi đó tiện ích có thể đọc cookie của mọi hồ sơ, nên sẽ chạy lại trong mọi hồ sơ.</string>

@@ -914,6 +914,8 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - The build checks the PGP signature of every signed dependency, GeckoView included, against publisher keys kept in the repository, and the SHA-256 of the rest. It used to check hashes only.
 
+- An extension's add dialog and its "Works in" panel say that it keeps one set of settings and data for all the Profiles it works in.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
@@ -921,7 +923,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.
-- Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. uBlock Origin's trusted sites and settings apply in every Profile it works in.
+- Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. An extension keeps one set of settings and data for all the Profiles it works in, so uBlock Origin's trusted sites and settings apply in every Profile it works in.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
 - Okapi has two browser windows at most. A Tab moves to the other window from its menu, not by dragging. Moved to another Profile's window, it loads again there.

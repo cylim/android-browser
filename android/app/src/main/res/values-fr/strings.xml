@@ -284,6 +284,7 @@
     <string name="extension_works_in_every_explanation">Décochez un profil pour tenir l\'extension à l\'écart de ses pages.</string>
     <string name="extension_works_in_limited_explanation">Elle s\'arrête pendant qu\'un autre profil est affiché et redémarre quand vous revenez, elle peut donc vous redemander de vous connecter ou de la déverrouiller. Afficher l\'un de ces profils recharge les pages ouvertes des autres. Un nouveau profil ne la reçoit pas.</string>
     <string name="extension_works_in_none_explanation">Les profils choisis pour elle ont été supprimés. Cochez-en un pour l\'utiliser à nouveau.</string>
+    <string name="extension_one_store">Elle garde un seul ensemble de réglages et de données pour tous les profils où elle fonctionne. Ce qu\'elle enregistre dans l\'un, les autres le voient.</string>
     <string name="extension_cannot_limit">Elle peut lire les cookies de tous les profils, donc elle ne peut pas être limitée à certains. Elle fonctionne dans tous les profils.</string>
     <string name="extension_not_here">Pas dans %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">Elle pourra alors lire les cookies de tous les profils, et fonctionnera donc à nouveau dans tous les profils.</string>

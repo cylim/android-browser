@@ -272,6 +272,7 @@
     <string name="extension_works_in_every_explanation">Hapus centang profil agar ekstensi tidak masuk ke halamannya.</string>
     <string name="extension_works_in_limited_explanation">Ekstensi berhenti saat profil lain ditampilkan dan mulai lagi saat Anda kembali, sehingga mungkin meminta Anda masuk atau membuka kunci lagi. Menampilkan salah satu profil ini memuat ulang halaman terbuka profil lainnya. Profil baru tidak mendapatkannya.</string>
     <string name="extension_works_in_none_explanation">Profil yang dipilih untuknya sudah dihapus. Centang satu untuk menggunakannya lagi.</string>
+    <string name="extension_one_store">Ekstensi ini menyimpan satu set setelan dan data untuk semua profil tempatnya bekerja. Yang disimpannya di satu profil dapat dilihat profil lainnya.</string>
     <string name="extension_cannot_limit">Ekstensi ini dapat membaca cookie setiap profil, jadi tidak dapat dibatasi ke beberapa profil. Ekstensi berjalan di setiap profil.</string>
     <string name="extension_not_here">Tidak di %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">Ekstensi lalu dapat membaca cookie setiap profil, jadi akan berjalan di setiap profil lagi.</string>

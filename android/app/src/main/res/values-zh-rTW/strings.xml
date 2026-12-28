@@ -272,6 +272,7 @@
     <string name="extension_works_in_every_explanation">取消勾選某個設定檔，可讓擴充功能不接觸它的頁面。</string>
     <string name="extension_works_in_limited_explanation">顯示其他設定檔時它會停止，你返回時它會重新啟動，因此可能會再次要求你登入或解鎖。顯示這些設定檔之一會重新載入其餘設定檔已開啟的頁面。新的設定檔不會取得它。</string>
     <string name="extension_works_in_none_explanation">為它選擇的設定檔已被刪除。勾選一個即可再次使用。</string>
+    <string name="extension_one_store">它在執行的所有設定檔中只保留一套設定和資料。它在一個設定檔中儲存的內容，其他設定檔也看得到。</string>
     <string name="extension_cannot_limit">它能讀取每個設定檔的 Cookie，因此無法限制在部分設定檔中。它在每個設定檔中執行。</string>
     <string name="extension_not_here">不在 %1$s 中。%2$s</string>
     <string name="extension_allow_ends_limit">之後它就能讀取每個設定檔的 Cookie，因此會再次在每個設定檔中執行。</string>

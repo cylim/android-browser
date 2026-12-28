@@ -290,6 +290,7 @@
     <string name="extension_works_in_every_explanation">Odznacz profil, aby trzymać rozszerzenie z dala od jego stron.</string>
     <string name="extension_works_in_limited_explanation">Zatrzymuje się, gdy pokazany jest inny profil, i startuje ponownie, gdy wrócisz, więc może znów poprosić o zalogowanie lub odblokowanie. Pokazanie jednego z tych profili wczytuje ponownie otwarte strony pozostałych. Nowy profil go nie dostaje.</string>
     <string name="extension_works_in_none_explanation">Profile wybrane dla niego zostały usunięte. Zaznacz jeden, aby znów go używać.</string>
+    <string name="extension_one_store">Ma jeden zestaw ustawień i danych dla wszystkich profili, w których działa. To, co zapisze w jednym, widzą pozostałe.</string>
     <string name="extension_cannot_limit">Może odczytywać pliki cookie każdego profilu, więc nie da się go ograniczyć do niektórych. Działa w każdym profilu.</string>
     <string name="extension_not_here">Nie w %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">Będzie wtedy mogło odczytywać pliki cookie każdego profilu, więc znów będzie działać w każdym profilu.</string>

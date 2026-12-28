@@ -272,6 +272,7 @@
     <string name="extension_works_in_every_explanation">取消勾选某个个人资料，可让扩展程序不接触它的页面。</string>
     <string name="extension_works_in_limited_explanation">显示其他个人资料时它会停止，你返回时它会重新启动，因此可能会再次要求你登录或解锁。显示这些个人资料之一会重新加载其余个人资料已打开的页面。新的个人资料不会获得它。</string>
     <string name="extension_works_in_none_explanation">为它选择的个人资料已被删除。勾选一个即可再次使用。</string>
+    <string name="extension_one_store">它在运行的所有个人资料中只保留一套设置和数据。它在一个个人资料中保存的内容，其他个人资料也能看到。</string>
     <string name="extension_cannot_limit">它能读取每个个人资料的 Cookie，因此无法限制在部分个人资料中。它在每个个人资料中运行。</string>
     <string name="extension_not_here">不在 %1$s 中。%2$s</string>
     <string name="extension_allow_ends_limit">之后它就能读取每个个人资料的 Cookie，因此会再次在每个个人资料中运行。</string>

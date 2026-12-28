@@ -284,6 +284,7 @@
     <string name="extension_works_in_every_explanation">Togli la spunta a un profilo per tenere l\'estensione fuori dalle sue pagine.</string>
     <string name="extension_works_in_limited_explanation">Si ferma mentre è mostrato un altro profilo e riparte quando torni, quindi potrebbe chiederti di nuovo di accedere o di sbloccarla. Mostrare uno di questi profili ricarica le pagine aperte degli altri. Un nuovo profilo non la riceve.</string>
     <string name="extension_works_in_none_explanation">I profili scelti per lei sono stati eliminati. Spuntane uno per usarla di nuovo.</string>
+    <string name="extension_one_store">Conserva un solo insieme di impostazioni e dati per tutti i profili in cui funziona. Ciò che salva in uno, gli altri lo vedono.</string>
     <string name="extension_cannot_limit">Può leggere i cookie di tutti i profili, quindi non si può limitare ad alcuni. Funziona in tutti i profili.</string>
     <string name="extension_not_here">Non in %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">Potrà allora leggere i cookie di tutti i profili, quindi tornerà a funzionare in tutti i profili.</string>
