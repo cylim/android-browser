@@ -467,6 +467,7 @@ fun SettingsPanel(
                 explanation = sitePermissionsSummary(settings.blockedPermissions),
                 value = "",
                 tag = "setting-site-permissions",
+                keywords = permissionLabels(),
                 onClick = { choosingPermissions = true },
             )
             Link(
@@ -635,8 +636,9 @@ private fun Choice(label: String, selected: Boolean, tag: String, onChoose: () -
  * set there now and an arrow. The arrow ends on the same line as the switches.
  */
 @Composable
-internal fun Link(title: Int, explanation: String, value: String, tag: String, onClick: () -> Unit) {
-    if (!LocalSettingsFilter.current.matches(stringResource(title), explanation, value)) return
+internal fun Link(title: Int, explanation: String, value: String, tag: String, keywords: List<String> = emptyList(), onClick: () -> Unit) {
+    // [keywords]: what the screen behind the row holds, which the search finds it by too.
+    if (!LocalSettingsFilter.current.matches(stringResource(title), explanation, value, *keywords.toTypedArray())) return
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

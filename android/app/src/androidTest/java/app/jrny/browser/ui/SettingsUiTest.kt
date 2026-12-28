@@ -189,6 +189,10 @@ class SettingsUiTest {
         // An engine's name finds the engine rows, and the device theme its row.
         compose.onNodeWithTag("settings-search").performTextReplacement("startpage")
         compose.onNodeWithTag("engine-Startpage").assertIsDisplayed()
+        // A permission's name finds the row that refuses it to every site, though the row says only that sites ask.
+        compose.onNodeWithTag("settings-search").performTextReplacement("camera")
+        compose.onNodeWithTag("setting-site-permissions").assertIsDisplayed()
+        compose.onNodeWithTag("settings-no-match").assertDoesNotExist()
         compose.onNodeWithTag("settings-search").performTextReplacement("same as the device")
         compose.onNodeWithTag("theme-System").assertIsDisplayed()
         compose.onNodeWithTag("settings-search").performTextReplacement("zzqx")

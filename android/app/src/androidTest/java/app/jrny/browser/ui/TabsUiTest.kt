@@ -7,6 +7,7 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.LayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.then
@@ -610,15 +611,25 @@ class TabsUiTest {
     }
 
     @Test
-    fun closeAllTabsAsksFirst() {
+    fun closeAllTabsAsksFirst() = closeAllTabsAsksFirst(PHONE_PORTRAIT)
+
+    /** The Sidebar's menu beside its "Tabs" label has "Close all Tabs" too, as the Tab Overview's has. */
+    @Test
+    fun closeAllTabsInTheSidebarAsksFirst() = closeAllTabsAsksFirst(TABLET_LANDSCAPE)
+
+    private fun closeAllTabsAsksFirst(size: DpSize) {
         val closedAll = mutableListOf<Unit>()
         compose.setContent {
-            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
                 JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty), closedAll = closedAll), TestProfiles.ui()) }
             }
         }
-        compose.onNodeWithTag("tab-count").performClick()
-        compose.onNodeWithTag("overview-menu").performClick()
+        if (size == PHONE_PORTRAIT) {
+            compose.onNodeWithTag("tab-count").performClick()
+            compose.onNodeWithTag("overview-menu").performClick()
+        } else {
+            compose.onNodeWithTag("sidebar-tabs-menu").assertHasClickAction().performClick()
+        }
         compose.onNodeWithTag("close-all-tabs").performClick()
         compose.onNodeWithText("Close all 3 Tabs?").assertExists()
         assertEquals(0, closedAll.size)
@@ -808,7 +819,32 @@ class TabsUiTest {
         row(news).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
     }
 
-    /** In the Sidebar, which has no "Close all Tabs", "Select all" picks every Tab, and one close takes them together. */
+    /** Selecting ends when another Profile shows, by a swipe or any other way: its list starts with nothing picked (SPEC, "Select Tabs"). */
+    @Test
+    fun selectingEndsWhenAnotherProfileShowsInTheSidebar() = selectingEndsWithTheProfile(TABLET_LANDSCAPE)
+
+    @Test
+    fun selectingEndsWhenAnotherProfileShowsInTheOverview() = selectingEndsWithTheProfile(PHONE_PORTRAIT)
+
+    private fun selectingEndsWithTheProfile(size: DpSize) {
+        val work = (21L..23L).map { TestTabs.tab(it, "Work $it", "https://work$it.example.org/", selected = it == 21L).copy(profileId = TestProfiles.work.id) }
+        var tabs by mutableStateOf(listOf(news, mail, empty))
+        var active by mutableStateOf(TestProfiles.personal)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(tabs, selectedIds = selected), TestProfiles.ui(active = active)) }
+            }
+        }
+        if (size == PHONE_PORTRAIT) compose.onNodeWithTag("tab-count").performClick()
+        row(news).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-select").performClick()
+        compose.onNodeWithTag("tab-selection-bar").assertExists()
+        compose.runOnIdle { tabs = work; active = TestProfiles.work }
+        compose.onNodeWithTag("tab-selection-bar").assertDoesNotExist()
+        row(work[0]).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+    }
+
+    /** In the Sidebar, "Select all" picks every Tab, and one close takes them together. */
     @Test
     fun selectAllInTheSidebarPicksEveryTabToCloseTogether() {
         val closedTogether = mutableListOf<List<TabId>>()

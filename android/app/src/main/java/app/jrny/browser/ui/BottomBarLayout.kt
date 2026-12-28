@@ -360,6 +360,8 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
     val back = rememberPredictiveBack(enabled = true, onBack = onClose)
     // Several Tabs picked at once (SPEC, "Select Tabs"). Back stops selecting first.
     val selection = rememberTabSelection()
+    // Selecting ends with the Profile: another Profile's list starts with nothing picked.
+    LaunchedEffect(tabs.selected.profileId) { selection.end() }
     Surface(color = tint, modifier = Modifier.fillMaxSize().backPreview(back).testTag("tab-overview")) {
         Box(Modifier.fillMaxSize()) {
             Column(
@@ -445,15 +447,24 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
     }
 }
 
-/** The Tab Overview's menu: "Select Tabs", and "Close all Tabs", which asks first. */
+/**
+ * The Tab Overview's menu, and the Sidebar's beside its "Tabs" label: "Select Tabs", and "Close
+ * all Tabs", which asks first. [button] opens it.
+ */
 @Composable
-private fun OverviewMenu(tabs: TabsUi, onSelectTabs: () -> Unit) {
+internal fun OverviewMenu(
+    tabs: TabsUi,
+    onSelectTabs: () -> Unit,
+    button: @Composable (open: () -> Unit) -> Unit = { open ->
+        IconButton(onClick = open, modifier = Modifier.testTag("overview-menu")) {
+            Icon(Icons.Filled.MoreVert, stringResource(R.string.more))
+        }
+    },
+) {
     var menu by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { menu = true }, modifier = Modifier.testTag("overview-menu")) {
-            Icon(Icons.Filled.MoreVert, stringResource(R.string.more))
-        }
+        button { menu = true }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(12.dp)) {
             HoldMenuItem(R.string.select_tabs, "select-tabs", Icons.Filled.Check, close = { menu = false }, onClick = onSelectTabs)
             DropdownMenuItem(

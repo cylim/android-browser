@@ -853,6 +853,10 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Everyday use, round eight, 2026-12-28
 
 - A PDF or an HTML file opened from a file manager or another app opens in Okapi, over that app, apart from every Profile and kept nowhere. An HTML file loads nothing from the web and runs no script, and a link tapped in it opens as a Private Tab.
+- The Sidebar has a menu beside its "Tabs" label with "Select Tabs" and "Close all Tabs", as the Tab Overview has.
+- Selecting Tabs ends when another Profile shows, so that Profile's list starts with nothing picked.
+- The Profile sheet has an "Open in new window" row under "New Profile", so a second window doesn't hide behind a hold. When both windows show one Profile, its row says the other window has it too, and its menu brings that window to the front.
+- The Settings search finds "Site permissions" by a permission's name, such as "camera".
 
 ### Known limits
 
