@@ -212,6 +212,8 @@ fun StartPage(
     contentPadding: PaddingValues = PaddingValues(),
     /** What the system takes at the edges: the content stays clear of it, and the color runs under it. */
     contentInsets: WindowInsets = WindowInsets(0),
+    /** Whether [profile] is the person's only Profile, so the first note says how to add another. */
+    onlyProfile: Boolean = true,
 ) {
     val content = StartPage.content(profile.id, private, pages)
     // The page's own surface, so the page still stands apart from the Sidebar next to it, with
@@ -238,7 +240,7 @@ fun StartPage(
                 }
                 when (content) {
                     StartPageContent.Private -> item(key = "note") { PrivateNote(profile, cardColor, column) }
-                    StartPageContent.FirstRun -> item(key = "note") { FirstRunNote(profile, cardColor, column) }
+                    StartPageContent.FirstRun -> item(key = "note") { FirstRunNote(profile, onlyProfile, cardColor, column) }
                     is StartPageContent.Sections -> {
                         if (content.pinned.isNotEmpty()) pinnedSection(content.pinned, columns, cardColor, column, onOpenPinned, pins, onDialog = { dialog = it })
                         if (content.recent.isNotEmpty()) {
@@ -518,12 +520,13 @@ private fun Offer(offer: OneTimeOffer, cardColor: Color, answer: (Boolean) -> Un
 
 /** Before anything is pinned or visited: how to pin a Tab, and what a Profile is. */
 @Composable
-private fun FirstRunNote(profile: Profile, cardColor: Color, modifier: Modifier) {
+private fun FirstRunNote(profile: Profile, alone: Boolean, cardColor: Color, modifier: Modifier) {
     NoteCard(
         title = stringResource(R.string.start_page_first_run_title),
         paragraphs = listOf(
             stringResource(R.string.start_page_first_run_pin),
-            stringResource(R.string.start_page_first_run_profiles, profile.name),
+            // Once there is another Profile, the way to add one is no news.
+            stringResource(if (alone) R.string.start_page_first_run_profiles else R.string.start_page_first_run_profile, profile.name),
         ),
         cardColor = cardColor,
         tag = "start-page-first-run",

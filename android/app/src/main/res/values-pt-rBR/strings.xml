@@ -65,6 +65,7 @@
     <string name="start_page_first_run_title">Suas abas fixadas e páginas recentes vão aparecer aqui</string>
     <string name="start_page_first_run_pin">Para fixar uma página, toque e segure a aba dela na lista de abas e escolha \"Fixar aba\". Adicionar um favorito pelo menu da página também fixa a aba.</string>
     <string name="start_page_first_run_profiles">%1$s é um perfil. Os logins, o histórico e os favoritos dele ficam dentro dele. Para usar uma segunda conta nos mesmos sites, toque no avatar e adicione outro perfil.</string>
+    <string name="start_page_first_run_profile">%1$s é um perfil. Os logins, o histórico e os favoritos dele ficam dentro dele.</string>
     <string name="hide_sidebar">Ocultar barra lateral</string>
     <string name="show_sidebar">Mostrar barra lateral</string>
     <string name="first_profile_name">Pessoal</string>

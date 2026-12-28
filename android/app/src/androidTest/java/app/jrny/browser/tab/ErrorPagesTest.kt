@@ -183,4 +183,26 @@ class ErrorPagesTest {
             app.jrny.browser.TestPages.onMain { tab.destroy() }
         }
     }
+
+    /** Back from an error page shows the page before with its title, though the engine brings it from its cache without telling it again. */
+    @Test
+    fun backFromAnErrorPageShowsThePageBeforeWithItsTitle() = app.jrny.browser.TestServer(mapOf("/before" to "<title>before</title>")).use { server ->
+        val gone = app.jrny.browser.TestServer(mapOf("/" to "<title>gone</title>"))
+        val failed = gone.url("/")
+        gone.close()
+        val tab = app.jrny.browser.TestPages.onMain {
+            Tab(context, app.jrny.browser.profile.WebProfile.of(app.jrny.browser.profile.ProfileId("test-error-back"))).also { it.load(server.url("/before")) }
+        }
+        try {
+            app.jrny.browser.TestPages.await("the page before", 30_000) { !tab.isLoading && tab.title == "before" }
+            app.jrny.browser.TestPages.onMain { tab.load(failed) }
+            app.jrny.browser.TestPages.await("the error page", 30_000) { tab.loadError != null && !tab.isLoading }
+            assertEquals("", app.jrny.browser.TestPages.onMain { tab.title })
+            app.jrny.browser.TestPages.onMain { tab.goBack() }
+            app.jrny.browser.TestPages.await("back at the page before", 30_000) { tab.url == server.url("/before") && !tab.isLoading }
+            app.jrny.browser.TestPages.await("its title", 10_000) { tab.title == "before" }
+        } finally {
+            app.jrny.browser.TestPages.onMain { tab.destroy() }
+        }
+    }
 }

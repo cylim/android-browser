@@ -828,6 +828,11 @@ Everything below is new in 0.1.0, in the order it landed.
 - That https address loses its tracking parameters when a tap, a redirect or the page itself sent you there, and a page's own load to it can't raise an extension's install question.
 - With both windows on one Profile, a Tab closed in one window no longer takes away Tabs that the other window's Undo of Close all Tabs brings back.
 - A password manager no longer fills a field cut away by a clip path, smaller than 8 by 8 pixels, or past the edge of a box that hides what overflows it, such as a page that can't scroll sideways.
+- The download note names the file as it was saved, such as "report (1).pdf", and once the file is done says so with Open.
+- The "Closed N Tabs" bar stays 10 seconds, where it stayed 6.
+- A backup's Replace shows the settings it changes right under the choice and scrolls to them, so they show at 200% text size too, and its Replace button is red.
+- Adding a site's own search takes its keyword from the engine's name, such as "walk" for "Walk Search".
+- The Start Page's first note no longer says how to add a Profile once there is a second one.
 
 ### Known limits
 

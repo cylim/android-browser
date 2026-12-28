@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -151,6 +153,23 @@ class DownloadsUiTest {
         compose.onNodeWithText("Downloading report.pdf").assertExists()
         compose.onNodeWithTag("download-started-action").performClick()
         compose.onNodeWithTag("panel-Downloads").assertExists()
+    }
+
+    /** A second file of one name is saved as "report (1).pdf": the note names it so, and once it is done, opens it. */
+    @Test
+    fun theNoteNamesTheFileAsSavedAndOpensItOnceDone() {
+        show(PHONE_PORTRAIT)
+        clickLink("f")
+        compose.onNodeWithTag("confirm-download").performClick()
+        val saved = Download(7, 107, server.url("/file"), "report (1).pdf", "application/pdf", startedAt = System.currentTimeMillis())
+        statuses = mapOf(7L to DownloadStatus.Running(written = 4, size = 10))
+        downloads = listOf(download(1, "report.pdf"), saved)
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Downloading report (1).pdf").fetchSemanticsNodes().isNotEmpty() }
+
+        statuses = mapOf(7L to DownloadStatus.Done(10))
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("report (1).pdf is downloaded").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("download-started-action").assert(hasText("Open")).performClick()
+        assertEquals(listOf(saved), opened)
     }
 
     @Test

@@ -27,6 +27,22 @@ class OpenSearchTest {
         assertEquals("wiki", engine.keyword)
     }
 
+    /** The keyword comes from the engine's own name when that is one word, else from its site. */
+    @Test
+    fun theKeywordIsTheEnginesOwnNameWhenThatIsOneWord() {
+        assertEquals("walk", OpenSearch.keywordOf("Walk Search"))
+        assertEquals("wiki", OpenSearch.keywordOf(" Wiki\u200E "))
+        assertNull(OpenSearch.keywordOf("Search the Walk site"))
+        assertNull(OpenSearch.keywordOf("@walk"))
+        assertNull(OpenSearch.keywordOf(""))
+        val engine = OpenSearch.parse(
+            description("""<Url type="text/html" template="https://127.0.0.1/s?q={searchTerms}"/>""").let { String(it).replace("<ShortName>Wiki</ShortName>", "<ShortName>Walk Search</ShortName>").toByteArray() },
+            described = "https://127.0.0.1/opensearch.xml",
+            page = "https://127.0.0.1/",
+        )!!
+        assertEquals("walk", engine.keyword)
+    }
+
     @Test
     fun aRelativeTemplateWithParamsAndOptionalValuesBecomesOneAddress() {
         val engine = parse(

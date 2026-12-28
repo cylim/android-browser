@@ -65,6 +65,7 @@
     <string name="start_page_first_run_title">Qui compariranno le tue schede fissate e le pagine recenti</string>
     <string name="start_page_first_run_pin">Per fissare una pagina, tieni premuta la sua scheda nell\'elenco delle schede e scegli \"Fissa scheda\". Aggiungere un segnalibro dal menu della pagina fissa anche la sua scheda.</string>
     <string name="start_page_first_run_profiles">%1$s è un profilo. I suoi accessi, la cronologia e i segnalibri restano al suo interno. Per usare un secondo account sugli stessi siti, tocca l\'avatar e aggiungi un altro profilo.</string>
+    <string name="start_page_first_run_profile">%1$s è un profilo. I suoi accessi, la cronologia e i segnalibri restano al suo interno.</string>
     <string name="hide_sidebar">Nascondi la barra laterale</string>
     <string name="show_sidebar">Mostra la barra laterale</string>
     <string name="first_profile_name">Personale</string>

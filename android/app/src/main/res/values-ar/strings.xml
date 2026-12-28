@@ -71,6 +71,7 @@
     <string name="start_page_first_run_title">ستظهر هنا علامات التبويب المثبّتة والصفحات الأخيرة</string>
     <string name="start_page_first_run_pin">لتثبيت صفحة، المس علامة التبويب الخاصة بها في قائمة علامات التبويب مع الاستمرار واختر \"تثبيت علامة التبويب\". إضافة إشارة مرجعية من قائمة الصفحة تثبّت علامة التبويب أيضًا.</string>
     <string name="start_page_first_run_profiles">%1$s ملف شخصي. تبقى تسجيلات الدخول والسجل والإشارات المرجعية بداخله. لاستخدام حساب ثانٍ على المواقع نفسها، انقر على الصورة الرمزية وأضف ملفًا شخصيًا آخر.</string>
+    <string name="start_page_first_run_profile">%1$s ملف شخصي. تبقى تسجيلات الدخول والسجل والإشارات المرجعية بداخله.</string>
     <string name="hide_sidebar">إخفاء الشريط الجانبي</string>
     <string name="show_sidebar">إظهار الشريط الجانبي</string>
     <string name="first_profile_name">شخصي</string>

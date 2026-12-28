@@ -67,6 +67,7 @@
     <string name="start_page_first_run_title">Tu pojawią się przypięte karty i ostatnie strony</string>
     <string name="start_page_first_run_pin">Aby przypiąć stronę, przytrzymaj jej kartę na liście kart i wybierz „Przypnij kartę”. Dodanie zakładki z menu strony też przypina jej kartę.</string>
     <string name="start_page_first_run_profiles">%1$s to profil. Jego logowania, historia i zakładki zostają w nim. Aby użyć drugiego konta w tych samych witrynach, kliknij awatar i dodaj kolejny profil.</string>
+    <string name="start_page_first_run_profile">%1$s to profil. Jego logowania, historia i zakładki zostają w nim.</string>
     <string name="hide_sidebar">Ukryj pasek boczny</string>
     <string name="show_sidebar">Pokaż pasek boczny</string>
     <string name="first_profile_name">Osobisty</string>

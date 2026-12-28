@@ -44,6 +44,16 @@ object OpenSearch {
             .split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
             .let { if (it.length > MAX_NAME) it.take(MAX_NAME - 1).trimEnd() + "…" else it }
 
+    /**
+     * The keyword the engine's own name gives, `walk` for "Walk Search", when that name is one
+     * word, besides a last word "Search": null for any other name, so the site's name is used.
+     */
+    fun keywordOf(shortName: String): String? {
+        val words = cleanName(shortName).lowercase().split(' ').filter { it.isNotEmpty() }
+        val word = (if (words.size == 2 && words[1] == "search") words.take(1) else words).singleOrNull() ?: return null
+        return word.takeIf { CustomSearch.isKeyword(it) && it.all(Char::isLetterOrDigit) && it.length <= CustomSearch.MAX_KEYWORD }
+    }
+
     private const val HTML = "text/html"
     private const val SUGGESTIONS = "application/x-suggestions+json"
     private const val QUERY = "OKAPIQUERY0SEARCHTERMS"
@@ -75,7 +85,8 @@ object OpenSearch {
         val suggest = urls.firstOrNull { it.getAttribute("type").trim().equals(SUGGESTIONS, ignoreCase = true) }
             ?.takeIf { it.getAttribute("method").ifBlank { "GET" }.equals("GET", ignoreCase = true) }
             ?.let { template(it, described) }
-        val keyword = CustomSearch.parse(search)?.keyword ?: return null
+        val keyword = keywordOf(root.getElementsByTagNameNS("*", "ShortName").item(0)?.textContent.orEmpty())
+            ?: CustomSearch.parse(search)?.keyword ?: return null
         // Suggestions from another site are left out, as for an engine the person types.
         return suggest?.let { CustomSearch.of(search, keyword, it) } ?: CustomSearch.of(search, keyword)
     }

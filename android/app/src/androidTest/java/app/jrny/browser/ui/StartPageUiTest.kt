@@ -113,6 +113,9 @@ class StartPageUiTest {
      * up for an address, which a tablet-sized window forced onto a phone's screen has no room
      * for, so it is put away.
      */
+    /** The person's Profiles. */
+    private var profiles = listOf(TestProfiles.personal, TestProfiles.work)
+
     private fun show(size: DpSize, selected: SavedTab = empty) {
         windowSize = size
         shown = selected
@@ -134,7 +137,7 @@ class StartPageUiTest {
                                 rename = { bookmark, name -> renamed += bookmark to name },
                             ),
                         ),
-                        TestProfiles.ui(),
+                        TestProfiles.ui(all = profiles),
                         library = LibraryUi(visits = visits, deletePage = { removed += it }),
                         settings = SettingsUi(cookieOffer = cookieOffer, updateOffer = updateOffer),
                         startPagePages = pages(),
@@ -182,6 +185,16 @@ class StartPageUiTest {
         compose.onNodeWithTag("start-page-first-run").assert(contains("Pin Tab"))
         compose.onNodeWithTag("start-page-pinned").assertDoesNotExist()
         compose.onNodeWithTag("start-page-recent").assertDoesNotExist()
+        // A second Profile already exists, so how to add one isn't news.
+        compose.onNodeWithTag("start-page-first-run").assert(contains("Personal is a Profile"))
+        compose.onNodeWithTag("start-page-first-run").assert(!contains("add another Profile"))
+    }
+
+    @Test
+    fun withOneProfileTheFirstNoteSaysHowToAddAnother() {
+        profiles = listOf(TestProfiles.personal)
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("start-page-first-run").assert(contains("add another Profile"))
     }
 
     @Test

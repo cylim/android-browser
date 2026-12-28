@@ -61,6 +61,7 @@
     <string name="start_page_first_run_title">Thẻ đã ghim và trang gần đây hiện ở đây</string>
     <string name="start_page_first_run_pin">Để ghim một trang, nhấn giữ thẻ của trang trong danh sách thẻ và chọn \"Ghim thẻ\". Đánh dấu trang từ menu trang cũng ghim thẻ của trang.</string>
     <string name="start_page_first_run_profiles">%1$s là một hồ sơ. Thông tin đăng nhập, lịch sử và dấu trang của hồ sơ ở lại trong đó. Để dùng tài khoản thứ hai trên cùng các trang, hãy nhấn vào ảnh đại diện và thêm hồ sơ khác.</string>
+    <string name="start_page_first_run_profile">%1$s là một hồ sơ. Thông tin đăng nhập, lịch sử và dấu trang của hồ sơ ở lại trong đó.</string>
     <string name="hide_sidebar">Ẩn thanh bên</string>
     <string name="show_sidebar">Hiện thanh bên</string>
     <string name="first_profile_name">Cá nhân</string>

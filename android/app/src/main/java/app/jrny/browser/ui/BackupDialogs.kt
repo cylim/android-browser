@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -16,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +28,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -353,15 +357,13 @@ private fun ImportDialog(summary: BackupSummary, ui: BackupUi) {
                     }
                 }
                 if (mode == ImportMode.Replace) {
-                    Text(
-                        stringResource(R.string.backup_replace_warning),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(top = 8.dp).testTag("backup-replace-warning"),
-                    )
+                    // Right under the choice, and scrolled to, so even at a large text size the
+                    // person sees which protections weaken before the longer warning.
                     val changes = changedSettings(ui.here, summary.settings) + otherChanges(summary)
+                    val replacing = remember { BringIntoViewRequester() }
+                    LaunchedEffect(Unit) { replacing.bringIntoView() }
                     if (changes.isNotEmpty()) {
-                        Column(Modifier.padding(top = 8.dp).testTag("backup-replace-settings")) {
+                        Column(Modifier.padding(top = 8.dp).bringIntoViewRequester(replacing).testTag("backup-replace-settings")) {
                             Text(stringResource(R.string.backup_replace_settings_title), style = MaterialTheme.typography.bodyMedium)
                             // A line is red when it weakens a protection here (SPEC, "Backup").
                             changes.forEach { change ->
@@ -374,11 +376,25 @@ private fun ImportDialog(summary: BackupSummary, ui: BackupUi) {
                             }
                         }
                     }
+                    Text(
+                        stringResource(R.string.backup_replace_warning),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier
+                            .padding(top = 8.dp)
+                            .then(if (changes.isEmpty()) Modifier.bringIntoViewRequester(replacing) else Modifier)
+                            .testTag("backup-replace-warning"),
+                    )
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = { ui.import(mode, allows) }, modifier = Modifier.testTag("confirm-import-backup")) {
+            // Red as the other choices that can't be taken back, when it replaces.
+            TextButton(
+                onClick = { ui.import(mode, allows) },
+                colors = if (mode == ImportMode.Replace) ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error) else ButtonDefaults.textButtonColors(),
+                modifier = Modifier.testTag("confirm-import-backup"),
+            ) {
                 Text(stringResource(if (mode == ImportMode.Replace) R.string.backup_replace else R.string.backup_import))
             }
         },

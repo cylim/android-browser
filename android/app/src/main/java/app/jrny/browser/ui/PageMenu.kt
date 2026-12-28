@@ -441,12 +441,15 @@ fun SiteRuleSavedPrompt(site: String, profileName: String, onShow: () -> Unit, o
     )
 }
 
-/** Shown over the page once a download has started: the file's name, and a way to the Downloads list. */
+/**
+ * Shown over the page once a download has started: the file's name, and a way to the Downloads
+ * list, or, once it is [done], that it is downloaded and "Open".
+ */
 @Composable
-fun DownloadStartedPrompt(fileName: String, onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun DownloadStartedPrompt(fileName: String, onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, done: Boolean = false) {
     PagePrompt(
-        text = stringResource(R.string.downloading_file, fileName),
-        action = stringResource(R.string.show),
+        text = stringResource(if (done) R.string.notification_download_done else R.string.downloading_file, fileName),
+        action = stringResource(if (done) R.string.scan_open else R.string.show),
         onAction = onShow,
         onDismiss = onDismiss,
         tag = "download-started",

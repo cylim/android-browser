@@ -3,6 +3,7 @@ package app.jrny.browser.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.produceState
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.EngineAge
@@ -51,6 +52,7 @@ import kotlinx.coroutines.launch
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.Lock
 import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.LocalShortcutRequests
 import app.jrny.browser.R
 import androidx.compose.ui.res.stringResource
@@ -535,7 +537,7 @@ fun BrowserWindow(
     // The site Site settings opened at, from the page's connection sheet.
     var siteSettingsAt by remember { mutableStateOf<SiteOrigin?>(null) }
     // The file whose download just started, named over the page with a way to the Downloads list.
-    var downloading by remember(tab) { mutableStateOf<String?>(null) }
+    var downloading by remember(tab) { mutableStateOf<StartedDownload?>(null) }
     // Translate page's dialog is open for the shown Tab (SPEC, "Translate pages").
     var askTranslate by remember(tab) { mutableStateOf(false) }
     var namingShortcut by remember(tab) { mutableStateOf(false) }
@@ -843,7 +845,7 @@ fun BrowserWindow(
                     val savedFile = links.pageFileSaved
                     // A file that couldn't be saved after all says so, in place of "Downloading". Read
                     // from the notice as it is, so the same file failing twice is told twice.
-                    val failed = savedFile != null && !savedFile.second && savedFile.first == started
+                    val failed = savedFile != null && !savedFile.second && savedFile.first == started?.requested
                     val behind = links.openedBehind
                     val handoff = tab.handoff
                     val popup = tab.blockedPopup
@@ -892,15 +894,29 @@ fun BrowserWindow(
                         )
                         PageBar.DownloadStarted -> {
                             // A note, not a question: it goes by itself, as "Opened in a new Tab" does.
+                            // Under the name the list gave it, and once it is done, with Open.
+                            val row = started!!.rowIn(library.downloads)
+                            val done by produceState(false, row?.id) {
+                                while (row != null && !value) {
+                                    value = library.downloadStatuses(listOf(row))[row.id] is DownloadStatus.Done
+                                    if (!value) delay(DOWNLOAD_CHECK_MS)
+                                }
+                            }
                             val accessibility = LocalAccessibilityManager.current
-                            LaunchedEffect(started) {
+                            // Its whole time again once it is done, as when it finished behind a question.
+                            LaunchedEffect(started, done) {
                                 delay(accessibility?.calculateRecommendedTimeoutMillis(OPENED_BEHIND_MS, containsIcons = true, containsText = true, containsControls = true) ?: OPENED_BEHIND_MS)
                                 downloading = null
                             }
                             DownloadStartedPrompt(
-                                started!!,
+                                row?.fileName ?: started.requested,
+                                done = done,
                                 onShow = {
-                                    panel = Panel.Downloads
+                                    if (done && row != null) {
+                                        if (!library.openDownload(row)) panel = Panel.Downloads
+                                    } else {
+                                        panel = Panel.Downloads
+                                    }
                                     downloading = null
                                 },
                                 onDismiss = { downloading = null },
@@ -1067,6 +1083,7 @@ fun BrowserWindow(
                             updateOffer = settings.updateOffer,
                             contentPadding = padding,
                             contentInsets = insets,
+                            onlyProfile = profiles.all.size <= 1,
                         )
                     }
                 } else {
@@ -1316,7 +1333,7 @@ fun BrowserWindow(
                 // A file saved in the background is named over the page, with a way to the list.
                 // A Private Tab's files aren't on the list, and a file fetched from the page is
                 // saved first: both say so once saved instead (BrowserState.saveDownload).
-                if (!private && request.savedInBackground) downloading = request.fileName
+                if (!private && request.savedInBackground) downloading = StartedDownload(request.url, request.fileName)
                 // Its response is now Okapi's to read.
                 tab.dismissDownload(kept = true)
             },
@@ -1367,6 +1384,9 @@ fun BrowserWindow(
 
 /** How long "Opened in a new Tab" stays before it goes by itself. */
 private const val OPENED_BEHIND_MS = 4_000L
+
+/** How often the download bar asks whether its file is done. */
+private const val DOWNLOAD_CHECK_MS = 500L
 
 /** How long typing has to pause before suggestions are asked for. */
 private const val SUGGESTION_DELAY_MS = 150L

@@ -61,6 +61,7 @@
     <string name="start_page_first_run_title">固定标签页和最近的页面会显示在这里</string>
     <string name="start_page_first_run_pin">要固定一个页面，请在标签页列表中长按它的标签页，然后选择“固定标签页”。从页面菜单添加书签也会固定它的标签页。</string>
     <string name="start_page_first_run_profiles">%1$s 是一个个人资料。它的登录信息、历史记录和书签都留在其中。要在同一网站上使用第二个账号，请点按头像并添加另一个个人资料。</string>
+    <string name="start_page_first_run_profile">%1$s 是一个个人资料。它的登录信息、历史记录和书签都留在其中。</string>
     <string name="hide_sidebar">隐藏侧边栏</string>
     <string name="show_sidebar">显示侧边栏</string>
     <string name="first_profile_name">个人</string>

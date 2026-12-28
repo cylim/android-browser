@@ -462,8 +462,12 @@ class BrowserState(
         endUndoLater { if (justUnpinned === unpinned) endJustUnpinned() }
     }
 
-    private fun undoTime(): Long = context.getSystemService(AccessibilityManager::class.java)
-        .getRecommendedTimeoutMillis(UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong()
+    /** How long "Undo" is offered: longer for several Tabs one action closed or moved, which take longer to take in. */
+    private fun undoTime(): Long {
+        val several = justClosed.size > 1 || (justMoved?.count ?: 0) > 1
+        return context.getSystemService(AccessibilityManager::class.java)
+            .getRecommendedTimeoutMillis(if (several) UNDO_SEVERAL_MS else UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong()
+    }
 
     /** How the "Undo" offer on screen ends, and whether the window has shown it yet. */
     private var undoEnd: (() -> Unit)? = null
@@ -921,6 +925,8 @@ class BrowserState(
 
     init {
         windows.opened(this)
+        // Its "Undo" offers can't end once its work has stopped: their Tabs may be trimmed again.
+        scope.coroutineContext[Job]?.invokeOnCompletion { UndoHolds.replace(justClosedState.map { it.id } + justMovedState.closedIds(), emptyList()) }
         // It starts where it left off, else with the Active Profile, never with the other window's.
         scope.launch {
             val all = profiles.first { it.isNotEmpty() }
@@ -3298,6 +3304,7 @@ class BrowserState(
 
         /** How long "Undo" for a closed Tab is offered. */
         private const val UNDO_MS = 6_000
+        private const val UNDO_SEVERAL_MS = 10_000
         private const val KEY_UNDO_CLOSED = "undo-closed"
         private const val KEY_UNDO_SHOWN = "undo-shown"
         private const val KEY_UNDO_UNTIL = "undo-until"
