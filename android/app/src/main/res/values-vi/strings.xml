@@ -698,6 +698,7 @@
     <string name="update_download_size">Bản tải xuống có dung lượng %1$s.</string>
     <string name="update_downloading">Đang tải Okapi %1$s: %2$s trên %3$s</string>
     <string name="update_ready">Okapi %1$s đã sẵn sàng để cài.</string>
+    <string name="update_installed">Okapi đã được cập nhật lên %1$s.</string>
     <string name="update_install">Cài đặt</string>
     <string name="update_confirming">Android hỏi bạn có cài Okapi %1$s không.</string>
     <string name="update_failed_network">Việc tải Okapi %1$s đã dừng. Hãy kiểm tra kết nối và thử lại.</string>

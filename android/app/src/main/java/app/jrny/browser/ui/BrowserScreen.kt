@@ -1045,6 +1045,8 @@ fun BrowserWindow(
                             UpdatePrompt(
                                 links.update,
                                 action = when {
+                                    // Only said: there is nothing to do.
+                                    links.update is UpdateNotice.Installed -> null
                                     links.update is UpdateNotice.Ready -> stringResource(R.string.update_install)
                                     downloads -> stringResource(R.string.download)
                                     else -> stringResource(R.string.get_newest_version)

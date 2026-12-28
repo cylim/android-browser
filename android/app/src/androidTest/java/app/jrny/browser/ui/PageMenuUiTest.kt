@@ -58,6 +58,18 @@ class PageMenuUiTest {
         if (::tab.isInitialized) compose.runOnUiThread { tab.destroy() }
     }
 
+    /** A server's page: only a web page can move or open in another Profile. */
+    private val server = app.jrny.browser.TestServer(mapOf("/one" to "<title>one</title><p>one</p>"))
+
+    @After
+    fun stopServer() = server.close()
+
+    private fun loadWebPage() {
+        val address = server.url("/one")
+        compose.runOnUiThread { tab.load(address) }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "one" }
+    }
+
     private fun loadPage() {
         compose.runOnUiThread { tab.load(titled("one")) }
         compose.waitUntil(15_000) { !tab.isLoading && tab.title == "one navigate" }
@@ -90,7 +102,7 @@ class PageMenuUiTest {
 
     @Test
     fun moveWarnsFirstAndMovesToTheChosenProfile() {
-        loadPage()
+        loadWebPage()
         show(TABLET_LANDSCAPE)
         openMenu()
         compose.onNodeWithTag("menu-move").performScrollTo().assertIsEnabled().performClick()
@@ -109,7 +121,7 @@ class PageMenuUiTest {
 
     @Test
     fun openInProfileOpensThePageInTheChosenProfile() {
-        loadPage()
+        loadWebPage()
         show(PHONE_PORTRAIT)
         openMenu()
         compose.onNodeWithTag("menu-open-in").performScrollTo().assertIsEnabled().performClick()
@@ -117,6 +129,17 @@ class PageMenuUiTest {
         compose.onNodeWithTag("pick-profile-${TestProfiles.work.id.value}").performClick()
         assertEquals(listOf(TestProfiles.work), openedIn)
         assertEquals(emptyList<Profile>(), moved)
+    }
+
+    /** A blank window a page opened has no web page to carry: Move would close it without an "Undo". */
+    @Test
+    fun aBlankPageCantMoveOrOpenInAnotherProfile() {
+        compose.runOnUiThread { tab.load("about:blank") }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.url == "about:blank" }
+        show(PHONE_PORTRAIT)
+        openMenu()
+        compose.onNodeWithTag("menu-move").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("menu-open-in").performScrollTo().assertIsNotEnabled()
     }
 
     @Test
@@ -135,7 +158,7 @@ class PageMenuUiTest {
 
     @Test
     fun cancellingThePickerDoesNothing() {
-        loadPage()
+        loadWebPage()
         show(PHONE_PORTRAIT)
         openMenu()
         compose.onNodeWithTag("menu-move").performScrollTo().performClick()
@@ -146,7 +169,7 @@ class PageMenuUiTest {
 
     @Test
     fun thePickerClosesWhenAnotherTabIsShown() {
-        loadPage()
+        loadWebPage()
         var selected by mutableStateOf(TestTabs.one)
         val other = TestTabs.tab(2, "other", "http://example.com/other", selected = true)
         compose.setContent {

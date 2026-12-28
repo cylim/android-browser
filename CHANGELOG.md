@@ -910,6 +910,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - The Bookmarks panel finds a bookmark by its Folder's name, and by an accent however it is written. Its rows are built once per change, not on every redraw.
 - The history reads 200 visits at a time from where the list ends. A visit made while it is open reads only the newest page again.
 - Accent text and buttons on a Profile's tinted lists and cards, such as "Done" in the Tab Overview, read at 4.5:1 at every strength. Cyan and Amber at strong were 3.9:1 in light.
+- The Profile editor draws a line where its choices go on past its edge, so the emoji row and the switches below are seen to be there.
+- Large text hyphenates only in German, Dutch, Polish, Russian and Turkish. English at 200% broke "an-other".
+- Move and Open in Profile are only for web pages: a blank window a page opened moved without an "Undo".
+- The start after an update Okapi installed says once which version it now is.
 
 ### Known limits
 

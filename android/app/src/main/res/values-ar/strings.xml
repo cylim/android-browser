@@ -798,6 +798,7 @@
     <string name="update_download_size">حجم التنزيل %1$s.</string>
     <string name="update_downloading">جارٍ تنزيل Okapi %1$s: %2$s من %3$s</string>
     <string name="update_ready">Okapi %1$s جاهز للتثبيت.</string>
+    <string name="update_installed">تم تحديث Okapi إلى %1$s.</string>
     <string name="update_install">تثبيت</string>
     <string name="update_confirming">يسألك Android هل تريد تثبيت Okapi %1$s.</string>
     <string name="update_failed_network">توقّف تنزيل Okapi %1$s. تحقّق من الاتصال وحاول مرة أخرى.</string>

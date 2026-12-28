@@ -738,6 +738,7 @@
     <string name="update_download_size">Le téléchargement fait %1$s.</string>
     <string name="update_downloading">Téléchargement d\'Okapi %1$s : %2$s sur %3$s</string>
     <string name="update_ready">Okapi %1$s est prêt à être installé.</string>
+    <string name="update_installed">Okapi a été mis à jour vers %1$s.</string>
     <string name="update_install">Installer</string>
     <string name="update_confirming">Android vous demande s\'il faut installer Okapi %1$s.</string>
     <string name="update_failed_network">Le téléchargement d\'Okapi %1$s s\'est arrêté. Vérifiez la connexion et réessayez.</string>

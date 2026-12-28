@@ -672,6 +672,7 @@ class BrowserState(
         UpdateNotice.of(
             settings.checkForUpdates, known, app.jrny.browser.engine.AppVersion.parse(BuildConfig.VERSION_NAME), EngineAge.builtAt, Instant.now(),
             ready = (state as? app.jrny.browser.update.UpdateState.Ready)?.version,
+            installed = (state as? app.jrny.browser.update.UpdateState.Installed)?.version,
         )
 
     /** What About says of a newer version or an old engine (SPEC, "About"). */
@@ -701,6 +702,7 @@ class BrowserState(
         when (val shown = updateBar.value) {
             is UpdateNotice.Newer -> settingsRepository.releaseBarDismissed = shown.version
             is UpdateNotice.Ready -> settingsRepository.releaseBarDismissed = UpdateNotice.readyKey(shown.version)
+            is UpdateNotice.Installed -> updater?.acknowledge()
             UpdateNotice.EngineOld -> settingsRepository.engineNoticeDismissedAt = Instant.now()
             UpdateNotice.None -> return
         }
@@ -2575,7 +2577,7 @@ class BrowserState(
     /**
      * Move: closes [tab] and opens its current address as a new Tab in [profile], which becomes
      * the Active Profile. Only the address goes along (ADR 0003). Nothing happens for a Tab
-     * without an address.
+     * without a web page, such as a blank window a page opened.
      */
     fun moveTab(tab: SavedTab, profile: Profile) = moveTabs(listOf(tab), profile)
 
@@ -2586,7 +2588,8 @@ class BrowserState(
      * another Profile.
      */
     fun moveTabs(tabs: List<SavedTab>, profile: Profile) {
-        val moving = tabs.filter { !it.isPrivate }.mapNotNull { tab -> currentUrl(tab)?.let { url -> tab to Moving(tab.id, url, closedPage(tab)?.second) } }
+        // Only a web page moves: Recently closed, and so "Undo", keeps no other page (ADR 0003).
+        val moving = tabs.filter { !it.isPrivate }.mapNotNull { tab -> currentUrl(tab)?.takeIf(WebAddress::isWebAddress)?.let { url -> tab to Moving(tab.id, url, closedPage(tab)?.second) } }
         val from = moving.firstOrNull()?.first?.profileId ?: return
         val shown = shownId
         scope.launch {
@@ -2654,7 +2657,7 @@ class BrowserState(
     /** Open in Profile: opens [tab]'s current address as a new Tab in [profile] and shows it. [tab] stays. */
     fun openInProfile(tab: SavedTab, profile: Profile) {
         if (tab.isPrivate) return
-        val url = currentUrl(tab) ?: return
+        val url = currentUrl(tab)?.takeIf(WebAddress::isWebAddress) ?: return
         scope.launch {
             val opened = tabRepository.openIn(listFor(profile.id), url) ?: return@launch
             privateTabs.select(listFor(profile.id), null)

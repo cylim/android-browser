@@ -698,6 +698,7 @@
     <string name="update_download_size">下載大小為 %1$s。</string>
     <string name="update_downloading">正在下載 Okapi %1$s：%2$s / %3$s</string>
     <string name="update_ready">Okapi %1$s 已可安裝。</string>
+    <string name="update_installed">Okapi 已更新至 %1$s。</string>
     <string name="update_install">安裝</string>
     <string name="update_confirming">Android 正在詢問你是否安裝 Okapi %1$s。</string>
     <string name="update_failed_network">Okapi %1$s 的下載已中斷。請檢查網路連線後重試。</string>

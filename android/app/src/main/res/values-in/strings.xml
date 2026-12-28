@@ -698,6 +698,7 @@
     <string name="update_download_size">Unduhannya %1$s.</string>
     <string name="update_downloading">Mengunduh Okapi %1$s: %2$s dari %3$s</string>
     <string name="update_ready">Okapi %1$s siap dipasang.</string>
+    <string name="update_installed">Okapi telah diperbarui ke %1$s.</string>
     <string name="update_install">Pasang</string>
     <string name="update_confirming">Android menanyakan apakah Okapi %1$s akan dipasang.</string>
     <string name="update_failed_network">Unduhan Okapi %1$s terhenti. Periksa koneksi dan coba lagi.</string>

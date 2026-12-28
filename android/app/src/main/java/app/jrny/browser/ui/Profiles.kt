@@ -291,143 +291,150 @@ fun ProfileEditorDialog(
         icon = { ProfileBadge(look.color, look.icon, 56.dp, look.emoji) },
         title = { Text(stringResource(if (profile == null) R.string.new_profile else R.string.edit_profile)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(ProfileName.MAX_LENGTH) },
-                    label = { Text(stringResource(R.string.profile_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("profile-name-field"),
-                )
-                Heading(R.string.profile_color)
-                ChoiceGrid(ProfileColor.entries) { option ->
-                    Choice(
-                        selected = option == look.color,
-                        label = stringResource(R.string.profile_color_option, stringResource(nameOf(option))),
-                        onClick = { look = look.copy(color = option) },
-                        modifier = Modifier.testTag("color-${option.name}"),
-                    ) { ProfileBadge(option, look.icon, CHOICE_BADGE, look.emoji) }
-                }
-                Heading(R.string.profile_tint)
-                // How much of the color the Sidebar takes, shown as it will look. A label too long for
-                // its third of the row, at a large font size, wraps, and the three grow alike.
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min).selectableGroup()) {
-                    ProfileTint.entries.forEach { option ->
-                        val label = stringResource(
-                            when (option) {
-                                ProfileTint.Soft -> R.string.profile_tint_soft
-                                ProfileTint.Medium -> R.string.profile_tint_medium
-                                ProfileTint.Strong -> R.string.profile_tint_strong
-                            },
-                        )
-                        val selected = option == look.tint
-                        Surface(
-                            color = profileTint(look.color, option),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(
-                                if (selected) 2.dp else 1.dp,
-                                if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant,
-                            ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .selectable(selected = selected, role = Role.RadioButton) { look = look.copy(tint = option) }
-                                .testTag("tint-${option.name}"),
-                        ) {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-                                Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+            // A line shows at each edge the choices scroll past, as in Material's scrolling dialogs,
+            // so the emoji row and the switches below the fold are seen to be there.
+            val scroll = rememberScrollState()
+            Column {
+                if (scroll.canScrollBackward) HorizontalDivider(Modifier.testTag("profile-editor-above"))
+                Column(Modifier.weight(1f, fill = false).verticalScroll(scroll)) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it.take(ProfileName.MAX_LENGTH) },
+                        label = { Text(stringResource(R.string.profile_name)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("profile-name-field"),
+                    )
+                    Heading(R.string.profile_color)
+                    ChoiceGrid(ProfileColor.entries) { option ->
+                        Choice(
+                            selected = option == look.color,
+                            label = stringResource(R.string.profile_color_option, stringResource(nameOf(option))),
+                            onClick = { look = look.copy(color = option) },
+                            modifier = Modifier.testTag("color-${option.name}"),
+                        ) { ProfileBadge(option, look.icon, CHOICE_BADGE, look.emoji) }
+                    }
+                    Heading(R.string.profile_tint)
+                    // How much of the color the Sidebar takes, shown as it will look. A label too long for
+                    // its third of the row, at a large font size, wraps, and the three grow alike.
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min).selectableGroup()) {
+                        ProfileTint.entries.forEach { option ->
+                            val label = stringResource(
+                                when (option) {
+                                    ProfileTint.Soft -> R.string.profile_tint_soft
+                                    ProfileTint.Medium -> R.string.profile_tint_medium
+                                    ProfileTint.Strong -> R.string.profile_tint_strong
+                                },
+                            )
+                            val selected = option == look.tint
+                            Surface(
+                                color = profileTint(look.color, option),
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(
+                                    if (selected) 2.dp else 1.dp,
+                                    if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant,
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .heightIn(min = 48.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .selectable(selected = selected, role = Role.RadioButton) { look = look.copy(tint = option) }
+                                    .testTag("tint-${option.name}"),
+                            ) {
+                                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                                    Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+                                }
                             }
                         }
                     }
-                }
-                Heading(R.string.profile_icon)
-                ChoiceGrid(ProfileIcon.entries) { option ->
-                    Choice(
-                        selected = look.emoji == null && option == look.icon,
-                        label = stringResource(R.string.profile_icon_option, stringResource(nameOf(option))),
-                        onClick = {
-                            look = look.copy(icon = option, emoji = null)
-                            typedEmoji = ""
-                        },
-                        modifier = Modifier.testTag("icon-${option.name}"),
-                    ) { ProfileBadge(look.color, option, CHOICE_BADGE) }
-                }
-                Heading(R.string.profile_emoji)
-                ChoiceGrid(ProfileEmoji.suggested) { option ->
-                    Choice(
-                        selected = look.emoji == option,
-                        label = stringResource(R.string.profile_emoji_option, option),
-                        onClick = {
-                            look = look.copy(emoji = option)
-                            typedEmoji = ""
-                        },
-                        modifier = Modifier.testTag("emoji-$option"),
-                    ) { ProfileBadge(look.color, look.icon, CHOICE_BADGE, option) }
-                }
-                OutlinedTextField(
-                    value = typedEmoji,
-                    onValueChange = { typed ->
-                        typedEmoji = typed.take(ProfileEmoji.MAX_LENGTH)
-                        // Cleared, the avatar goes back to its icon. Plain text changes nothing.
-                        val emoji = ProfileEmoji.clean(typed)
-                        if (emoji != null || typed.isBlank()) look = look.copy(emoji = emoji)
-                    },
-                    label = { Text(stringResource(R.string.profile_own_emoji)) },
-                    supportingText = if (typedEmoji.isNotBlank() && ProfileEmoji.clean(typedEmoji) == null) {
-                        { Text(stringResource(R.string.profile_own_emoji_not_one)) }
-                    } else {
-                        null
-                    },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("profile-emoji-field"),
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                        .toggleable(value = locked, enabled = canLock || locked, role = Role.Switch) { on ->
-                            if (on) locked = true else unlockFirst { locked = false }
-                        }
-                        .testTag("profile-lock"),
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                        // A dialog's text is grey: a row the person can use takes the full text color, one they can't the disabled one.
-                        Text(
-                            stringResource(R.string.lock_profile),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (canLock || locked) 1f else 0.38f),
-                        )
-                        Text(
-                            stringResource(if (canLock || locked) R.string.lock_profile_explanation else R.string.lock_needs_screen_lock),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    Heading(R.string.profile_icon)
+                    ChoiceGrid(ProfileIcon.entries) { option ->
+                        Choice(
+                            selected = look.emoji == null && option == look.icon,
+                            label = stringResource(R.string.profile_icon_option, stringResource(nameOf(option))),
+                            onClick = {
+                                look = look.copy(icon = option, emoji = null)
+                                typedEmoji = ""
+                            },
+                            modifier = Modifier.testTag("icon-${option.name}"),
+                        ) { ProfileBadge(look.color, option, CHOICE_BADGE) }
                     }
-                    Switch(checked = locked, onCheckedChange = null, enabled = canLock || locked)
-                }
-                ClearOnCloseSwitch(clearOnClose) { clearOnClose = it }
-                if (profile != null) {
-                    Spacer(Modifier.height(16.dp))
-                    TextButton(
-                        onClick = { confirmDelete = true },
-                        enabled = canDelete,
-                        // Its text lines up with the text above: the button's own padding reaches past it.
-                        modifier = Modifier.offset(x = (-12).dp).testTag("delete-profile"),
+                    Heading(R.string.profile_emoji)
+                    ChoiceGrid(ProfileEmoji.suggested) { option ->
+                        Choice(
+                            selected = look.emoji == option,
+                            label = stringResource(R.string.profile_emoji_option, option),
+                            onClick = {
+                                look = look.copy(emoji = option)
+                                typedEmoji = ""
+                            },
+                            modifier = Modifier.testTag("emoji-$option"),
+                        ) { ProfileBadge(look.color, look.icon, CHOICE_BADGE, option) }
+                    }
+                    OutlinedTextField(
+                        value = typedEmoji,
+                        onValueChange = { typed ->
+                            typedEmoji = typed.take(ProfileEmoji.MAX_LENGTH)
+                            // Cleared, the avatar goes back to its icon. Plain text changes nothing.
+                            val emoji = ProfileEmoji.clean(typed)
+                            if (emoji != null || typed.isBlank()) look = look.copy(emoji = emoji)
+                        },
+                        label = { Text(stringResource(R.string.profile_own_emoji)) },
+                        supportingText = if (typedEmoji.isNotBlank() && ProfileEmoji.clean(typedEmoji) == null) {
+                            { Text(stringResource(R.string.profile_own_emoji_not_one)) }
+                        } else {
+                            null
+                        },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("profile-emoji-field"),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .toggleable(value = locked, enabled = canLock || locked, role = Role.Switch) { on ->
+                                if (on) locked = true else unlockFirst { locked = false }
+                            }
+                            .testTag("profile-lock"),
                     ) {
-                        Text(stringResource(R.string.delete_profile), color = if (canDelete) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                            // A dialog's text is grey: a row the person can use takes the full text color, one they can't the disabled one.
+                            Text(
+                                stringResource(R.string.lock_profile),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (canLock || locked) 1f else 0.38f),
+                            )
+                            Text(
+                                stringResource(if (canLock || locked) R.string.lock_profile_explanation else R.string.lock_needs_screen_lock),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(checked = locked, onCheckedChange = null, enabled = canLock || locked)
                     }
-                    if (!canDelete) {
-                        Text(
-                            stringResource(R.string.last_profile_cannot_be_deleted),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    ClearOnCloseSwitch(clearOnClose) { clearOnClose = it }
+                    if (profile != null) {
+                        Spacer(Modifier.height(16.dp))
+                        TextButton(
+                            onClick = { confirmDelete = true },
+                            enabled = canDelete,
+                            // Its text lines up with the text above: the button's own padding reaches past it.
+                            modifier = Modifier.offset(x = (-12).dp).testTag("delete-profile"),
+                        ) {
+                            Text(stringResource(R.string.delete_profile), color = if (canDelete) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (!canDelete) {
+                            Text(
+                                stringResource(R.string.last_profile_cannot_be_deleted),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
+                if (scroll.canScrollForward) HorizontalDivider(Modifier.testTag("profile-editor-more"))
             }
         },
         confirmButton = {

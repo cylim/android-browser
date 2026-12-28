@@ -125,9 +125,9 @@ fun PageMenu(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val private = tabs.selected.isPrivate
-    // Move and Open in Profile need an address to carry and another Profile to carry it to. A
-    // Private Tab stays private, so it offers neither.
-    val canUseOtherProfile = tab.url != null && profiles.all.size > 1 && !private
+    // Move and Open in Profile need a web page's address to carry and another Profile to carry it
+    // to. A Private Tab stays private, so it offers neither.
+    val canUseOtherProfile = WebAddress.isWebAddress(tab.url) && profiles.all.size > 1 && !private
     // Only a web page can be shared, copied, printed or bookmarked.
     val url = tab.url?.takeIf(WebAddress::isWebAddress)
     val linkLabel = stringResource(R.string.link)
@@ -557,7 +557,7 @@ fun OpenedBehindPrompt(onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modi
  * dismissed, with a way to the newest version (SPEC, "About").
  */
 @Composable
-fun UpdatePrompt(notice: app.jrny.browser.engine.UpdateNotice, onGet: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, action: String = stringResource(R.string.get_newest_version)) {
+fun UpdatePrompt(notice: app.jrny.browser.engine.UpdateNotice, onGet: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, action: String? = stringResource(R.string.get_newest_version)) {
     PagePrompt(
         text = updateText(notice) ?: stringResource(R.string.engine_old_prompt),
         action = action,
@@ -566,6 +566,7 @@ fun UpdatePrompt(notice: app.jrny.browser.engine.UpdateNotice, onGet: () -> Unit
         tag = when (notice) {
             is app.jrny.browser.engine.UpdateNotice.Newer -> "newer-version"
             is app.jrny.browser.engine.UpdateNotice.Ready -> "update-ready"
+            is app.jrny.browser.engine.UpdateNotice.Installed -> "update-installed"
             else -> "engine-old"
         },
         modifier = modifier,

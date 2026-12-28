@@ -66,9 +66,10 @@ fun ProfileTheme(color: Color, content: @Composable () -> Unit) {
 }
 
 /**
- * Material's type scale, at large text with words that do not fit on a line hyphenated where the
- * language allows it, so a long German or Dutch word at 200% font size breaks between syllables
- * and not after whatever letter reached the edge. At normal text sizes every word fits a line, and
+ * Material's type scale, at large text in a language of long compound words (German, Dutch,
+ * Polish, Russian, Turkish) with words that do not fit on a line hyphenated, so a long German or
+ * Dutch word at 200% font size breaks between syllables and not after whatever letter reached the
+ * edge. Other languages break between words. At normal text sizes every word fits a line, and
  * the engine would still hyphenate one that fits whole on the next, such as a Profile's name in a
  * dialog ("Per-sonal"): there text breaks between words. Headlines, such as a dialog's title,
  * always break between words, as do labels, of menu items and buttons: their few long lines would
@@ -90,7 +91,7 @@ private fun wrapping(hyphenate: Boolean): Typography = Typography().run {
 private val Wrapping = wrapping(hyphenate = false)
 private val LargeWrapping = wrapping(hyphenate = true)
 
-/** From this text scale on, words that don't fit a line are hyphenated. */
+/** From this text scale on, words that don't fit a line are hyphenated, in the languages that need it. */
 private const val HYPHENATE_FROM_SCALE = 1.3f
 
 /**
@@ -130,7 +131,8 @@ const val MIN_TEXT_CONTRAST = 4.5f
  */
 @Composable
 fun JrnyTheme(theme: ThemeChoice = ThemeChoice.System, content: @Composable () -> Unit) {
-    val typography = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= HYPHENATE_FROM_SCALE) LargeWrapping else Wrapping
+    val large = androidx.compose.ui.platform.LocalDensity.current.fontScale >= HYPHENATE_FROM_SCALE
+    val typography = if (large && LocalContext.current.resources.getBoolean(app.jrny.browser.R.bool.hyphenate_large_text)) LargeWrapping else Wrapping
     MaterialTheme(colorScheme = appColors(LocalContext.current, theme.isDark()), typography = typography, content = content)
 }
 

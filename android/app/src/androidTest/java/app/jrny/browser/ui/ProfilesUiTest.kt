@@ -15,6 +15,8 @@ import androidx.compose.ui.test.then
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -341,6 +343,30 @@ class ProfilesUiTest {
         compose.onNodeWithTag("save-profile").assertIsEnabled()
         clickWhenStill("save-profile")
         assertEquals("School" to ProfileLook(ProfileColor.Amber, ProfileIcon.Star), saved)
+    }
+
+    /**
+     * On a phone the editor's choices go on below the dialog's fold: a line over the buttons says
+     * so until the last switch is in view, and a line under the title once the top has scrolled away.
+     */
+    @Test
+    fun aLineShowsWhereTheEditorsChoicesGoOnPastItsEdge() {
+        compose.setContent {
+            JrnyTheme {
+                ProfileEditorDialog(null, canDelete = false, onSave = { _, _, _ -> }, onDelete = {}, onDismiss = {})
+            }
+        }
+        compose.onNodeWithTag("profile-editor-above").assertDoesNotExist()
+        // A tablet has room for every choice at once: no line is needed there.
+        if (compose.onAllNodesWithTag("profile-editor-more").fetchSemanticsNodes().isEmpty()) {
+            compose.onNodeWithTag("profile-lock").assertIsDisplayed()
+            return
+        }
+        compose.onNodeWithTag("profile-lock").assertIsNotDisplayed()
+        compose.onNodeWithTag("profile-clear-on-close").performScrollTo()
+        compose.waitForIdle()
+        compose.onNodeWithTag("profile-editor-more").assertDoesNotExist()
+        compose.onNodeWithTag("profile-editor-above").assertIsDisplayed()
     }
 
     @Test

@@ -758,6 +758,7 @@
     <string name="update_download_size">Размер загрузки: %1$s.</string>
     <string name="update_downloading">Скачивается Okapi %1$s: %2$s из %3$s</string>
     <string name="update_ready">Okapi %1$s готов к установке.</string>
+    <string name="update_installed">Okapi обновлён до версии %1$s.</string>
     <string name="update_install">Установить</string>
     <string name="update_confirming">Android спрашивает, установить ли Okapi %1$s.</string>
     <string name="update_failed_network">Загрузка Okapi %1$s прервалась. Проверьте подключение и попробуйте снова.</string>

@@ -107,7 +107,7 @@ fun TabSelectionBar(selection: TabSelection, tabs: TabsUi, others: List<Profile>
     BackHandler(onBack = selection::end)
     val pinnable = picked.filter { !it.isPrivate && !it.isPinned && WebAddress.isWebAddress(it.url) }
     val groupable = picked.filter { !it.isPrivate && !it.isPinned }
-    val movable = picked.filter { !it.isPrivate && it.url != null }
+    val movable = picked.filter { !it.isPrivate && WebAddress.isWebAddress(it.url) }
     Column(modifier.fillMaxWidth().testTag("tab-selection-bar")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(

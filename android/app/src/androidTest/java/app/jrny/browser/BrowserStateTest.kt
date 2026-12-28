@@ -1140,21 +1140,31 @@ class BrowserStateTest {
     }
 
     @Test
-    fun aMoveTakesTheLivePagesAddressToTheOtherProfile() {
+    fun aMoveTakesTheLivePagesAddressToTheOtherProfile(): Unit = TestServer(mapOf("/moved" to "<title>moved</title><script>document.title='moved '+performance.getEntriesByType('navigation')[0].type</script>")).use { server ->
         val (personalProfile, work) = personalAndWork()
         val personal = personalProfile.id
         val browser = newBrowser()
         val id = runBlocking { tabs.open(firstWindow(personal)) }
         val tab = show(browser, id)
-        load(tab, titled("moved"), "moved navigate")
-        awaitSaved(browser, id, titled("moved"), "moved navigate")
+        // A page that isn't a web page, which Recently closed and so "Undo" don't keep, stays.
+        load(tab, titled("not moved"), "not moved navigate")
+        awaitSaved(browser, id, titled("not moved"), "not moved navigate")
+        val notWeb = active(browser).selected
+        onMain { browser.moveTab(notWeb, work) }
+        Thread.sleep(400)
+        assertEquals(personal, active(browser).profile.id)
+        assertTrue(onMain { browser.isLive(id) })
+
+        val page = server.url("/moved")
+        load(tab, page, "moved navigate")
+        awaitSaved(browser, id, page, "moved navigate")
         val saved = active(browser).selected
 
         onMain { browser.moveTab(saved, work) }
 
         await("work active") { browser.active.value?.profile?.id == work.id }
         val arrived = active(browser).selected
-        assertEquals(titled("moved"), arrived.url)
+        assertEquals(page, arrived.url)
         assertEquals("", arrived.title)
         val shown = show(browser, arrived.id)
         await("reloaded there") { !shown.isLoading && shown.title == "moved navigate" }

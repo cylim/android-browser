@@ -698,6 +698,7 @@
     <string name="update_download_size">ダウンロードは %1$s です。</string>
     <string name="update_downloading">Okapi %1$s をダウンロード中：%2$s / %3$s</string>
     <string name="update_ready">Okapi %1$s をインストールする準備ができました。</string>
+    <string name="update_installed">Okapi を %1$s に更新しました。</string>
     <string name="update_install">インストール</string>
     <string name="update_confirming">Okapi %1$s をインストールするかどうか Android が確認しています。</string>
     <string name="update_failed_network">Okapi %1$s のダウンロードが止まりました。接続を確認して、もう一度お試しください。</string>

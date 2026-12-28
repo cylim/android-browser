@@ -718,6 +718,7 @@
     <string name="update_download_size">İndirme %1$s.</string>
     <string name="update_downloading">Okapi %1$s indiriliyor: %3$s içinden %2$s</string>
     <string name="update_ready">Okapi %1$s yüklenmeye hazır.</string>
+    <string name="update_installed">Okapi %1$s sürümüne güncellendi.</string>
     <string name="update_install">Yükle</string>
     <string name="update_confirming">Android, Okapi %1$s sürümünün yüklenip yüklenmeyeceğini soruyor.</string>
     <string name="update_failed_network">Okapi %1$s indirmesi durdu. Bağlantıyı denetleyip yeniden deneyin.</string>

@@ -97,9 +97,17 @@ class SelfUpdater(
             if (!asking) runCatching { installer.abandonSession(session.sessionId) }
         }
         val version = prefs.getString(READY_VERSION, null)
-        if (version != null && ready.exists() && prefs.getLong(READY_CODE, 0) > ownVersionCode()) {
+        val code = prefs.getLong(READY_CODE, 0)
+        if (version != null && ready.exists() && code > ownVersionCode()) {
             _state.value = UpdateState.Ready(version)
         } else {
+            // A version this copy handed to Android, and now is: Android installed it and ended the
+            // process, so the installer's answer never came. It is said once (SPEC, "About").
+            val installed = prefs.getString(SESSION_VERSION, null)?.takeIf { code in 1..ownVersionCode() }
+            if (installed != null) {
+                forgetSession()
+                _state.value = UpdateState.Installed(installed)
+            }
             forgetReady()
         }
     }
@@ -199,6 +207,10 @@ class SelfUpdater(
             running?.cancelAndJoin()
             part.delete()
         }
+    }
+
+    override fun acknowledge() {
+        if (_state.value is UpdateState.Installed) _state.value = UpdateState.Idle
     }
 
     override fun install() {
@@ -304,7 +316,7 @@ class SelfUpdater(
             PackageInstaller.STATUS_SUCCESS -> {
                 forgetSession()
                 forgetReady()
-                _state.value = UpdateState.Idle
+                _state.value = UpdateState.Installed(version)
             }
             PackageInstaller.STATUS_FAILURE_ABORTED -> {
                 // Android ends the session, and the process, once the person allows Okapi to install
