@@ -956,7 +956,8 @@ class Tab(
      * True after Android ended the page's content process to free memory, until the Tab is shown
      * again ([showing]): nothing went wrong with the page, so it then loads again by itself.
      */
-    private var killed = false
+    var killed = false
+        private set
 
     /** When [showing] last loaded a page again by itself, on the clock of [SystemClock.elapsedRealtime]. */
     private var revivedAt: Long? = null
@@ -1700,6 +1701,8 @@ class Tab(
         dead.closeShown()
         this.crashed = crash
         killed = !crash && url != null
+        // A load under way ended with the process: whoever follows the Tab's loads hears so.
+        onPageChanged(this)
         // Android ends the page process first when memory runs short (SPEC, "Tabs").
         if (!crashed) app.jrny.browser.MemoryPressure.pageProcessEnded()
     }

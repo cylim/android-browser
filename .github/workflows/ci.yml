@@ -148,16 +148,52 @@ jobs:
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           ../.github/scripts/check-apk-installer.sh app/build/outputs/apk/release/app-release-unsigned.apk "$tools" play
 
-  # The device tests (android/app/src/androidTest) on a phone and a tablet emulator with Android 17,
-  # and on a phone with Android 10, the oldest version Okapi supports (SPEC, "Platform"). Every
-  # path that depends on the version takes one branch on Android 10 and the other on Android 17,
-  # so Android 12 needs no run of its own.
-  device-tests:
-    name: Device tests (${{ matrix.device.name }})
+  # The debug app and its device tests, built once for every device and shard below.
+  device-apks:
+    name: Device test APKs
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.android != 'false' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Also validates the Gradle wrapper checksum.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Build the app and its tests
+        working-directory: android
+        run: ./gradlew assembleDebug assembleDebugAndroidTest
+
+      - name: Keep the APKs for the device jobs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: device-test-apks
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  # The device tests (android/app/src/androidTest) on a phone and a tablet emulator with Android 17,
+  # and on a phone with Android 10, the oldest version Okapi supports (SPEC, "Platform"). Every
+  # path that depends on the version takes one branch on Android 10 and the other on Android 17,
+  # so Android 12 needs no run of its own. Each device's tests run in 6 shards, each on an
+  # emulator of its own: the whole suite took 43 to 49 minutes on each device on a desktop
+  # machine, so a shard takes about 8 there, and stays well inside its limit on a slower runner.
+  device-tests:
+    name: Device tests (${{ matrix.device.name }}, shard ${{ matrix.shard }})
+    needs: [changes, device-apks]
+    if: ${{ !cancelled() && needs.changes.outputs.android != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -165,7 +201,9 @@ jobs:
           - { name: phone, profile: pixel_7, ram: 4096M, api: '37.0' }
           - { name: tablet, profile: pixel_tablet, ram: 3072M, api: '37.0' }
           - { name: phone-android-10, profile: pixel_7, ram: 4096M, api: '29' }
+        shard: [0, 1, 2, 3, 4, 5]
     env:
+      SHARDS: 6
       # Command-line Tools 22 or later. Older avdmanager writes target=android-0 into the AVD,
       # and Android 17 images then crash in a loop (issuetracker.google.com/issues/557246813).
       CMDLINE_TOOLS_ZIP: commandlinetools-linux-16111833_latest.zip # 23.0
@@ -179,9 +217,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-
-      # Also validates the Gradle wrapper checksum.
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Enable KVM for the emulator
         run: |
@@ -199,11 +234,12 @@ jobs:
           mv "$RUNNER_TEMP/clt/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
           grep Pkg.Revision "$ANDROID_HOME/cmdline-tools/latest/source.properties"
 
-      - name: Build the app and its tests
-        working-directory: android
-        run: ./gradlew assembleDebug assembleDebugAndroidTest
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: device-test-apks
+          path: apks
 
-      - name: Run the device tests
+      - name: Run shard ${{ matrix.shard }} of the device tests
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.device.api }}
@@ -216,30 +252,87 @@ jobs:
           profile: ${{ matrix.device.profile }}
           ram-size: ${{ matrix.device.ram }}
           disable-animations: true
-          working-directory: android
           # No "isn't responding" dialogs from the emulator's own apps: one of those takes the
           # focus from the app's window, and every test that presses Back then times out.
-          # On failure, print each failing test so the log says what broke.
-          # Then the cold start is timed against its budget (SPEC, "Platform").
           # Gesture navigation, as on google_apis images and today's phones and tablets: the AOSP
           # image starts with three buttons, whose bar takes room the layout tests count on.
+          # The shard's script prints each failing test, so the log says what broke.
           script: |
             adb shell settings put global hide_error_dialogs 1
             adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
             for i in $(seq 30); do [ "$(adb shell settings get secure navigation_mode | tr -d '\r')" = 2 ] && exit 0; sleep 1; done; exit 1
-            ./gradlew connectedDebugAndroidTest || { grep -rh -A8 '<failure' app/build/outputs/androidTest-results; exit 1; }
-            ../.github/scripts/check-cold-start.sh app/build/outputs/apk/debug/app-debug.apk 4000
+            .github/scripts/run-device-shard.sh apks/debug/app-debug.apk apks/androidTest/debug/app-debug-androidTest.apk "$SHARDS" ${{ matrix.shard }} device-tests.txt
 
-      - name: Upload the device test reports
+      - name: Upload the device test output
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: device-test-reports-${{ matrix.device.name }}
-          path: |
-            android/app/build/reports/androidTests/
-            android/app/build/outputs/androidTest-results/
+          name: device-tests-${{ matrix.device.name }}-${{ matrix.shard }}
+          path: device-tests.txt
           if-no-files-found: ignore
           retention-days: 14
+
+  # The cold start timed against its budget (SPEC, "Platform"), in a job of its own so that a
+  # failing or slow shard can't keep it from running.
+  cold-start:
+    name: Cold start (${{ matrix.device.name }})
+    needs: [changes, device-apks]
+    if: ${{ !cancelled() && needs.changes.outputs.android != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        device:
+          - { name: phone, profile: pixel_7, ram: 4096M, api: '37.0' }
+          - { name: tablet, profile: pixel_tablet, ram: 3072M, api: '37.0' }
+          - { name: phone-android-10, profile: pixel_7, ram: 4096M, api: '29' }
+    env:
+      CMDLINE_TOOLS_ZIP: commandlinetools-linux-16111833_latest.zip # 23.0
+      CMDLINE_TOOLS_SHA256: 0877a1d048fe4a24efe2eff536ca4223f7adeb58648bb81909d33c446918cfa8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install Command-line Tools 23.0 (checksum verified)
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/$CMDLINE_TOOLS_ZIP" "https://dl.google.com/android/repository/$CMDLINE_TOOLS_ZIP"
+          echo "$CMDLINE_TOOLS_SHA256  $RUNNER_TEMP/$CMDLINE_TOOLS_ZIP" | sha256sum --check --strict
+          rm -rf "$ANDROID_HOME/cmdline-tools/latest"
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          unzip -q "$RUNNER_TEMP/$CMDLINE_TOOLS_ZIP" -d "$RUNNER_TEMP/clt"
+          mv "$RUNNER_TEMP/clt/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          grep Pkg.Revision "$ANDROID_HOME/cmdline-tools/latest/source.properties"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: device-test-apks
+          path: apks
+
+      - name: Time the cold start
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.device.api }}
+          target: default
+          arch: x86_64
+          profile: ${{ matrix.device.profile }}
+          ram-size: ${{ matrix.device.ram }}
+          disable-animations: true
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            .github/scripts/check-cold-start.sh apks/debug/app-debug.apk 4000
 
   # The product website (website/public). pages.yml publishes it from main; this checks a PR.
   website:

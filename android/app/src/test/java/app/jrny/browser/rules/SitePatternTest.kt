@@ -80,6 +80,18 @@ class SitePatternTest {
     }
 
     @Test
+    fun `letters and digits spelled with percent codes are read as themselves`() {
+        assertCovers("example.com/work", "https://example.com/%77ork/today", "https://example.com/W%6FRK".lowercase(), "https://example.com/%77%6f%72%6b")
+        assertCovers("example.com/~ana", "https://example.com/%7Eana/", "https://example.com/%7eana")
+        // A rule typed with a code covers the link without it, and the other way round.
+        assertCovers("example.com/%7Eana", "https://example.com/~ana")
+        assertEquals("example.com/~ana", pattern("example.com/%7eana").text)
+        // Other codes keep their meaning: an encoded slash is no step of the path.
+        assertLeavesOut("example.com/work/today", "https://example.com/work%2Ftoday")
+        assertCovers("example.com/a%2fb", "https://example.com/a%2Fb")
+    }
+
+    @Test
     fun `a pattern is measured as it is stored`() {
         // A whole address may be long: its query and fragment are not part of the pattern.
         assertEquals("example.com/a", pattern("https://example.com/a?" + "q".repeat(500)).text)

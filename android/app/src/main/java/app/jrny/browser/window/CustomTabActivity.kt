@@ -113,7 +113,8 @@ open class CustomTabActivity : PageWindowActivity() {
             told = tab
             wasLoading = false
         }
-        CustomTabEvents.of(wasLoading, tab.isLoading, tab.loadError != null)?.let { CustomTabEvents.send(request?.session, it) }
+        // A load whose page process ended, crashed or not, failed.
+        CustomTabEvents.of(wasLoading, tab.isLoading, tab.loadError != null || tab.crashed || tab.killed)?.let { CustomTabEvents.send(request?.session, it) }
         wasLoading = tab.isLoading
     }
 
