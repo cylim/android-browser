@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.background
@@ -315,7 +317,30 @@ private fun HistoryButton(tab: Tab, forward: Boolean) {
         }
         DropdownMenu(expanded = pages.isNotEmpty(), onDismissRequest = { pages = emptyList() }, modifier = Modifier.testTag("history-list")) {
             pages.forEach { page ->
-                HoldMenuItem(page.title.ifBlank { page.url }, "history-${page.index}", icon = null, close = { pages = emptyList() }) { tab.goToHistory(page) }
+                // The site under the title, so two pages with one title tell apart.
+                val site = app.jrny.browser.tab.displayHost(page.url).takeIf { page.title.isNotBlank() && it.isNotEmpty() }
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(page.title.ifBlank { page.url }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (site != null) {
+                                Text(
+                                    labelsInOrder(site),
+                                    style = MaterialTheme.typography.bodySmall.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.StartEllipsis,
+                                    modifier = Modifier.testTag("history-${page.index}-site"),
+                                )
+                            }
+                        }
+                    },
+                    onClick = {
+                        pages = emptyList()
+                        tab.goToHistory(page)
+                    },
+                    modifier = Modifier.testTag("history-${page.index}"),
+                )
             }
         }
     }

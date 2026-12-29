@@ -3,6 +3,7 @@ package app.jrny.browser.ui
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -80,6 +81,8 @@ class BackForwardListUiTest {
         // Nearest first: page 2 above page 1.
         val top = { tag: String -> compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.top }
         assertTrue(top("history-1") < top("history-0"))
+        // Each row names its site under the title, so two pages with one title tell apart.
+        compose.onNodeWithTag("history-1-site", useUnmergedTree = true).assertTextEquals(android.net.Uri.parse(server.url("/page2")).host!!)
         compose.onNodeWithText("Page 1").performClick()
         compose.waitUntil(15_000) { !tab.isLoading && tab.url == server.url("/page1") && tab.title == "Page 1" }
         // Page 2 and 3 are now ahead, for Forward.

@@ -994,6 +994,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - Backing out of Android's "Update this app?" leaves the "ready to install" bar there, and "Okapi was updated" goes by itself after a few seconds.
 - A phone, mail, map or chat link that no app on the device opens says so at once, without first offering Open.
 - At large text the shortened part of a host ends at the site's name, without a gap after its dot.
+- Holding Back or Forward lists each page's site under its title.
+- A capture on the wire of a fresh install's first 10 minutes, from the emulator's own packet dump, found only the hosts the privacy policy names. `.github/scripts/pcap-hosts.py` lists a capture's destinations.
 - Settings → Password manager says that it fills addresses and cards but can't save them, as Okapi doesn't hand it what is typed there.
 
 ### Known limits
