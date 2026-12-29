@@ -1049,6 +1049,11 @@ Everything below is new in 0.1.0, in the order it landed.
 - SPEC and the privacy policy say that an app can guess from a missing load that its Custom Tab waits, as for a locked Profile.
 - The test of two clears in a row starts both at once. With a pause between them a first clear that had ended loaded the page twice, as it should, and the test failed on the phone.
 
+### Bookmark files, dialogs and lists, round 11
+
+- Importing a bookmark file offers to put everything in a new Folder, on at first when more than 20 bookmarks come. The Folder arrives collapsed, with a name the Profile's top level doesn't have yet, so the Tab list stays about Tabs. Undo takes the Folder away again.
+- The Profile sheet and the name typed into a new or renamed Folder or bookmark outlive a window that Android rebuilds, except for a locked Profile or a Private Tab.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

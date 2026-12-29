@@ -1155,6 +1155,8 @@
     <string name="bookmarks_import_not_web">Bị bỏ qua vì không phải địa chỉ web mà Okapi lưu: %1$d</string>
     <string name="bookmarks_import_over_limit">Bị bỏ qua vì một hồ sơ có tối đa 10.000 dấu trang và 1.000 thư mục: %1$d</string>
     <string name="bookmarks_import_how">Chúng được thêm sau các dấu trang hiện có, theo thứ tự trong tệp. Thư mục nằm trong thư mục khác sẽ vào bên trong thư mục đó, như trong tệp. Không tải trang hay biểu tượng nào.</string>
+    <string name="bookmarks_import_in_folder">Đặt vào thư mục mới</string>
+    <string name="bookmarks_import_folder_name">Dấu trang đã nhập</string>
     <string name="bookmarks_imported">Đã nhập dấu trang</string>
     <string name="bookmarks_imported_body">Các dấu trang và thư mục mới ở cuối dấu trang của %1$s. Hoàn tác sẽ gỡ chúng ra.</string>
     <string name="bookmarks_import_undone">Đã hoàn tác việc nhập: các dấu trang và thư mục nó thêm đã bị gỡ.</string>

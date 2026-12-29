@@ -3,6 +3,9 @@ package app.jrny.browser.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -34,7 +37,7 @@ class BookmarkFilesUiTest {
                 BackupStepDialog(
                     BackupUi(
                         step = step,
-                        importBookmarks = { asked += "import" },
+                        importBookmarks = { inFolder -> asked += if (inFolder) "import in folder" else "import" },
                         undoBookmarks = { asked += "undo" },
                         dismiss = { step = null },
                     ),
@@ -54,6 +57,37 @@ class BookmarkFilesUiTest {
         assertEquals(emptyList<String>(), asked)
         compose.onNodeWithTag("confirm-import-bookmarks").performClick()
         assertEquals(listOf("import"), asked)
+    }
+
+    @Test
+    fun aLargeFileGoesInANewFolderAtFirstAndThePersonCanTurnThatOff() {
+        show(BackupStep.BookmarksReady(BookmarkSummary("Personal", 300, 2, 0, 0, 0, newFolder = "Imported bookmarks 2", foldersInIt = 3, inFolder = true)))
+        compose.onNodeWithTag("bookmarks-in-folder").assertIsOn().assertTextContains("Put them in a new Folder").assertTextContains("Imported bookmarks 2")
+        // The count of new Folders follows the choice.
+        compose.onNodeWithText("New Folders: 3").assertExists()
+        compose.onNodeWithTag("bookmarks-in-folder").performClick().assertIsOff()
+        compose.onNodeWithText("New Folders: 2").assertExists()
+        compose.onNodeWithTag("bookmarks-in-folder").performClick()
+        compose.onNodeWithTag("confirm-import-bookmarks").performClick()
+        assertEquals(listOf("import in folder"), asked)
+    }
+
+    @Test
+    fun aSmallFileKeepsItsPlacesAtFirst() {
+        show(BackupStep.BookmarksReady(BookmarkSummary("Personal", 5, 0, 0, 0, 0, newFolder = "Imported bookmarks", foldersInIt = 1, inFolder = false)))
+        compose.onNodeWithTag("bookmarks-in-folder").assertIsOff()
+        compose.onNodeWithTag("confirm-import-bookmarks").performClick()
+        assertEquals(listOf("import"), asked)
+    }
+
+    @Test
+    fun theChoiceOutlivesARebuiltWindow() {
+        val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        step = BackupStep.BookmarksReady(BookmarkSummary("Personal", 300, 0, 0, 0, 0, newFolder = "Imported bookmarks", foldersInIt = 1, inFolder = true))
+        restore.setContent { JrnyTheme { BackupStepDialog(BackupUi(step = step, importBookmarks = { asked += if (it) "import in folder" else "import" })) } }
+        compose.onNodeWithTag("bookmarks-in-folder").performClick().assertIsOff()
+        restore.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("bookmarks-in-folder").assertIsOff()
     }
 
     @Test

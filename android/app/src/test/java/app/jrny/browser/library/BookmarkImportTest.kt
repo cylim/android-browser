@@ -120,4 +120,44 @@ class BookmarkImportTest {
         assertEquals(listOf("work"), plan.steps.filterIsInstance<NewBookmark>().map { it.folder })
         assertEquals(1, plan.overLimit)
     }
+
+    @Test
+    fun inANewFolderEverythingGoesInOneClosedTopLevelFolderWithTheFilesTreeInside() {
+        val file = BookmarkFile(listOf(bookmark("https://a.example/"), folder("Work"), bookmark("https://b.example/", "Work"), bookmark("https://here.example/")))
+        val plan = BookmarkImport.plan(file, have = setOf("https://here.example/"), haveFolders = setOf("work"), into = "Imported bookmarks")
+        assertEquals("Imported bookmarks", plan.into)
+        assertEquals(
+            listOf(
+                NewFolder("imported bookmarks", null, "Imported bookmarks", null, collapsed = true),
+                NewBookmark("https://a.example/", "a.example/", 1L, "imported bookmarks"),
+                // The file's Work goes inside it, not into the Profile's own Work.
+                NewFolder("imported bookmarks\nwork", "imported bookmarks", "Work", null),
+                NewBookmark("https://b.example/", "b.example/", 1L, "imported bookmarks\nwork"),
+            ),
+            plan.steps,
+        )
+        assertEquals(1, plan.already)
+        // Without the choice the file keeps its places.
+        assertEquals(null, BookmarkImport.plan(file, setOf("https://here.example/"), setOf("work"), into = null).into)
+    }
+
+    @Test
+    fun theNewFoldersNameIsOneTheTopLevelDoesntHaveAndFitsAName() {
+        assertEquals("Imported bookmarks", BookmarkImport.freeName("Imported bookmarks", setOf("imported bookmarks\nwork")))
+        assertEquals("Imported bookmarks 2", BookmarkImport.freeName("Imported bookmarks", setOf("imported bookmarks")))
+        assertEquals("Imported bookmarks 3", BookmarkImport.freeName("Imported bookmarks", setOf("IMPORTED BOOKMARKS".lowercase(), "imported bookmarks 2")))
+        val long = "x".repeat(50)
+        assertEquals("x".repeat(40), BookmarkImport.freeName(long, emptySet()))
+        assertEquals("x".repeat(38) + " 2", BookmarkImport.freeName(long, setOf("x".repeat(40))))
+    }
+
+    @Test
+    fun inANewFolderTheFilesDeepestFolderJoinsTheOneItIsIn() {
+        val deep = (1..FolderTree.MAX_DEPTH).joinToString(" / ") { "L$it" }
+        val file = BookmarkFile((1..FolderTree.MAX_DEPTH).map { folder((1..it).joinToString(" / ") { n -> "L$n" }) } + bookmark("https://deep.example/", deep))
+        val plan = BookmarkImport.plan(file, emptySet(), emptySet(), into = "In")
+        val placed = plan.steps.filterIsInstance<NewBookmark>().single().folder!!
+        assertEquals(FolderTree.MAX_DEPTH, placed.split("\n").size)
+        assertEquals(FolderTree.MAX_DEPTH, plan.folders)
+    }
 }

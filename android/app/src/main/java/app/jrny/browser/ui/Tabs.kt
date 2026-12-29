@@ -250,7 +250,7 @@ fun TabList(
     selection: TabSelection = rememberTabSelection(),
 ) {
     val pins = tabs.pins
-    var dialog by remember { mutableStateOf<PinDialog?>(null) }
+    var dialog by rememberPinDialog(pins.items, tabs.all)
     val otherWindowMove = rememberOtherWindowMove(tabs)
     val listed = pins.bookmarks.map { it.id }.toSet()
     // A bookmark's open Tab is listed in the bookmark's row, not among the other Tabs.

@@ -1155,6 +1155,8 @@
     <string name="bookmarks_import_not_web">不是 Okapi 保存的网址，已略过：%1$d</string>
     <string name="bookmarks_import_over_limit">一个个人资料最多 10,000 个书签和 1,000 个文件夹，已略过：%1$d</string>
     <string name="bookmarks_import_how">它们按文件中的顺序排在这里已有的书签之后。文件夹中的文件夹会像文件里一样放进那个文件夹。不会加载任何网页或图标。</string>
+    <string name="bookmarks_import_in_folder">放进新文件夹</string>
+    <string name="bookmarks_import_folder_name">导入的书签</string>
     <string name="bookmarks_imported">书签已导入</string>
     <string name="bookmarks_imported_body">新的书签和文件夹在 %1$s 书签的末尾。撤消会再次移除它们。</string>
     <string name="bookmarks_import_undone">已撤消导入：它添加的书签和文件夹已移除。</string>

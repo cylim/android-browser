@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 internal fun BookmarkAddressDialog(bookmark: Bookmark, setAddress: suspend (Bookmark, String) -> AddressChange, onDone: () -> Unit) {
-    var address by remember { mutableStateOf(TextFieldValue(bookmark.url, TextRange(0, bookmark.url.length))) }
+    var address by rememberDraft(LocalKeepDrafts.current, TextFieldValue.Saver) { TextFieldValue(bookmark.url, TextRange(0, bookmark.url.length)) }
     var taken by remember { mutableStateOf(false) }
     val valid = BookmarkAddress.parse(address.text) != null
     val scope = rememberCoroutineScope()

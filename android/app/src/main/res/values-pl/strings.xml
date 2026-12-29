@@ -1242,6 +1242,8 @@
     <string name="bookmarks_import_not_web">Pominięte, bo to nie są adresy internetowe, które Okapi przechowuje: %1$d</string>
     <string name="bookmarks_import_over_limit">Pominięte, bo profil ma najwyżej 10 000 zakładek i 1000 folderów: %1$d</string>
     <string name="bookmarks_import_how">Trafiają za zakładki, które już tu są, w kolejności z pliku. Folder w innym folderze trafia do jego środka, tak jak w pliku. Żadna strona ani ikona nie jest wczytywana.</string>
+    <string name="bookmarks_import_in_folder">Umieść je w nowym folderze</string>
+    <string name="bookmarks_import_folder_name">Zaimportowane zakładki</string>
     <string name="bookmarks_imported">Zakładki zaimportowane</string>
     <string name="bookmarks_imported_body">Nowe zakładki i foldery są na końcu zakładek profilu %1$s. Cofnij usuwa je z powrotem.</string>
     <string name="bookmarks_import_undone">Import cofnięty: dodane przez niego zakładki i foldery zniknęły.</string>

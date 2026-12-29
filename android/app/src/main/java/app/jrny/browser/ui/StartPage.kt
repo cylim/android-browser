@@ -228,7 +228,7 @@ fun StartPage(
     // tiles and cards tinted with the Profile's color, as strongly as the Profile says.
     val cardColor = profileTint(profile)
     val padding = contentInsets.asPaddingValues() + contentPadding
-    var dialog by remember { mutableStateOf<PinDialog?>(null) }
+    var dialog by rememberPinDialog(pins.items, emptyList())
     Surface(modifier.fillMaxSize().testTag("start-page")) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val direction = LocalLayoutDirection.current

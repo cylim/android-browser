@@ -34,13 +34,15 @@ data class BookmarkImport(
     /** Bookmarks and Folders left out because the Profile would hold more than it keeps. */
     val overLimit: Int,
     val notWeb: Int,
+    /** The name of the new Folder every new bookmark goes in, or null when they keep the file's places. */
+    val into: String? = null,
 ) {
     sealed interface Step {
         /**
          * A Folder to add, found by [key], its path's key ([FolderTree.key]), as backups and sync
          * find one, inside the Folder of [parent], a key, or at the top level with null.
          */
-        data class NewFolder(val key: String, val parent: String?, val name: String, val addedAt: Long?) : Step
+        data class NewFolder(val key: String, val parent: String?, val name: String, val addedAt: Long?, val collapsed: Boolean = false) : Step
 
         /** A bookmark to add, in the Folder of [folder], a key, or at the top level with null. */
         data class NewBookmark(val url: String, val title: String, val addedAt: Long?, val folder: String?) : Step
@@ -53,6 +55,44 @@ data class BookmarkImport(
         /** The most bookmarks and Folders a Profile keeps: what a backup holds of one (SPEC, "Backup"). */
         const val MAX_BOOKMARKS = 10_000
         const val MAX_FOLDERS = 1_000
+
+        /**
+         * More new bookmarks than this, and the import question puts them in a new Folder at
+         * first, so they don't push the Tabs down the Tab list.
+         */
+        const val FOLDER_FROM = 20
+
+        /**
+         * [base], or "[base] 2", "[base] 3" and on: the first that names no top-level Folder of
+         * [haveFolders], by key, and fits a Folder's name.
+         */
+        fun freeName(base: String, haveFolders: Set<String>): String =
+            generateSequence(1) { it + 1 }
+                .map { n -> if (n == 1) base.take(FolderName.MAX_LENGTH) else " $n".let { base.take(FolderName.MAX_LENGTH - it.length).trimEnd() + it } }
+                .first { FolderTree.key(listOf(it)) !in haveFolders }
+
+        /**
+         * As [plan], with every bookmark of [file] in a new top-level Folder named after [base]
+         * ([freeName]), which comes collapsed, and the file's Folders inside it. A Folder the
+         * file nests [FolderTree.MAX_DEPTH] deep is left out then, and its bookmarks go to the
+         * Folder it is in.
+         */
+        fun plan(file: BookmarkFile, have: Set<String>, haveFolders: Set<String>, into: String?): BookmarkImport {
+            if (into == null) return plan(file, have, haveFolders)
+            val name = freeName(into, haveFolders)
+            val inside = file.entries.mapNotNull { entry ->
+                when (entry) {
+                    is FileEntry.Folder -> entry.takeIf { it.path.size < FolderTree.MAX_DEPTH }?.copy(path = listOf(name) + entry.path)
+                    is FileEntry.Bookmark -> entry.copy(folder = (listOf(name) + entry.folder.orEmpty()).take(FolderTree.MAX_DEPTH))
+                }
+            }
+            val plan = plan(file.copy(entries = listOf(FileEntry.Folder(listOf(name))) + inside), have, haveFolders)
+            val key = FolderTree.key(listOf(name))
+            return plan.copy(
+                steps = plan.steps.map { if (it is Step.NewFolder && it.key == key) it.copy(collapsed = true) else it },
+                into = name,
+            )
+        }
 
         /**
          * What [file] adds to a Profile that has the bookmarks [have], by address, and the Folders

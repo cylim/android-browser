@@ -129,7 +129,7 @@ fun BottomBarLayout(
     /** True when the person put the address bar at the top (SPEC, "Bottom Bar"). */
     onTop: Boolean = false,
 ) {
-    var sheet by remember { mutableStateOf(false) }
+    var sheet by rememberSaveable { mutableStateOf(false) }
     var overview by rememberSaveable { mutableStateOf(false) }
     // A link from another app shows at once, not behind the Tab Overview.
     LaunchedEffect(tabs.incomingLink) { if (tabs.incomingLink) overview = false }

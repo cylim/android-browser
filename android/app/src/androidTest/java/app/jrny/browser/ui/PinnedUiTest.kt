@@ -121,7 +121,10 @@ class PinnedUiTest {
         if (::tab.isInitialized) compose.runOnUiThread { tab.destroy() }
     }
 
-    private fun show(size: DpSize, all: List<SavedTab> = listOf(docsTab, news, boardTab, empty)) = compose.setContent {
+    private fun show(size: DpSize, all: List<SavedTab> = listOf(docsTab, news, boardTab, empty)) = compose.setContent { content(size, all) }
+
+    @androidx.compose.runtime.Composable
+    private fun content(size: DpSize, all: List<SavedTab> = listOf(docsTab, news, boardTab, empty), active: app.jrny.browser.profile.Profile = TestProfiles.personal) {
         DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
             JrnyTheme {
                 BrowserWindow(
@@ -151,11 +154,38 @@ class PinnedUiTest {
                             addFolderWithTabs = { name, tabs -> foldersWithTab += name to tabs.single().id },
                         ),
                     ),
-                    TestProfiles.ui(),
+                    TestProfiles.ui(active = active),
                     settings = SettingsUi(Settings(compactTabs = compact)),
                 )
             }
         }
+    }
+
+    /** Types a new Folder's name for the Tab News, then lets Android rebuild the window. */
+    private fun typeANewFoldersNameAndRebuild(active: app.jrny.browser.profile.Profile) {
+        val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        restore.setContent { content(TABLET_LANDSCAPE, active = active) }
+        compose.onNodeWithTag("tab-row-11").performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-folder").performClick()
+        compose.onNodeWithTag("move-to-new-folder").performClick()
+        compose.onNodeWithTag("name-field").performTextReplacement("Research")
+        restore.emulateSavedInstanceStateRestore()
+    }
+
+    @Test
+    fun aNewFoldersNameOutlivesARebuiltWindow() {
+        typeANewFoldersNameAndRebuild(TestProfiles.personal)
+        compose.onNodeWithTag("name-field").assertTextContains("Research")
+        confirmName()
+        assertEquals(listOf("Research" to TabId(11)), foldersWithTab)
+    }
+
+    @Test
+    fun aLockedProfilesFolderNameIsntKeptWhenTheWindowIsRebuilt() {
+        typeANewFoldersNameAndRebuild(TestProfiles.personal.copy(locked = true))
+        // Android would hold it outside the app, so the dialog goes with the window.
+        compose.onNodeWithTag("name-dialog").assertDoesNotExist()
+        assertEquals(emptyList<Pair<String, TabId>>(), foldersWithTab)
     }
 
     /**
@@ -649,6 +679,49 @@ class PinnedUiTest {
         assertEquals(56f, height("tab-row-11"), pixel)
         compose.onNodeWithText("news.example.com").assertExists()
     }
+
+    /** 2,000 bookmarks a browser's file brought, in a closed Folder as the import puts them at first, or loose at the top level. */
+    private val imported = (0 until 2_000).map { Bookmark(1_000L + it, "https://site$it.example/", "Site $it", folderId = 99) }
+    private val importedFolder = Folder(99, "Imported bookmarks", collapsed = true, items = imported.map { PinnedItem.Page(it) })
+
+    /** Shows the 2,000 bookmarks as [shown] and says, in ms, how long the list took to show them. */
+    private fun timed(label: String, shown: List<PinnedItem>): Long {
+        val started = System.nanoTime()
+        items = shown
+        compose.waitForIdle()
+        val ms = (System.nanoTime() - started) / 1_000_000
+        android.util.Log.i("PinnedUiTest", "$label: $ms ms")
+        return ms
+    }
+
+    private fun anImportInAClosedFolderLeavesTheTabsInView(size: DpSize, openList: () -> Unit) {
+        items = emptyList()
+        show(size)
+        openList()
+        val inFolder = timed("2000 bookmarks in a closed Folder, ${size.width}", listOf(PinnedItem.Group(importedFolder)))
+        folder(importedFolder).assertExists()
+        // The Tabs are right under it: no bookmark row is listed.
+        compose.onNodeWithTag("tab-row-11").assertExists()
+        compose.onNodeWithTag("pinned-row-1000").assertDoesNotExist()
+        // Loose, they would push the Tabs out of the list's view.
+        val loose = timed("2000 bookmarks loose, ${size.width}", imported.map { PinnedItem.Page(it.copy(folderId = null)) })
+        compose.onNodeWithTag("pinned-row-1000").assertExists()
+        compose.onNodeWithTag("tab-row-11").assertDoesNotExist()
+        // A lazy list composes only what shows, so neither waits on the 2,000.
+        assertTrue("$inFolder ms", inFolder < 2_000)
+        assertTrue("$loose ms", loose < 2_000)
+    }
+
+    @Test
+    fun twoThousandImportedBookmarksInAClosedFolderLeaveTheTabsInViewInTheSidebar() =
+        anImportInAClosedFolderLeavesTheTabsInView(TABLET_LANDSCAPE) {}
+
+    @Test
+    fun twoThousandImportedBookmarksInAClosedFolderLeaveTheTabsInViewInTheTabOverview() =
+        anImportInAClosedFolderLeavesTheTabsInView(PHONE_PORTRAIT) {
+            compose.onNodeWithTag("tab-count").performClick()
+            compose.onNodeWithTag("tab-overview").assertExists()
+        }
 
     private companion object {
         val PHONE_PORTRAIT = DpSize(411.dp, 891.dp)
