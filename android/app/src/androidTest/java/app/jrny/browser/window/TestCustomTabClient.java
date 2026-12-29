@@ -12,7 +12,7 @@ import java.util.ArrayList;
 /**
  * Another app that opens a Custom Tab, for tests. It is in the test APK, so it runs as an app of
  * its own, with its own user id, as a mail or chat app would. It opens the Custom Tab for a result
- * and tells the test, by broadcast, what came back and whether Okapi called its session.
+ * and tells the test, by broadcast, what came back and what Okapi told its session.
  *
  * Written in Java: the test APK's own process has no Kotlin library.
  */
@@ -108,7 +108,8 @@ public class TestCustomTabClient extends Activity {
         sendBroadcast(new Intent(ACTION_RESULT).setPackage(OKAPI)
             .putExtra("code", resultCode)
             .putExtra("data", got)
-            .putExtra("calls", callback.calls.size()));
+            .putExtra("calls", callback.calls.size())
+            .putStringArrayListExtra("events", new ArrayList<>(callback.calls)));
         if (client != null) client.close();
         finish();
     }

@@ -14,7 +14,8 @@ import android.os.Parcel
  * little as the protocol lets it: a session only records which app made it, so that the Custom
  * Tab can tell whether the caller's menu items are its own. Nothing a caller sends here reaches a
  * Profile: it can't load or preload a page ("may launch", prefetch), open a message channel to a
- * page, hand over a file or hear of what the page does. Okapi never calls the caller's callback.
+ * page or hand over a file. Okapi calls the caller's callback only with the navigation events
+ * Chrome sends, without an address ([CustomTabEvents]).
  *
  * Warming up is answered yes and needs nothing more: binding starts Okapi's process, whose
  * Application starts the engine, so the Custom Tab that follows doesn't wait for it. A preload

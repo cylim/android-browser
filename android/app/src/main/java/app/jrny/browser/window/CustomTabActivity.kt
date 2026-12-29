@@ -17,8 +17,9 @@ import kotlinx.coroutines.flow.first
 /**
  * A Custom Tab: a page another app opens over itself, in its own task (SPEC, "Custom Tabs"). It
  * opens in the Profile a Site Rule names for its address, or else the Active Profile, which it
- * doesn't change. The caller's colors and items show, but the caller hears nothing back: no
- * result, no callback, and its items get only the page's address, when the person taps one.
+ * doesn't change. The caller's colors and items show, but the caller hears little back: no
+ * result, the navigation events Chrome sends without an address ([CustomTabEvents]), and its
+ * items get only the page's address, when the person taps one.
  */
 open class CustomTabActivity : PageWindowActivity() {
     private var request: CustomTabRequest? = null
@@ -55,6 +56,26 @@ open class CustomTabActivity : PageWindowActivity() {
         // another app's. Without a known session Android doesn't say who asked, and the items show
         // as they came; a tap still hands only the page's address to the item's own app.
         val owner = CustomTabSessions.uidOf(request.session)
+        val tab = window.tab
+        androidx.compose.runtime.LaunchedEffect(tab) {
+            var wasLoading = false
+            androidx.compose.runtime.snapshotFlow { tab.isLoading to (tab.loadError != null) }.collect { (loading, failed) ->
+                CustomTabEvents.of(wasLoading, loading, failed)?.let { CustomTabEvents.send(request.session, it) }
+                wasLoading = loading
+            }
+        }
+        androidx.compose.runtime.DisposableEffect(request.session) {
+            // Added while started, it hears ON_START at once: the Custom Tab is shown.
+            val shown = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                when (event) {
+                    androidx.lifecycle.Lifecycle.Event.ON_START -> CustomTabEvents.send(request.session, CustomTabEvents.TAB_SHOWN)
+                    androidx.lifecycle.Lifecycle.Event.ON_STOP -> CustomTabEvents.send(request.session, CustomTabEvents.TAB_HIDDEN)
+                    else -> Unit
+                }
+            }
+            lifecycle.addObserver(shown)
+            onDispose { lifecycle.removeObserver(shown) }
+        }
         fun ours(action: CustomTabRequest.CallerAction) = owner == null || action.intent.creatorUid == owner
         val color = request.toolbarColor
         SystemBarsFollowTheme(dark = if (color != null) ToolbarColors.contentOn(color) == ToolbarColors.WHITE else MaterialTheme.colorScheme.surface.luminance() < 0.5f)

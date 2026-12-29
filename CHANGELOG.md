@@ -997,6 +997,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - A file a dropped connection stopped goes on by itself once the network is back, also when Android ended Okapi meanwhile (Android 14 and later) and when the window shows another Profile. It waits until no extension kept out of its Profile runs, and a locked Profile's file still waits for Retry.
 - Sync can bring Site settings and Site Rules, each when you include it in Settings, Sync. A Site Rule or a site allowed more that another device brings waits in Sync until you add it, and a block another device removes stays. Profiles with a lock stay out, and an older Okapi neither takes nor deletes them.
+- An app that opens a Custom Tab through its session hears when a load starts, finishes or fails and when the Custom Tab shows or hides, as Chrome tells it, never the address.
 
 ### Known limits
 
