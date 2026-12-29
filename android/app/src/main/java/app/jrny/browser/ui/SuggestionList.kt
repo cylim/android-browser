@@ -120,6 +120,7 @@ fun SuggestionList(
             val search = suggestion.engine?.let { stringResource(R.string.search_engine_for, it.label, suggestion.text) }
                 ?: stringResource(R.string.search_for, suggestion.text)
             val switchLabel = stringResource(R.string.switch_to_tab)
+            val siteLabel = stringResource(R.string.open_as_site)
             val forget = onForget?.takeIf { suggestion.kind == Suggestion.Kind.History }
             val forgetLabel = stringResource(R.string.remove_page_visits)
             var menu by remember(suggestion) { mutableStateOf(false) }
@@ -145,6 +146,7 @@ fun SuggestionList(
                         Suggestion.Kind.Bookmark -> Icons.Filled.Star
                         Suggestion.Kind.History -> JrnyIcons.History
                         Suggestion.Kind.OpenTab -> JrnyIcons.Tab
+                        Suggestion.Kind.Site -> JrnyIcons.Link
                     },
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -154,6 +156,7 @@ fun SuggestionList(
                     val host = displayHost(page).takeIf { it != suggestion.text }.orEmpty()
                     val under = when {
                         suggestion.kind == Suggestion.Kind.OpenTab -> details(switchLabel, host)
+                        suggestion.kind == Suggestion.Kind.Site -> siteLabel
                         suggestion.engine != null -> suggestion.engine.label
                         else -> host
                     }

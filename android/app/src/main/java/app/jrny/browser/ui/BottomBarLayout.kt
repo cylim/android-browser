@@ -147,7 +147,11 @@ fun BottomBarLayout(
                     .windowInsetsPadding(WindowInsets.tappableElement.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
                     .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
                     .padding(overviewTopSpace()),
-            ) { panel(PaddingValues(bottom = PANEL_BOTTOM_SPACE)) }
+            ) {
+                panel(PaddingValues(bottom = PANEL_BOTTOM_SPACE))
+                // "Undo" for what was just deleted in a panel, such as a Folder, over its foot.
+                Box(Modifier.align(Alignment.BottomCenter).padding(PROMPT_GAP)) { slots.undoPrompt() }
+            }
         }
     } else {
         BarAndPage(
@@ -360,9 +364,7 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
     // It follows a back swipe, and the page shows again behind it (SPEC, "Layout").
     val back = rememberPredictiveBack(enabled = true, onBack = onClose)
     // Several Tabs picked at once (SPEC, "Select Tabs"). Back stops selecting first.
-    val selection = rememberTabSelection()
-    // Selecting ends with the Profile: another Profile's list starts with nothing picked.
-    LaunchedEffect(tabs.selected.profileId) { selection.end() }
+    val selection = rememberTabSelection(tabs.selected.profileId)
     Surface(color = tint, modifier = Modifier.fillMaxSize().backPreview(back).testTag("tab-overview")) {
         Box(Modifier.fillMaxSize()) {
             Column(

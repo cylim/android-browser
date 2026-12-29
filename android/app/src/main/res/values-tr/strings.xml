@@ -130,6 +130,7 @@
     <string name="site_rules_one_profile">Bir profiliniz var, bu yüzden her bağlantı onda açılır. Site kuralları ikinci bir profil eklediğinizde işe yarar.</string>
     <string name="rule_opens_in">Açıldığı profil: %1$s</string>
     <string name="delete_rule_for">Kuralı sil: %1$s</string>
+    <string name="rule_deleted">%1$s kuralı silindi</string>
     <string name="check_link">Bağlantıyı denetle</string>
     <string name="check_link_placeholder">Nerede açılacağını görmek için bir bağlantı yapıştırın</string>
     <string name="check_link_rule">%2$s kuralına göre şu profilde açılır: %1$s</string>
@@ -161,6 +162,7 @@
     <string name="link_wrappers_empty">Bağlantı sarmalayıcısı yok. Site kuralları her bağlantıyı kendi adresine göre değerlendirir.</string>
     <string name="link_wrapper_reads">Adresi şuradan okur: %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s veya %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Bağlantı sarmalayıcısını sil: %1$s</string>
     <string name="add_link_wrapper">Sarmalayıcı ekle</string>
     <string name="use_default_link_wrappers">Varsayılan listeyi kullan</string>
@@ -211,6 +213,7 @@
     <string name="theme_profile_colors">Profil rengi, emojisi ve renk yoğunluğu profil düzenlenirken ayarlanır.</string>
     <string name="version">Sürüm %1$s</string>
     <string name="search_for">Ara: %1$s</string>
+    <string name="open_as_site">Site olarak aç</string>
     <string name="downloads">İndirmeler</string>
     <string name="downloads_empty">Bu profilde indirdiğiniz dosyalar burada görünür.</string>
     <string name="download_title">%1$s indirilsin mi?</string>
@@ -806,6 +809,7 @@
     <string name="shortcut_address">Adres alanına git</string>
     <string name="unpinned">%1$s artık sabitlenmiş değil</string>
     <string name="bookmark_removed">%1$s yer imi kaldırıldı</string>
+    <string name="folder_deleted">%1$s klasörü silindi</string>
     <string name="listen_articles_only">Yalnızca okuyucu görünümünün gösterebileceği bir makalesi olan sayfalar için</string>
     <string name="switch_to_tab">Sekmeye geç</string>
     <string name="search_tabs">Sekmelerde ara</string>
@@ -853,7 +857,15 @@
     <string name="sync">Eşitleme</string>
     <string name="sync_explanation">Yer işaretleri, okuma listesi ve açık sekmeler, zaten kullandığınız bir uygulamanın cihazlarınız arasında taşıdığı bir klasör aracılığıyla tüm cihazlarınızda aynı.</string>
     <string name="sync_body">Okapi, bu cihazın şifreli dosyasını seçtiğiniz bir klasöre yazar ve diğer cihazlarınızın oraya yazdığı dosyaları okur. Zaten kullandığınız bir uygulama, örneğin bir bulut sürücü veya Syncthing, klasörü cihazlar arasında taşır. Okapi hiçbir sunucuya bağlanmaz.</string>
-    <string name="sync_what">Kilitsiz her profil adını ve görünümünü, yer işaretlerini, klasörlerini ve okuma listesini eşitler ve açık sekmelerini diğer cihazlarınızda gösterir. Gizli sekmeler, çerezler, oturumlar ve site ayarları her cihazda kalır.</string>
+    <string name="sync_what">Kilitsiz her profil adını ve görünümünü, yer işaretlerini, klasörlerini ve okuma listesini eşitler ve açık sekmelerini diğer cihazlarınızda gösterir. Site ayarları ve site kuralları da siz dahil ettiğinizde eşitlenir. Gizli sekmeler, çerezler, oturumlar ve kilitli profiller her cihazda kalır.</string>
+    <string name="sync_include_site_settings">Site ayarlarını dahil et</string>
+    <string name="sync_include_site_rules">Site kurallarını dahil et</string>
+    <string name="sync_offers_title">Diğer cihazlarınızdan</string>
+    <string name="sync_offers_explanation">Bunlar bir siteye daha fazla izin verir ya da bağlantıları bir profile gönderir. Siz eklemeden hiçbiri gelmez.</string>
+    <string name="sync_offer_setting">%1$s: %2$s izinli, %3$s içinde</string>
+    <string name="sync_offers_add">Ekle</string>
+    <string name="sync_offers_decline">Ekleme</string>
+    <string name="sync_offers_in_all">Toplam: %1$d</string>
     <string name="sync_device_name">Bu cihazın adı</string>
     <string name="sync_folder_shown">Dosyaların yeri</string>
     <string name="sync_passphrase">Parola ifadesi</string>
@@ -1103,6 +1115,9 @@
         <item quantity="other">%1$d ziyaret seçildi</item>
     </plurals>
     <string name="select_all">Tümünü seç</string>
+    <string name="select_bookmarks">Yer imlerini seç</string>
+    <string name="bookmarks_selected_count">Seçilen yer imleri: %1$d</string>
+    <string name="bookmarks_removed_count">Kaldırılan yer imleri: %1$d</string>
     <string name="remove_selected">Kaldır</string>
     <plurals name="remove_visits_question">
         <item quantity="one">%1$d ziyaret geçmişten kaldırılsın mı?</item>

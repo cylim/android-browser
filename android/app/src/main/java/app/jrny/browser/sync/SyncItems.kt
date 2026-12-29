@@ -4,6 +4,13 @@ import app.jrny.browser.backup.BackupBookmark
 import app.jrny.browser.backup.BackupFolder
 import app.jrny.browser.backup.BackupProfile
 import app.jrny.browser.backup.BackupReading
+import app.jrny.browser.backup.BackupSiteRule
+import app.jrny.browser.backup.BackupSiteSetting
+import app.jrny.browser.rules.SitePattern
+import app.jrny.browser.site.SiteOrigin
+import app.jrny.browser.site.SiteSetting
+import app.jrny.browser.site.SiteSettingsRepository
+import app.jrny.browser.tab.Zoom
 import app.jrny.browser.backup.BackupVisit
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.data.SyncChange
@@ -24,6 +31,18 @@ object SyncItems {
     const val FOLDER = 'f'
     const val BOOKMARK = 'b'
     const val READING = 'r'
+
+    /** A Site setting of one site: synced only when the person includes Site settings. */
+    const val SITE = 's'
+
+    /** A Site Rule that sends links to the Profile: synced only when the person includes Site Rules. */
+    const val RULE = 'l'
+
+    /**
+     * The kinds this version knows. A thing of another kind, from a later version, is left alone:
+     * not taken, and never deleted for missing here.
+     */
+    val KINDS = setOf(SyncKey.LOOK[0], FOLDER, BOOKMARK, READING, SyncMerge.VISIT, SITE, RULE)
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -61,8 +80,11 @@ object SyncItems {
 
     private fun key(profile: String, kind: Char, name: String) = SyncKey(profile, kind + hash(name))
 
-    /** The things of [profile], which must have its id; with its visits only when [history]. */
-    fun of(profile: BackupProfile, history: Boolean): Map<SyncKey, String> {
+    /**
+     * The things of [profile], which must have its id; with its visits only when [history], its
+     * Site settings only when [sites] and its Site Rules only when [rules].
+     */
+    fun of(profile: BackupProfile, history: Boolean, sites: Boolean = false, rules: Boolean = false): Map<SyncKey, String> {
         val id = checkNotNull(profile.id) { "A synced Profile has an id" }
         val items = mutableMapOf<SyncKey, String>()
         items[SyncKey(id, SyncKey.LOOK)] = json.encodeToString(Look.serializer(), Look(profile.name, profile.color, profile.icon, profile.emoji, profile.tint))
@@ -82,6 +104,8 @@ object SyncItems {
         }
         profile.readingList.forEach { items[key(id, READING, it.url)] = json.encodeToString(BackupReading.serializer(), it) }
         if (history) profile.history.forEach { items[key(id, SyncMerge.VISIT, "${it.url}\n${it.visitedAt}")] = json.encodeToString(BackupVisit.serializer(), it) }
+        if (sites) profile.siteSettings.forEach { items[key(id, SITE, "${it.origin}\n${it.setting}")] = json.encodeToString(BackupSiteSetting.serializer(), it) }
+        if (rules) profile.siteRules.forEach { items[key(id, RULE, it.pattern)] = json.encodeToString(BackupSiteRule.serializer(), it) }
         return items
     }
 
@@ -90,7 +114,8 @@ object SyncItems {
 
     /**
      * The Profile [id] made of [values], its things' values; null without its look. A value that
-     * isn't what its kind holds is left out. Tabs, Site Rules and Site settings stay empty.
+     * isn't what its kind holds is left out. Tabs stay empty. An Okapi from before Site settings
+     * and Site Rules synced reads neither, so it never takes or deletes them.
      */
     fun profile(id: String, values: Collection<Pair<Char, String>>): BackupProfile? {
         val look = values.firstOrNull { it.first == SyncKey.LOOK[0] }?.let { decode(Look.serializer(), it.second) } ?: return null
@@ -108,6 +133,8 @@ object SyncItems {
                 .map { BackupBookmark(it.url, it.title, it.createdAt, it.folder?.let { folder -> folderIndex[FolderTree.key(it.parents.orEmpty() + folder)] }, it.position) },
             history = values.filter { it.first == SyncMerge.VISIT }.mapNotNull { decode(BackupVisit.serializer(), it.second) }.sortedBy { it.visitedAt },
             readingList = values.filter { it.first == READING }.mapNotNull { decode(BackupReading.serializer(), it.second) }.sortedBy { it.addedAt },
+            siteSettings = values.filter { it.first == SITE }.mapNotNull { decode(BackupSiteSetting.serializer(), it.second) }.sortedWith(compareBy({ it.origin }, { it.setting })),
+            siteRules = values.filter { it.first == RULE }.mapNotNull { decode(BackupSiteRule.serializer(), it.second) }.sortedBy { it.createdAt },
         )
     }
 
@@ -165,9 +192,41 @@ object SyncItems {
             SyncMerge.VISIT -> decode(BackupVisit.serializer(), text)?.let {
                 if (value == null) SyncChange.VisitGone(profile, it.url, it.visitedAt) else SyncChange.Visit(profile, it.url, it.title, it.visitedAt)
             }
+            SITE -> siteSetting(text)?.let { if (value == null) SyncChange.SiteSettingGone(profile, it.origin, it.setting) else SyncChange.SiteSetting(profile, it.origin, it.setting, it.enabled, it.level) }
+            RULE -> siteRule(text)?.let { if (value == null) SyncChange.SiteRuleGone(profile, it.pattern) else SyncChange.SiteRule(profile, it.pattern, it.createdAt) }
             else -> null
         }
     }
+
+    /** The Site setting [value] holds, as Okapi stores one, or null for anything else. */
+    fun siteSetting(value: String): BackupSiteSetting? {
+        val row = decode(BackupSiteSetting.serializer(), value) ?: return null
+        if (SiteOrigin.of(row.origin)?.text != row.origin) return null
+        if (row.setting == SiteSettingsRepository.ZOOM) return row.takeIf { Zoom.isLevel(it.level) && it.level != Zoom.DEFAULT }?.copy(enabled = true)
+        return row.takeIf { SiteSetting.fromKey(it.setting) != null }?.copy(level = null)
+    }
+
+    /** The Site Rule [value] holds, as Okapi stores one, or null for anything else. */
+    fun siteRule(value: String): BackupSiteRule? = decode(BackupSiteRule.serializer(), value)?.takeIf { SitePattern.parse(it.pattern)?.text == it.pattern }
+
+    /**
+     * Whether [value] for [key], another device's, lets a site do more here than [here], what this
+     * device holds: a Site Rule this device doesn't have in that Profile, or a site allowed a
+     * permission, pop-ups, sound that plays by itself or its scripts. Such a change waits for the
+     * person, as an import names it (SPEC, "Sync"). The same rule made at another time is no
+     * change: its key holds the Profile and the pattern.
+     */
+    fun loosens(key: SyncKey, value: String, here: String?): Boolean = when (key.kind) {
+        RULE -> here == null
+        SITE -> value != here && siteSetting(value)?.let { row -> row.enabled && SiteSetting.fromKey(row.setting)?.let { it.isPermission || it in LOOSE } == true } == true
+        else -> false
+    }
+
+    /** Whether deleting [here], this device's Site setting, takes a block away, which waits for the person: a block stays. */
+    fun unblocks(key: SyncKey, here: String?): Boolean =
+        key.kind == SITE && here != null && siteSetting(here)?.let { !it.enabled && SiteSetting.fromKey(it.setting) != null } == true
+
+    private val LOOSE = setOf(SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript)
 
     /** When the visit [value] holds was made, or null for a value that isn't a visit. */
     fun visitedAt(value: String): Long? = decode(BackupVisit.serializer(), value)?.visitedAt

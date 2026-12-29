@@ -71,6 +71,25 @@ class SiteRuleRepositoryTest {
     }
 
     @Test
+    fun aDeletedRuleComesBackInItsPlaceUnlessItsSiteHasARuleAgain() = runBlocking {
+        rules.save(null, pattern("a*.example.net"), personal)
+        rules.save(null, pattern("*a.example.net"), work)
+        val first = rules.rules.first().first()
+        rules.delete(first)
+        assertEquals("*a.example.net", rules.ruleFor("https://aa.example.net/", noWrappers)?.pattern?.text)
+        // Back under its id, it decides again as the older of the two.
+        assertTrue(rules.restore(first))
+        assertEquals(first, rules.rules.first().first())
+        assertEquals("a*.example.net", rules.ruleFor("https://aa.example.net/", noWrappers)?.pattern?.text)
+
+        // A rule saved for its site meanwhile stays.
+        rules.delete(first)
+        rules.save(null, pattern("a*.example.net"), work)
+        assertFalse(rules.restore(first))
+        assertEquals(work, rules.ruleFor("https://ab.example.net/", noWrappers)?.profileId)
+    }
+
+    @Test
     fun aPatternHasOneRule() = runBlocking {
         rules.save(null, pattern("example.com"), personal)
         // Written another way, it is still the same pattern, and the newer rule replaces the older.

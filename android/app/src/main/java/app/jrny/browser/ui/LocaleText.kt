@@ -26,14 +26,29 @@ fun andList(locale: Locale, items: List<String>): String = ListFormatter.getInst
 
 /**
  * [items] as alternatives: "a, b or c". Android 13 and later know each language's "or"; before
- * that, the last two are joined by the app's own "or" and the rest by commas.
+ * that, the last two are joined by the app's own "or" and the rest by the language's comma.
  */
 @Composable
 fun orList(items: List<String>): String = when {
     items.size < 2 -> items.joinToString()
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
         ListFormatter.getInstance(locale(), ListFormatter.Type.OR, ListFormatter.Width.WIDE).format(items)
-    else -> stringResource(R.string.link_wrapper_parameters_or, items.dropLast(1).joinToString(", "), items.last())
+    else -> orListBefore13(
+        items,
+        joined = { first, next -> stringResource(R.string.list_joined, first, next) },
+        or = { rest, last -> stringResource(R.string.link_wrapper_parameters_or, rest, last) },
+    )
+}
+
+/**
+ * [orList] on Android 12 and earlier: [or] joins the last item to the others, which [joined] joins
+ * with the language's own comma, as the translations of `list_joined` give it.
+ */
+@Composable
+internal fun orListBefore13(items: List<String>, joined: @Composable (String, String) -> String, or: @Composable (String, String) -> String): String {
+    var rest = items.first()
+    for (item in items.subList(1, items.size - 1)) rest = joined(rest, item)
+    return or(rest, items.last())
 }
 
 /** Two details of one row, side by side: "github.com · Switch to Tab". */

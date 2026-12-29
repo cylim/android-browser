@@ -22,6 +22,7 @@ import app.jrny.browser.data.HistoryEntity
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
+import app.jrny.browser.download.DownloadWaits
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.Failure
@@ -1453,6 +1454,37 @@ class BrowserStateTest {
         }
     }
 
+    /** Bookmarks deleted together get one "Undo", which a rebuilt window offers again from row ids alone. */
+    @Test
+    fun bookmarksDeletedTogetherHaveOneUndoThatOutlivesARebuiltWindow() {
+        val (personal, _) = personalAndWork()
+        runBlocking {
+            repositories.bookmarks.add(personal.id, "https://a.example/", "Alpha")
+            repositories.bookmarks.add(personal.id, "https://b.example/", "Beta")
+            repositories.bookmarks.add(personal.id, "https://c.example/", "Gamma")
+        }
+        val browser = newBrowser()
+        await("bookmarks") { browser.bookmarks.value.size == 3 }
+        val two = onMain { browser.bookmarks.value.filter { it.title != "Gamma" } }
+
+        onMain { browser.deleteBookmarks(two) }
+
+        await("undo offered") { browser.justDeletedBookmarks.size == 2 }
+        await("both gone") { browser.bookmarks.value.map { it.title } == listOf("Gamma") }
+        val saved = android.os.Bundle().also { onMain { browser.saveUndo(it) } }
+        assertTrue(saved.keySet().none { key -> saved.get(key).toString().let { it.contains("example") || it.contains("Alpha") } })
+        onMain { browser.destroy() }
+        browsers -= browser
+        val rebuilt = newBrowser()
+        onMain { rebuilt.restoreUndo(saved) }
+        await("undo offered again") { rebuilt.justDeletedBookmarks.size == 2 }
+
+        onMain { rebuilt.undoDeleteBookmarks() }
+
+        await("both back") { rebuilt.bookmarks.value.map { it.title }.sorted() == listOf("Alpha", "Beta", "Gamma") }
+        assertEquals(emptyList<Any>(), onMain { rebuilt.justDeletedBookmarks })
+    }
+
     @Test
     fun aSitesIconIsKeptForItsProfileAndGoesWithTheHistoryUnlessItIsBookmarked() {
         // A page that names its own icon, a red square, so nothing is fetched from the network.
@@ -2659,6 +2691,50 @@ class BrowserStateTest {
         }
     }
 
+    /**
+     * A file that waited for the network goes on by itself once it is back while the window shows
+     * another Profile, and also when Android ended the app meanwhile: the new process finds the
+     * address in the preferences file, and the app's services fetch it with no window. A file of
+     * a Profile whose lock is on waits for the person's Retry (SPEC, "Browsing features").
+     */
+    @Test
+    fun aWaitingFileGoesOnInAProfileNoWindowShowsAndAfterTheProcessEnded() {
+        TestServer(mapOf("/work.txt" to "ranged:work.txt:0123456789", "/bank.txt" to "ranged:bank.txt:0123456789")).use { server ->
+            val (personal, work) = personalAndWork()
+            val bank = runBlocking { profiles.create("Bank", ProfileColor.Teal, ProfileIcon.Build, locked = true).also { profiles.activate(personal.id) } }
+            val browser = newBrowser()
+            await("Personal shown") { browser.active.value?.profile?.id == personal.id }
+            val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons)
+            val files = listOf(work to "work.txt", bank to "bank.txt").map { (profile, name) ->
+                val file = "content://test/$name"
+                runBlocking { repositories.downloads.addSaved(profile.id, file, DownloadRequest(server.url("/$name"), name, "text/plain", 10, validator = "\"v1\"")) }
+                downloader.status[file] = DownloadStatus.Failed(Failure.Network)
+                downloader.partial[file] = 4
+                file
+            }
+            val kept = context.getSharedPreferences("download_waits", Context.MODE_PRIVATE)
+            val before = DownloadWaits.elsewhere
+            try {
+                DownloadWaits.reset()
+                DownloadWaits.elsewhere = services::goOnWaiting
+                files.forEach { DownloadWaits.wait(context, it) }
+                // Android ends the app: what the process held is gone, the preferences file stays.
+                DownloadWaits.reset()
+                DownloadWaits.restore(context)
+                DownloadWaits.networkReturned()
+                await("Work's file went on", 20_000) { downloader.resumed.isNotEmpty() }
+                Thread.sleep(1_000)
+                assertEquals(listOf(files[0] to "456789"), downloader.resumed.map { it.first to String(it.third) })
+                // The locked Profile's file no longer waits by itself: its notification's Retry asks for the lock.
+                await("the locked file forgotten") { !kept.contains(files[1]) }
+            } finally {
+                DownloadWaits.elsewhere = before
+                files.forEach { DownloadWaits.forget(context, it) }
+                DownloadWaits.reset()
+            }
+        }
+    }
+
     @Test
     fun retryOnTheNotificationTriesTheListedFileAgainInItsProfile() {
         TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789")).use { server ->
@@ -2792,6 +2868,32 @@ class BrowserStateTest {
             offered,
         )
         assertEquals(listOf(SearchEngine.DuckDuckGo to "kotlin"), asked.toList())
+    }
+
+    @Test
+    fun aNameGoSearchesForIsOfferedAsASiteAndOpensOnceVisited() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        val tab = active(browser).selected
+        val search = Suggestion("wiki.acme", null, Suggestion.Kind.Search)
+        val site = Suggestion("wiki.acme", "http://wiki.acme", Suggestion.Kind.Site)
+
+        // Unknown: the search first, the site after it, and the name goes to no search engine.
+        assertEquals(listOf(search, site), runBlocking { browser.suggest(tab, "wiki.acme") })
+        assertTrue(asked.isEmpty())
+        assertFalse(runBlocking { browser.visitedSite(tab, "http://wiki.acme") })
+
+        // Visited over https: the site comes first, and Go opens it.
+        runBlocking { repositories.history.record(personal.id, "https://wiki.acme/start") }
+        await("visited") { browser.visits.value.size == 1 }
+        assertEquals(site, runBlocking { browser.suggest(tab, "wiki.acme") }.first())
+        assertTrue(runBlocking { browser.visitedSite(tab, "http://wiki.acme") })
+        // A site that only starts the same is not the one visited.
+        assertFalse(runBlocking { browser.visitedSite(tab, "http://wiki.acm") })
+
+        // A Private Tab draws on no history.
+        openPrivate(browser)
+        assertFalse(runBlocking { browser.visitedSite(active(browser).selected, "http://wiki.acme") })
     }
 
     @Test

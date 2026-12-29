@@ -72,7 +72,7 @@ class WindowSlots(
     val pageMenu: @Composable () -> Unit,
     /** The Incoming Link prompt, floating at the bottom of the page. Empty when there's nothing to offer. */
     val pagePrompt: @Composable () -> Unit,
-    /** "Undo" for the Tab that just closed or the Pinned Tab just unpinned, for the Tab Overview, where the page's prompt doesn't show. Empty otherwise. */
+    /** "Undo" for the Tab that just closed, the Pinned Tab just unpinned or the Folder just deleted, for the Tab Overview and an open panel, where the page's prompt doesn't show. Empty otherwise. */
     val undoPrompt: @Composable () -> Unit = {},
     /**
      * The open panel (history or bookmarks), which the layout shows in the page's place, or null.
@@ -206,8 +206,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     // What an action of the page menu just did, told over the page.
     var note by remember { mutableStateOf<PageNote?>(null) }
     // A newer action's "Undo" replaces a bookmark's: one "Undo" at a time.
-    LaunchedEffect(browser.justClosed, browser.justMoved, browser.justUnpinned) {
-        if (note is PageNote.Bookmarked && (browser.justClosed.isNotEmpty() || browser.justMoved != null || browser.justUnpinned != null)) note = null
+    LaunchedEffect(browser.justClosed, browser.justMoved, browser.justUnpinned, browser.justDeletedFolder, browser.justDeletedBookmarks) {
+        if (note is PageNote.Bookmarked && (browser.justClosed.isNotEmpty() || browser.justMoved != null || browser.justUnpinned != null || browser.justDeletedFolder != null || browser.justDeletedBookmarks.isNotEmpty())) note = null
     }
     val visits by browser.visits.collectAsState()
     val bookmarks by browser.bookmarks.collectAsState()
@@ -225,6 +225,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             if (note != null) browser.endUndo()
         },
         deleteBookmark = browser::deleteBookmark,
+        deleteBookmarks = browser::deleteBookmarks,
         deleteVisits = browser::deleteVisits,
         deletePage = browser::deletePage,
         deleteSite = browser::deleteSite,
@@ -329,6 +330,11 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             stop = browser::stopSync,
             devices = browser.sync.devices.collectAsState().value,
             remove = browser::removeSyncDevice,
+            setSites = { on -> browser.changeSync { setSites(on) } },
+            setRules = { on -> browser.changeSync { setRules(on) } },
+            offers = browser.sync.offers.collectAsState().value,
+            addOffers = { browser.changeSync { addOffers() } },
+            declineOffers = { browser.changeSync { declineOffers() } },
         ),
         countOldTabs = browser::oldTabCount,
         updateNotice = browser.updateNotice.collectAsState().value,
@@ -352,6 +358,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         browser::useDefaultLinkWrappers,
         locked = browser.locksBefore(all).map { it.id }.toSet(),
         unlock = { then -> guarded(browser.locksBefore(all), then) },
+        restore = browser::restoreSiteRule,
     )
 
     val links = LinksUi(
@@ -391,6 +398,10 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         unpinnedAsPin = browser.justUnpinnedAsPin,
         undoUnpin = browser::undoUnpin,
         dismissJustUnpinned = browser::dismissJustUnpinned,
+        justDeletedFolder = browser.justDeletedFolder?.row?.takeIf { ProfileId(it.profileId.toString()) == profile.id }?.name,
+        undoDeleteFolder = browser::undoDeleteFolder,
+        justDeletedBookmarks = browser.justDeletedBookmarks.count { ProfileId(it.row.profileId.toString()) == profile.id },
+        undoDeleteBookmarks = browser::undoDeleteBookmarks,
         justMoved = browser.justMoved?.takeIf { it.to.id == profile.id }?.let { it.count to it.to.name },
         undoMove = browser::undoMove,
         dismissJustMoved = browser::dismissJustMoved,
@@ -488,6 +499,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             onSetDefaultBrowser,
             settings,
             suggest = { text, shown -> browser.suggest(current.selected, text, shown) },
+            visitedSite = { browser.visitedSite(current.selected, it) },
             forgetPage = { browser.forgetPage(current.selected, it) },
             siteRules = siteRules,
             startPagePages = startPagePages,
@@ -525,6 +537,8 @@ fun BrowserWindow(
      * search engine goes to the second argument first.
      */
     suggest: suspend (String, (List<Suggestion>) -> Unit) -> List<Suggestion> = { _, _ -> emptyList() },
+    /** Whether the Profile has visited a site such as `http://node.js`, which Go then opens instead of searching for. */
+    visitedSite: suspend (String) -> Boolean = { false },
     /** Removes every visit to a page from the Profile's history. */
     forgetPage: (String) -> Unit = {},
     siteRules: SiteRulesUi = SiteRulesUi(),
@@ -669,6 +683,7 @@ fun BrowserWindow(
                     siteSettingsAt = SiteOrigin.of(tab.url)
                     panel = Panel.SiteSettings
                 }),
+                visitedSite = visitedSite,
             )
         }
     }
@@ -799,13 +814,19 @@ fun BrowserWindow(
             val undoPrompt: @Composable () -> Unit = {
                 val unpinned = links.justUnpinned
                 val moved = links.justMoved
+                val folder = links.justDeletedFolder
+                val bookmarksDeleted = links.justDeletedBookmarks
                 // Its time counts from when it is first on screen, which a Move into another
                 // Profile's window can delay.
-                LaunchedEffect(moved, unpinned, links.justClosed) { links.undoShown() }
+                LaunchedEffect(moved, unpinned, folder, bookmarksDeleted, links.justClosed) { links.undoShown() }
                 if (moved != null) {
                     MovedPrompt(moved.first, moved.second, onUndo = links.undoMove, onDismiss = links.dismissJustMoved)
                 } else if (unpinned != null) {
                     UnpinnedPrompt(unpinned, links.unpinnedAsPin, onUndo = links.undoUnpin, onDismiss = links.dismissJustUnpinned)
+                } else if (folder != null) {
+                    FolderDeletedPrompt(folder, onUndo = links.undoDeleteFolder, onDismiss = links.dismissJustUnpinned)
+                } else if (bookmarksDeleted > 0) {
+                    BookmarksDeletedPrompt(bookmarksDeleted, onUndo = links.undoDeleteBookmarks, onDismiss = links.dismissJustUnpinned)
                 } else {
                     links.justClosed.takeIf { it.isNotEmpty() }?.let { JustClosedPrompt(it, onUndo = links.undoClose, onDismiss = links.dismissJustClosed) }
                 }
@@ -887,7 +908,7 @@ fun BrowserWindow(
                     val closed = links.justClosed
                     val hinted = pushHint
                     val offer = tabs.linkOffer
-                    val undo = closed.isNotEmpty() || links.justUnpinned != null || links.justMoved != null
+                    val undo = closed.isNotEmpty() || links.justUnpinned != null || links.justMoved != null || links.justDeletedFolder != null || links.justDeletedBookmarks > 0
                     val present = buildSet {
                         if (undo) add(PageBar.Undo)
                         if (links.note is PageNote.Bookmarked) add(PageBar.Bookmarked) else if (links.note != null) add(PageBar.Note)

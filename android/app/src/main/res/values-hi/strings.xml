@@ -130,6 +130,7 @@
     <string name="site_rules_one_profile">आपकी एक प्रोफ़ाइल है, इसलिए हर लिंक उसी में खुलता है। साइट नियम तब काम के हैं जब आप दूसरी प्रोफ़ाइल जोड़ें।</string>
     <string name="rule_opens_in">%1$s में खुलता है</string>
     <string name="delete_rule_for">%1$s का नियम मिटाएं</string>
+    <string name="rule_deleted">%1$s का नियम मिटाया गया</string>
     <string name="check_link">लिंक जांचें</string>
     <string name="check_link_placeholder">लिंक चिपकाएं और देखें कि वह कहां खुलेगा</string>
     <string name="check_link_rule">नियम %2$s के अनुसार %1$s में खुलता है</string>
@@ -161,6 +162,7 @@
     <string name="link_wrappers_empty">कोई लिंक रैपर नहीं। साइट नियम हर लिंक को उसके अपने पते से आंकते हैं।</string>
     <string name="link_wrapper_reads">%1$s से पता पढ़ता है</string>
     <string name="link_wrapper_parameters_or">%1$s या %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">%1$s का लिंक रैपर मिटाएं</string>
     <string name="add_link_wrapper">रैपर जोड़ें</string>
     <string name="use_default_link_wrappers">डिफ़ॉल्ट सूची इस्तेमाल करें</string>
@@ -211,6 +213,7 @@
     <string name="theme_profile_colors">प्रोफ़ाइल का रंग, इमोजी और रंग की गहराई प्रोफ़ाइल बदलते समय सेट होते हैं।</string>
     <string name="version">वर्शन %1$s</string>
     <string name="search_for">%1$s खोजें</string>
+    <string name="open_as_site">साइट के रूप में खोलें</string>
     <string name="downloads">डाउनलोड</string>
     <string name="downloads_empty">इस प्रोफ़ाइल में डाउनलोड की गई फ़ाइलें यहां दिखती हैं।</string>
     <string name="download_title">%1$s डाउनलोड करें?</string>
@@ -806,6 +809,7 @@
     <string name="shortcut_address">पता फ़ील्ड पर जाएं</string>
     <string name="unpinned">%1$s का पिन हटाया गया</string>
     <string name="bookmark_removed">बुकमार्क %1$s हटाया गया</string>
+    <string name="folder_deleted">फ़ोल्डर %1$s मिटाया गया</string>
     <string name="listen_articles_only">सिर्फ़ ऐसे पेज के लिए जिसमें रीडर व्यू में दिखने लायक लेख हो</string>
     <string name="switch_to_tab">टैब पर जाएं</string>
     <string name="search_tabs">टैब खोजें</string>
@@ -853,7 +857,15 @@
     <string name="sync">सिंक</string>
     <string name="sync_explanation">बुकमार्क, पठन सूची और खुले टैब, आपके डिवाइसों पर एक जैसे, उस फ़ोल्डर के ज़रिए जिसे आपका पहले से इस्तेमाल होने वाला ऐप डिवाइसों के बीच ले जाता है।</string>
     <string name="sync_body">Okapi इस डिवाइस की एन्क्रिप्ट की गई फ़ाइल आपके चुने फ़ोल्डर में लिखता है और वहां आपके दूसरे डिवाइसों की लिखी फ़ाइलें पढ़ता है। आपका पहले से इस्तेमाल होने वाला ऐप, जैसे क्लाउड ड्राइव या Syncthing, फ़ोल्डर को डिवाइसों के बीच ले जाता है। Okapi किसी सर्वर से कनेक्ट नहीं होता।</string>
-    <string name="sync_what">बिना लॉक वाली हर प्रोफ़ाइल अपना नाम और रूप, बुकमार्क, फ़ोल्डर और पठन सूची सिंक करती है, और अपने खुले टैब आपके दूसरे डिवाइसों पर दिखाती है। निजी टैब, कुकी, साइन-इन और साइट सेटिंग हर डिवाइस पर रहते हैं।</string>
+    <string name="sync_what">बिना लॉक वाली हर प्रोफ़ाइल अपना नाम और रूप, बुकमार्क, फ़ोल्डर और पठन सूची सिंक करती है, और अपने खुले टैब आपके दूसरे डिवाइसों पर दिखाती है। आपके शामिल करने पर उसकी साइट सेटिंग और साइट नियम भी सिंक होते हैं। निजी टैब, कुकी, साइन-इन और लॉक वाली प्रोफ़ाइलें हर डिवाइस पर रहती हैं।</string>
+    <string name="sync_include_site_settings">साइट सेटिंग शामिल करें</string>
+    <string name="sync_include_site_rules">साइट नियम शामिल करें</string>
+    <string name="sync_offers_title">आपके दूसरे डिवाइसों से</string>
+    <string name="sync_offers_explanation">ये किसी साइट को ज़्यादा करने देते हैं, या लिंक किसी प्रोफ़ाइल में भेजते हैं। जब तक आप इन्हें नहीं जोड़ते, इनमें से कोई नहीं आता।</string>
+    <string name="sync_offer_setting">%1$s: %2$s की अनुमति, %3$s में</string>
+    <string name="sync_offers_add">जोड़ें</string>
+    <string name="sync_offers_decline">न जोड़ें</string>
+    <string name="sync_offers_in_all">कुल: %1$d</string>
     <string name="sync_device_name">इस डिवाइस का नाम</string>
     <string name="sync_folder_shown">फ़ाइलें कहाँ हैं</string>
     <string name="sync_passphrase">पासफ़्रेज़</string>
@@ -1103,6 +1115,9 @@
         <item quantity="other">%1$d विज़िट चुनी गईं</item>
     </plurals>
     <string name="select_all">सभी चुनें</string>
+    <string name="select_bookmarks">बुकमार्क चुनें</string>
+    <string name="bookmarks_selected_count">चुने गए बुकमार्क: %1$d</string>
+    <string name="bookmarks_removed_count">हटाए गए बुकमार्क: %1$d</string>
     <string name="remove_selected">हटाएँ</string>
     <plurals name="remove_visits_question">
         <item quantity="one">इतिहास से %1$d विज़िट हटाएँ?</item>

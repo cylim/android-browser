@@ -42,16 +42,31 @@ object DownloadGuard {
 
 /**
  * The files a broken connection stopped, which go on by themselves once Android names a network
- * again. Only a listed file from the web of a Profile whose lock was open waits: the same files
+ * again. Only a listed file from the web of a Profile whose lock was off waits: the same files
  * whose notification offers "Retry". Each window's [app.jrny.browser.BrowserState] hears the
- * network come back ([listen]) and goes on with those of its Active Profile, as from the window.
+ * network come back ([listen]) and takes those of its Active Profile, as from the window. The
+ * others, of a Profile no window shows, go on through [elsewhere]. The addresses are kept in a
+ * preferences file too, so that when Android ended the app meanwhile, [DownloadJob] finds them
+ * in the new process ([restore]). An address names no Profile and no page, and a Private Tab's
+ * file never waits.
  */
 object DownloadWaits {
 
     /** Each waiting file's address, with when it began to wait, by [SystemClock.elapsedRealtime]. */
     private val waiting = ConcurrentHashMap<String, Long>()
-    private val listeners = CopyOnWriteArraySet<() -> Unit>()
+
+    /** The waiting files being fetched again now, which no one else may take. */
+    private val goingOn = ConcurrentHashMap.newKeySet<String>()
+    private val listeners = CopyOnWriteArraySet<(Set<String>) -> Set<String>>()
     private val main = Handler(Looper.getMainLooper())
+
+    /** Goes on with the waiting files that no window took, on the main thread: the app's services do it. */
+    @Volatile var elsewhere: ((Set<String>) -> Unit)? = null
+
+    /** The application, once a file waited or [restore] ran, for the preferences file. */
+    @Volatile private var app: Context? = null
+
+    private fun kept(context: Context) = context.getSharedPreferences(KEPT, Context.MODE_PRIVATE)
 
     @Volatile private var online = true
     @Volatile private var onlineSince = 0L
@@ -60,28 +75,60 @@ object DownloadWaits {
 
     /** The file at [address] stopped for want of a connection and waits for it. */
     fun wait(context: Context, address: String) {
-        waiting[address] = SystemClock.elapsedRealtime()
+        val since = SystemClock.elapsedRealtime()
+        app = context.applicationContext
+        waiting[address] = since
+        kept(context).edit().putLong(address, since).apply()
         follow(context.applicationContext)
     }
 
     /** The file at [address] no longer waits: it goes on, was cancelled, removed or tried by tap. */
-    fun forget(address: String) {
+    fun forget(context: Context, address: String) {
+        kept(context).edit().remove(address).apply()
         if (waiting.remove(address) != null && waiting.isEmpty()) letGo()
     }
 
-    /** Whether a file waits that may still go on: while offline, and for a while once the network is back. */
+    /**
+     * Takes back the files that waited when Android ended the app, in a new process. One that
+     * waited longer than [MAX_WAIT_MS], or from before the device restarted, is dropped.
+     */
+    fun restore(context: Context) {
+        app = context.applicationContext
+        val now = SystemClock.elapsedRealtime()
+        val store = kept(context)
+        store.all.forEach { (address, since) ->
+            if (since is Long && since <= now && now - since <= MAX_WAIT_MS) waiting.putIfAbsent(address, since) else store.edit().remove(address).apply()
+        }
+    }
+
+    /** Whether a file waits that may still go on: while offline, for a while once the network is back, and while one is fetched again. */
     internal fun keepWaiting(now: Long = SystemClock.elapsedRealtime()): Boolean {
-        if (waiting.entries.removeIf { now - it.value > MAX_WAIT_MS } && waiting.isEmpty()) letGo()
+        val expired = waiting.entries.filter { now - it.value > MAX_WAIT_MS }.map { it.key }
+        expired.forEach { address -> app?.let { forget(it, address) } ?: waiting.remove(address) }
+        if (goingOn.isNotEmpty()) return true
         if (waiting.isEmpty()) return false
         return !online || now - onlineSince < GRACE_MS
     }
 
-    /** Calls [listener] on the main thread each time the network is back while a file waits. */
-    fun listen(listener: () -> Unit) {
+    /** Runs [fetch] for the waiting file at [address] unless it is fetched already, and holds the process meanwhile. */
+    suspend fun goOn(address: String, fetch: suspend () -> Unit) {
+        if (!goingOn.add(address)) return
+        try {
+            fetch()
+        } finally {
+            goingOn.remove(address)
+        }
+    }
+
+    /**
+     * Calls [listener] on the main thread each time the network is back while files wait, with
+     * their addresses. It answers those it goes on with.
+     */
+    fun listen(listener: (Set<String>) -> Set<String>) {
         listeners += listener
     }
 
-    fun stopListening(listener: () -> Unit) {
+    fun stopListening(listener: (Set<String>) -> Set<String>) {
         listeners -= listener
     }
 
@@ -95,7 +142,15 @@ object DownloadWaits {
         onlineSince = now
         if (waiting.isEmpty() || now - lastTold < TOLD_ONCE_MS) return
         lastTold = now
-        main.post { listeners.forEach { it() } }
+        main.post(::tell)
+    }
+
+    /** The windows take the files of the Profiles they show; the rest go on [elsewhere]. */
+    private fun tell() {
+        val files = waiting.keys - goingOn
+        if (files.isEmpty()) return
+        val taken = listeners.flatMapTo(HashSet()) { it(files) }
+        (files - taken).takeIf { it.isNotEmpty() }?.let { rest -> elsewhere?.invoke(rest) }
     }
 
     /** Follows the default network from the application while files wait, and lets it go once none does. */
@@ -128,9 +183,13 @@ object DownloadWaits {
     private const val GRACE_MS = 30_000L
     private const val TOLD_ONCE_MS = 2_000L
 
-    /** For tests: forgets every waiting file and the network's last state. */
+    /** The preferences file that keeps the waiting files' addresses. */
+    private const val KEPT = "download_waits"
+
+    /** For tests: forgets every waiting file and the network's last state, as a new process would, but keeps the preferences file. */
     internal fun reset() {
         waiting.clear()
+        goingOn.clear()
         online = true
         onlineSince = 0
         lastTold = 0
@@ -149,10 +208,13 @@ class DownloadJob : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
         // Scheduled from Android 14 only.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || !DownloadGuard.busy()) return false
-        setNotification(params, DownloadNotifications.PROGRESS_ID, DownloadNotifications.progress(this), JOB_END_NOTIFICATION_POLICY_REMOVE)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return false
+        // Android may have ended the app while the files waited, and starts it again for this job.
+        DownloadWaits.restore(this)
         // Started, so a network is there.
         DownloadWaits.networkReturned()
+        if (!DownloadGuard.busy()) return false
+        setNotification(params, DownloadNotifications.PROGRESS_ID, DownloadNotifications.progress(this), JOB_END_NOTIFICATION_POLICY_REMOVE)
         watching = scope.launch {
             while (DownloadGuard.busy()) {
                 DownloadNotifications.manager(this@DownloadJob).notify(DownloadNotifications.PROGRESS_ID, DownloadNotifications.progress(this@DownloadJob))

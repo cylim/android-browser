@@ -25,6 +25,7 @@ import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -236,5 +237,67 @@ class TabsEndToEndTest {
             browser().dismissJustUnpinned()
             browser().pinned.value?.second.orEmpty().filterIsInstance<app.jrny.browser.library.PinnedItem.Group>().filter { it.folder.name == "Work" }.forEach { browser().deleteFolder(it.folder) }
         }
+        compose.waitUntil(10_000) { browser().justDeletedFolder != null }
+        compose.runOnUiThread { browser().dismissJustUnpinned() }
+    }
+
+    @Test
+    fun aDeletedFolderOffersUndoThatPutsItBackWithItsPinnedTab() = TestServer(mapOf("/trip" to "<title>trip page</title>")).use { server ->
+        val url = server.url("/trip")
+        load(url, "trip page")
+        compose.runOnUiThread { browser().pinTab(selected()) }
+        compose.waitUntil(10_000) { selected().isPinned }
+        val pinned = browser().bookmarks.value.single { it.url == url }
+        compose.runOnUiThread { browser().addFolder(browser().active.value!!.profile, "Japan", first = pinned) }
+        compose.waitUntil(10_000) { browser().bookmarks.value.single { it.url == url }.folderId != null }
+        val folder = browser().bookmarks.value.single { it.url == url }.folderId!!
+
+        // On a phone, from the Tab Overview.
+        if (compose.onAllNodesWithTag("tab-count").fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("tab-count").performClick()
+        }
+        compose.onNodeWithTag("folder-row-$folder").performTouchInput { longClick() }
+        compose.onNodeWithTag("folder-delete").performClick()
+        compose.waitUntil(10_000) { browser().bookmarks.value.single { it.url == url }.folderId == null }
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("folder-deleted-prompt").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasText("Deleted Folder Japan") and hasAnyAncestor(hasTestTag("folder-deleted-prompt"))).assertIsDisplayed()
+
+        compose.onNodeWithTag("folder-deleted-action").performClick()
+        compose.waitUntil(10_000) { browser().bookmarks.value.single { it.url == url }.folderId == folder }
+        compose.onNodeWithTag("folder-deleted-prompt").assertDoesNotExist()
+        assertTrue(selected().isPinned)
+
+        // The app's data as it was.
+        compose.runOnUiThread { browser().deleteBookmark(browser().bookmarks.value.single { it.url == url }) }
+        compose.waitUntil(10_000) { browser().justUnpinned != null }
+        compose.runOnUiThread {
+            browser().dismissJustUnpinned()
+            browser().pinned.value?.second.orEmpty().filterIsInstance<app.jrny.browser.library.PinnedItem.Group>().filter { it.folder.id == folder }.forEach { browser().deleteFolder(it.folder) }
+        }
+        compose.waitUntil(10_000) { browser().justDeletedFolder != null }
+        compose.runOnUiThread { browser().dismissJustUnpinned() }
+    }
+
+    /** Bookmarks deleted together get one bar, whose "Undo" puts them all back. */
+    @Test
+    fun bookmarksDeletedTogetherOfferOneUndo() = TestServer(mapOf("/one" to "<title>one page</title>", "/two" to "<title>two page</title>")).use { server ->
+        val urls = listOf(server.url("/one"), server.url("/two"))
+        compose.runOnUiThread { urls.forEach { browser().toggleBookmark(selected(), it, it.substringAfterLast('/')) } }
+        compose.waitUntil(10_000) { browser().bookmarks.value.map { it.url }.containsAll(urls) }
+        val marked = browser().bookmarks.value.filter { it.url in urls }
+
+        compose.runOnUiThread { browser().deleteBookmarks(marked) }
+        compose.waitUntil(10_000) { browser().bookmarks.value.none { it.url in urls } }
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("bookmarks-deleted-prompt").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasText("Removed bookmarks: 2") and hasAnyAncestor(hasTestTag("bookmarks-deleted-prompt"))).assertIsDisplayed()
+
+        compose.onNodeWithTag("bookmarks-deleted-action").performClick()
+        compose.waitUntil(10_000) { browser().bookmarks.value.map { it.url }.containsAll(urls) }
+        compose.onNodeWithTag("bookmarks-deleted-prompt").assertDoesNotExist()
+
+        // The app's data as it was.
+        compose.runOnUiThread { browser().deleteBookmarks(browser().bookmarks.value.filter { it.url in urls }) }
+        compose.waitUntil(10_000) { browser().justDeletedBookmarks.isNotEmpty() }
+        compose.runOnUiThread { browser().dismissJustUnpinned() }
     }
 }

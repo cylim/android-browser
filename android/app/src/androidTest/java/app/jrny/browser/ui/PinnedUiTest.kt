@@ -275,10 +275,15 @@ class PinnedUiTest {
         compose.onNodeWithTag("move-to-folder").assertDoesNotExist()
         assertEquals(listOf<Pair<Bookmark, Folder?>>(mail to work), moved)
 
-        // In a Folder, it can go out of it, or into another one, but not into its own again.
+        // In a Folder, it can go out of it, or into another one, but not into its own again:
+        // that one shows, so a Folder inside it isn't set in under nothing, and can't be chosen.
         pin(board).performTouchInput { longClick() }
         compose.onNodeWithTag("pinned-move").performClick()
-        compose.onNodeWithTag("move-to-folder-5").assertDoesNotExist()
+        compose.onNodeWithTag("move-to-folder-5").assertIsNotEnabled()
+        // TalkBack reads the dialog's title, then each Folder in the order shown.
+        compose.assertSpokenInOrder("Move to Folder", "Work", "Reading")
+        compose.onNodeWithTag("move-to-folder-5").performClick()
+        compose.onNodeWithTag("move-to-folder").assertExists()
         compose.onNodeWithTag("move-to-top").performClick()
         assertEquals(listOf<Pair<Bookmark, Folder?>>(mail to work, board to null), moved)
 
@@ -488,6 +493,8 @@ class PinnedUiTest {
         assertTrue(top("pinned-row-21") < top("tab-row-17"))
         assertTrue(top("tab-row-17") < top("folder-row-6"))
         compose.onNodeWithTag("tab-row-17").assert(state("Level 3"))
+        // TalkBack reads the tree as it shows: each Folder, then what it holds, level by level.
+        compose.assertSpokenInOrder("Work", "Board", "Clients", "Alpha", "Brief", "Reading")
         assertEquals(leftOf("Alpha").value, leftOf("Brief").value, 1.5f)
         // Collapsed, the outer Folder counts every Pinned Tab in it, at every level, and its Folders' Tabs.
         items = listOf(PinnedItem.Page(docs), PinnedItem.Page(mail), PinnedItem.Group(nested.copy(collapsed = true)), PinnedItem.Group(reading))
@@ -711,7 +718,7 @@ class PinnedUiTest {
 
         compose.onNodeWithTag("tab-row-14").performTouchInput { longClick() }
         compose.onNodeWithTag("tab-folder").performClick()
-        compose.onNodeWithTag("move-to-folder-5").assertDoesNotExist()
+        compose.onNodeWithTag("move-to-folder-5").assertIsNotEnabled()
         compose.onNodeWithTag("move-to-top").performClick()
         assertEquals(TabId(14) to null, movedTabs.last())
 

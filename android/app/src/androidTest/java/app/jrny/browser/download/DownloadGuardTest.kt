@@ -12,6 +12,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,7 +32,10 @@ class DownloadGuardTest {
     private val downloader = SystemDownloader(context)
     private val files = mutableListOf<String>()
     private val told = AtomicInteger()
-    private val listener: () -> Unit = { told.incrementAndGet() }
+    private val listener: (Set<String>) -> Set<String> = { waiting ->
+        told.incrementAndGet()
+        waiting
+    }
 
     @Before
     fun listen() {
@@ -102,8 +106,37 @@ class DownloadGuardTest {
             await("told the network is back, with the window in the background") { told.get() > before }
             assertTrue(window.state == Lifecycle.State.CREATED)
             // Once it goes on, it no longer waits.
-            DownloadWaits.forget(file)
+            DownloadWaits.forget(context, file)
             assertFalse(DownloadGuard.busy())
+        }
+    }
+
+    /**
+     * Android ends the app while a file waits offline, here as the process's memory is dropped:
+     * the job Android stopped for want of a network starts again once it is back, finds the file
+     * in the preferences file and hands it on, with no window to take it.
+     */
+    @Test
+    fun aFileThatWaitedWhenTheAppEndedIsHandedOnWhenTheJobStartsAgain() {
+        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+        val handed = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val before = DownloadWaits.elsewhere
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { window ->
+                val file = broken(FileNotice(private = false, locked = false, resumable = true))
+                window.moveToState(Lifecycle.State.CREATED)
+                network(on = false)
+                await("the job waits for the network") { jobPending() }
+                Thread.sleep(5_000)
+                DownloadWaits.stopListening(listener)
+                DownloadWaits.reset()
+                assertFalse("the process forgot it", DownloadGuard.busy())
+                DownloadWaits.elsewhere = { handed += it }
+                network(on = true)
+                await("handed on by the job", 60_000) { file in handed }
+            }
+        } finally {
+            DownloadWaits.elsewhere = before
         }
     }
 

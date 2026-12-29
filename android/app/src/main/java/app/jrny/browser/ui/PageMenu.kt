@@ -550,6 +550,32 @@ fun UnpinnedPrompt(name: String, asPin: Boolean, onUndo: () -> Unit, onDismiss: 
     )
 }
 
+/** Shown once a Folder is deleted, with "Undo", which puts it back with what it held (SPEC, "Tabs in Folders"). */
+@Composable
+fun FolderDeletedPrompt(name: String, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    PagePrompt(
+        text = stringResource(R.string.folder_deleted, name),
+        action = stringResource(R.string.undo),
+        onAction = onUndo,
+        onDismiss = onDismiss,
+        tag = "folder-deleted",
+        modifier = modifier,
+    )
+}
+
+/** Shown once several bookmarks picked together were deleted, [count] of them, with "Undo". */
+@Composable
+fun BookmarksDeletedPrompt(count: Int, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    PagePrompt(
+        text = stringResource(R.string.bookmarks_removed_count, count),
+        action = stringResource(R.string.undo),
+        onAction = onUndo,
+        onDismiss = onDismiss,
+        tag = "bookmarks-deleted",
+        modifier = modifier,
+    )
+}
+
 /** Shown once "Open in new Tab" opened a link behind the shown Tab, with a way to it. */
 @Composable
 fun OpenedBehindPrompt(onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {

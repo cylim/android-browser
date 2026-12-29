@@ -209,6 +209,54 @@ class LibraryRepositoryTest {
     }
 
     @Test
+    fun everyWordInAnyOrderFindsTheVisit() = runBlocking {
+        history.record(personal, "https://github.com/cylim/android-browser")
+        history.setTitle(personal, "https://github.com/cylim/android-browser", "Okapi")
+        history.record(personal, "https://github.com/other")
+        history.setTitle(personal, "https://github.com/other", "Other")
+        suspend fun found(query: String) = history.search(personal, query, limit = 100).first().map { it.url }
+        assertEquals(listOf("https://github.com/cylim/android-browser"), found("okapi github"))
+        assertEquals(listOf("https://github.com/cylim/android-browser"), found(" GitHub   OKAPI "))
+        assertEquals(emptyList<String>(), found("okapi gitlab"))
+        assertEquals(listOf("https://github.com/cylim/android-browser"), history.matching(personal, "okapi github").map { it.url })
+        val wanted = MutableStateFlow(HistoryRepository.PAGE)
+        val shown = kotlinx.coroutines.withTimeout(10_000) { history.browse(personal, "android okapi", wanted).first() }
+        assertEquals(listOf("https://github.com/cylim/android-browser"), shown.map { it.url })
+    }
+
+    /** The history's largest size: two words are still found as fast as one in the 5,000 below. */
+    @Test
+    fun searchingFiftyThousandVisitsForTwoWordsTakesLittleTime() = runBlocking {
+        val db = database.openHelper.writableDatabase
+        db.beginTransaction()
+        try {
+            db.compileStatement("INSERT INTO history (profileId, url, title, visitedAt, search) VALUES (1, ?, ?, ?, ?)").use { insert ->
+                repeat(HistoryRepository.MAX_VISITS) { i ->
+                    val url = "https://site${i % 700}.example/page/$i"
+                    val title = "Страница $i İçerik"
+                    insert.bindString(1, url)
+                    insert.bindString(2, title)
+                    insert.bindLong(3, i.toLong())
+                    insert.bindString(4, SearchText.ofVisit(url, title))
+                    insert.executeInsert()
+                }
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        history.matching(personal, "x")
+        val took = (1..10).map { i ->
+            val start = System.nanoTime()
+            history.matching(personal, if (i % 2 == 0) "içerik страница 4" else "site12 içerik")
+            history.search(personal, "içerik страница 4", limit = 200).first()
+            (System.nanoTime() - start) / 1_000_000
+        }.sorted()
+        assertEquals(HistoryRepository.MAX_MATCHES, history.matching(personal, "site12 içerik").size)
+        assertTrue("Searching 50,000 visits for two words took $took ms", took[took.size / 2] < MAX_SEARCH_MS)
+    }
+
+    @Test
     fun searchingFiveThousandVisitsTakesLittleTime() = runBlocking {
         val dao = database.history()
         repeat(5_000) { i ->

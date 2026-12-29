@@ -11,6 +11,7 @@ import app.jrny.browser.data.ImportedBookmarks
 import app.jrny.browser.data.Placed
 import app.jrny.browser.data.RecordedVisit
 import app.jrny.browser.data.RemovedBookmark
+import app.jrny.browser.data.RemovedFolder
 import app.jrny.browser.data.VisitKey
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileId
@@ -123,11 +124,12 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
         dao.observe(profile.toLong(), SHOWN_VISITS).map { rows -> rows.map(::toVisit) }
 
     /**
-     * [profile]'s visits whose address or title contains [query], ignoring case, newest first, at
-     * most [limit]. An empty [query] matches every visit (SPEC, "Browsing features").
+     * [profile]'s visits whose address or title contains each word of [query], in any order and
+     * ignoring case, newest first, at most [limit]. An empty [query] matches every visit (SPEC,
+     * "Browsing features").
      */
     fun search(profile: ProfileId, query: String, limit: Int): Flow<List<Visit>> {
-        return dao.search(profile.toLong(), SearchText.fold(query.trim()), limit).map { rows -> rows.map(::toVisit) }
+        return dao.search(profile.toLong(), SearchText.words(query), limit).map { rows -> rows.map(::toVisit) }
     }
 
     /**
@@ -142,7 +144,7 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
      */
     fun browse(profile: ProfileId, query: String, wanted: Flow<Int>): Flow<List<Visit>> = channelFlow {
         val id = profile.toLong()
-        val folded = SearchText.fold(query.trim())
+        val folded = SearchText.words(query)
         val first = dao.searchBefore(id, folded, Long.MAX_VALUE, Long.MAX_VALUE, PAGE)
         // Where the newest page ends. With less than a page, every match is in it.
         val end = first.takeIf { it.size == PAGE }?.last()
@@ -221,17 +223,21 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
     }
 
     /**
-     * The pages of [profile]'s whole history that contain [query] in their address or title, at
-     * most [MAX_MATCHES], for [PageRanking] to order. The sites that start with it come first, so
+     * The pages of [profile]'s whole history that hold each word of [query] in their address or
+     * title, at most [MAX_MATCHES], for [PageRanking] to order. The sites that start with it come first, so
      * a rarely visited one isn't left out among the often visited pages that only contain it, and
      * then the pages where it starts a word of the title or a part of the site's name.
      */
     suspend fun matching(profile: ProfileId, query: String): List<PageCandidate> {
-        val folded = SearchText.fold(query.trim())
-        if (folded.isEmpty()) return emptyList()
-        return dao.matching(profile.toLong(), folded, now(), MAX_MATCHES)
+        val words = SearchText.words(query)
+        if (words.isEmpty()) return emptyList()
+        return dao.matching(profile.toLong(), words, now(), MAX_MATCHES)
             .map { PageCandidate(it.url, it.title, it.visits, it.lastVisited, bookmarked = false) }
     }
+
+    /** Whether [profile] has visited a page of [host], such as `wiki.acme`, over https or http. */
+    suspend fun visitedHost(profile: ProfileId, host: String): Boolean =
+        listOf("https://", "http://").any { dao.visited(profile.toLong(), it + host.lowercase()) }
 
     /** Which of [urls] [profile] has in its history, for the color of visited links. */
     suspend fun visitedOf(profile: ProfileId, urls: List<String>): Set<String> =
@@ -360,6 +366,12 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
      */
     suspend fun delete(bookmark: Bookmark): RemovedBookmark? = dao.delete(bookmark.id)
 
+    /** Removes [bookmarks] in one step, as picked together in the Bookmarks panel. Returns what [restoreAll] needs. */
+    suspend fun deleteAll(bookmarks: List<Bookmark>): List<RemovedBookmark> = dao.deleteAll(bookmarks.map { it.id })
+
+    /** Puts back bookmarks [deleteAll] removed, each in its place, in one step. */
+    suspend fun restoreAll(removed: List<RemovedBookmark>): Int = dao.restoreAll(removed)
+
     /** Puts back a bookmark [delete] removed, in its place, with its Pinned Tab (SPEC, "Pinned Tabs"). */
     suspend fun restore(removed: RemovedBookmark): Boolean = dao.restore(removed)
 
@@ -373,7 +385,10 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
     suspend fun forgetRemoved(id: Long) = dao.forgetRemoved(id)
 
     /** Forgets every removed bookmark, at Okapi's start: no "Undo" outlives the app. */
-    suspend fun forgetAllRemoved() = dao.forgetAllRemoved()
+    suspend fun forgetAllRemoved() {
+        dao.forgetAllRemoved()
+        dao.forgetAllRemovedFolders()
+    }
 
     /**
      * Gives [bookmark] the address [typed], as the address field would read it: `example.com/new`
@@ -418,7 +433,18 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
     suspend fun setFolderColor(folder: Folder, color: ProfileColor?) = dao.setFolderColor(folder.id, color?.name)
 
     /** Deletes [folder]. What it holds goes to its parent, or to the top level. */
-    suspend fun deleteFolder(folder: Folder) = dao.deleteFolder(folder.id)
+    suspend fun deleteFolder(folder: Folder): RemovedFolder? = dao.deleteFolder(folder.id)
+
+    /** Puts back a Folder [deleteFolder] deleted, with what it held. Returns whether it came back. */
+    suspend fun restoreFolder(removed: RemovedFolder): Boolean = dao.restoreFolder(removed)
+
+    /** Keeps [removed] on disk while its "Undo" is on offer, so a rebuilt window offers it again. */
+    suspend fun keepRemovedFolder(removed: RemovedFolder): Long = dao.keepRemovedFolder(removed)
+
+    /** The Folder [keepRemovedFolder] kept as [id], or null once it is forgotten. */
+    suspend fun removedFolder(id: Long): RemovedFolder? = dao.removedFolder(id)
+
+    suspend fun forgetRemovedFolder(id: Long) = dao.forgetRemovedFolder(id)
 
     /** Puts one of [profile]'s lists, its top level or what one Folder holds, in the order of [items]. */
     suspend fun reorder(profile: ProfileId, items: List<PinnedItem>) = dao.reorder(

@@ -195,4 +195,71 @@ class AddressInputTest {
         assertFalse(AddressInput.isSearch("10:30 in london"))
         assertEquals(search("10%3A30+in+london"), address("10:30 in london"))
     }
+
+    /**
+     * What a name without a scheme does, by its last part, beside what Firefox and Chrome do with
+     * it. Firefox: URIFixup.sys.mjs in GeckoView 162 searches for a host whose suffix is neither
+     * on the Public Suffix List nor in browser.fixup.domainsuffixwhitelist (test, example,
+     * invalid, localhost, internal, local), and loads one with a path, a port or a scheme.
+     * Chrome: from what Chromium's AutocompleteInput is known to do, not run here, an unknown
+     * registry is a query unless a path, a port, a scheme or the history says otherwise; "?"
+     * marks a name whose handling in Chrome was not checked.
+     */
+    @Test
+    fun aNameLoadsOnlyWhenItsTopLevelDomainIsKnown() {
+        val load = "load"
+        val find = "search"
+        // typed, Okapi, Firefox, Chrome
+        val cases = listOf(
+            listOf("node.js", find, find, find),
+            listOf("notes.txt", find, find, find),
+            listOf("three.js", find, find, find),
+            listOf("index.html", find, find, find),
+            listOf("main.go", find, find, find),
+            // .md is Moldova's, .py Paraguay's, .sh Saint Helena's, .zip Google's: real sites.
+            listOf("readme.md", load, load, load),
+            listOf("test.py", load, load, load),
+            listOf("app.zip", load, load, load),
+            listOf("web.dev", load, load, load),
+            listOf("bücher.de", load, load, load),
+            listOf("xn--e1afmkfd.xn--p1ai", load, load, load),
+            listOf("пример.рф", load, load, load),
+            listOf("foo.github.io", load, load, load),
+            listOf("fritz.box", load, load, load),
+            // Names that no registry hands out but machines answer to.
+            listOf("printer.local", load, load, "?"),
+            listOf("app.test", load, load, "?"),
+            listOf("site.example", load, load, "?"),
+            listOf("db.internal", load, load, "?"),
+            listOf("nas.home.arpa", load, load, load),
+            listOf("x.onion", load, load, load),
+            // Home routers' and company networks' names, which Firefox searches for.
+            listOf("router.lan", load, find, "?"),
+            listOf("nas.home", load, find, "?"),
+            listOf("wiki.corp", load, find, "?"),
+            listOf("pc.localdomain", load, find, "?"),
+            // A path, a port, a scheme or a dot at the end makes any name an address.
+            listOf("node.js/", load, load, load),
+            listOf("notes.txt:8080", load, load, load),
+            listOf("http://node.js", load, load, load),
+            listOf("node.js.", load, load, "?"),
+        )
+        for ((typed, okapi) in cases) {
+            val got = if (address(typed)!!.startsWith(search(""))) find else load
+            assertEquals(typed, okapi, got)
+        }
+    }
+
+    @Test
+    fun aNameThatIsSearchedForCanStillBeOpenedAsASite() {
+        assertEquals("http://node.js", AddressInput.searchedSite("node.js"))
+        assertEquals("http://Notes.TXT", AddressInput.searchedSite(" Notes.TXT "))
+        // Only a bare name that Go searches for: not a known site, a word, a path or an email.
+        for (typed in listOf("example.com", "router.lan", "node.js/", "node.js.", "weather", "two words.js", "me@node.js", "http://node.js", "1.5")) {
+            assertNull(typed, AddressInput.searchedSite(typed))
+        }
+        // While it is typed, it may name a machine on the person's network: it stays on the device.
+        assertFalse(AddressInput.isSearch("wiki.acme"))
+        assertEquals(search("wiki.acme"), address("wiki.acme"))
+    }
 }

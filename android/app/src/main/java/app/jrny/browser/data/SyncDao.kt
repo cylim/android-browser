@@ -44,6 +44,16 @@ sealed interface SyncChange {
     data class Visit(override val profile: String, val url: String, val title: String, val visitedAt: Long) : SyncChange
 
     data class VisitGone(override val profile: String, val url: String, val visitedAt: Long) : SyncChange
+
+    /** A site's setting, its zoom with [level] (SPEC, "Site permissions and Site settings"). */
+    data class SiteSetting(override val profile: String, val origin: String, val setting: String, val enabled: Boolean, val level: Int?) : SyncChange
+
+    data class SiteSettingGone(override val profile: String, val origin: String, val setting: String) : SyncChange
+
+    /** A Site Rule that sends links for [pattern] to the Profile. */
+    data class SiteRule(override val profile: String, val pattern: String, val createdAt: Long) : SyncChange
+
+    data class SiteRuleGone(override val profile: String, val pattern: String) : SyncChange
 }
 
 /** A live Profile's database id, its stable id, and whether it has a lock. */
@@ -133,6 +143,25 @@ abstract class SyncDao(private val database: RoomDatabase) {
     @Query("DELETE FROM history WHERE profileId = :profileId AND url = :url AND visitedAt = :visitedAt")
     protected abstract suspend fun deleteVisit(profileId: Long, url: String, visitedAt: Long)
 
+    @androidx.room.Upsert
+    protected abstract suspend fun upsertSiteSetting(row: SiteSettingEntity)
+
+    @Query("DELETE FROM site_settings WHERE profileId = :profileId AND origin = :origin AND setting = :setting")
+    protected abstract suspend fun deleteSiteSetting(profileId: Long, origin: String, setting: String)
+
+    /** The Profile the rule for [pattern] sends links to, with whether it has a lock, or null for none. */
+    @Query("SELECT p.id, p.syncId, p.locked, p.clearOnClose FROM site_rules r JOIN profiles p ON p.id = r.profileId WHERE r.pattern = :pattern LIMIT 1")
+    protected abstract suspend fun ruleOwner(pattern: String): SyncedProfile?
+
+    @Insert
+    protected abstract suspend fun insertRule(rule: SiteRuleEntity): Long
+
+    @Query("DELETE FROM site_rules WHERE pattern = :pattern")
+    protected abstract suspend fun deleteRule(pattern: String)
+
+    @Query("DELETE FROM site_rules WHERE pattern = :pattern AND profileId = :profileId")
+    protected abstract suspend fun deleteRuleOf(profileId: Long, pattern: String)
+
     /**
      * Gives this device's Profiles in [renames] their new stable ids, then makes [changes]. A
      * Profile's look that names no Profile here adds it, at the end of the list and not active. A
@@ -195,6 +224,16 @@ abstract class SyncDao(private val database: RoomDatabase) {
                     visited += id
                 }
                 is SyncChange.VisitGone -> deleteVisit(id, change.url, change.visitedAt)
+                is SyncChange.SiteSetting -> upsertSiteSetting(SiteSettingEntity(id, change.origin, change.setting, change.enabled, change.level))
+                is SyncChange.SiteSettingGone -> deleteSiteSetting(id, change.origin, change.setting)
+                // One rule per pattern: a rule of a Profile that takes no part, one with a lock, stays.
+                is SyncChange.SiteRule -> ruleOwner(change.pattern).let { owner ->
+                    if (owner == null || (owner.id != id && !owner.locked && !owner.clearOnClose)) {
+                        deleteRule(change.pattern)
+                        insertRule(SiteRuleEntity(pattern = change.pattern, profileId = id, createdAt = change.createdAt))
+                    }
+                }
+                is SyncChange.SiteRuleGone -> deleteRuleOf(id, change.pattern)
             }
         }
         visited.forEach { jrny.history().trim(it, keepVisits) }
@@ -215,6 +254,7 @@ abstract class SyncDao(private val database: RoomDatabase) {
         val ORDER = listOf(
             SyncChange.Look::class, SyncChange.Folder::class, SyncChange.Bookmark::class, SyncChange.BookmarkGone::class,
             SyncChange.FolderGone::class, SyncChange.Reading::class, SyncChange.ReadingGone::class, SyncChange.Visit::class, SyncChange.VisitGone::class,
+            SyncChange.SiteSetting::class, SyncChange.SiteSettingGone::class, SyncChange.SiteRuleGone::class, SyncChange.SiteRule::class,
         )
     }
 }

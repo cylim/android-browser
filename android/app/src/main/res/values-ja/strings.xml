@@ -126,6 +126,7 @@
     <string name="site_rules_one_profile">プロファイルがひとつなので、どのリンクもそこで開きます。サイトルールはプロファイルを 2 つ以上にしたときに役立ちます。</string>
     <string name="rule_opens_in">%1$s で開く</string>
     <string name="delete_rule_for">%1$s のルールを削除</string>
+    <string name="rule_deleted">%1$s のルールを削除しました</string>
     <string name="check_link">リンクを確認</string>
     <string name="check_link_placeholder">リンクを貼り付けて、どこで開くかを確認</string>
     <string name="check_link_rule">ルール %2$s により %1$s で開きます</string>
@@ -156,6 +157,7 @@
     <string name="link_wrappers_empty">リンクラッパーはありません。サイトルールは各リンクをそのアドレスで判断します。</string>
     <string name="link_wrapper_reads">%1$s のアドレスを読み取ります</string>
     <string name="link_wrapper_parameters_or">%1$s または %2$s</string>
+    <string name="list_joined">%1$s、%2$s</string>
     <string name="delete_link_wrapper">%1$s のリンクラッパーを削除</string>
     <string name="add_link_wrapper">ラッパーを追加</string>
     <string name="use_default_link_wrappers">既定のリストを使う</string>
@@ -206,6 +208,7 @@
     <string name="theme_profile_colors">プロファイルの色、絵文字、色の濃さは、プロファイルの編集で設定します。</string>
     <string name="version">バージョン %1$s</string>
     <string name="search_for">%1$s を検索</string>
+    <string name="open_as_site">サイトとして開く</string>
     <string name="downloads">ダウンロード</string>
     <string name="downloads_empty">このプロファイルでダウンロードしたファイルがここに表示されます。</string>
     <string name="download_title">%1$s をダウンロードしますか？</string>
@@ -785,6 +788,7 @@
     <string name="shortcut_address">アドレス欄へ移動</string>
     <string name="unpinned">%1$s の固定を解除しました</string>
     <string name="bookmark_removed">ブックマーク %1$s を削除しました</string>
+    <string name="folder_deleted">フォルダー %1$s を削除しました</string>
     <string name="listen_articles_only">リーダー表示で見られる記事があるページでのみ使えます</string>
     <string name="switch_to_tab">タブに切り替え</string>
     <string name="search_tabs">タブを検索</string>
@@ -832,7 +836,15 @@
     <string name="sync">同期</string>
     <string name="sync_explanation">ブックマーク、リーディングリスト、開いているタブを、あなたがすでに使っているアプリが端末間で運ぶフォルダーを通して、すべての端末でそろえます。</string>
     <string name="sync_body">Okapi はこの端末用の暗号化ファイルを選んだフォルダーに書き込み、ほかの端末がそこに書いたファイルを読み込みます。クラウドドライブや Syncthing など、すでに使っているアプリがフォルダーを端末間で運びます。Okapi はどのサーバーにも接続しません。</string>
-    <string name="sync_what">ロックのない各プロファイルは、名前と外観、ブックマーク、フォルダー、リーディングリストを同期し、開いているタブをほかの端末に表示します。プライベートタブ、Cookie、ログイン、サイト設定は各端末に残ります。</string>
+    <string name="sync_what">ロックのない各プロファイルは、名前と外観、ブックマーク、フォルダー、リーディングリストを同期し、開いているタブをほかの端末に表示します。サイト設定とサイトルールも、含めるようにすると同期されます。プライベートタブ、Cookie、ログイン、ロックのあるプロファイルは各端末に残ります。</string>
+    <string name="sync_include_site_settings">サイト設定を含める</string>
+    <string name="sync_include_site_rules">サイトルールを含める</string>
+    <string name="sync_offers_title">ほかの端末から</string>
+    <string name="sync_offers_explanation">これらはサイトにより多くを許可するか、リンクをプロファイルに送ります。追加するまで、どれも取り込まれません。</string>
+    <string name="sync_offer_setting">%1$s: %2$s を許可、%3$s</string>
+    <string name="sync_offers_add">追加</string>
+    <string name="sync_offers_decline">追加しない</string>
+    <string name="sync_offers_in_all">合計: %1$d</string>
     <string name="sync_device_name">この端末の名前</string>
     <string name="sync_folder_shown">ファイルの保存先</string>
     <string name="sync_passphrase">パスフレーズ</string>
@@ -1077,6 +1089,9 @@
         <item quantity="other">%1$d 件の訪問を選択中</item>
     </plurals>
     <string name="select_all">すべて選択</string>
+    <string name="select_bookmarks">ブックマークを選択</string>
+    <string name="bookmarks_selected_count">選択中のブックマーク: %1$d</string>
+    <string name="bookmarks_removed_count">削除したブックマーク: %1$d</string>
     <string name="remove_selected">削除</string>
     <plurals name="remove_visits_question">
         <item quantity="other">%1$d 件の訪問を履歴から削除しますか？</item>

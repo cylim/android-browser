@@ -35,6 +35,10 @@ class BookmarkRowsTest {
         // A Folder's name finds what is in it and in the Folders inside it.
         assertEquals(listOf(2L, 3L), rows.matching("work").map { it.id })
         assertEquals(listOf(3L), rows.matching("clients").map { it.id })
+        // Every word, in any order: a name and its Folder.
+        assertEquals(listOf(3L), rows.matching("alpha work").map { it.id })
+        assertEquals(listOf(3L), rows.matching("CLIENTS  alpha").map { it.id })
+        assertEquals(emptyList<Long>(), rows.matching("alpha mail").map { it.id })
     }
 
     @Test

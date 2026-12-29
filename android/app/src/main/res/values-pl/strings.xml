@@ -138,6 +138,7 @@
     <string name="site_rules_one_profile">Masz jeden profil, więc każdy link otwiera się w nim. Reguły witryn mają znaczenie, gdy dodasz drugi profil.</string>
     <string name="rule_opens_in">Otwiera się w %1$s</string>
     <string name="delete_rule_for">Usuń regułę dla %1$s</string>
+    <string name="rule_deleted">Usunięto regułę dla %1$s</string>
     <string name="check_link">Sprawdź link</string>
     <string name="check_link_placeholder">Wklej link, aby zobaczyć, gdzie się otworzy</string>
     <string name="check_link_rule">Otwiera się w %1$s według reguły %2$s</string>
@@ -171,6 +172,7 @@
     <string name="link_wrappers_empty">Brak przekierowań linków. Reguły witryn oceniają każdy link po jego własnym adresie.</string>
     <string name="link_wrapper_reads">Odczytuje adres z %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s lub %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Usuń przekierowanie linków dla %1$s</string>
     <string name="add_link_wrapper">Dodaj przekierowanie</string>
     <string name="use_default_link_wrappers">Użyj listy domyślnej</string>
@@ -221,6 +223,7 @@
     <string name="theme_profile_colors">Kolor, emoji i intensywność koloru profilu ustawia się przy edycji profilu.</string>
     <string name="version">Wersja %1$s</string>
     <string name="search_for">Szukaj: %1$s</string>
+    <string name="open_as_site">Otwórz jako witrynę</string>
     <string name="downloads">Pobrane</string>
     <string name="downloads_empty">Tu pojawią się pliki pobrane w tym profilu.</string>
     <string name="download_title">Pobrać %1$s?</string>
@@ -848,6 +851,7 @@
     <string name="shortcut_address">Przejdź do pola adresu</string>
     <string name="unpinned">Odpięto %1$s</string>
     <string name="bookmark_removed">Usunięto zakładkę %1$s</string>
+    <string name="folder_deleted">Usunięto folder %1$s</string>
     <string name="listen_articles_only">Tylko dla strony z artykułem, który może pokazać widok do czytania</string>
     <string name="switch_to_tab">Przełącz na kartę</string>
     <string name="search_tabs">Szukaj kart</string>
@@ -895,7 +899,15 @@
     <string name="sync">Synchronizacja</string>
     <string name="sync_explanation">Zakładki, lista do przeczytania i otwarte karty, takie same na Twoich urządzeniach, przez folder, który przenosi między nimi aplikacja, której już używasz.</string>
     <string name="sync_body">Okapi zapisuje zaszyfrowany plik tego urządzenia w wybranym folderze i odczytuje pliki, które zapisują tam Twoje inne urządzenia. Aplikacja, której już używasz, na przykład dysk w chmurze lub Syncthing, przenosi folder między urządzeniami. Okapi nie łączy się z żadnym serwerem.</string>
-    <string name="sync_what">Każdy profil bez blokady synchronizuje swoją nazwę i wygląd, zakładki, foldery i listę do przeczytania oraz pokazuje swoje otwarte karty na Twoich innych urządzeniach. Karty prywatne, pliki cookie, logowania i ustawienia witryn zostają na każdym urządzeniu.</string>
+    <string name="sync_what">Każdy profil bez blokady synchronizuje swoją nazwę i wygląd, zakładki, foldery i listę do przeczytania oraz pokazuje swoje otwarte karty na Twoich innych urządzeniach. Jego ustawienia witryn i reguły witryny też się synchronizują, gdy je uwzględnisz. Karty prywatne, pliki cookie, logowania i profile z blokadą zostają na każdym urządzeniu.</string>
+    <string name="sync_include_site_settings">Uwzględnij ustawienia witryn</string>
+    <string name="sync_include_site_rules">Uwzględnij reguły witryny</string>
+    <string name="sync_offers_title">Z Twoich innych urządzeń</string>
+    <string name="sync_offers_explanation">Pozwalają one witrynie na więcej albo wysyłają linki do profilu. Żadne z nich nie trafi tutaj, dopóki ich nie dodasz.</string>
+    <string name="sync_offer_setting">%1$s: %2$s dozwolone, w %3$s</string>
+    <string name="sync_offers_add">Dodaj</string>
+    <string name="sync_offers_decline">Nie dodawaj</string>
+    <string name="sync_offers_in_all">Łącznie: %1$d</string>
     <string name="sync_device_name">Nazwa tego urządzenia</string>
     <string name="sync_folder_shown">Gdzie są pliki</string>
     <string name="sync_passphrase">Fraza hasła</string>
@@ -1155,6 +1167,9 @@
         <item quantity="other">Zaznaczono %1$d wizyty</item>
     </plurals>
     <string name="select_all">Zaznacz wszystko</string>
+    <string name="select_bookmarks">Zaznacz zakładki</string>
+    <string name="bookmarks_selected_count">Zaznaczone zakładki: %1$d</string>
+    <string name="bookmarks_removed_count">Usunięte zakładki: %1$d</string>
     <string name="remove_selected">Usuń</string>
     <plurals name="remove_visits_question">
         <item quantity="one">Usunąć %1$d wizytę z historii?</item>

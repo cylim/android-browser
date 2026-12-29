@@ -130,6 +130,7 @@
     <string name="site_rules_one_profile">Je hebt één profiel, dus elke link opent daar. Siteregels doen ertoe zodra je een tweede profiel toevoegt.</string>
     <string name="rule_opens_in">Opent in %1$s</string>
     <string name="delete_rule_for">De regel voor %1$s verwijderen</string>
+    <string name="rule_deleted">Regel voor %1$s verwijderd</string>
     <string name="check_link">Een link controleren</string>
     <string name="check_link_placeholder">Plak een link om te zien waar die opent</string>
     <string name="check_link_rule">Opent in %1$s, door de regel %2$s</string>
@@ -161,6 +162,7 @@
     <string name="link_wrappers_empty">Geen linkomleidingen. Siteregels beoordelen elke link op zijn eigen adres.</string>
     <string name="link_wrapper_reads">Leest het adres in %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s of %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">De linkomleiding voor %1$s verwijderen</string>
     <string name="add_link_wrapper">Omleiding toevoegen</string>
     <string name="use_default_link_wrappers">Standaardlijst gebruiken</string>
@@ -211,6 +213,7 @@
     <string name="theme_profile_colors">De kleur, emoji en kleursterkte van een profiel stel je in bij het bewerken van het profiel.</string>
     <string name="version">Versie %1$s</string>
     <string name="search_for">Zoeken naar %1$s</string>
+    <string name="open_as_site">Openen als website</string>
     <string name="downloads">Downloads</string>
     <string name="downloads_empty">Bestanden die je in dit profiel downloadt, verschijnen hier.</string>
     <string name="download_title">%1$s downloaden?</string>
@@ -806,6 +809,7 @@
     <string name="shortcut_address">Naar het adresveld</string>
     <string name="unpinned">%1$s losgemaakt</string>
     <string name="bookmark_removed">Bladwijzer %1$s verwijderd</string>
+    <string name="folder_deleted">Map %1$s verwijderd</string>
     <string name="listen_articles_only">Alleen voor een pagina met een artikel dat leesweergave kan tonen</string>
     <string name="switch_to_tab">Naar tabblad gaan</string>
     <string name="search_tabs">Tabbladen doorzoeken</string>
@@ -853,7 +857,15 @@
     <string name="sync">Synchronisatie</string>
     <string name="sync_explanation">Bladwijzers, de leeslijst en open tabbladen, gelijk op je apparaten, via een map die een app die je al gebruikt tussen ze meeneemt.</string>
     <string name="sync_body">Okapi schrijft een versleuteld bestand voor dit apparaat naar een map die je kiest, en leest de bestanden die je andere apparaten daar schrijven. Een app die je al gebruikt, zoals een clouddrive of Syncthing, neemt de map mee tussen apparaten. Okapi neemt contact op met geen enkele server.</string>
-    <string name="sync_what">Elk profiel zonder vergrendeling synchroniseert zijn naam en uiterlijk, bladwijzers, mappen en leeslijst, en toont zijn open tabbladen op je andere apparaten. Privétabbladen, cookies, aanmeldingen en website-instellingen blijven op elk apparaat.</string>
+    <string name="sync_what">Elk profiel zonder vergrendeling synchroniseert zijn naam en uiterlijk, bladwijzers, mappen en leeslijst, en toont zijn open tabbladen op je andere apparaten. Zijn website-instellingen en siteregels synchroniseren ook zodra je ze meeneemt. Privétabbladen, cookies, aanmeldingen en profielen met vergrendeling blijven op elk apparaat.</string>
+    <string name="sync_include_site_settings">Website-instellingen meenemen</string>
+    <string name="sync_include_site_rules">Siteregels meenemen</string>
+    <string name="sync_offers_title">Van je andere apparaten</string>
+    <string name="sync_offers_explanation">Deze staan een website meer toe, of sturen links naar een profiel. Geen ervan komt binnen tot je ze toevoegt.</string>
+    <string name="sync_offer_setting">%1$s: %2$s toegestaan, in %3$s</string>
+    <string name="sync_offers_add">Toevoegen</string>
+    <string name="sync_offers_decline">Niet toevoegen</string>
+    <string name="sync_offers_in_all">In totaal: %1$d</string>
     <string name="sync_device_name">Naam van dit apparaat</string>
     <string name="sync_folder_shown">Waar de bestanden staan</string>
     <string name="sync_passphrase">Wachtzin</string>
@@ -1103,6 +1115,9 @@
         <item quantity="other">%1$d bezoeken geselecteerd</item>
     </plurals>
     <string name="select_all">Alles selecteren</string>
+    <string name="select_bookmarks">Bladwijzers selecteren</string>
+    <string name="bookmarks_selected_count">Geselecteerde bladwijzers: %1$d</string>
+    <string name="bookmarks_removed_count">Verwijderde bladwijzers: %1$d</string>
     <string name="remove_selected">Verwijderen</string>
     <plurals name="remove_visits_question">
         <item quantity="one">%1$d bezoek uit de geschiedenis verwijderen?</item>

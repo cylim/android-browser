@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -17,6 +18,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,7 +40,9 @@ import app.jrny.browser.library.Folder
  * path, "Work / Clients", after the Folder it is in (ADR 0021). While the field has text, only the
  * bookmarks whose name, address or Folder contains it show, in one list. Each row's edit button renames
  * the bookmark, changes its address or moves it to a Folder, as its Pinned Tab's menu does. Each
- * Folder's heading has a button that renames or deletes the Folder, as in the Tab list.
+ * Folder's heading has a button that renames or deletes the Folder, as in the Tab list. "Select
+ * bookmarks", in a row's held menu, picks several to move to a Folder or delete together, with
+ * one "Undo" ([BookmarkSelection]).
  */
 @Composable
 fun BookmarkList(
@@ -50,14 +55,33 @@ fun BookmarkList(
     actions: PageActions = PageActions(),
     /** A page shows in a Private Tab: the panel closes. */
     onShown: () -> Unit = {},
+    /** Deletes the bookmarks picked together, with one "Undo". */
+    onDeleteSeveral: (List<Bookmark>) -> Unit = {},
 ) {
     var query by remember { mutableStateOf("") }
     var dialog by remember { mutableStateOf<PinDialog?>(null) }
+    val selection = rememberSaveable(saver = BookmarkSelection.Saver) { BookmarkSelection() }
     dialog?.let { PinDialogs(it, pins, onDialog = { next -> dialog = next }, onDone = { dialog = null }) }
     val folders = pins.folders
     val built = remember(bookmarks, folders) { BookmarkRows(bookmarks, folders) }
     val rows: List<Any> = remember(built, query) { if (query.isBlank()) built.all else built.matching(query) }
+    // What can be picked: the bookmarks listed now, whatever the search keeps.
+    val listed = rows.filterIsInstance<Bookmark>()
+    // A bookmark deleted or moved out of the list elsewhere is no longer picked.
+    LaunchedEffect(selection, bookmarks) { selection.keepOnly(bookmarks.map { it.id }) }
     if (bookmarks.isNotEmpty()) PanelSearchField(query, { query = it }, R.string.search_bookmarks, "bookmark-search")
+    if (selection.active) {
+        BookmarkSelectionBar(
+            selection,
+            listed,
+            // Moving ends the selection; Cancel keeps it.
+            onMove = { dialog = PinDialog.MoveBookmarks(it, moved = selection::end) },
+            onDelete = {
+                onDeleteSeveral(it)
+                selection.end()
+            },
+        )
+    }
     if (rows.isEmpty()) {
         Text(
             stringResource(if (bookmarks.isEmpty()) R.string.bookmarks_empty else R.string.bookmarks_no_match),
@@ -81,7 +105,10 @@ fun BookmarkList(
                     onOpen = { onOpen(row) },
                     onDelete = { onDelete(row) },
                     extra = { EditButton(row) { dialog = it } },
-                    actions = pageRowActions(row.url, row.title, actions, onShown),
+                    actions = pageRowActions(row.url, row.title, actions, onShown) +
+                        RowAction(R.string.select_bookmarks, "row-select-bookmarks", Icons.Filled.Check) { selection.start(row) },
+                    checked = selection.checked(row),
+                    onToggle = { selection.toggle(row) },
                 )
             }
         }

@@ -2,6 +2,8 @@ package app.jrny.browser.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -86,6 +88,8 @@ class SiteRulesUi(
     val locked: Set<ProfileId> = emptySet(),
     /** Asks the person to unlock those Profiles, then runs the action. */
     val unlock: (then: () -> Unit) -> Unit = { it() },
+    /** Undo for [delete]: puts the rule back. */
+    val restore: (SiteRule) -> Unit = {},
 )
 
 /**
@@ -113,6 +117,8 @@ fun SiteRulesPanel(
     // Some(null) adds a rule, Some(rule) changes one.
     var editing by remember { mutableStateOf<RuleEdit?>(null) }
     var checked by rememberSaveable { mutableStateOf("") }
+    // The rule just deleted, while its "Undo" shows. A rebuilt window offers it again.
+    var deleted by rememberSaveable(stateSaver = DeletedRuleSaver) { mutableStateOf<SiteRule?>(null) }
     val byId = profiles.all.associateBy { it.id }
     // A rule whose Profile was just deleted goes with it; until the list catches up, it isn't shown.
     val all = ui.rules.filter { it.profileId in byId }
@@ -151,13 +157,26 @@ fun SiteRulesPanel(
             } else {
                 item("check") { CheckLink(checked, { checked = it }, all, ui.locked, ui.wrappers.wrappers, byId, profiles.active) }
                 items(rules, key = { it.id }) { rule ->
-                    RuleRow(rule, byId.getValue(rule.profileId), onEdit = { editing = RuleEdit(rule) }, onDelete = { ui.delete(rule) })
+                    RuleRow(
+                        rule, byId.getValue(rule.profileId), onEdit = { editing = RuleEdit(rule) },
+                        onDelete = {
+                            ui.delete(rule)
+                            deleted = rule
+                        },
+                    )
                 }
                 if (hidden > 0) item("locked-rules") { LockedRules(hidden, onUnlock = { ui.unlock {} }) }
                 // Only with a rule: without one, Link Wrappers change nothing.
                 item("link-wrappers") { LinkWrappersRow(ui.wrappers.isDefault, onLinkWrappers) }
             }
         }
+    }
+
+    deleted?.takeIf { it.profileId in byId && it.profileId !in ui.locked }?.let { rule ->
+        DeletedRuleUndo(rule, onUndo = {
+            ui.restore(rule)
+            deleted = null
+        }, onEnd = { deleted = null })
     }
 
     editing?.let { edit ->
@@ -184,6 +203,40 @@ fun SiteRulesPanel(
 }
 
 private class RuleEdit(val rule: SiteRule?)
+
+/** A deleted rule kept across a rebuilt window by its id, pattern and Profile. */
+private val DeletedRuleSaver = androidx.compose.runtime.saveable.Saver<SiteRule?, List<String>>(
+    save = { rule -> rule?.let { listOf(it.id.toString(), it.pattern.text, it.profileId.value) } ?: emptyList() },
+    restore = { saved -> saved.takeIf { it.size == 3 }?.let { (id, pattern, profile) -> SitePattern.parse(pattern)?.let { SiteRule(id.toLong(), it, ProfileId(profile)) } } },
+)
+
+/**
+ * "Deleted the rule for <site>" with "Undo", over the foot of the list, for as long as a closed
+ * Tab's "Undo" lasts, longer when the person asked Android for more time to act.
+ */
+@Composable
+private fun DeletedRuleUndo(rule: SiteRule, onUndo: () -> Unit, onEnd: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(rule) {
+        val wait = context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+            .getRecommendedTimeoutMillis(RULE_UNDO_MS, android.view.accessibility.AccessibilityManager.FLAG_CONTENT_TEXT or android.view.accessibility.AccessibilityManager.FLAG_CONTENT_CONTROLS)
+        kotlinx.coroutines.delay(wait.toLong())
+        onEnd()
+    }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        PagePrompt(
+            text = stringResource(R.string.rule_deleted, rule.pattern.text),
+            action = stringResource(R.string.undo),
+            onAction = onUndo,
+            onDismiss = onEnd,
+            tag = "rule-deleted",
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = floatingBottomSpace(16.dp)),
+        )
+    }
+}
+
+/** As long as "Undo" for a closed Tab shows (BrowserState). */
+private const val RULE_UNDO_MS = 6_000
 
 /** The way to the Link Wrappers: what they do, and whether the list is the default one. */
 @Composable

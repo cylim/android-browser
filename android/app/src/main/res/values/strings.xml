@@ -127,6 +127,7 @@
     <string name="site_rules_one_profile">You have one Profile, so every link opens there. Site Rules matter once you add a second Profile.</string>
     <string name="rule_opens_in">Opens in %1$s</string>
     <string name="delete_rule_for">Delete the rule for %1$s</string>
+    <string name="rule_deleted">Deleted the rule for %1$s</string>
     <string name="check_link">Check a link</string>
     <string name="check_link_placeholder">Paste a link to see where it opens</string>
     <string name="check_link_rule">Opens in %1$s, by the rule %2$s</string>
@@ -159,6 +160,7 @@
     <string name="link_wrappers_empty">No link wrappers. Site Rules judge each link by its own address.</string>
     <string name="link_wrapper_reads">Reads the address in %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s or %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Delete the link wrapper for %1$s</string>
     <string name="add_link_wrapper">Add wrapper</string>
     <string name="use_default_link_wrappers">Use default list</string>
@@ -210,6 +212,7 @@
     <string name="theme_profile_colors">A Profile\'s color, emoji and color strength are set where you edit the Profile.</string>
     <string name="version">Version %1$s</string>
     <string name="search_for">Search for %1$s</string>
+    <string name="open_as_site">Open as a site</string>
     <string name="downloads">Downloads</string>
     <string name="downloads_empty">Files you download in this Profile show here.</string>
     <string name="download_title">Download %1$s?</string>
@@ -833,6 +836,7 @@
     <string name="shortcut_address">Go to the address field</string>
     <string name="unpinned">Unpinned %1$s</string>
     <string name="bookmark_removed">Removed bookmark %1$s</string>
+    <string name="folder_deleted">Deleted Folder %1$s</string>
     <string name="listen_articles_only">Only for a page with an article, which Reader view can show</string>
     <string name="switch_to_tab">Switch to Tab</string>
     <string name="search_tabs">Search Tabs</string>
@@ -884,7 +888,15 @@
     <string name="sync">Sync</string>
     <string name="sync_explanation">Bookmarks, the reading list and open Tabs, the same on your devices, through a folder an app you already use carries between them.</string>
     <string name="sync_body">Okapi writes an encrypted file for this device to a folder you choose, and reads the files your other devices write there. An app you already use, such as a cloud drive or Syncthing, carries the folder between devices. Okapi contacts no server.</string>
-    <string name="sync_what">Each Profile without a lock syncs its name and look, bookmarks, Folders and reading list, and shows its open Tabs on your other devices. Private Tabs, cookies, sign-ins and Site settings stay on each device.</string>
+    <string name="sync_what">Each Profile without a lock syncs its name and look, bookmarks, Folders and reading list, and shows its open Tabs on your other devices. Its Site settings and Site Rules sync too once you include them. Private Tabs, cookies, sign-ins and Profiles with a lock stay on each device.</string>
+    <string name="sync_include_site_settings">Include Site settings</string>
+    <string name="sync_include_site_rules">Include Site Rules</string>
+    <string name="sync_offers_title">From your other devices</string>
+    <string name="sync_offers_explanation">These let a site do more, or send links to a Profile. None of them comes in until you add them.</string>
+    <string name="sync_offer_setting">%1$s: %2$s allowed, in %3$s</string>
+    <string name="sync_offers_add">Add</string>
+    <string name="sync_offers_decline">Don\'t add</string>
+    <string name="sync_offers_in_all">In all: %1$d</string>
     <string name="sync_device_name">This device\'s name</string>
     <string name="sync_folder_shown">Where the files are</string>
     <string name="sync_passphrase">Passphrase</string>
@@ -1145,6 +1157,9 @@
         <item quantity="other">%1$d visits selected</item>
     </plurals>
     <string name="select_all">Select all</string>
+    <string name="select_bookmarks">Select bookmarks</string>
+    <string name="bookmarks_selected_count">Bookmarks selected: %1$d</string>
+    <string name="bookmarks_removed_count">Removed bookmarks: %1$d</string>
     <string name="remove_selected">Remove</string>
     <plurals name="remove_visits_question">
         <item quantity="one">Remove %1$d visit from history?</item>

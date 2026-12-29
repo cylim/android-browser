@@ -40,6 +40,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -150,8 +151,10 @@ class TypingAndStartTest {
 
     /**
      * While letters are typed that match thousands of bookmarks, the main thread keeps drawing:
-     * the ranking runs beside it. How long one ranking of them all takes is printed for the log,
-     * which is what each letter kept the main thread before.
+     * the ranking runs beside it. The budget comes from the same device: each letter's ranking is
+     * also run on the main thread, as it was before it moved off, and the longest wait while
+     * typing has to stay under half the longest of those. A fixed number of ms would pass on a
+     * fast device with the ranking back on the main thread.
      */
     @Test
     fun theMainThreadKeepsDrawingWhileTenThousandBookmarksAreRanked() {
@@ -160,20 +163,26 @@ class TypingAndStartTest {
         // The bookmarks follow the Profile alone; its Tabs may come later.
         await("active Profile") { browser.active.value != null }
         val tab = onMain { browser.active.value!!.selected }
-        val word = "site12"
-        val typing = scope.launch { (1..word.length).forEach { letters -> browser.suggest(tab, word.take(letters)) } }
+        val word = "s"
+        // What each letter would keep the main thread with the ranking on it.
+        val marked = browser.bookmarks.value
+        val onMainThread = (1..word.length).map { letters ->
+            val start = System.nanoTime()
+            onMain { PageRanking.rank(word.take(letters), PageRanking.candidates(emptyList(), marked), System.currentTimeMillis()) }
+            (System.nanoTime() - start) / 1_000_000
+        }
+        val typing = scope.launch { repeat(TYPED_TIMES) { (1..word.length).forEach { letters -> browser.suggest(tab, word.take(letters)) } } }
         val stalls = mutableListOf<Long>()
         while (typing.isActive) {
             val start = System.nanoTime()
             onMain { }
             stalls += (System.nanoTime() - start) / 1_000_000
         }
-        val marked = browser.bookmarks.value
-        val start = System.nanoTime()
-        PageRanking.rank("s", PageRanking.candidates(emptyList(), marked), System.currentTimeMillis())
-        val once = (System.nanoTime() - start) / 1_000_000
-        report("10,000 bookmarks: longest wait of the main thread while typing ${stalls.max()} ms over ${stalls.size} checks; one ranking of them all $once ms")
-        assertTrue("The main thread waited ${stalls.max()} ms", stalls.max() < MAX_STALL_MS)
+        val unprotected = onMainThread.max()
+        report("10,000 bookmarks: longest wait of the main thread while typing ${stalls.max()} ms over ${stalls.size} checks; the ranking on the main thread $onMainThread ms")
+        // Below a few frames the device needs no protection, and the comparison would only measure noise.
+        assumeTrue("The ranking takes $unprotected ms on the main thread: too fast to tell", unprotected >= MIN_MEASURABLE_MS)
+        assertTrue("The main thread waited ${stalls.max()} ms while typing; the ranking on it takes $unprotected ms", stalls.max() * 2 < unprotected)
     }
 
     /** A visit at a full history drops the oldest one, without reading the 50,000 it keeps. */
@@ -313,8 +322,11 @@ class TypingAndStartTest {
         /** A few ms on the emulator. */
         const val MAX_VISIT_MS = 100L
 
-        /** Several frames: a letter ranked on the main thread kept it longer. */
-        const val MAX_STALL_MS = 150L
+        /** Three frames: shorter, a ranking on the main thread can't be told from the device's own pauses. */
+        const val MIN_MEASURABLE_MS = 48L
+
+        /** How often the letters are typed while the main thread is watched, so it is watched for a while. */
+        const val TYPED_TIMES = 5
 
         /** Several times what the emulator takes. */
         const val MAX_REREAD_MS = 300L

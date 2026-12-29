@@ -96,6 +96,7 @@ class SettingsUiTest {
     private var syncStatus by mutableStateOf(app.jrny.browser.sync.SyncStatus())
     private val syncAsked = mutableListOf<String>()
     private var syncDevices by mutableStateOf<List<app.jrny.browser.sync.SyncDevice>>(emptyList())
+    private var syncOffers by mutableStateOf<List<app.jrny.browser.sync.SyncOffer>>(emptyList())
     private var offered = listOf(
         Suggestion("Kotlin docs", "https://kotlinlang.org/docs/", Suggestion.Kind.Bookmark),
         Suggestion("kotlin coroutines", null, Suggestion.Kind.Search),
@@ -144,6 +145,14 @@ class SettingsUiTest {
                                 syncAsked += "remove ${device.id}"
                                 syncDevices = syncDevices - device
                             },
+                            setSites = { syncAsked += "sites $it" },
+                            setRules = { syncAsked += "rules $it" },
+                            offers = syncOffers,
+                            addOffers = {
+                                syncAsked += "add"
+                                syncOffers = emptyList()
+                            },
+                            declineOffers = { syncAsked += "decline" },
                             stop = {
                                 syncAsked += "stop"
                                 syncConfig = null
@@ -177,12 +186,23 @@ class SettingsUiTest {
         compose.onNodeWithTag("settings-search").performTextReplacement("dns")
         compose.onNodeWithTag("setting-secure-dns").assertIsDisplayed()
         compose.onNodeWithTag("setting-autoplay").assertDoesNotExist()
-        // Headings go while searching: the rows found stand alone.
-        compose.onNodeWithText("Safety").assertDoesNotExist()
+        // While searching, a section's heading stands above the rows found in it, and only then.
+        val heading = compose.onNodeWithText("Safety").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val row = compose.onNodeWithTag("setting-secure-dns").fetchSemanticsNode().boundsInRoot
+        assertTrue("the heading is above its row", heading.bottom <= row.top)
+        compose.onNodeWithText("Theme").assertDoesNotExist()
+        // A section's title finds each of its rows.
+        compose.onNodeWithTag("settings-search").performTextReplacement("safety")
+        compose.onNodeWithTag("setting-safe-browsing").assertIsDisplayed()
+        compose.onNodeWithTag("setting-https-only").assertExists()
+        compose.onNodeWithTag("setting-autoplay").assertDoesNotExist()
         // Words of the explanation count too, in any order and case.
         compose.onNodeWithTag("settings-search").performTextReplacement("RESOLVER looks")
         compose.onNodeWithTag("setting-secure-dns").assertIsDisplayed()
         compose.onNodeWithTag("settings-search").performTextReplacement("dark")
+        // "Dark" is one of the app's themes: the heading says so.
+        compose.onNodeWithText("Theme").assertIsDisplayed()
+        compose.assertSpokenInOrder("Theme", "Light", "Dark")
         compose.onNodeWithTag("theme-Dark").assertIsDisplayed().performClick()
         compose.waitUntil(5_000) { settings.theme == app.jrny.browser.settings.ThemeChoice.Dark }
         compose.onNodeWithTag("setting-darken-pages").assertExists()
@@ -450,6 +470,32 @@ class SettingsUiTest {
         compose.onNodeWithTag("sync-now").performClick()
         compose.onNodeWithTag("sync-stop").performScrollTo().performClick()
         assertEquals(listOf("remove old-id", "now", "stop"), syncAsked)
+    }
+
+    /**
+     * Site settings and Site Rules are each a choice of their own, off at first. What the other
+     * devices bring that lets a site do more is named, as an import names it, and comes in only
+     * on "Add"; the Settings row says sync needs the person meanwhile.
+     */
+    @Test
+    fun syncNamesTheSiteRulesAndPermissionsThatWaitAndAddsThemOnATap() {
+        syncConfig = app.jrny.browser.sync.SyncConfig("content://com.android.externalstorage.documents/tree/primary%3AOkapi", "device", "Phone", history = false)
+        syncStatus = app.jrny.browser.sync.SyncStatus(on = true, lastSynced = System.currentTimeMillis())
+        syncOffers = listOf(
+            app.jrny.browser.sync.SyncOffer(app.jrny.browser.sync.SyncKey("p", "l1"), """{"pattern":"mail.example","createdAt":1}""", "Work"),
+            app.jrny.browser.sync.SyncOffer(app.jrny.browser.sync.SyncKey("p", "s1"), """{"origin":"https://maps.example","setting":"location","enabled":true}""", "Work"),
+        )
+        show(PHONE_PORTRAIT)
+        openSettings()
+        compose.onNodeWithTag("setting-sync").performScrollTo().assert(hasText("Needs you", substring = true)).performClick()
+        compose.onNodeWithTag("sync-offers").performScrollTo()
+            .assert(hasAnyDescendant(hasText("Site Rule: mail.example opens in Work")))
+            .assert(hasAnyDescendant(hasText("maps.example: Location allowed, in Work")))
+        compose.onNodeWithTag("sync-sites").performScrollTo().assertIsOff().performClick()
+        compose.onNodeWithTag("sync-rules").performScrollTo().assertIsOff().performClick()
+        compose.onNodeWithTag("sync-offers-add").performScrollTo().performClick()
+        compose.onNodeWithTag("sync-offers").assertDoesNotExist()
+        assertEquals(listOf("sites true", "rules true", "add"), syncAsked)
     }
 
     @Test

@@ -35,7 +35,7 @@ One function, `FolderTree.canMove`, decides every change of parent on a device, 
 
 Sync never changes a Folder's parent. A path names one parent, so another device's move arrives as one Folder gone and another added. A file can't make a cycle either: a parent must come before its child in the list, and `FolderTree.parents` takes any other parent as the top level. Backups, sync files and the reader of a sync file call that one function.
 
-Deleting a Folder gives its bookmarks, its Folders and its open Tabs to its own parent first, in the same transaction, so nothing points at a row that is gone. The foreign key on `parentId` is the guard for anything that deletes rows another way, such as deleting a Profile: SQLite sets the parent to null, and the Folder comes up at the top level.
+Deleting a Folder gives its bookmarks, its Folders and its open Tabs to its own parent first, in the same transaction, so nothing points at a row that is gone. The same transaction notes which rows it gave away, so "Undo" can put the Folder back under its old id and take back, through `FolderTree.canMove`, only what is still in that parent. The foreign key on `parentId` is the guard for anything that deletes rows another way, such as deleting a Profile: SQLite sets the parent to null, and the Folder comes up at the top level.
 
 A sync can bring a Folder whose parent another device deleted at about the same time. The Folder keeps its path, and its missing parents come back, empty, with the names its value carries. Every device that reads the same files makes the same parents, so they agree. A bookmark whose Folder is gone goes to the top level, as before.
 

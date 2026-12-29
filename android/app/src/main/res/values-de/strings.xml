@@ -130,6 +130,7 @@
     <string name="site_rules_one_profile">Du hast ein Profil, also öffnet sich jeder Link dort. Website-Regeln zählen erst ab einem zweiten Profil.</string>
     <string name="rule_opens_in">Öffnet sich in %1$s</string>
     <string name="delete_rule_for">Regel für %1$s löschen</string>
+    <string name="rule_deleted">Regel für %1$s gelöscht</string>
     <string name="check_link">Link prüfen</string>
     <string name="check_link_placeholder">Füge einen Link ein, um zu sehen, wo er sich öffnet</string>
     <string name="check_link_rule">Öffnet sich in %1$s, durch die Regel %2$s</string>
@@ -161,6 +162,7 @@
     <string name="link_wrappers_empty">Keine Link-Umleitungen. Website-Regeln beurteilen jeden Link nach seiner eigenen Adresse.</string>
     <string name="link_wrapper_reads">Liest die Adresse in %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s oder %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Link-Umleitung für %1$s löschen</string>
     <string name="add_link_wrapper">Umleitung hinzufügen</string>
     <string name="use_default_link_wrappers">Standardliste verwenden</string>
@@ -211,6 +213,7 @@
     <string name="theme_profile_colors">Farbe, Emoji und Farbstärke eines Profils legst du beim Bearbeiten des Profils fest.</string>
     <string name="version">Version %1$s</string>
     <string name="search_for">Nach %1$s suchen</string>
+    <string name="open_as_site">Als Website öffnen</string>
     <string name="downloads">Downloads</string>
     <string name="downloads_empty">Dateien, die du in diesem Profil herunterlädst, erscheinen hier.</string>
     <string name="download_title">%1$s herunterladen?</string>
@@ -806,6 +809,7 @@
     <string name="shortcut_address">Zum Adressfeld</string>
     <string name="unpinned">%1$s losgelöst</string>
     <string name="bookmark_removed">Lesezeichen %1$s entfernt</string>
+    <string name="folder_deleted">Ordner %1$s gelöscht</string>
     <string name="listen_articles_only">Nur für eine Seite mit einem Artikel, den die Leseansicht zeigen kann</string>
     <string name="switch_to_tab">Zum Tab wechseln</string>
     <string name="search_tabs">Tabs durchsuchen</string>
@@ -853,7 +857,15 @@
     <string name="sync">Sync</string>
     <string name="sync_explanation">Lesezeichen, die Leseliste und offene Tabs, auf deinen Geräten gleich, über einen Ordner, den eine App, die du schon nutzt, zwischen ihnen überträgt.</string>
     <string name="sync_body">Okapi schreibt eine verschlüsselte Datei für dieses Gerät in einen Ordner, den du wählst, und liest die Dateien, die deine anderen Geräte dort schreiben. Eine App, die du schon nutzt, etwa ein Cloud-Speicher oder Syncthing, überträgt den Ordner zwischen den Geräten. Okapi kontaktiert keinen Server.</string>
-    <string name="sync_what">Jedes Profil ohne Sperre synchronisiert seinen Namen und sein Aussehen, Lesezeichen, Ordner und Leseliste und zeigt seine offenen Tabs auf deinen anderen Geräten. Private Tabs, Cookies, Anmeldungen und Website-Einstellungen bleiben auf jedem Gerät.</string>
+    <string name="sync_what">Jedes Profil ohne Sperre synchronisiert seinen Namen und sein Aussehen, Lesezeichen, Ordner und Leseliste und zeigt seine offenen Tabs auf deinen anderen Geräten. Seine Website-Einstellungen und Website-Regeln werden ebenfalls synchronisiert, sobald du sie einschließt. Private Tabs, Cookies, Anmeldungen und Profile mit Sperre bleiben auf jedem Gerät.</string>
+    <string name="sync_include_site_settings">Website-Einstellungen einschließen</string>
+    <string name="sync_include_site_rules">Website-Regeln einschließen</string>
+    <string name="sync_offers_title">Von deinen anderen Geräten</string>
+    <string name="sync_offers_explanation">Diese erlauben einer Website mehr oder schicken Links in ein Profil. Keine davon kommt herein, bevor du sie hinzufügst.</string>
+    <string name="sync_offer_setting">%1$s: %2$s erlaubt, in %3$s</string>
+    <string name="sync_offers_add">Hinzufügen</string>
+    <string name="sync_offers_decline">Nicht hinzufügen</string>
+    <string name="sync_offers_in_all">Insgesamt: %1$d</string>
     <string name="sync_device_name">Name dieses Geräts</string>
     <string name="sync_folder_shown">Ort der Dateien</string>
     <string name="sync_passphrase">Passphrase</string>
@@ -1103,6 +1115,9 @@
         <item quantity="other">%1$d Besuche ausgewählt</item>
     </plurals>
     <string name="select_all">Alle auswählen</string>
+    <string name="select_bookmarks">Lesezeichen auswählen</string>
+    <string name="bookmarks_selected_count">Ausgewählte Lesezeichen: %1$d</string>
+    <string name="bookmarks_removed_count">Entfernte Lesezeichen: %1$d</string>
     <string name="remove_selected">Entfernen</string>
     <plurals name="remove_visits_question">
         <item quantity="one">%1$d Besuch aus dem Verlauf entfernen?</item>

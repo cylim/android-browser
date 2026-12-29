@@ -66,6 +66,7 @@ import androidx.compose.material3.IconButton
 import app.jrny.browser.tab.Tab
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import app.jrny.browser.address.AddressInput
 
 /**
  * What the person is typing in the address field, or null while they aren't editing. BrowserScreen
@@ -98,6 +99,8 @@ fun AddressField(
     linked: Boolean = false,
     /** Opens the Profile's Site settings at the page's site, or null where there is no such way (a Private Tab). */
     onSiteSettings: (() -> Unit)? = null,
+    /** Whether the Profile has visited a site such as `http://node.js`, which Go then opens instead of searching for. */
+    visitedSite: suspend (String) -> Boolean = { false },
 ) {
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
@@ -111,14 +114,24 @@ fun AddressField(
     // Ends the edit a moment after focus leaves (see onFocusChanged below).
     val pendingBlur = remember { arrayOfNulls<Job>(1) }
 
-    fun submit(text: String = editing?.text.orEmpty()) {
-        val address = searches.toAddress(text) ?: return
+    fun submitted(address: String) {
         tab.load(address)
         editing = null
         // Hand focus to the page, as browsers do. Only clearing it isn't enough: when the
         // landscape fullscreen keyboard closes, Android gives focus back to the field.
         focusManager.clearFocus(force = true)
         focusPage(tab)
+    }
+
+    fun submit(text: String = editing?.text.orEmpty()) {
+        val address = searches.toAddress(text) ?: return
+        // "node.js" searches, unless the Profile has been to that site (SPEC, "Browsing features").
+        val site = AddressInput.searchedSite(text)?.takeIf { searches.keyworded(text) == null }
+        if (site != null) {
+            scope.launch { submitted(if (visitedSite(site)) site else address) }
+        } else {
+            submitted(address)
+        }
     }
 
     val context = LocalContext.current

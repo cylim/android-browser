@@ -126,6 +126,7 @@
     <string name="site_rules_one_profile">Anda punya satu profil, jadi setiap tautan dibuka di sana. Aturan situs berguna setelah Anda menambahkan profil kedua.</string>
     <string name="rule_opens_in">Dibuka di %1$s</string>
     <string name="delete_rule_for">Hapus aturan untuk %1$s</string>
+    <string name="rule_deleted">Aturan untuk %1$s dihapus</string>
     <string name="check_link">Periksa tautan</string>
     <string name="check_link_placeholder">Tempel tautan untuk melihat di mana tautan itu dibuka</string>
     <string name="check_link_rule">Dibuka di %1$s menurut aturan %2$s</string>
@@ -156,6 +157,7 @@
     <string name="link_wrappers_empty">Tidak ada pembungkus tautan. Aturan situs menilai setiap tautan dari alamatnya sendiri.</string>
     <string name="link_wrapper_reads">Membaca alamat dari %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s atau %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Hapus pembungkus tautan untuk %1$s</string>
     <string name="add_link_wrapper">Tambah pembungkus</string>
     <string name="use_default_link_wrappers">Gunakan daftar bawaan</string>
@@ -206,6 +208,7 @@
     <string name="theme_profile_colors">Warna, emoji, dan kekuatan warna profil diatur saat Anda mengedit profil.</string>
     <string name="version">Versi %1$s</string>
     <string name="search_for">Cari %1$s</string>
+    <string name="open_as_site">Buka sebagai situs</string>
     <string name="downloads">Unduhan</string>
     <string name="downloads_empty">File yang Anda unduh di profil ini muncul di sini.</string>
     <string name="download_title">Unduh %1$s?</string>
@@ -785,6 +788,7 @@
     <string name="shortcut_address">Ke kolom alamat</string>
     <string name="unpinned">Sematan %1$s dilepas</string>
     <string name="bookmark_removed">Bookmark %1$s dihapus</string>
+    <string name="folder_deleted">Folder %1$s dihapus</string>
     <string name="listen_articles_only">Hanya untuk halaman dengan artikel yang bisa ditampilkan tampilan baca</string>
     <string name="switch_to_tab">Beralih ke tab</string>
     <string name="search_tabs">Cari tab</string>
@@ -832,7 +836,15 @@
     <string name="sync">Sinkronisasi</string>
     <string name="sync_explanation">Bookmark, daftar bacaan, dan tab terbuka, sama di perangkat Anda, melalui folder yang dipindahkan antarperangkat oleh aplikasi yang sudah Anda gunakan.</string>
     <string name="sync_body">Okapi menulis file terenkripsi perangkat ini ke folder yang Anda pilih dan membaca file yang ditulis perangkat lain Anda di sana. Aplikasi yang sudah Anda gunakan, seperti penyimpanan cloud atau Syncthing, memindahkan folder antarperangkat. Okapi tidak terhubung ke server mana pun.</string>
-    <string name="sync_what">Setiap profil tanpa kunci menyinkronkan nama dan tampilannya, bookmark, folder, dan daftar bacaannya, serta menampilkan tab terbukanya di perangkat Anda yang lain. Tab pribadi, cookie, info masuk, dan pengaturan situs tetap di setiap perangkat.</string>
+    <string name="sync_what">Setiap profil tanpa kunci menyinkronkan nama dan tampilannya, bookmark, folder, dan daftar bacaannya, serta menampilkan tab terbukanya di perangkat Anda yang lain. Pengaturan situs dan aturan situsnya juga disinkronkan setelah Anda menyertakannya. Tab pribadi, cookie, info masuk, dan profil dengan kunci tetap di setiap perangkat.</string>
+    <string name="sync_include_site_settings">Sertakan pengaturan situs</string>
+    <string name="sync_include_site_rules">Sertakan aturan situs</string>
+    <string name="sync_offers_title">Dari perangkat Anda yang lain</string>
+    <string name="sync_offers_explanation">Ini membolehkan situs berbuat lebih banyak, atau mengirim link ke sebuah profil. Tidak satu pun masuk sampai Anda menambahkannya.</string>
+    <string name="sync_offer_setting">%1$s: %2$s diizinkan, di %3$s</string>
+    <string name="sync_offers_add">Tambahkan</string>
+    <string name="sync_offers_decline">Jangan tambahkan</string>
+    <string name="sync_offers_in_all">Total: %1$d</string>
     <string name="sync_device_name">Nama perangkat ini</string>
     <string name="sync_folder_shown">Lokasi file</string>
     <string name="sync_passphrase">Frasa sandi</string>
@@ -1077,6 +1089,9 @@
         <item quantity="other">%1$d kunjungan dipilih</item>
     </plurals>
     <string name="select_all">Pilih semua</string>
+    <string name="select_bookmarks">Pilih bookmark</string>
+    <string name="bookmarks_selected_count">Bookmark dipilih: %1$d</string>
+    <string name="bookmarks_removed_count">Bookmark dihapus: %1$d</string>
     <string name="remove_selected">Hapus</string>
     <plurals name="remove_visits_question">
         <item quantity="other">Hapus %1$d kunjungan dari riwayat?</item>

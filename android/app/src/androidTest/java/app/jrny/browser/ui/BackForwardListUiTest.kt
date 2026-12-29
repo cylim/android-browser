@@ -5,6 +5,8 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -83,6 +85,8 @@ class BackForwardListUiTest {
         assertTrue(top("history-1") < top("history-0"))
         // Each row names its site under the title, so two pages with one title tell apart.
         compose.onNodeWithTag("history-1-site", useUnmergedTree = true).assertTextEquals(android.net.Uri.parse(server.url("/page2")).host!!)
+        val host = app.jrny.browser.tab.displayHost(server.url("/page1"))
+        compose.onNodeWithTag("history-0").assert(hasText("Page 1") and hasText(host))
         compose.onNodeWithText("Page 1").performClick()
         compose.waitUntil(15_000) { !tab.isLoading && tab.url == server.url("/page1") && tab.title == "Page 1" }
         // Page 2 and 3 are now ahead, for Forward.

@@ -133,6 +133,39 @@ class PageRankingTest {
     }
 
     @Test
+    fun everyTypedWordMatchesInAnyOrderAfterWholeTextMatches() {
+        val pulls = page("https://github.com/cylim/android-browser/pulls", "Pull requests · cylim/android-browser", visits = 5)
+        val okapi = page("https://github.com/okapi/browser", "Okapi", visits = 1)
+        val other = page("https://example.com/pull", "Pull", visits = 50)
+        assertEquals(listOf(pulls.url), ranked("github pull", pulls, okapi, other))
+        assertEquals(listOf(okapi.url), ranked("okapi github", pulls, okapi, other))
+        assertEquals(listOf(okapi.url), ranked("GITHUB  okapi", pulls, okapi, other))
+        // A word in no page finds nothing, and the scheme alone is no word of a page.
+        assertEquals(emptyList<String>(), ranked("github nowhere", pulls, okapi, other))
+        assertEquals(emptyList<String>(), ranked("https okapi", other))
+        // The whole text side by side ranks before the words apart, however often those were visited.
+        val phrase = page("https://example.org/", "Pull requests explained", visits = 1)
+        val apart = page("https://example.net/requests", "Pull", visits = 50)
+        assertEquals(listOf(phrase.url, apart.url), ranked("pull requests", apart, phrase))
+    }
+
+    @Test
+    fun tenThousandBookmarksRankForTwoWordsInLittleTime() {
+        val bookmarks = (0 until 10_000).map { Bookmark(it.toLong(), "https://site$it.example/page", "Bookmark number $it") }
+        val folds = PageRanking.BookmarkFolds()
+        val pages = PageRanking.candidates(emptyList(), bookmarks)
+        PageRanking.rank("number 12", pages, now, folds.of(bookmarks))
+        val took = (1..10).map {
+            val start = System.nanoTime()
+            PageRanking.rank("page number 12", pages, now, folds.of(bookmarks))
+            (System.nanoTime() - start) / 1_000_000
+        }.sorted()
+        assertEquals(299, PageRanking.rank("12 number", pages, now, folds.of(bookmarks)).size)
+        // Done beside the main thread; still, a keystroke must not wait on it.
+        assert(took[took.size / 2] < 100) { "Ranking 10,000 bookmarks took $took ms" }
+    }
+
+    @Test
     fun keptFoldsOfBookmarksRankAsFreshOnesAndFollowARename() {
         val bookmarks = (0 until 10_000).map { Bookmark(it.toLong(), "https://site$it.example/", "Bookmark $it") }
         val folds = PageRanking.BookmarkFolds()

@@ -47,6 +47,9 @@ class SiteRuleRepository(private val dao: SiteRuleDao, private val now: () -> Lo
 
     suspend fun delete(rule: SiteRule) = dao.delete(rule.id)
 
+    /** Puts back [rule], just deleted, unless its Profile is gone or its pattern has a rule again. */
+    suspend fun restore(rule: SiteRule): Boolean = dao.restore(rule.id, rule.pattern.text, rule.profileId.value.toLong(), now())
+
     // A stored pattern always parses: only SitePattern.text is ever written.
     private fun toRule(row: SiteRuleEntity): SiteRule? =
         SitePattern.parse(row.pattern)?.let { SiteRule(row.id, it, ProfileId(row.profileId.toString())) }

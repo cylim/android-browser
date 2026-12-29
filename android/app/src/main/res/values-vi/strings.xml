@@ -126,6 +126,7 @@
     <string name="site_rules_one_profile">Bạn có một hồ sơ nên mọi liên kết đều mở ở đó. Quy tắc trang có ích khi bạn thêm hồ sơ thứ hai.</string>
     <string name="rule_opens_in">Mở trong %1$s</string>
     <string name="delete_rule_for">Xóa quy tắc cho %1$s</string>
+    <string name="rule_deleted">Đã xóa quy tắc cho %1$s</string>
     <string name="check_link">Kiểm tra liên kết</string>
     <string name="check_link_placeholder">Dán liên kết để xem liên kết mở ở đâu</string>
     <string name="check_link_rule">Mở trong %1$s theo quy tắc %2$s</string>
@@ -156,6 +157,7 @@
     <string name="link_wrappers_empty">Không có trình bọc liên kết. Quy tắc trang xét mỗi liên kết theo chính địa chỉ của nó.</string>
     <string name="link_wrapper_reads">Đọc địa chỉ từ %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s hoặc %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Xóa trình bọc liên kết cho %1$s</string>
     <string name="add_link_wrapper">Thêm trình bọc</string>
     <string name="use_default_link_wrappers">Dùng danh sách mặc định</string>
@@ -206,6 +208,7 @@
     <string name="theme_profile_colors">Màu, emoji và độ đậm màu của hồ sơ được đặt khi bạn sửa hồ sơ.</string>
     <string name="version">Phiên bản %1$s</string>
     <string name="search_for">Tìm %1$s</string>
+    <string name="open_as_site">Mở dưới dạng trang</string>
     <string name="downloads">Tệp tải xuống</string>
     <string name="downloads_empty">Các tệp bạn tải xuống trong hồ sơ này hiện ở đây.</string>
     <string name="download_title">Tải xuống %1$s?</string>
@@ -785,6 +788,7 @@
     <string name="shortcut_address">Đến ô địa chỉ</string>
     <string name="unpinned">Đã bỏ ghim %1$s</string>
     <string name="bookmark_removed">Đã xóa dấu trang %1$s</string>
+    <string name="folder_deleted">Đã xóa thư mục %1$s</string>
     <string name="listen_articles_only">Chỉ dùng cho trang có bài viết mà chế độ đọc hiện được</string>
     <string name="switch_to_tab">Chuyển đến thẻ</string>
     <string name="search_tabs">Tìm thẻ</string>
@@ -832,7 +836,15 @@
     <string name="sync">Đồng bộ</string>
     <string name="sync_explanation">Dấu trang, danh sách đọc và thẻ đang mở, giống nhau trên các thiết bị của bạn, qua một thư mục mà một ứng dụng bạn đang dùng chuyển giữa các thiết bị.</string>
     <string name="sync_body">Okapi ghi tệp đã mã hóa của thiết bị này vào thư mục bạn chọn và đọc các tệp mà các thiết bị khác của bạn ghi vào đó. Một ứng dụng bạn đang dùng, như ổ đĩa đám mây hoặc Syncthing, chuyển thư mục giữa các thiết bị. Okapi không kết nối với máy chủ nào.</string>
-    <string name="sync_what">Mỗi hồ sơ không bị khóa đồng bộ tên và giao diện, dấu trang, thư mục và danh sách đọc của hồ sơ, và hiện các thẻ đang mở của hồ sơ trên các thiết bị khác của bạn. Thẻ riêng tư, cookie, thông tin đăng nhập và cài đặt trang ở lại trên từng thiết bị.</string>
+    <string name="sync_what">Mỗi hồ sơ không bị khóa đồng bộ tên và giao diện, dấu trang, thư mục và danh sách đọc của hồ sơ, và hiện các thẻ đang mở của hồ sơ trên các thiết bị khác của bạn. Cài đặt trang và quy tắc trang của hồ sơ cũng được đồng bộ khi bạn bao gồm chúng. Thẻ riêng tư, cookie, thông tin đăng nhập và các hồ sơ bị khóa ở lại trên từng thiết bị.</string>
+    <string name="sync_include_site_settings">Bao gồm cài đặt trang</string>
+    <string name="sync_include_site_rules">Bao gồm quy tắc trang</string>
+    <string name="sync_offers_title">Từ các thiết bị khác của bạn</string>
+    <string name="sync_offers_explanation">Các mục này cho phép một trang làm nhiều hơn, hoặc gửi liên kết đến một hồ sơ. Không mục nào được đưa vào cho đến khi bạn thêm chúng.</string>
+    <string name="sync_offer_setting">%1$s: cho phép %2$s, trong %3$s</string>
+    <string name="sync_offers_add">Thêm</string>
+    <string name="sync_offers_decline">Không thêm</string>
+    <string name="sync_offers_in_all">Tổng cộng: %1$d</string>
     <string name="sync_device_name">Tên thiết bị này</string>
     <string name="sync_folder_shown">Nơi lưu tệp</string>
     <string name="sync_passphrase">Cụm mật khẩu</string>
@@ -1077,6 +1089,9 @@
         <item quantity="other">Đã chọn %1$d lượt truy cập</item>
     </plurals>
     <string name="select_all">Chọn tất cả</string>
+    <string name="select_bookmarks">Chọn dấu trang</string>
+    <string name="bookmarks_selected_count">Dấu trang đã chọn: %1$d</string>
+    <string name="bookmarks_removed_count">Dấu trang đã xóa: %1$d</string>
     <string name="remove_selected">Xóa</string>
     <plurals name="remove_visits_question">
         <item quantity="other">Xóa %1$d lượt truy cập khỏi lịch sử?</item>

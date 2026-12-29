@@ -12,12 +12,15 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.RawQuery
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Upsert
 import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteQuery
 import app.jrny.browser.library.BookmarkFile
 import app.jrny.browser.library.BookmarkImport
 import app.jrny.browser.library.FolderTree
@@ -141,6 +144,9 @@ abstract class ProfileDao {
     @Query("DELETE FROM removed_bookmarks WHERE profileId = :id")
     protected abstract suspend fun deleteRemovedBookmarks(id: Long)
 
+    @Query("DELETE FROM removed_folders WHERE profileId = :id")
+    protected abstract suspend fun deleteRemovedFolders(id: Long)
+
     @Query("DELETE FROM reading_list WHERE profileId = :id")
     protected abstract suspend fun deleteReadingList(id: Long)
 
@@ -183,6 +189,7 @@ abstract class ProfileDao {
         deleteClosedTabs(id)
         deleteShortcuts(id)
         deleteRemovedBookmarks(id)
+        deleteRemovedFolders(id)
         return true
     }
 }
@@ -744,32 +751,46 @@ abstract class HistoryDao {
     abstract fun observe(profileId: Long, limit: Int): Flow<List<HistoryEntity>>
 
     /**
-     * A Profile's visits whose address or title contains [folded], text folded by [SearchText],
-     * newest first. SQLite's LIKE can't be trusted with case: it leaves "İ" apart from "i".
+     * A Profile's visits whose address or title contains each of [words], text folded by
+     * [SearchText], in any order, newest first. SQLite's LIKE can't be trusted with case: it
+     * leaves "İ" apart from "i". No words match every visit.
      */
-    @Query(
-        "SELECT * FROM history WHERE profileId = :profileId AND instr(search, :folded) > 0 " +
-            "ORDER BY visitedAt DESC, id DESC LIMIT :limit",
-    )
-    abstract fun search(profileId: Long, folded: String, limit: Int): Flow<List<HistoryEntity>>
+    fun search(profileId: Long, words: List<String>, limit: Int): Flow<List<HistoryEntity>> =
+        observeRows(visitQuery("SELECT * FROM history", profileId, words, "", emptyList(), "LIMIT ?", listOf(limit)))
 
     /**
      * Up to [limit] of the visits [search] would give that come after the visit at [at] with
      * [id] in its order, as the history panel reads its older pages: by where the last page
      * ended, not by an offset, and without the search column.
      */
-    @Query(
-        "SELECT id, url, title, visitedAt FROM history WHERE profileId = :profileId AND instr(search, :folded) > 0 " +
-            "AND visitedAt <= :at AND (visitedAt < :at OR id < :id) ORDER BY visitedAt DESC, id DESC LIMIT :limit",
-    )
-    abstract suspend fun searchBefore(profileId: Long, folded: String, at: Long, id: Long, limit: Int): List<app.jrny.browser.library.Visit>
+    suspend fun searchBefore(profileId: Long, words: List<String>, at: Long, id: Long, limit: Int): List<app.jrny.browser.library.Visit> =
+        visits(visitQuery(VISIT_COLUMNS, profileId, words, "AND visitedAt <= ? AND (visitedAt < ? OR id < ?)", listOf(at, at, id), "LIMIT ?", listOf(limit)))
 
     /** The visits [search] would give from the visit at [at] with [id] on, the newest end, read again on each write. */
-    @Query(
-        "SELECT id, url, title, visitedAt FROM history WHERE profileId = :profileId AND instr(search, :folded) > 0 " +
-            "AND visitedAt >= :at AND (visitedAt > :at OR id >= :id) ORDER BY visitedAt DESC, id DESC",
-    )
-    abstract fun searchFrom(profileId: Long, folded: String, at: Long, id: Long): Flow<List<app.jrny.browser.library.Visit>>
+    fun searchFrom(profileId: Long, words: List<String>, at: Long, id: Long): Flow<List<app.jrny.browser.library.Visit>> =
+        observeVisits(visitQuery(VISIT_COLUMNS, profileId, words, "AND visitedAt >= ? AND (visitedAt > ? OR id >= ?)", listOf(at, at, id), "", emptyList()))
+
+    @RawQuery(observedEntities = [HistoryEntity::class])
+    protected abstract fun observeRows(query: SupportSQLiteQuery): Flow<List<HistoryEntity>>
+
+    @RawQuery(observedEntities = [HistoryEntity::class])
+    protected abstract fun observeVisits(query: SupportSQLiteQuery): Flow<List<app.jrny.browser.library.Visit>>
+
+    @RawQuery
+    protected abstract suspend fun visits(query: SupportSQLiteQuery): List<app.jrny.browser.library.Visit>
+
+    @RawQuery
+    protected abstract suspend fun keys(query: SupportSQLiteQuery): List<VisitKey>
+
+    @RawQuery
+    protected abstract suspend fun pages(query: SupportSQLiteQuery): List<VisitedPage>
+
+    /** [select] of [profileId]'s visits that hold every one of [words], then [where] and [limit], newest first. */
+    private fun visitQuery(select: String, profileId: Long, words: List<String>, where: String, whereArgs: List<Any>, limit: String, limitArgs: List<Any>) =
+        SimpleSQLiteQuery(
+            "$select WHERE profileId = ? ${eachWord(words)} $where ORDER BY visitedAt DESC, id DESC $limit",
+            (listOf<Any>(profileId) + words + whereArgs + limitArgs).toTypedArray(),
+        )
 
     /**
      * A sum that changes when a visit from [from] to [to] comes, goes or changes its time, read
@@ -782,9 +803,9 @@ abstract class HistoryDao {
     @Query("SELECT id, visitedAt FROM history WHERE profileId = :profileId AND visitedAt BETWEEN :from AND :to")
     abstract suspend fun keysBetween(profileId: Long, from: Long, to: Long): List<VisitKey>
 
-    /** Which visits there are from [from] to [to] that [search] would give for [folded]. */
-    @Query("SELECT id, visitedAt FROM history WHERE profileId = :profileId AND visitedAt BETWEEN :from AND :to AND instr(search, :folded) > 0")
-    abstract suspend fun keysMatchingBetween(profileId: Long, folded: String, from: Long, to: Long): List<VisitKey>
+    /** Which visits there are from [from] to [to] that [search] would give for [words]. */
+    suspend fun keysMatchingBetween(profileId: Long, words: List<String>, from: Long, to: Long): List<VisitKey> =
+        keys(SimpleSQLiteQuery("SELECT id, visitedAt FROM history WHERE profileId = ? AND visitedAt BETWEEN ? AND ? ${eachWord(words)}", (listOf<Any>(profileId, from, to) + words).toTypedArray()))
 
     /**
      * Every visit of a Profile's latest [pages] distinct pages, newest first. Two addresses that
@@ -831,23 +852,31 @@ abstract class HistoryDao {
     protected abstract suspend fun setTitle(profileId: Long, url: String, title: String, search: String)
 
     /**
-     * The pages of [profileId]'s whole history whose address or latest title contains [folded],
-     * text folded by [SearchText], each once ([HistoryPageEntity]). Those whose site starts with
-     * it come first, then those where it starts a word, then the most used at [now]: their visits
+     * The pages of [profileId]'s whole history whose address or latest title contains each of
+     * [words], text folded by [SearchText], in any order, each page once ([HistoryPageEntity]).
+     * Those whose site starts with the first word come first, then those where it starts a word,
+     * so inline completion follows what is typed first, then the most used at [now]: their visits
      * and how lately, a rough match for [app.jrny.browser.library.PageRanking.frecency], which
      * SQLite can't compute without log and pow. At most [limit].
      */
-    @Query(
-        "SELECT url, title, visits, lastVisited FROM (SELECT url, title, visits, lastVisited, " +
-            "(instr(search, 'http://' || :folded) = 1 OR instr(search, 'https://' || :folded) = 1 " +
-            "OR instr(search, 'http://www.' || :folded) = 1 OR instr(search, 'https://www.' || :folded) = 1) AS siteFirst, " +
-            "(instr(search, '.' || :folded) > 0 OR instr(search, char(10) || :folded) > 0 " +
-            "OR instr(search, ' ' || :folded) > 0) AS wordFirst " +
-            "FROM history_pages WHERE profileId = :profileId AND instr(search, :folded) > 0) " +
-            "ORDER BY siteFirst DESC, wordFirst DESC, " +
-            "(visits + 1) * 1.0 / (1 + max(0, :now - lastVisited) / $MONTH_MS) DESC, lastVisited DESC LIMIT :limit",
-    )
-    abstract suspend fun matching(profileId: Long, folded: String, now: Long, limit: Int): List<VisitedPage>
+    suspend fun matching(profileId: Long, words: List<String>, now: Long, limit: Int): List<VisitedPage> {
+        val first = words.firstOrNull() ?: return emptyList()
+        // ?1 is the Profile, ?2 the first word, ?3 the time; the other words follow.
+        val others = words.drop(1).indices.joinToString("") { " AND instr(search, ?${it + 4}) > 0" }
+        return pages(
+            SimpleSQLiteQuery(
+                "SELECT url, title, visits, lastVisited FROM (SELECT url, title, visits, lastVisited, " +
+                    "(instr(search, 'http://' || ?2) = 1 OR instr(search, 'https://' || ?2) = 1 " +
+                    "OR instr(search, 'http://www.' || ?2) = 1 OR instr(search, 'https://www.' || ?2) = 1) AS siteFirst, " +
+                    "(instr(search, '.' || ?2) > 0 OR instr(search, char(10) || ?2) > 0 " +
+                    "OR instr(search, ' ' || ?2) > 0) AS wordFirst " +
+                    "FROM history_pages WHERE profileId = ?1 AND instr(search, ?2) > 0$others) " +
+                    "ORDER BY siteFirst DESC, wordFirst DESC, " +
+                    "(visits + 1) * 1.0 / (1 + max(0, ?3 - lastVisited) / $MONTH_MS) DESC, lastVisited DESC LIMIT $limit",
+                (listOf<Any>(profileId, first, now) + words.drop(1)).toTypedArray(),
+            ),
+        )
+    }
 
     @Query("DELETE FROM history WHERE id IN (:ids)")
     protected abstract suspend fun deleteSome(ids: List<Long>)
@@ -913,6 +942,12 @@ abstract class HistoryDao {
 
 /** 30 days in milliseconds, as SQL. */
 private const val MONTH_MS = "2592000000.0"
+
+/** The visits' columns the history panel reads, without the search column. */
+private const val VISIT_COLUMNS = "SELECT id, url, title, visitedAt FROM history"
+
+/** A condition that each of [words] is in a row's search column, one bound argument each. */
+private fun eachWord(words: List<String>): String = words.joinToString("") { "AND instr(search, ?) > 0 " }
 
 /** A visit's address without its fragment, in SQL: the page it is of. */
 private const val PAGE = "(CASE WHEN instr(url, '#') > 0 THEN substr(url, 1, instr(url, '#') - 1) ELSE url END)"
@@ -1018,6 +1053,39 @@ data class RemovedBookmarkEntity(
     val position: Long,
     /** The Tab that showed it as its Pinned Tab, if one did. */
     val pinnedTab: Long?,
+)
+
+/**
+ * A Folder as it was when it was deleted, with what it handed to its parent: the ids of its
+ * bookmarks, Folders and open Tabs. What "Undo" puts back (SPEC, "Tabs in Folders").
+ */
+data class RemovedFolder(val row: FolderEntity, val bookmarks: List<Long>, val folders: List<Long>, val tabs: List<Long>)
+
+/**
+ * A Folder just deleted, kept only while its "Undo" is on offer, as [RemovedBookmarkEntity] keeps a
+ * bookmark, so the offer outlives a window Android rebuilds. The ids of what it held are kept as
+ * text, separated by commas.
+ */
+@Entity(
+    tableName = "removed_folders",
+    foreignKeys = [
+        ForeignKey(entity = ProfileEntity::class, parentColumns = ["id"], childColumns = ["profileId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index(value = ["profileId"])],
+)
+data class RemovedFolderEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val folderId: Long,
+    val profileId: Long,
+    val name: String,
+    val position: Long,
+    val collapsed: Boolean,
+    val createdAt: Long,
+    val color: String?,
+    val parentId: Long?,
+    val bookmarks: String,
+    val folders: String,
+    val tabs: String,
 )
 
 @Dao
@@ -1183,6 +1251,14 @@ abstract class BookmarkDao {
     @Query("DELETE FROM removed_bookmarks")
     abstract suspend fun forgetAllRemoved()
 
+    /** Removes each bookmark of [ids] in one step, and returns what [restoreAll] needs for those still there. */
+    @Transaction
+    open suspend fun deleteAll(ids: List<Long>): List<RemovedBookmark> = ids.mapNotNull { delete(it) }
+
+    /** Puts back each of [removed] in one step, as [restore] does one. Returns how many came back. */
+    @Transaction
+    open suspend fun restoreAll(removed: List<RemovedBookmark>): Int = removed.count { restore(it) }
+
     /** Removes the Profile's bookmark of [url], and returns what [restore] needs, or null when it had none. */
     @Transaction
     open suspend fun remove(profileId: Long, url: String): RemovedBookmark? = find(profileId, url)?.let { delete(it.id) }
@@ -1256,18 +1332,96 @@ abstract class BookmarkDao {
         return true
     }
 
+    @Query("SELECT id FROM bookmarks WHERE folderId = :folderId")
+    protected abstract suspend fun bookmarksIn(folderId: Long): List<Long>
+
+    @Query("SELECT id FROM tabs WHERE folderId = :folderId")
+    protected abstract suspend fun tabsIn(folderId: Long): List<Long>
+
+    @Query("SELECT id FROM folders WHERE parentId = :folderId")
+    protected abstract suspend fun foldersIn(folderId: Long): List<Long>
+
     /**
      * Deletes the Folder. What it holds, its bookmarks, open Tabs and Folders, goes to its own
-     * parent, or to the top level, and keeps its place in the order.
+     * parent, or to the top level, and keeps its place in the order. Returns what was deleted and
+     * what it held, for [restoreFolder], or null when it was gone already.
      */
     @Transaction
-    open suspend fun deleteFolder(id: Long) {
-        val to = folder(id)?.parentId
+    open suspend fun deleteFolder(id: Long): RemovedFolder? {
+        val row = folder(id) ?: return null
+        val removed = RemovedFolder(row, bookmarksIn(id), foldersIn(id), tabsIn(id))
+        val to = row.parentId
         moveBookmarksOut(id, to)
         moveTabsOut(id, to)
         moveFoldersOut(id, to)
         deleteFolderRow(id)
+        return removed
     }
+
+    @Insert
+    protected abstract suspend fun insertFolderRow(folder: FolderEntity): Long
+
+    @Query("UPDATE bookmarks SET folderId = :folderId WHERE id IN (:ids) AND profileId = :profileId AND folderId IS :was")
+    protected abstract suspend fun moveBookmarksBack(profileId: Long, ids: List<Long>, was: Long?, folderId: Long)
+
+    @Query("UPDATE tabs SET folderId = :folderId WHERE id IN (:ids) AND profileId = :profileId AND folderId IS :was")
+    protected abstract suspend fun moveTabsBack(profileId: Long, ids: List<Long>, was: Long?, folderId: Long)
+
+    @Query("UPDATE folders SET parentId = :parentId WHERE id = :id")
+    protected abstract suspend fun setParent(id: Long, parentId: Long)
+
+    /**
+     * Puts back a Folder that [deleteFolder] deleted, in one step: its id, name, color, place and
+     * whether it was collapsed, in its parent, or at the top level when that parent is gone or
+     * now too deep. Of what it held, only what is still where the delete put it comes back into
+     * it; what the person moved since stays. A Folder comes back only where [FolderTree.canMove]
+     * allows. Nothing comes back when its Profile is gone or the Folder is there already.
+     * Returns whether it came back.
+     */
+    @Transaction
+    open suspend fun restoreFolder(removed: RemovedFolder): Boolean {
+        val row = removed.row
+        if (!profileIsLive(row.profileId) || folder(row.id) != null) return false
+        val tree = treeOf(row.profileId)
+        val parent = row.parentId?.takeIf { folder(it)?.profileId == row.profileId && FolderTree.depth(tree, it) < FolderTree.MAX_DEPTH }
+        insertFolderRow(row.copy(parentId = parent))
+        removed.bookmarks.chunked(500).forEach { moveBookmarksBack(row.profileId, it, row.parentId, row.id) }
+        removed.tabs.chunked(500).forEach { moveTabsBack(row.profileId, it, row.parentId, row.id) }
+        val now = treeOf(row.profileId)
+        removed.folders.filter { now.containsKey(it) && now[it] == row.parentId && FolderTree.canMove(now, it, row.id) }.forEach { setParent(it, row.id) }
+        return true
+    }
+
+    @Insert
+    protected abstract suspend fun insertRemovedFolder(row: RemovedFolderEntity): Long
+
+    @Query("SELECT * FROM removed_folders WHERE id = :id")
+    protected abstract suspend fun removedFolderRow(id: Long): RemovedFolderEntity?
+
+    /** Keeps [removed] while its "Undo" is on offer. Returns the row's id. */
+    open suspend fun keepRemovedFolder(removed: RemovedFolder): Long = removed.row.let { row ->
+        insertRemovedFolder(
+            RemovedFolderEntity(
+                0, row.id, row.profileId, row.name, row.position, row.collapsed, row.createdAt, row.color, row.parentId,
+                removed.bookmarks.joinToString(","), removed.folders.joinToString(","), removed.tabs.joinToString(","),
+            ),
+        )
+    }
+
+    /** The Folder [keepRemovedFolder] kept as [id], or null once it is forgotten. */
+    open suspend fun removedFolder(id: Long): RemovedFolder? = removedFolderRow(id)?.let {
+        fun ids(text: String) = text.split(',').mapNotNull(String::toLongOrNull)
+        RemovedFolder(
+            FolderEntity(it.folderId, it.profileId, it.name, it.position, it.collapsed, it.createdAt, it.color, it.parentId),
+            ids(it.bookmarks), ids(it.folders), ids(it.tabs),
+        )
+    }
+
+    @Query("DELETE FROM removed_folders WHERE id = :id")
+    abstract suspend fun forgetRemovedFolder(id: Long)
+
+    @Query("DELETE FROM removed_folders")
+    abstract suspend fun forgetAllRemovedFolders()
 
     @Query("SELECT url FROM bookmarks WHERE profileId = :profileId")
     protected abstract suspend fun urls(profileId: Long): List<String>
@@ -1483,6 +1637,23 @@ abstract class SiteRuleDao {
         if (id != null && updateRow(id, pattern, profileId) > 0) return id
         return insertRow(SiteRuleEntity(pattern = pattern, profileId = profileId, createdAt = createdAt))
     }
+
+    @Query("SELECT EXISTS(SELECT 1 FROM site_rules WHERE pattern = :pattern)")
+    protected abstract suspend fun hasPattern(pattern: String): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM site_rules WHERE id = :id)")
+    protected abstract suspend fun hasId(id: Long): Boolean
+
+    /**
+     * Puts back a rule just deleted, under its old [id] so it keeps its place among rules that
+     * cover the same links. Nothing comes back when its Profile is gone or a rule for the pattern
+     * was saved meanwhile, which stays. Returns whether it came back.
+     */
+    @Transaction
+    open suspend fun restore(id: Long, pattern: String, profileId: Long, createdAt: Long): Boolean {
+        if (!profileIsLive(profileId) || hasPattern(pattern)) return false
+        return insertRow(SiteRuleEntity(id = if (hasId(id)) 0 else id, pattern = pattern, profileId = profileId, createdAt = createdAt)) > 0
+    }
 }
 
 /**
@@ -1663,9 +1834,9 @@ abstract class ShortcutDao {
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
         app.jrny.browser.library.ReadingEntity::class, LimitedExtensionEntity::class, ExtensionProfileEntity::class,
         PushSubscriptionEntity::class, app.jrny.browser.library.ReadingCopyEntity::class, TabPagesEntity::class,
-        RemovedBookmarkEntity::class, HistoryPageEntity::class,
+        RemovedBookmarkEntity::class, HistoryPageEntity::class, RemovedFolderEntity::class,
     ],
-    version = 31,
+    version = 32,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1698,6 +1869,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 28, to = 29, spec = HistoryPages.Fill::class),
         AutoMigration(from = 29, to = 30),
         AutoMigration(from = 30, to = 31),
+        AutoMigration(from = 31, to = 32),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

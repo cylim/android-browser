@@ -597,6 +597,32 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version32AddsAnEmptyTableForDeletedFoldersAndKeepsTheFolders() {
+        helper.createDatabase(DB, 31).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked, push, syncId) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0, 0, 'abc')")
+            db.execSQL("INSERT INTO folders (id, profileId, name, position, collapsed, createdAt, color, parentId) VALUES (2, 1, 'Work', 3, 1, 9, 'Teal', NULL)")
+        }
+        helper.runMigrationsAndValidate(DB, 32, true).use { db ->
+            db.query("SELECT COUNT(*) FROM removed_folders").use { rows ->
+                rows.moveToFirst()
+                assertEquals(0, rows.getInt(0))
+            }
+            db.query("SELECT name, color FROM folders WHERE id = 2").use { rows ->
+                rows.moveToFirst()
+                assertEquals(listOf("Work", "Teal"), listOf(rows.getString(0), rows.getString(1)))
+            }
+            // A deleted Profile takes its kept Folders with it.
+            db.execSQL("PRAGMA foreign_keys = ON")
+            db.execSQL("INSERT INTO removed_folders (folderId, profileId, name, position, collapsed, createdAt, color, parentId, bookmarks, folders, tabs) VALUES (5, 1, 'Trip', 1, 0, 9, NULL, NULL, '6,7', '', '8')")
+            db.execSQL("DELETE FROM profiles WHERE id = 1")
+            db.query("SELECT COUNT(*) FROM removed_folders").use { rows ->
+                rows.moveToFirst()
+                assertEquals(0, rows.getInt(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

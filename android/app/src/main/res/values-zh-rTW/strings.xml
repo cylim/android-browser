@@ -126,6 +126,7 @@
     <string name="site_rules_one_profile">你只有一個設定檔，因此每個連結都在其中開啟。新增第二個設定檔後，網站規則才有用。</string>
     <string name="rule_opens_in">在 %1$s 中開啟</string>
     <string name="delete_rule_for">刪除 %1$s 的規則</string>
+    <string name="rule_deleted">已刪除 %1$s 的規則</string>
     <string name="check_link">檢查連結</string>
     <string name="check_link_placeholder">貼上連結，查看它會在哪裡開啟</string>
     <string name="check_link_rule">依規則 %2$s 在 %1$s 中開啟</string>
@@ -156,6 +157,7 @@
     <string name="link_wrappers_empty">沒有連結包裝器。網站規則依每個連結本身的網址判斷。</string>
     <string name="link_wrapper_reads">從 %1$s 讀取網址</string>
     <string name="link_wrapper_parameters_or">%1$s 或 %2$s</string>
+    <string name="list_joined">%1$s、%2$s</string>
     <string name="delete_link_wrapper">刪除 %1$s 的連結包裝器</string>
     <string name="add_link_wrapper">新增包裝器</string>
     <string name="use_default_link_wrappers">使用預設清單</string>
@@ -206,6 +208,7 @@
     <string name="theme_profile_colors">設定檔的顏色、表情符號和顏色深淺在編輯設定檔時設定。</string>
     <string name="version">版本 %1$s</string>
     <string name="search_for">搜尋 %1$s</string>
+    <string name="open_as_site">以網站開啟</string>
     <string name="downloads">下載</string>
     <string name="downloads_empty">你在這個設定檔中下載的檔案會顯示在這裡。</string>
     <string name="download_title">要下載 %1$s 嗎？</string>
@@ -785,6 +788,7 @@
     <string name="shortcut_address">前往網址列</string>
     <string name="unpinned">已取消固定 %1$s</string>
     <string name="bookmark_removed">已刪除書籤 %1$s</string>
+    <string name="folder_deleted">已刪除資料夾 %1$s</string>
     <string name="listen_articles_only">僅適用於有可在閱讀檢視中顯示之文章的頁面</string>
     <string name="switch_to_tab">切換到分頁</string>
     <string name="search_tabs">搜尋分頁</string>
@@ -832,7 +836,15 @@
     <string name="sync">同步</string>
     <string name="sync_explanation">透過一個由你已在使用的應用程式在裝置之間傳送的資料夾，讓書籤、閱讀清單和已開啟的分頁在你的各部裝置上保持一致。</string>
     <string name="sync_body">Okapi 將這部裝置的加密檔案寫入你選擇的資料夾，並讀取你其他裝置寫入那裡的檔案。由你已在使用的應用程式，例如雲端硬碟或 Syncthing，在裝置之間傳送該資料夾。Okapi 不會連線至任何伺服器。</string>
-    <string name="sync_what">每個未鎖定的設定檔都會同步其名稱和外觀、書籤、資料夾和閱讀清單，並在你的其他裝置上顯示其已開啟的分頁。私密分頁、Cookie、登入資訊和網站設定留在各自的裝置上。</string>
+    <string name="sync_what">每個未鎖定的設定檔都會同步其名稱和外觀、書籤、資料夾和閱讀清單，並在你的其他裝置上顯示其已開啟的分頁。你選擇包含後，其網站設定和網站規則也會同步。私密分頁、Cookie、登入資訊和已鎖定的設定檔留在各自的裝置上。</string>
+    <string name="sync_include_site_settings">包含網站設定</string>
+    <string name="sync_include_site_rules">包含網站規則</string>
+    <string name="sync_offers_title">來自你的其他裝置</string>
+    <string name="sync_offers_explanation">這些會允許網站做更多事，或把連結傳送到某個設定檔。在你新增之前，它們都不會生效。</string>
+    <string name="sync_offer_setting">%1$s：允許%2$s，在%3$s中</string>
+    <string name="sync_offers_add">新增</string>
+    <string name="sync_offers_decline">不新增</string>
+    <string name="sync_offers_in_all">共計：%1$d</string>
     <string name="sync_device_name">這部裝置的名稱</string>
     <string name="sync_folder_shown">檔案所在位置</string>
     <string name="sync_passphrase">通關密語</string>
@@ -1077,6 +1089,9 @@
         <item quantity="other">已選取 %1$d 次造訪</item>
     </plurals>
     <string name="select_all">全選</string>
+    <string name="select_bookmarks">選取書籤</string>
+    <string name="bookmarks_selected_count">已選取書籤：%1$d</string>
+    <string name="bookmarks_removed_count">已刪除書籤：%1$d</string>
     <string name="remove_selected">刪除</string>
     <plurals name="remove_visits_question">
         <item quantity="other">要從歷史紀錄中刪除 %1$d 次造訪嗎？</item>

@@ -24,6 +24,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import app.jrny.browser.R
 
 /** Text joined the way each language joins it, the Language row, and right-to-left pages (SPEC, "Languages"). */
 @RunWith(AndroidJUnit4::class)
@@ -56,6 +58,28 @@ class LanguagesUiTest {
     fun alternativesUseTheLanguagesOr() {
         showList("en", listOf("q", "url"), or = true)
         compose.onNodeWithText("q or url").assertExists()
+    }
+
+    /** Before Android 13 the app's own strings join the list: the language's comma, then its "or". */
+    @Test
+    fun beforeAndroid13AlternativesUseTheLanguagesComma() {
+        val joined = mutableMapOf<String, String>()
+        compose.setContent {
+            for (language in listOf("en", "ar", "ja", "zh-CN")) {
+                DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(ComposeLocales(language))) {
+                    joined[language] = orListBefore13(
+                        listOf("u", "url", "q"),
+                        joined = { first, next -> stringResource(R.string.list_joined, first, next) },
+                        or = { rest, last -> stringResource(R.string.link_wrapper_parameters_or, rest, last) },
+                    )
+                }
+            }
+        }
+        compose.waitForIdle()
+        assertEquals("u, url or q", joined["en"])
+        assertEquals("u، url أو q", joined["ar"])
+        assertEquals("u、url または q", joined["ja"])
+        assertTrue(joined["zh-CN"], joined["zh-CN"]!!.startsWith("u、url"))
     }
 
     @Test

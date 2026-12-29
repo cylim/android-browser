@@ -32,11 +32,11 @@ internal class BookmarkRows(bookmarks: List<Bookmark>, folders: List<Folder>) {
     private val searched = bookmarks.map { it to SearchText.fold(it.title + "\n" + it.url + "\n" + it.folderId?.let(paths::get).orEmpty()) }
 
     /**
-     * The bookmarks whose name, address or Folder's path contains [query], ignoring case and how
-     * an accent is written, in one list.
+     * The bookmarks whose name, address or Folder's path holds each word of [query], in any
+     * order, ignoring case and how an accent is written, in one list.
      */
     fun matching(query: String): List<Bookmark> {
-        val text = SearchText.fold(query.trim())
-        return searched.filter { (_, folded) -> text in folded }.map { it.first }
+        val words = SearchText.words(query)
+        return searched.filter { (_, folded) -> words.all { it in folded } }.map { it.first }
     }
 }

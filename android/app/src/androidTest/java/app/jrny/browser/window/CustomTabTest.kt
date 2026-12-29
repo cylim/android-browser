@@ -210,7 +210,7 @@ class CustomTabTest {
     }
 
     @Test
-    fun theCallersItemGetsOnlyTheAddressAndTheCallerHearsNothingBack() {
+    fun theCallersItemGetsOnlyTheAddressAndTheCallerHearsOnlyNavigationEvents() {
         TestServer(mapOf("/a" to "<title>A</title>")).use { server ->
             TestCustomTabClient.start(context, server.url("/a"), true)
             val window = shown(server.url("/a"))
@@ -219,14 +219,34 @@ class CustomTabTest {
             compose.onNodeWithTag("window-item-0").performClick()
             await("the caller's item opens") { items.isNotEmpty() }
             assertEquals(server.url("/a"), items.single().getStringExtra("data"))
-            // Closing gives the caller no result and no data, and its session was never called.
+            // Closing gives the caller no result and no data.
             await("the Custom Tab is back after the item") { customTab() != null }
             compose.onNodeWithTag("window-close").performClick()
             await("the caller hears the Custom Tab closed") { results.isNotEmpty() }
             assertEquals(Activity.RESULT_CANCELED, results.single().getIntExtra("code", 99))
             assertNull(results.single().getStringExtra("data"))
-            assertEquals(0, results.single().getIntExtra("calls", -1))
+            // Its session heard only what Chrome tells, with no extras: shown, then the load
+            // started and finished. What it hears after the result reaches it isn't counted.
+            val events = results.single().getStringArrayListExtra("events").orEmpty()
+            assertTrue(events.toString(), events.all { it.startsWith("nav ") && it.endsWith(" 0") })
+            val kinds = events.map { it.split(' ')[1].toInt() }
+            assertEquals(listOf(CustomTabEvents.TAB_SHOWN, CustomTabEvents.NAVIGATION_STARTED, CustomTabEvents.NAVIGATION_FINISHED), kinds.take(3))
         }
+    }
+
+    /** A load that fails tells the caller so, with no address, as Chrome does. */
+    @Test
+    fun aFailedLoadTellsTheCallerOnlyThatItFailed() {
+        val gone = TestServer(emptyMap(), loopback = true)
+        val address = gone.url("/gone")
+        gone.close()
+        TestCustomTabClient.start(context, address, true)
+        val window = shown(address)
+        await("the load failed", 30_000) { window.tab.loadError != null && !window.tab.isLoading }
+        onMain { customTab()?.finish() }
+        await("the caller hears the Custom Tab closed") { results.isNotEmpty() }
+        val kinds = results.single().getStringArrayListExtra("events").orEmpty().map { it.split(' ')[1].toInt() }
+        assertTrue(kinds.toString(), CustomTabEvents.NAVIGATION_FAILED in kinds && CustomTabEvents.NAVIGATION_FINISHED !in kinds)
     }
 
     /**

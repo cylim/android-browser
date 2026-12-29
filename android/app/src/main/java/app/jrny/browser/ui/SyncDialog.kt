@@ -5,6 +5,7 @@ import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
@@ -59,6 +60,12 @@ class SyncUi(
     val devices: List<app.jrny.browser.sync.SyncDevice> = emptyList(),
     /** Removes a device's file from the folder, for one that no longer syncs. */
     val remove: (app.jrny.browser.sync.SyncDevice) -> Unit = {},
+    val setSites: (Boolean) -> Unit = {},
+    val setRules: (Boolean) -> Unit = {},
+    /** The other devices' Site Rules and allowed Site settings that wait for the person. */
+    val offers: List<app.jrny.browser.sync.SyncOffer> = emptyList(),
+    val addOffers: () -> Unit = {},
+    val declineOffers: () -> Unit = {},
 )
 
 /** What the Settings row says: Off, or when sync last finished, or what went wrong. */
@@ -67,7 +74,7 @@ internal fun syncLabel(sync: SyncUi): String {
     val status = sync.status
     return when {
         sync.config == null -> stringResource(R.string.sync_off)
-        status.problem != null -> stringResource(R.string.sync_needs_you)
+        status.problem != null || sync.offers.isNotEmpty() -> stringResource(R.string.sync_needs_you)
         status.running -> stringResource(R.string.sync_running)
         status.lastSynced != null -> syncedAgo(status.lastSynced)
         else -> stringResource(R.string.sync_on)
@@ -178,8 +185,11 @@ internal fun SyncDialog(sync: SyncUi, onDismiss: () -> Unit) {
                             modifier = Modifier.padding(top = 8.dp).testTag("sync-unreadable"),
                         )
                     }
+                    Offers(sync)
                     OtherDevices(sync.devices, sync.remove)
                     SwitchRow(R.string.backup_include_history, config.history, "sync-history") { sync.setHistory(it) }
+                    SwitchRow(R.string.sync_include_site_settings, config.sites, "sync-sites") { sync.setSites(it) }
+                    SwitchRow(R.string.sync_include_site_rules, config.rules, "sync-rules") { sync.setRules(it) }
                     TextButton(onClick = sync.stop, modifier = Modifier.testTag("sync-stop")) { Text(stringResource(R.string.sync_turn_off)) }
                 }
             }
@@ -199,6 +209,40 @@ internal fun SyncDialog(sync: SyncUi, onDismiss: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(if (config == null) R.string.cancel else R.string.close)) } },
     )
+}
+
+/**
+ * What the other devices bring that lets a site do more, or sends links to a Profile, as an import
+ * names it: nothing of it comes in until the person adds it (SPEC, "Sync").
+ */
+@Composable
+private fun Offers(sync: SyncUi) {
+    if (sync.offers.isEmpty()) return
+    Text(
+        stringResource(R.string.sync_offers_title),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(top = 16.dp).semantics { heading() },
+    )
+    Text(stringResource(R.string.sync_offers_explanation), style = MaterialTheme.typography.bodyMedium)
+    Column(Modifier.testTag("sync-offers")) {
+        sync.offers.take(MAX_OFFERS_SHOWN).forEach { offer ->
+            val setting = offer.setting
+            val text = offer.pattern?.let { stringResource(R.string.backup_adds_rule, it, offer.profile) }
+                ?: setting?.let { row ->
+                    val what = app.jrny.browser.site.SiteSetting.fromKey(row.setting)?.let { stringResource(settingName(it)) } ?: row.setting
+                    stringResource(R.string.sync_offer_setting, app.jrny.browser.site.SiteOrigin.of(row.origin)?.host ?: row.origin, what, offer.profile)
+                }
+                ?: return@forEach
+            Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+        }
+        if (sync.offers.size > MAX_OFFERS_SHOWN) {
+            Text(stringResource(R.string.sync_offers_in_all, sync.offers.size), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        TextButton(onClick = sync.declineOffers, modifier = Modifier.heightIn(min = 48.dp).testTag("sync-offers-decline")) { Text(stringResource(R.string.sync_offers_decline)) }
+        TextButton(onClick = sync.addOffers, modifier = Modifier.heightIn(min = 48.dp).testTag("sync-offers-add")) { Text(stringResource(R.string.sync_offers_add)) }
+    }
 }
 
 /**
@@ -276,6 +320,9 @@ internal fun syncedAgo(time: Long): String =
 
 /** "5 minutes ago" and the like, in the device's language. */
 internal fun ago(time: Long): String = DateUtils.getRelativeTimeSpanString(time).toString()
+
+/** The offers named one by one; the rest are counted. */
+private const val MAX_OFFERS_SHOWN = 50
 
 /** Longer than any device's name. */
 private const val MAX_NAME = 60

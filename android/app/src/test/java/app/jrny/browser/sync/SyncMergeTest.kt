@@ -20,6 +20,8 @@ class SyncMergeTest {
         var ledger = Ledger()
         var file: RemoteState? = null
         var history = true
+        var sites = true
+        var rules = true
 
         fun profile(profile: String, name: String) {
             items[SyncKey(profile, SyncKey.LOOK)] = look(name)
@@ -47,6 +49,8 @@ class SyncMergeTest {
                 id,
                 now + skew,
                 history,
+                sites,
+                rules,
             )
             val renamed = items.mapKeys { it.key.mapped(outcome.renames) }
             items.clear()
@@ -454,5 +458,69 @@ class SyncMergeTest {
             // Each name is one Profile everywhere, since no device had two of one name.
             devices.forEach { device -> assertEquals("seed $seed", device.names().values.toSet().size, device.names().size) }
         }
+    }
+
+    /**
+     * Site settings and Site Rules sync only where the person included them. A device that left
+     * them out takes none, and deletes none of the others' for missing.
+     */
+    @Test
+    fun siteSettingsAndRulesSyncOnlyWhereIncluded() {
+        val a = Device("a")
+        val b = Device("b").apply { sites = false; rules = false }
+        a.profile("p", "Work")
+        b.profile("p", "Work")
+        val block = SyncKey("p", "s" + SyncItems.hash("https://a.example\njavascript"))
+        val rule = SyncKey("p", "l" + SyncItems.hash("mail.example"))
+        a.items[block] = """{"origin":"https://a.example","setting":"javascript","enabled":false}"""
+        a.items[rule] = """{"pattern":"mail.example","createdAt":1}"""
+        a.sync(listOf(b), 1_000)
+        b.sync(listOf(a), 2_000)
+        assertFalse(block in b.items || rule in b.items)
+        a.sync(listOf(b), 3_000)
+        assertTrue("nothing deleted for missing on b", block in a.items && rule in a.items)
+        b.sites = true
+        b.sync(listOf(a), 4_000)
+        assertTrue(block in b.items)
+        assertFalse(rule in b.items)
+    }
+
+    /** A thing of a kind a later version brings is neither taken nor deleted here, so an older device never wipes it. */
+    @Test
+    fun aKindFromALaterVersionIsLeftAlone() {
+        val a = Device("a")
+        val b = Device("b")
+        a.profile("p", "Work")
+        b.profile("p", "Work")
+        a.sync(emptyList(), 1_000)
+        val later = SyncKey("p", "z" + SyncItems.hash("thing"))
+        a.file = a.file!!.copy(items = a.file!!.items + (later to ("{}" to Stamp(1_500, "a"))))
+        b.sync(listOf(a), 2_000)
+        assertFalse(later in b.items)
+        b.sync(listOf(a), 3_000)
+        assertFalse("no tombstone for it", later in b.file!!.deleted)
+    }
+
+    /** What lets a site do more waits for the person; a block, and a delete that keeps a block, don't. */
+    @Test
+    fun onlyWhatLetsASiteDoMoreWaits() {
+        val site = SyncKey("p", "s1")
+        val rule = SyncKey("p", "l1")
+        val allow = """{"origin":"https://a.example","setting":"camera","enabled":true}"""
+        val block = """{"origin":"https://a.example","setting":"camera","enabled":false}"""
+        val popups = """{"origin":"https://a.example","setting":"popups","enabled":true}"""
+        val desktop = """{"origin":"https://a.example","setting":"desktop","enabled":true}"""
+        assertTrue(SyncItems.loosens(site, allow, null))
+        assertTrue(SyncItems.loosens(site, allow, block))
+        assertTrue(SyncItems.loosens(site, popups, null))
+        assertFalse(SyncItems.loosens(site, allow, allow))
+        assertFalse(SyncItems.loosens(site, block, allow))
+        assertFalse(SyncItems.loosens(site, desktop, null))
+        assertTrue(SyncItems.loosens(rule, """{"pattern":"mail.example"}""", null))
+        assertFalse(SyncItems.loosens(rule, """{"pattern":"mail.example"}""", """{"pattern":"mail.example"}"""))
+        // The same rule, made at another time on each device, is nothing to offer.
+        assertFalse(SyncItems.loosens(rule, """{"pattern":"mail.example","createdAt":2}""", """{"pattern":"mail.example","createdAt":1}"""))
+        assertTrue(SyncItems.unblocks(site, block))
+        assertFalse(SyncItems.unblocks(site, allow))
     }
 }

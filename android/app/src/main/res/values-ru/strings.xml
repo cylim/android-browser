@@ -138,6 +138,7 @@
     <string name="site_rules_one_profile">У вас один профиль, поэтому все ссылки открываются в нём. Правила сайтов пригодятся, когда вы добавите второй профиль.</string>
     <string name="rule_opens_in">Открывается в %1$s</string>
     <string name="delete_rule_for">Удалить правило для %1$s</string>
+    <string name="rule_deleted">Правило для %1$s удалено</string>
     <string name="check_link">Проверить ссылку</string>
     <string name="check_link_placeholder">Вставьте ссылку, чтобы узнать, где она откроется</string>
     <string name="check_link_rule">Открывается в %1$s по правилу %2$s</string>
@@ -171,6 +172,7 @@
     <string name="link_wrappers_empty">Обёрток ссылок нет. Правила сайтов оценивают каждую ссылку по её собственному адресу.</string>
     <string name="link_wrapper_reads">Читает адрес из %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s или %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Удалить обёртку ссылок для %1$s</string>
     <string name="add_link_wrapper">Добавить обёртку</string>
     <string name="use_default_link_wrappers">Использовать список по умолчанию</string>
@@ -221,6 +223,7 @@
     <string name="theme_profile_colors">Цвет, эмодзи и насыщенность цвета профиля задаются при изменении профиля.</string>
     <string name="version">Версия %1$s</string>
     <string name="search_for">Искать %1$s</string>
+    <string name="open_as_site">Открыть как сайт</string>
     <string name="downloads">Загрузки</string>
     <string name="downloads_empty">Здесь появятся файлы, которые вы скачиваете в этом профиле.</string>
     <string name="download_title">Скачать %1$s?</string>
@@ -848,6 +851,7 @@
     <string name="shortcut_address">Перейти в адресную строку</string>
     <string name="unpinned">%1$s откреплена</string>
     <string name="bookmark_removed">Закладка %1$s удалена</string>
+    <string name="folder_deleted">Папка %1$s удалена</string>
     <string name="listen_articles_only">Только для страницы со статьёй, которую может показать режим чтения</string>
     <string name="switch_to_tab">Перейти на вкладку</string>
     <string name="search_tabs">Поиск вкладок</string>
@@ -895,7 +899,15 @@
     <string name="sync">Синхронизация</string>
     <string name="sync_explanation">Закладки, список для чтения и открытые вкладки одинаковы на ваших устройствах благодаря папке, которую переносит между ними приложение, которым вы уже пользуетесь.</string>
     <string name="sync_body">Okapi записывает зашифрованный файл этого устройства в выбранную вами папку и читает файлы, которые туда записывают другие ваши устройства. Приложение, которым вы уже пользуетесь, например облачный диск или Syncthing, переносит папку между устройствами. Okapi не подключается ни к какому серверу.</string>
-    <string name="sync_what">Каждый профиль без блокировки синхронизирует своё название и оформление, закладки, папки и список для чтения и показывает свои открытые вкладки на других ваших устройствах. Приватные вкладки, куки, входы в аккаунты и настройки сайтов остаются на каждом устройстве.</string>
+    <string name="sync_what">Каждый профиль без блокировки синхронизирует своё название и оформление, закладки, папки и список для чтения и показывает свои открытые вкладки на других ваших устройствах. Его настройки сайтов и правила сайта тоже синхронизируются, когда вы их включите. Приватные вкладки, куки, входы в аккаунты и профили с блокировкой остаются на каждом устройстве.</string>
+    <string name="sync_include_site_settings">Включить настройки сайтов</string>
+    <string name="sync_include_site_rules">Включить правила сайта</string>
+    <string name="sync_offers_title">С других ваших устройств</string>
+    <string name="sync_offers_explanation">Они разрешают сайту больше или отправляют ссылки в профиль. Ничего из этого не появится, пока вы это не добавите.</string>
+    <string name="sync_offer_setting">%1$s: %2$s разрешено, в %3$s</string>
+    <string name="sync_offers_add">Добавить</string>
+    <string name="sync_offers_decline">Не добавлять</string>
+    <string name="sync_offers_in_all">Всего: %1$d</string>
     <string name="sync_device_name">Название этого устройства</string>
     <string name="sync_folder_shown">Где хранятся файлы</string>
     <string name="sync_passphrase">Парольная фраза</string>
@@ -1155,6 +1167,9 @@
         <item quantity="other">Выбрано %1$d посещения</item>
     </plurals>
     <string name="select_all">Выбрать все</string>
+    <string name="select_bookmarks">Выбрать закладки</string>
+    <string name="bookmarks_selected_count">Выбрано закладок: %1$d</string>
+    <string name="bookmarks_removed_count">Удалено закладок: %1$d</string>
     <string name="remove_selected">Удалить</string>
     <plurals name="remove_visits_question">
         <item quantity="one">Удалить %1$d посещение из истории?</item>

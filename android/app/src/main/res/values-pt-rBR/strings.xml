@@ -134,6 +134,7 @@
     <string name="site_rules_one_profile">Você tem um perfil, então todo link abre nele. As regras de site fazem diferença quando você adiciona um segundo perfil.</string>
     <string name="rule_opens_in">Abre em %1$s</string>
     <string name="delete_rule_for">Excluir a regra de %1$s</string>
+    <string name="rule_deleted">Regra de %1$s excluída</string>
     <string name="check_link">Verificar um link</string>
     <string name="check_link_placeholder">Cole um link para ver onde ele abre</string>
     <string name="check_link_rule">Abre em %1$s, pela regra %2$s</string>
@@ -166,6 +167,7 @@
     <string name="link_wrappers_empty">Nenhum redirecionador de links. As regras de site julgam cada link pelo próprio endereço.</string>
     <string name="link_wrapper_reads">Lê o endereço em %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s ou %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Excluir o redirecionador de links de %1$s</string>
     <string name="add_link_wrapper">Adicionar redirecionador</string>
     <string name="use_default_link_wrappers">Usar a lista padrão</string>
@@ -216,6 +218,7 @@
     <string name="theme_profile_colors">A cor, o emoji e a intensidade da cor de um perfil são definidos ao editar o perfil.</string>
     <string name="version">Versão %1$s</string>
     <string name="search_for">Pesquisar %1$s</string>
+    <string name="open_as_site">Abrir como site</string>
     <string name="downloads">Downloads</string>
     <string name="downloads_empty">Os arquivos que você baixa neste perfil aparecem aqui.</string>
     <string name="download_title">Baixar %1$s?</string>
@@ -827,6 +830,7 @@
     <string name="shortcut_address">Ir para o campo de endereço</string>
     <string name="unpinned">%1$s desafixada</string>
     <string name="bookmark_removed">Favorito %1$s removido</string>
+    <string name="folder_deleted">Pasta %1$s excluída</string>
     <string name="listen_articles_only">Só para uma página com um artigo que o modo de leitura possa mostrar</string>
     <string name="switch_to_tab">Mudar para a aba</string>
     <string name="search_tabs">Pesquisar abas</string>
@@ -874,7 +878,15 @@
     <string name="sync">Sincronização</string>
     <string name="sync_explanation">Favoritos, a lista de leitura e as abas abertas, iguais em seus dispositivos, por meio de uma pasta que um app que você já usa leva entre eles.</string>
     <string name="sync_body">O Okapi grava um arquivo criptografado para este dispositivo em uma pasta que você escolhe, e lê os arquivos que seus outros dispositivos gravam lá. Um app que você já usa, como um drive na nuvem ou o Syncthing, leva a pasta entre os dispositivos. O Okapi não contata nenhum servidor.</string>
-    <string name="sync_what">Cada perfil sem bloqueio sincroniza o nome e a aparência, favoritos, pastas e lista de leitura, e mostra as abas abertas dele nos seus outros dispositivos. Abas privadas, cookies, logins e configurações do site ficam em cada dispositivo.</string>
+    <string name="sync_what">Cada perfil sem bloqueio sincroniza o nome e a aparência, favoritos, pastas e lista de leitura, e mostra as abas abertas dele nos seus outros dispositivos. As configurações do site e as regras de site dele também sincronizam quando você as inclui. Abas privadas, cookies, logins e perfis com bloqueio ficam em cada dispositivo.</string>
+    <string name="sync_include_site_settings">Incluir configurações do site</string>
+    <string name="sync_include_site_rules">Incluir regras de site</string>
+    <string name="sync_offers_title">Dos seus outros dispositivos</string>
+    <string name="sync_offers_explanation">Estes permitem mais a um site ou enviam links para um perfil. Nenhum deles entra até você adicioná-los.</string>
+    <string name="sync_offer_setting">%1$s: %2$s permitido, em %3$s</string>
+    <string name="sync_offers_add">Adicionar</string>
+    <string name="sync_offers_decline">Não adicionar</string>
+    <string name="sync_offers_in_all">No total: %1$d</string>
     <string name="sync_device_name">Nome deste dispositivo</string>
     <string name="sync_folder_shown">Onde ficam os arquivos</string>
     <string name="sync_passphrase">Frase secreta</string>
@@ -1129,6 +1141,9 @@
         <item quantity="other">%1$d visitas selecionadas</item>
     </plurals>
     <string name="select_all">Selecionar tudo</string>
+    <string name="select_bookmarks">Selecionar favoritos</string>
+    <string name="bookmarks_selected_count">Favoritos selecionados: %1$d</string>
+    <string name="bookmarks_removed_count">Favoritos removidos: %1$d</string>
     <string name="remove_selected">Remover</string>
     <plurals name="remove_visits_question">
         <item quantity="one">Remover %1$d visita do histórico?</item>

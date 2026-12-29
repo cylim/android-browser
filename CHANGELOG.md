@@ -998,15 +998,34 @@ Everything below is new in 0.1.0, in the order it landed.
 - A capture on the wire of a fresh install's first 10 minutes, from the emulator's own packet dump, found only the hosts the privacy policy names. `.github/scripts/pcap-hosts.py` lists a capture's destinations.
 - Settings → Password manager says that it fills addresses and cards but can't save them, as Okapi doesn't hand it what is typed there.
 
+### Address field, Folders and Bookmarks, round 10
+
+- A name such as `node.js` or `notes.txt` is searched for, as in Firefox, since no registry hands out its last part. A real domain (`readme.md` is Moldova's), a name on your network (`printer.local`, `router.lan`, `nas.home.arpa`) and anything with a path, a port or a scheme still loads. The suggestions offer such a name as a site too, and once you have visited it, Go opens it.
+- Deleting a Folder offers Undo, which puts it back in its place with its name, color and what it held, also after Android rebuilt the window.
+- The history, Bookmarks and Tab searches and the address field's suggestions find every word typed, in any order: `okapi github` finds the page titled Okapi on github.com.
+- Deleting a Site Rule offers Undo, which puts the rule back in its place.
+- An Undo bar shows over an open panel too, so a Folder or bookmark deleted in the Bookmarks panel can be put back from there.
+- The Settings search keeps each section's heading above the rows it finds there, and a section's name finds its rows: "Safety" lists every row of Safety.
+- On Android 10 to 12, a list of alternatives such as a Link Wrapper's parameters uses the language's own comma.
+- The Bookmarks panel can pick several bookmarks, from a row's held menu, to move them to a Folder or delete them with one Undo.
+- The Profile editor lists the icons and emoji right under the name, so a phone shows the emoji without scrolling.
+- The Tabs you picked and an open Inactive section stay as they were after Android rebuilt the window. Move to Folder shows the Folder a Tab is in, dimmed, instead of leaving a gap.
+
+### Downloads, sync and windows, round 10
+
+- A file a dropped connection stopped goes on by itself once the network is back, also when Android ended Okapi meanwhile (Android 14 and later) and when the window shows another Profile. It waits until no extension kept out of its Profile runs, and a locked Profile's file still waits for Retry.
+- Sync can bring Site settings and Site Rules, each when you include it in Settings, Sync. A Site Rule or a site allowed more that another device brings waits in Sync until you add it, and a block another device removes stays. Profiles with a lock stay out, and an older Okapi neither takes nor deletes them.
+- An app that opens a Custom Tab through its session hears when a load starts, finishes or fails and when the Custom Tab shows or hides, as Chrome tells it, never the address.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
-- A download that Android ends with the app stops until you tap Retry.
+- On Android 10 to 13, a download that Android ends with the app stops until you tap Retry.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.
 - Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. An extension keeps one set of settings and data for all the Profiles it works in, so uBlock Origin's trusted sites and settings apply in every Profile it works in.
-- Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
+- Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Which Profiles each extension works in stays on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
 - Okapi has two browser windows at most. A Tab moves to the other window from its menu, not by dragging. Moved to another Profile's window, it loads again there.
 - Not in v1: a built-in password manager.

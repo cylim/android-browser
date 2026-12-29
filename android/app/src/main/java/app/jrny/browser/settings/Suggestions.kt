@@ -25,7 +25,8 @@ data class Suggestion(
     /** For a search the person named an engine for with its keyword, that engine. */
     val engine: SearchChoice? = null,
 ) {
-    enum class Kind { Search, History, Bookmark, OpenTab }
+    /** [Site]: a name Go searches for, such as `node.js`, offered as the site it may also be. */
+    enum class Kind { Search, History, Bookmark, OpenTab, Site }
 }
 
 /** Where search suggestions come from. In the app, the chosen search engine; in tests, a fake. */

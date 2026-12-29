@@ -313,6 +313,48 @@ fun ProfileEditorDialog(
                             modifier = Modifier.padding(top = 8.dp).testTag("new-profile-linkable"),
                         )
                     }
+                    // What the avatar shows comes first, so its icons and emoji are seen without scrolling.
+                    Heading(R.string.profile_icon)
+                    ChoiceGrid(ProfileIcon.entries) { option ->
+                        Choice(
+                            selected = look.emoji == null && option == look.icon,
+                            label = stringResource(R.string.profile_icon_option, stringResource(nameOf(option))),
+                            onClick = {
+                                look = look.copy(icon = option, emoji = null)
+                                typedEmoji = ""
+                            },
+                            modifier = Modifier.testTag("icon-${option.name}"),
+                        ) { ProfileBadge(look.color, option, CHOICE_BADGE) }
+                    }
+                    Heading(R.string.profile_emoji)
+                    ChoiceGrid(ProfileEmoji.suggested) { option ->
+                        Choice(
+                            selected = look.emoji == option,
+                            label = stringResource(R.string.profile_emoji_option, option),
+                            onClick = {
+                                look = look.copy(emoji = option)
+                                typedEmoji = ""
+                            },
+                            modifier = Modifier.testTag("emoji-$option"),
+                        ) { ProfileBadge(look.color, look.icon, CHOICE_BADGE, option) }
+                    }
+                    OutlinedTextField(
+                        value = typedEmoji,
+                        onValueChange = { typed ->
+                            typedEmoji = typed.take(ProfileEmoji.MAX_LENGTH)
+                            // Cleared, the avatar goes back to its icon. Plain text changes nothing.
+                            val emoji = ProfileEmoji.clean(typed)
+                            if (emoji != null || typed.isBlank()) look = look.copy(emoji = emoji)
+                        },
+                        label = { Text(stringResource(R.string.profile_own_emoji)) },
+                        supportingText = if (typedEmoji.isNotBlank() && ProfileEmoji.clean(typedEmoji) == null) {
+                            { Text(stringResource(R.string.profile_own_emoji_not_one)) }
+                        } else {
+                            null
+                        },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("profile-emoji-field"),
+                    )
                     Heading(R.string.profile_color)
                     ChoiceGrid(ProfileColor.entries) { option ->
                         Choice(
@@ -356,47 +398,6 @@ fun ProfileEditorDialog(
                             }
                         }
                     }
-                    Heading(R.string.profile_icon)
-                    ChoiceGrid(ProfileIcon.entries) { option ->
-                        Choice(
-                            selected = look.emoji == null && option == look.icon,
-                            label = stringResource(R.string.profile_icon_option, stringResource(nameOf(option))),
-                            onClick = {
-                                look = look.copy(icon = option, emoji = null)
-                                typedEmoji = ""
-                            },
-                            modifier = Modifier.testTag("icon-${option.name}"),
-                        ) { ProfileBadge(look.color, option, CHOICE_BADGE) }
-                    }
-                    Heading(R.string.profile_emoji)
-                    ChoiceGrid(ProfileEmoji.suggested) { option ->
-                        Choice(
-                            selected = look.emoji == option,
-                            label = stringResource(R.string.profile_emoji_option, option),
-                            onClick = {
-                                look = look.copy(emoji = option)
-                                typedEmoji = ""
-                            },
-                            modifier = Modifier.testTag("emoji-$option"),
-                        ) { ProfileBadge(look.color, look.icon, CHOICE_BADGE, option) }
-                    }
-                    OutlinedTextField(
-                        value = typedEmoji,
-                        onValueChange = { typed ->
-                            typedEmoji = typed.take(ProfileEmoji.MAX_LENGTH)
-                            // Cleared, the avatar goes back to its icon. Plain text changes nothing.
-                            val emoji = ProfileEmoji.clean(typed)
-                            if (emoji != null || typed.isBlank()) look = look.copy(emoji = emoji)
-                        },
-                        label = { Text(stringResource(R.string.profile_own_emoji)) },
-                        supportingText = if (typedEmoji.isNotBlank() && ProfileEmoji.clean(typedEmoji) == null) {
-                            { Text(stringResource(R.string.profile_own_emoji_not_one)) }
-                        } else {
-                            null
-                        },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("profile-emoji-field"),
-                    )
                     Spacer(Modifier.height(8.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
