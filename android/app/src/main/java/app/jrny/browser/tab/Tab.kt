@@ -2808,11 +2808,12 @@ class RefusedPage(val url: String, val host: String, val port: Int) {
     companion object {
         /**
          * [uri]'s failed load, when its certificate was refused, or null for any other error, such
-         * as a connection that failed for another reason. GeckoView 162 gives no certificate with
-         * the error, so "Details" reads it again.
+         * as a connection that failed for another reason. A host the engine knows from HSTS fails
+         * with an error of its own, and its page gets "Details" too. GeckoView 162 gives no
+         * certificate with the error, so "Details" reads it again.
          */
         fun of(uri: String, error: WebRequestError): RefusedPage? {
-            if (error.code != WebRequestError.ERROR_SECURITY_BAD_CERT) return null
+            if (error.code != WebRequestError.ERROR_SECURITY_BAD_CERT && error.code != WebRequestError.ERROR_BAD_HSTS_CERT) return null
             val address = runCatching { uri.toUri() }.getOrNull() ?: return null
             if (address.scheme?.lowercase() != "https") return null
             val host = address.host?.takeIf { it.isNotEmpty() } ?: return null

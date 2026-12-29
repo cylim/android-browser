@@ -975,6 +975,10 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - The address field keeps the site it completed after a paste. The keyboard then marks the pasted word, and when that came just after the completion, it was made on the text before it and took the completion away.
 
+### Fixes from the Android 10 run, 2026-12-29
+
+- The error page of a site that keeps to HTTPS only (HSTS) and shows a certificate the engine refuses has "Details" again. Once the engine knew the site from HSTS, it gave that error a code of its own, and the page had no "Details" to say what was wrong.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

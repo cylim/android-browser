@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,6 +24,19 @@ class ErrorPagesTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     private fun html(address: String): String = String(Base64.decode(address.substringAfter(";base64,"), Base64.DEFAULT))
+
+    /** A refused certificate gets "Details", on a host the engine knows from HSTS too, and no other failure does. */
+    @Test
+    fun aRefusedCertificateHasDetailsOnAHostWithHstsToo() {
+        fun refused(code: Int, category: Int = WebRequestError.ERROR_CATEGORY_SECURITY) =
+            RefusedPage.of("https://nas.dev:8443/files", WebRequestError(code, category))
+        assertEquals("nas.dev", refused(WebRequestError.ERROR_SECURITY_BAD_CERT)?.host)
+        val hsts = refused(WebRequestError.ERROR_BAD_HSTS_CERT)
+        assertEquals("nas.dev", hsts?.host)
+        assertEquals(8443, hsts?.port)
+        assertNull(refused(WebRequestError.ERROR_SECURITY_SSL))
+        assertNull(refused(WebRequestError.ERROR_CONNECTION_REFUSED, WebRequestError.ERROR_CATEGORY_NETWORK))
+    }
 
     @Test
     fun eachFailureIsToldInItsOwnWords() {

@@ -59,10 +59,13 @@ class CertificatesTest {
 
     private fun newTab(profile: WebProfile): Tab = onMain { Tab(context, profile).also { tabs += it } }
 
-    /** Loads [address] in [tab] and waits for its error page: no page, no request served. */
+    /**
+     * Loads [address] in [tab] and waits for its error page: no page, no request served. [tab]
+     * shows no error page yet: a Tab shows a new address at once, and its error page of the
+     * address before stays until the load starts, so this check would pass on that one.
+     */
     private fun assertRefused(tab: Tab, address: String) {
         onMain { tab.load(address) }
-        // At its address: the error page of the address before stays until this load starts.
         runCatching { await("refused", timeoutMs = 30_000) { tab.url == address && tab.loadError != null && !tab.isLoading } }.onFailure {
             throw AssertionError("not refused: title=${onMain { tab.title }} loading=${onMain { tab.isLoading }} url=${onMain { tab.url }} requests=${server.requests.size}", it)
         }
@@ -174,8 +177,9 @@ class CertificatesTest {
      */
     @Test
     fun aPublicSiteOrOneWithHstsGetsNoWayPast() {
-        val tab = newTab(WebProfile.of(ProfileId("test-cert-public")))
         for (host in listOf(PUBLIC, HSTS)) {
+            // A Tab of its own for each site, as assertRefused needs.
+            val tab = newTab(WebProfile.of(ProfileId("test-cert-public")))
             assertRefused(tab, server.url("/").replace("127.0.0.1", host))
             onMain { tab.showCertificateDetails() }
             await("details for $host", timeoutMs = 20_000) { tab.certificateAsk != null }
