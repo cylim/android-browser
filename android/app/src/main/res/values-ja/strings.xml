@@ -180,6 +180,8 @@
     <string name="clear_history_title">%1$s の履歴を消去しますか？</string>
     <string name="clear_history_body">このプロファイルがその期間に訪れたページと、その間に閉じたタブが履歴から削除されます。ログイン、Cookie、開いているタブは残ります。</string>
     <string name="clear_history_pages_note">このプロファイルで開いているページは、戻る・進むのページなしで再読み込みされます。フォームの欄に入力したテキストは戻りますが、パスワードは戻りません。ページの音声、動画、通話、アップロードは止まります。</string>
+    <string name="not_a_web_address">Okapi はウェブページだけを開きます。このアドレスは検索エンジンに送信されていません。</string>
+    <string name="safe_browsing_stale">Google の危険なサイトのリストが 3 日以上更新されていないため、新しい危険なサイトを止められない可能性があります。Okapi は更新を試み続けます。</string>
     <string name="history_empty">このプロファイルで訪れたページがここに表示されます。</string>
     <string name="bookmarks_empty">このプロファイルでブックマークまたは固定したページがここに表示されます。</string>
     <string name="delete_from_history">%1$s を履歴から削除</string>

@@ -48,7 +48,7 @@ With two browser windows open, Android keeps each window's state while the app i
 
 The Tab Overview's grid shows a small picture of each Tab's page. Okapi keeps these pictures in memory only, never on disk, keeps none for a locked Profile, and drops each one with its Tab.
 
-One Profile can't see another Profile's data.
+One Profile can't see another Profile's data. An extension you add is the exception: it can see the pages its permissions allow in every Profile it works in, and one with the cookies permission can read the cookies of every Profile.
 
 For all Profiles together, the app keeps your settings, such as the search engine, Search suggestions, Safe Browsing and the theme, your Site Rules and your changes to the list of link wrappers. Extensions you add keep their own settings and data, for all Profiles together, and the app keeps the Profiles you chose for each one. uBlock Origin keeps its settings, its filter lists, your own filters, its trusted sites and its counts of what it blocked. The engine keeps the language models you downloaded for translating pages.
 

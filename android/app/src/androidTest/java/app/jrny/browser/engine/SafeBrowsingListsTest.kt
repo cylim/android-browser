@@ -76,5 +76,24 @@ class SafeBrowsingListsTest {
         val deadline = System.currentTimeMillis() + 150_000
         while (googleUpdates().all { it == null } && System.currentTimeMillis() < deadline) Thread.sleep(5_000)
         assertTrue("Google's lists didn't come with Safe Browsing on", googleUpdates().any { it != null })
+
+        // Settings reads the time the engine wrote, and finds the lists fresh.
+        val read = kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.Main) { SafeBrowsingLists.lastUpdate() }
+        assertTrue("read $read", read != null && System.currentTimeMillis() - read < 300_000)
+        assertEquals(false, kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.Main) { SafeBrowsingLists.stale(context) })
+    }
+
+    /** The time Settings reads is the newer of the two providers' (SPEC, "Browsing features"). */
+    @Test
+    fun theLastUpdateIsTheNewerOfGooglesTwoProviders() {
+        onMain { Engine.runtime(context) }
+        val names = SafeBrowsingLists.LAST_UPDATES
+        try {
+            onMain { GeckoPreferenceController.setGeckoPref(names[0], "1000", GeckoPreferenceController.PREF_BRANCH_USER) }.poll(10_000)
+            onMain { GeckoPreferenceController.setGeckoPref(names[1], "2000", GeckoPreferenceController.PREF_BRANCH_USER) }.poll(10_000)
+            assertEquals(2000L, kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.Main) { SafeBrowsingLists.lastUpdate() })
+        } finally {
+            names.forEach { name -> onMain { GeckoPreferenceController.clearGeckoUserPref(name) }.poll(10_000) }
+        }
     }
 }

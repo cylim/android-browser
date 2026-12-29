@@ -1054,6 +1054,9 @@ Everything below is new in 0.1.0, in the order it landed.
 - Clearing history no longer takes what was typed into the open pages: each page loads again with its form fields filled and scrolled where it was, without its Back and Forward pages and without the visited color. Passwords don't come back. The question before the clear says what the pages lose, in History and in Clear browsing data.
 - After a clear of cookies and site data, a page loads again from the site, not from the cache, which could show what it showed signed in.
 - A Tab that plays sound or records with the camera or microphone stays live when other Tabs open, not only through a memory warning.
+- A typed `file:`, `content:`, `moz-extension:` or `about:` address no longer goes to the search engine, as a search or for suggestions. Go opens nothing and says that Okapi opens only web pages.
+- Settings says under Safe Browsing when Google's lists haven't updated for over 3 days. ADR 0002 and SECURITY.md record the open question of Mozilla's key.
+- The Play listing and both privacy texts say that an extension you add is the exception to Profiles keeping apart, and that one with the cookies permission reads every Profile's cookies.
 
 ### Known limits
 

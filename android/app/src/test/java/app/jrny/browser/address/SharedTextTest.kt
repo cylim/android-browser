@@ -24,8 +24,9 @@ class SharedTextTest {
     fun nothingAndSchemesThatArentTheWebOpenNothing() {
         assertEquals(null, SharedText.of("   "))
         assertEquals(null, SharedText.of(null))
-        // Never loaded, only searched for.
+        // Never loaded. Text is searched for, but a file's address is neither loaded nor searched for.
         assertEquals(SharedText.Search("javascript:alert(1)"), SharedText.of("javascript:alert(1)"))
-        assertEquals(SharedText.Search("file:///data/data/app.jrny.browser/databases/jrny.db"), SharedText.of("file:///data/data/app.jrny.browser/databases/jrny.db"))
+        assertEquals(null, SharedText.of("file:///data/data/app.jrny.browser/databases/jrny.db"))
+        assertEquals(null, SharedText.of("content://media/external/file/12"))
     }
 }

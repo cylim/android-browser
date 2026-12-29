@@ -84,8 +84,8 @@ class AddressInputTest {
         assertNull(address("ftp://user:secret@example.com"))
         assertNull(address("FTP://user:secret@example.com/file"))
         assertNull(address("intent://user:pw@example.com#Intent;end"))
-        // Without credentials they are still searched for.
-        assertEquals(search("ftp%3A%2F%2Fexample.com"), address("ftp://example.com"))
+        // Without credentials neither.
+        assertNull(address("ftp://example.com"))
     }
 
     @Test
@@ -132,11 +132,20 @@ class AddressInputTest {
     }
 
     @Test
-    fun `schemes other than http and https are searched for, never loaded`() {
+    fun `addresses that are not a web page's are neither loaded nor searched for`() {
+        for (typed in listOf(
+            "file:///sdcard/Download/tax-return.pdf", "content://media/external/file/12", "moz-extension://3f1c-uuid/options.html",
+            "intent://example.com", "ftp://example.com", "about:support", "about:crashcontent", "ABOUT:config", "about:blank", "about:license#mpl",
+        )) {
+            assertNull(typed, address(typed))
+            assertFalse(typed, AddressInput.isSearch(typed))
+            assertTrue(typed, AddressInput.isOtherAddress(typed))
+        }
+        // Text with a colon that names no such address is a search, as before.
         assertEquals(search("javascript%3Aalert%281%29"), address("javascript:alert(1)"))
-        assertEquals(search("file%3A%2F%2F%2Fsdcard%2Fx.html"), address("file:///sdcard/x.html"))
-        assertEquals(search("intent%3A%2F%2Fexample.com"), address("intent://example.com"))
-        assertEquals(search("ftp%3A%2F%2Fexample.com"), address("ftp://example.com"))
+        assertEquals(search("about%3A+okapis"), address("about: okapis"))
+        assertFalse(AddressInput.isOtherAddress("https://example.com"))
+        assertFalse(AddressInput.isOtherAddress("weather"))
     }
 
     @Test

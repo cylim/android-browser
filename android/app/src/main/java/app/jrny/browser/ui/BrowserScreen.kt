@@ -337,6 +337,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             declineOffers = { browser.changeSync { declineOffers() } },
         ),
         countOldTabs = browser::oldTabCount,
+        safeBrowsingStale = { app.jrny.browser.engine.SafeBrowsingLists.stale(context) },
         updateNotice = browser.updateNotice.collectAsState().value,
         releaseCheckedAt = browser.releaseCheckedAt.collectAsState().value,
         siteSearch = browser.siteSearch(current.selected),

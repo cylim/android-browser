@@ -14,9 +14,11 @@ import java.net.URLEncoder
  *   over https at that host, unless `name` is a scheme such as `mailto`: then nothing happens,
  *   because it isn't a web address and could still hide a password.
  *
- * Only `http` and `https` addresses are ever produced. Text with another scheme, such as
- * `javascript:` or `file:`, is searched for instead of being loaded, unless it carries
- * credentials (`ftp://user:secret@host`): then nothing happens.
+ * Only `http` and `https` addresses are ever produced. An address of another kind
+ * ([isOtherAddress]), such as `file:///sdcard/a.pdf`, `content://`, `moz-extension://` or
+ * `about:support`, isn't loaded and isn't searched for either: nothing happens, as its path or
+ * id would tell the search engine what is on the device. Other text with a colon, such as
+ * `javascript:x`, is searched for.
  */
 object AddressInput {
 
@@ -64,10 +66,21 @@ object AddressInput {
 
     private const val SEARCH_MARKER = "search:"
 
+    /**
+     * True when [input] is an address that isn't a web page's, which Okapi neither loads nor
+     * searches for: one with another scheme and `//`, such as `file:///sdcard/a.pdf`, or an
+     * engine page such as `about:support`.
+     */
+    fun isOtherAddress(input: String): Boolean {
+        val text = input.trim()
+        val scheme = WebAddress.schemeOf(text)
+        return if (scheme != null) !WebAddress.isWebScheme(scheme) else ABOUT_PAGE.matches(text)
+    }
+
     /** Returns the address to load, or null when there is nothing to load. */
     fun toAddress(input: String, searchTemplate: String = GOOGLE_SEARCH): String? {
         val text = input.trim()
-        if (text.isEmpty()) return null
+        if (text.isEmpty() || isOtherAddress(text)) return null
 
         val scheme = WebAddress.schemeOf(text)
         if (WebAddress.isWebScheme(scheme)) {
@@ -76,11 +89,8 @@ object AddressInput {
         }
         // Checked before anything that could search: text shaped like credentials may hold a
         // password, even with spaces in it ("user:two words@example.com").
-        if (scheme == null && WebAddress.hasCredentials(text)) return credentialAddress(text)
-        // Another scheme with credentials ("ftp://user:secret@example.com") isn't loaded, and its
-        // password must not reach the search engine either: nothing happens.
-        if (scheme != null && WebAddress.hasCredentials(text.substring(scheme.length + 3))) return null
-        if (scheme == null && text.none(Char::isWhitespace)) {
+        if (WebAddress.hasCredentials(text)) return credentialAddress(text)
+        if (text.none(Char::isWhitespace)) {
             webAddressWithoutScheme(text)?.let { return it }
         }
         return searchTemplate.replace("%s", URLEncoder.encode(text, "UTF-8"))
@@ -157,6 +167,9 @@ object AddressInput {
         "about", "bitcoin", "blob", "chrome", "content", "data", "file", "geo", "intent", "javascript",
         "magnet", "mailto", "market", "mms", "news", "sms", "smsto", "tel", "urn", "webcal",
     )
+
+    /** An engine page as typed: `about:` and its name, perhaps with a query or a fragment. */
+    private val ABOUT_PAGE = Regex("^about:[a-zA-Z0-9-]*(?:[?#]\\S*)?$", RegexOption.IGNORE_CASE)
 
     private val IPV4 = Regex("^\\d{1,3}(\\.\\d{1,3}){3}$")
     private val IPV6 = Regex("^\\[[0-9a-fA-F:.]+]$")

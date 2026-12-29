@@ -190,6 +190,8 @@
     <string name="clear_history_title">Limpar o histórico de %1$s?</string>
     <string name="clear_history_body">As páginas que este perfil visitou nesse período são removidas do histórico dele, com as abas que ele fechou então. Logins, cookies e abas abertas ficam.</string>
     <string name="clear_history_pages_note">As páginas abertas do perfil carregam de novo sem as páginas de Voltar e Avançar. O texto digitado nos campos de formulário delas volta, exceto senhas. Som, vídeo, chamadas e envios nelas param.</string>
+    <string name="not_a_web_address">O Okapi abre só páginas da web. Este endereço não foi enviado ao mecanismo de busca.</string>
+    <string name="safe_browsing_stale">As listas de sites perigosos do Google não são atualizadas há mais de 3 dias, então sites perigosos mais novos podem não ser bloqueados. O Okapi continua tentando.</string>
     <string name="history_empty">As páginas que você visita neste perfil aparecem aqui.</string>
     <string name="bookmarks_empty">As páginas que você adiciona aos favoritos ou fixa neste perfil aparecem aqui.</string>
     <string name="delete_from_history">Remover %1$s do histórico</string>

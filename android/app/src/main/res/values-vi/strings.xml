@@ -180,6 +180,8 @@
     <string name="clear_history_title">Xóa lịch sử của %1$s?</string>
     <string name="clear_history_body">Các trang hồ sơ này đã truy cập trong khoảng thời gian đó sẽ bị xóa khỏi lịch sử, cùng các thẻ đã đóng lúc đó. Thông tin đăng nhập, cookie và các thẻ đang mở được giữ lại.</string>
     <string name="clear_history_pages_note">Các trang đang mở của hồ sơ tải lại mà không còn trang Quay lại và Tiến tới. Văn bản đã nhập vào các trường biểu mẫu của chúng được giữ lại, trừ mật khẩu. Âm thanh, video, cuộc gọi và tải lên trong đó sẽ dừng.</string>
+    <string name="not_a_web_address">Okapi chỉ mở trang web. Địa chỉ này không được gửi đến công cụ tìm kiếm.</string>
+    <string name="safe_browsing_stale">Danh sách trang nguy hiểm của Google đã hơn 3 ngày không được cập nhật, nên các trang nguy hiểm mới hơn có thể không bị chặn. Okapi vẫn tiếp tục thử.</string>
     <string name="history_empty">Các trang bạn truy cập trong hồ sơ này hiện ở đây.</string>
     <string name="bookmarks_empty">Các trang bạn đánh dấu hoặc ghim trong hồ sơ này hiện ở đây.</string>
     <string name="delete_from_history">Xóa %1$s khỏi lịch sử</string>
