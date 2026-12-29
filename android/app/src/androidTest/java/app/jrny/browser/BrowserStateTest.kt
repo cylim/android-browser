@@ -1942,9 +1942,12 @@ class BrowserStateTest {
             onMain { mine.reload() }
             await("it wrote") { mine.title.startsWith("found true") }
             val first = onMain { mine.title }
-            onMain { browser.clearBrowsingData(personal, setOf(BrowsingData.Cookies)) }
-            Thread.sleep(200)
-            onMain { browser.clearBrowsingData(personal, setOf(BrowsingData.Cookies)) }
+            // Both in one turn of the main thread, so the second starts while the first runs: a
+            // first clear that ended before a pause would rightly load the page twice.
+            onMain {
+                browser.clearBrowsingData(personal, setOf(BrowsingData.Cookies))
+                browser.clearBrowsingData(personal, setOf(BrowsingData.Cookies))
+            }
             await("the page loads again") { mine.title != first && mine.title.startsWith("found") }
             assertTrue(onMain { mine.title }, onMain { mine.title }.startsWith("found false"))
             val loads = server.requests.count { it.first == "/writer" }

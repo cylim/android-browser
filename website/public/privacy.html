@@ -329,7 +329,7 @@
       <ul class="checks">
         <li><b>No server.</b> We have no copy of your data to lose.</li>
         <li><b>Separate Profiles.</b> Each Profile has its own web data store. A Move to another Profile carries only the page's address.</li>
-        <li><b>Custom Tabs tell their app little.</b> An app that opens a page in a Custom Tab of Okapi learns, as Chrome would tell it, only that a load started, finished or failed and that the Custom Tab showed or hid. It learns no address, title or Profile, and of a locked Profile only that its Custom Tab shows.</li>
+        <li><b>Custom Tabs tell their app little.</b> An app that opens a page in a Custom Tab of Okapi learns, as Chrome would tell it, only that a load started, finished or failed and that the Custom Tab showed or hid. It learns no address, title or Profile. Of a locked Profile it learns only that its Custom Tab shows, so it can guess from the missing load that the page waits, as for a slow network.</li>
         <li><b>Separate page processes.</b> Each site of each Profile loads in page processes of its own, which Android keeps apart from the app's files and permissions. A page that breaks the engine's renderer reaches only its own site's data in its own Profile.</li>
         <li><b>Private storage.</b> App data stays in the app's private storage, and Android's cloud backups and device transfers leave it out.</li>
         <li><b>Encrypted backups.</b> A backup file you export is encrypted with your password unless you choose otherwise.</li>

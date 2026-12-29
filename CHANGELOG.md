@@ -1046,6 +1046,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - The privacy policy says what an app learns from a Custom Tab it opens: only that a load started, finished or failed and that the Custom Tab showed or hid.
 - The privacy policy says that a download a dropped connection stopped keeps its address on the device, in a file that names no Profile and no page, for up to an hour.
 - The privacy policy and SPEC say that a window's saved state holds, beside the Profile id, the row numbers an offered Undo needs, and still no address, title or page.
+- SPEC and the privacy policy say that an app can guess from a missing load that its Custom Tab waits, as for a locked Profile.
+- The test of two clears in a row starts both at once. With a pause between them a first clear that had ended loaded the page twice, as it should, and the test failed on the phone.
 
 ### Known limits
 

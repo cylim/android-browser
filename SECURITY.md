@@ -30,6 +30,7 @@ You can expect:
 - Backup and Import backup: a backup file that carries data SPEC says stays out, or an import from someone else's file that changes a Profile, Site Rule, Link Wrapper or site setting without naming it first.
 - Sync: data that a synced folder carries to another device or Profile beyond what SPEC lists, or a sync file from a stranger that changes your Profiles unseen.
 - Bookmark files: an imported bookmark file that runs script, loads anything or opens a page, and an exported one that holds more than the bookmarks you chose.
+- Custom Tabs: an app that opens a page in Okapi and learns more than SPEC says, such as an address, a title or the Profile.
 - Local files: a page opened from a file or from another app that reads other files, the app's own data or another Profile's.
 - Dependencies: a build that takes a dependency whose signature or hash doesn't match `android/gradle/verification-metadata.xml`.
 
