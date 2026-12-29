@@ -68,7 +68,12 @@ class TabsAndDataUiTest {
         // Cached files are checked at first, and the engine clears them for every Profile.
         compose.onNodeWithText("Cached images and files are cleared in every Profile.").assertExists()
         compose.onNodeWithTag("clear-cookies-warning").assertDoesNotExist()
-        compose.onNodeWithTag("clear-Cookies").performClick()
+        // History is checked at first: it says what the open pages lose as they load again.
+        compose.onNodeWithTag("clear-history-pages-note").performScrollTo().assertTextContains("without their Back and Forward pages", substring = true)
+        compose.onNodeWithTag("clear-History").performScrollTo().performClick()
+        compose.onNodeWithTag("clear-history-pages-note").assertDoesNotExist()
+        compose.onNodeWithTag("clear-History").performScrollTo().performClick()
+        compose.onNodeWithTag("clear-Cookies").performScrollTo().performClick()
         compose.onNodeWithTag("clear-cookies-warning").assertExists()
         // From all time at first. With a shorter time, it says what the time leaves out.
         compose.onNodeWithTag("clear-range-note").assertDoesNotExist()

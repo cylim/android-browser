@@ -28,9 +28,9 @@ interface ProfileWindow {
 
     /**
      * Its live Tabs that may unload to keep to the limit, each with the [BrowserWindows.tick] it
-     * was last shown at. Never its shown Tab. With [keepPlaying], not a Tab playing sound either.
+     * was last shown at. Never its shown Tab, nor one that plays sound or records.
      */
-    fun unloadable(keepPlaying: Boolean): List<Pair<Long, TabId>>
+    fun unloadable(): List<Pair<Long, TabId>>
 
     fun unload(id: TabId)
 
@@ -284,9 +284,9 @@ class BrowserWindows<W : ProfileWindow> {
      * [elsewhere] pages Custom Tab and web app windows keep. Each window's shown Tab stays, and so
      * does any Tab its window keeps ([ProfileWindow.unloadable]).
      */
-    fun keepToLimit(limit: Int, elsewhere: Int, keepPlaying: Boolean = false) {
+    fun keepToLimit(limit: Int, elsewhere: Int) {
         while (open.sumOf { it.liveCount } > maxOf(1, limit - elsewhere)) {
-            val (window, id) = open.flatMap { window -> window.unloadable(keepPlaying).map { (at, id) -> Triple(at, window, id) } }
+            val (window, id) = open.flatMap { window -> window.unloadable().map { (at, id) -> Triple(at, window, id) } }
                 .minByOrNull { it.first }?.let { it.second to it.third } ?: break
             window.unload(id)
         }

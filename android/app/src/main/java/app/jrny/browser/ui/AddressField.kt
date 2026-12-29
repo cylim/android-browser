@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -114,6 +115,8 @@ fun AddressField(
     // Ends the edit a moment after focus leaves (see onFocusChanged below).
     val pendingBlur = remember { arrayOfNulls<Job>(1) }
 
+    val context = LocalContext.current
+
     fun submitted(address: String) {
         tab.load(address)
         editing = null
@@ -124,7 +127,11 @@ fun AddressField(
     }
 
     fun submit(text: String = editing?.text.orEmpty()) {
-        val address = searches.toAddress(text) ?: return
+        val address = searches.toAddress(text) ?: run {
+            // "file:///…" or "about:support": nothing opens, and the person is told why.
+            if (AddressInput.isOtherAddress(text)) Toast.makeText(context, R.string.not_a_web_address, Toast.LENGTH_LONG).show()
+            return
+        }
         // "node.js" searches, unless the Profile has been to that site (SPEC, "Browsing features").
         val site = AddressInput.searchedSite(text)?.takeIf { searches.keyworded(text) == null }
         if (site != null) {
@@ -134,7 +141,6 @@ fun AddressField(
         }
     }
 
-    val context = LocalContext.current
     val voiceAvailable = remember { VoiceSearch.available(context) }
     val askVoice = VoiceSearch.rememberAsk(onSpoken = { submit(it) })
     // A QR code's text, once the person chose to open it on the scanner's screen (SPEC, "Scan a QR code").

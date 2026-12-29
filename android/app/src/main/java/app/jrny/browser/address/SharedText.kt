@@ -29,8 +29,10 @@ sealed interface SharedText {
             links.singleOrNull()?.let { link ->
                 return AddressInput.toAddress(link)?.let(::Link) ?: Search(searchable(shared))
             }
-            // A bare address, such as "example.com", opens as it would typed.
+            // A bare address, such as "example.com", opens as it would typed. One that isn't a web
+            // page's, such as a file's, opens nothing and is searched for neither.
             if (links.isEmpty()) {
+                if (AddressInput.isOtherAddress(shared)) return null
                 val address = AddressInput.toAddress(shared, SEARCH_MARKER)
                 if (address != null && !address.startsWith(SEARCH_MARKER)) return Link(address)
             }

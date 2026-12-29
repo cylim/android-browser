@@ -189,6 +189,9 @@
     <string name="clear_history">Cancella cronologia</string>
     <string name="clear_history_title">Cancellare la cronologia di %1$s?</string>
     <string name="clear_history_body">Le pagine che questo profilo ha visitato in quel periodo vengono rimosse dalla sua cronologia, insieme alle schede chiuse allora. Accessi, cookie e schede aperte restano.</string>
+    <string name="clear_history_pages_note">Le pagine aperte del profilo si caricano di nuovo senza le loro pagine Indietro e Avanti. Il testo scritto nei loro campi dei moduli torna, tranne le password. Audio, video, chiamate e caricamenti al loro interno si fermano.</string>
+    <string name="not_a_web_address">Okapi apre solo pagine web. Questo indirizzo non è stato inviato al motore di ricerca.</string>
+    <string name="safe_browsing_stale">Gli elenchi di siti pericolosi di Google non si aggiornano da oltre 3 giorni, quindi i siti pericolosi più recenti potrebbero non essere bloccati. Okapi continua a provare.</string>
     <string name="history_empty">Le pagine che visiti in questo profilo compaiono qui.</string>
     <string name="bookmarks_empty">Le pagine che aggiungi ai segnalibri o fissi in questo profilo compaiono qui.</string>
     <string name="delete_from_history">Rimuovi %1$s dalla cronologia</string>

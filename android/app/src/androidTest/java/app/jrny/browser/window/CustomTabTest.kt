@@ -251,6 +251,30 @@ class CustomTabTest {
         assertTrue(kinds.toString(), CustomTabEvents.NAVIGATION_FAILED in kinds && CustomTabEvents.NAVIGATION_FINISHED !in kinds)
     }
 
+    /** A load cut short by its page process crashing tells the caller it failed, not that it finished. */
+    @Test
+    fun aLoadWhosePageProcessCrashesTellsTheCallerItFailed() =
+        aLoadWhosePageProcessEndsTellsTheCallerItFailed { it.contentDelegate!!.onCrash(it) }
+
+    /** A load cut short by Android ending its page process for memory tells the caller it failed. */
+    @Test
+    fun aLoadWhosePageProcessAndroidEndsTellsTheCallerItFailed() =
+        aLoadWhosePageProcessEndsTellsTheCallerItFailed { it.contentDelegate!!.onKill(it) }
+
+    private fun aLoadWhosePageProcessEndsTellsTheCallerItFailed(end: (org.mozilla.geckoview.GeckoSession) -> Unit) {
+        TestServer(mapOf("/slow" to "slow:20000:<title>slow</title>")).use { server ->
+            TestCustomTabClient.start(context, server.url("/slow"), true)
+            val window = shown(server.url("/slow"))
+            await("the load started") { window.tab.isLoading }
+            onMain { end(window.tab.session) }
+            await("the load ended") { !window.tab.isLoading }
+            onMain { customTab()?.finish() }
+            await("the caller hears the Custom Tab closed") { results.isNotEmpty() }
+            val kinds = results.single().getStringArrayListExtra("events").orEmpty().map { it.split(' ')[1].toInt() }
+            assertTrue(kinds.toString(), CustomTabEvents.NAVIGATION_STARTED in kinds && CustomTabEvents.NAVIGATION_FAILED in kinds && CustomTabEvents.NAVIGATION_FINISHED !in kinds)
+        }
+    }
+
     /**
      * GeckoView 162 keeps a closed session that a page view showed for good. A window that stayed
      * behind it would keep its screen and pages' objects, and a long run of Custom Tabs filled the

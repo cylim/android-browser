@@ -136,14 +136,16 @@ class SitePattern private constructor(val host: String, val path: String) {
         /**
          * Takes the `.` and `..` steps of [path], also when a dot is spelled `%2e`, as a browser
          * does before it loads the page: `/work/../home` is `/home`, and a rule for `/work`
-         * doesn't cover it.
+         * doesn't cover it. Letters, digits and `-._~` spelled with `%` are read as themselves,
+         * as servers read them, so `/%77ork` is `/work`; any other `%` code keeps its meaning,
+         * written in capitals. A rule's own path is read the same way.
          */
         private fun resolveDots(path: String): String {
-            val steps = path.removePrefix("/").split('/')
+            val steps = path.removePrefix("/").split('/').map(::unescapeUnreserved)
             val kept = ArrayList<String>()
             steps.forEachIndexed { index, step ->
                 val last = index == steps.lastIndex
-                when (step.replace("%2e", ".", ignoreCase = true)) {
+                when (step) {
                     "." -> if (last) kept += ""
                     ".." -> {
                         kept.removeLastOrNull()
@@ -154,6 +156,14 @@ class SitePattern private constructor(val host: String, val path: String) {
             }
             return "/" + kept.joinToString("/")
         }
+
+        /** [step] with each `%` code of a letter, a digit or `-._~` read as that character, and the other codes in capitals (RFC 3986, 6.2.2). */
+        private fun unescapeUnreserved(step: String): String = PERCENT.replace(step) { code ->
+            val char = code.value.substring(1).toInt(16).toChar()
+            if (char in 'a'..'z' || char in 'A'..'Z' || char in '0'..'9' || char in "-._~") char.toString() else code.value.uppercase()
+        }
+
+        private val PERCENT = Regex("%[0-9a-fA-F]{2}")
 
         /**
          * True when [text] is [pattern] with each `*` replaced by any run of characters, an empty

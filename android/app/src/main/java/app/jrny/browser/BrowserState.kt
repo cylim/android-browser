@@ -110,6 +110,7 @@ import app.jrny.browser.shortcut.HomeShortcuts
 import androidx.compose.ui.graphics.toArgb
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.PrivateSession
+import app.jrny.browser.tab.ShownPageOnly
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
 import app.jrny.browser.tab.TabSearch
@@ -1969,14 +1970,14 @@ class BrowserState(
     /**
      * Android warns that memory runs short, with [android.content.ComponentCallbacks2] [level]:
      * Tabs not on screen unload, least recently shown first, as many as [LiveTabLimit.afterWarning]
-     * says. A Tab playing sound stays, so the sound goes on (SPEC, "Tabs").
+     * says. A Tab playing sound or recording stays, as at the limit (SPEC, "Tabs").
      */
     fun memoryWarning(level: Int) {
         val keep = LiveTabLimit.afterWarning(level, liveTabLimit) ?: return
         OpenWindows.unloadHidden()
         // The previews give up their room as the live Tabs do: all of it when only the shown Tab stays.
         previews.trim(if (keep == 1) 0.0 else 0.5)
-        unloadPast(keep, keepPlaying = true)
+        unloadPast(keep)
     }
 
     /**
@@ -1984,19 +1985,21 @@ class BrowserState(
      * Custom Tab and web app windows keep live ([OpenWindows]). The shown Tab stays,
      * and so does a Tab whose page opened a window that is still live, so the window can still
      * reach it, as a sign-in window does, a Tab whose site waits for the person to choose a client
-     * certificate, since the engine would take the unload as a refusal until the app ends, and any
-     * Tab playing sound with [keepPlaying]. A Private Tab unloads as any other: [heldStores] keeps
+     * certificate, since the engine would take the unload as a refusal until the app ends, and a
+     * Tab that plays sound or records with the camera or microphone, which the unload would stop
+     * or end. Each of those stays even when they are more than the limit. A Private Tab unloads as any other: [heldStores] keeps
      * its store's sign-ins. The limit counts the live Tabs of every browser window, and each
      * window keeps its shown Tab (SPEC, "Two browser windows").
      */
-    private fun unloadPast(limit: Int, keepPlaying: Boolean = false) = windows.keepToLimit(limit, OpenWindows.livePages, keepPlaying)
+    private fun unloadPast(limit: Int) = windows.keepToLimit(limit, OpenWindows.livePages)
 
     override val liveCount: Int get() = live.size
 
-    override fun unloadable(keepPlaying: Boolean): List<Pair<Long, TabId>> {
+    override fun unloadable(): List<Pair<Long, TabId>> {
         val openers = live.values.mapNotNullTo(mutableSetOf()) { it.opener }
         return live.values
-            .filter { it.saved.id != shownId && it.saved.id !in openers && it.tab.clientCertificate == null && !(keepPlaying && it.tab.media?.playing == true) }
+            .filter { it.saved.id != shownId && it.saved.id !in openers && it.tab.clientCertificate == null }
+            .filter { it.tab.media?.playing != true && it.tab.recording.isEmpty() }
             .map { it.shownAt to it.saved.id }
     }
 
@@ -3255,11 +3258,17 @@ class BrowserState(
 
     /**
      * Forgets the Back and Forward pages of [profile]'s Tabs, live, unloaded and kept on disk, as
-     * its history goes. A Private Tab keeps its own: it has no history to clear.
+     * its history goes. Each keeps its shown page, with what was typed into it and its scroll, in
+     * memory. A Private Tab keeps its own: it has no history to clear.
      */
     private suspend fun forgetBackForward(profile: ProfileId) {
         live.values.filter { it.saved.profileId == profile && !it.saved.isPrivate }.forEach { it.tab.purgeHistory() }
-        unloadedStates.entries.removeAll { (id, state) -> state.first == profile && !id.isPrivate }
+        // A Custom Tab or web app window of the Profile visited too.
+        OpenWindows.tabsOf(profile).forEach(Tab::purgeHistory)
+        unloadedStates.entries.filter { (id, state) -> state.first == profile && !id.isPrivate }.forEach { entry ->
+            val shown = ShownPageOnly.of(entry.value.second)
+            if (shown == null) unloadedStates.remove(entry.key) else unloadedStates[entry.key] = profile to shown
+        }
         backForward.clear(profile)
     }
 
@@ -3292,6 +3301,7 @@ class BrowserState(
             // A second clear while the first runs: the pages load again only after the last one,
             // or a page loaded after the first could write back during the second.
             wipesRunning[profile.id] = (wipesRunning[profile.id] ?: 0) + 1
+            if (cookies) signedOutWipes += profile.id
             holdOpenPages(profile.id) {
                 var waiting = 1
                 val one = {
@@ -3301,7 +3311,7 @@ class BrowserState(
                             wipesRunning[profile.id] = left
                         } else {
                             wipesRunning.remove(profile.id)
-                            reloadOpenPages(profile.id)
+                            reloadOpenPages(profile.id, signedOut = signedOutWipes.remove(profile.id))
                         }
                     }
                 }
@@ -3314,7 +3324,8 @@ class BrowserState(
                     scope.launch {
                         try {
                             history.clear(profile.id, since)
-                            // The Back and Forward pages kept for each Tab carry no time: all of them go.
+                            // The Back and Forward pages kept for each Tab carry no time: all of them go,
+                            // and only the page each Tab shows stays.
                             forgetBackForward(profile.id)
                         } finally {
                             historyCleared.complete(Unit)
@@ -3350,6 +3361,9 @@ class BrowserState(
     /** How many wipes of each Profile's store "Cookies and site data" started that haven't answered. */
     private val wipesRunning = mutableMapOf<ProfileId, Int>()
 
+    /** The Profiles whose running wipes include their cookies: their pages then load again from the site. */
+    private val signedOutWipes = mutableSetOf<ProfileId>()
+
     /**
      * Ends the pages of the live normal Tabs and windows of [profile], so none can write back what
      * it holds in memory, and runs [then] once all of them have unloaded (SPEC, "Clear browsing data").
@@ -3362,10 +3376,9 @@ class BrowserState(
         one()
     }
 
-    /** Loads the pages [holdOpenPages] ended again, in the live Tabs and windows of [profile]. */
-    private fun reloadOpenPages(profile: ProfileId) {
-        windows.all.flatMap { it.liveNormalTabs(profile) }.forEach(Tab::resumeAfterWipe)
-        OpenWindows.tabsOf(profile).forEach(Tab::resumeAfterWipe)
+    /** Loads the pages [holdOpenPages] ended again, in the live Tabs and windows of [profile], from the site when [signedOut]. */
+    private fun reloadOpenPages(profile: ProfileId, signedOut: Boolean) {
+        (windows.all.flatMap { it.liveNormalTabs(profile) } + OpenWindows.tabsOf(profile)).forEach { it.resumeAfterWipe(signedOut) }
     }
 
     /**

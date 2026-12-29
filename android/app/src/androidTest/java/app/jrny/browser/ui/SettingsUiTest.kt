@@ -23,6 +23,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -86,6 +87,9 @@ class SettingsUiTest {
 
     private lateinit var tab: Tab
     private var settings by mutableStateOf(Settings())
+
+    /** What Settings is told of Google's Safe Browsing lists. */
+    private var listsStale = false
     private var oldTabs = 0
     private val asked = mutableListOf<String>()
     private val opened = mutableListOf<String>()
@@ -131,6 +135,7 @@ class SettingsUiTest {
                         version = "1.2.3",
                         pushDistributors = { distributors },
                         countOldTabs = { oldTabs },
+                        safeBrowsingStale = { listsStale },
                         profiles = listOf(TestProfiles.personal, TestProfiles.work),
                         setPush = { distributor, profiles ->
                             pushed += distributor to profiles
@@ -226,6 +231,23 @@ class SettingsUiTest {
         compose.onNodeWithTag("settings-no-match").assertDoesNotExist()
         compose.onNodeWithTag("setting-autoplay").assertExists()
         compose.onNodeWithText("Safety").assertExists()
+    }
+
+    /** Lists that stopped updating are named under Safe Browsing while it is on (SPEC, "Browsing features"). */
+    @Test
+    fun safeBrowsingSaysWhenItsListsStoppedUpdating() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        compose.onNodeWithTag("setting-safe-browsing").performScrollTo()
+        compose.onNodeWithTag("safe-browsing-stale").assertDoesNotExist()
+        listsStale = true
+        // Read again when the setting changes: off, nothing is updated and nothing is said.
+        compose.onNodeWithTag("setting-safe-browsing").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("safe-browsing-stale").assertDoesNotExist()
+        compose.onNodeWithTag("setting-safe-browsing").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("safe-browsing-stale").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("safe-browsing-stale").performScrollTo().assertTextContains("haven't updated for over 3 days", substring = true)
     }
 
     @Test

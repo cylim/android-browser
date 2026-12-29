@@ -28,6 +28,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import app.jrny.browser.BrowsingData
@@ -92,6 +93,8 @@ class SettingsUi(
     val selfUpdate: SelfUpdateUi? = null,
     /** How many Tabs "Close Tabs after 30 days" would close now, in every Profile. */
     val countOldTabs: suspend () -> Int = { 0 },
+    /** Whether Google's Safe Browsing lists have gone without an update for 3 days ([app.jrny.browser.engine.SafeBrowsingLists]). */
+    val safeBrowsingStale: suspend () -> Boolean = { false },
     /** What About says of a newer version or an old engine (SPEC, "About"). */
     val updateNotice: app.jrny.browser.engine.UpdateNotice = app.jrny.browser.engine.UpdateNotice.None,
     /** When the check for new versions last had GitHub's answer, in milliseconds since 1970, or null. */
@@ -340,6 +343,16 @@ fun SettingsPanel(
                     checked = settings.safeBrowsing,
                     tag = "setting-safe-browsing",
                 ) { on -> ui.update { it.copy(safeBrowsing = on) } }
+                // Updates that fail say nothing by themselves: the lists would grow old under "On".
+                val stale by produceState(false, settings.safeBrowsing) { value = settings.safeBrowsing && ui.safeBrowsingStale() }
+                if (stale && LocalSettingsFilter.current.matches(stringResource(R.string.safe_browsing), stringResource(R.string.safe_browsing_stale))) {
+                    Text(
+                        stringResource(R.string.safe_browsing_stale),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET).padding(bottom = 8.dp).testTag("safe-browsing-stale"),
+                    )
+                }
                 Toggle(
                     title = R.string.https_only,
                     explanation = stringResource(R.string.https_only_explanation),
@@ -778,6 +791,14 @@ private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingD
                         stringResource(R.string.clear_range_note),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 8.dp).testTag("clear-range-note"),
+                    )
+                }
+                // The open pages load again, so no visited link keeps its color (SPEC, "Clear browsing data").
+                if (BrowsingData.History in chosen) {
+                    Text(
+                        stringResource(R.string.clear_history_pages_note),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp).testTag("clear-history-pages-note"),
                     )
                 }
                 // The engine can clear its cache only for every Profile at once (SPEC, "Clear browsing data").

@@ -179,6 +179,9 @@
     <string name="clear_history">방문 기록 지우기</string>
     <string name="clear_history_title">%1$s의 방문 기록을 지울까요?</string>
     <string name="clear_history_body">이 프로필이 그 기간에 방문한 페이지와 그때 닫은 탭이 방문 기록에서 삭제됩니다. 로그인 정보, 쿠키, 열린 탭은 그대로 남습니다.</string>
+    <string name="clear_history_pages_note">프로필의 열린 페이지는 뒤로 및 앞으로 페이지 없이 다시 로드됩니다. 양식 입력란에 입력한 텍스트는 돌아오지만 비밀번호는 돌아오지 않습니다. 페이지의 소리, 동영상, 통화, 업로드는 멈춥니다.</string>
+    <string name="not_a_web_address">Okapi는 웹 페이지만 엽니다. 이 주소는 검색 엔진으로 보내지 않았습니다.</string>
+    <string name="safe_browsing_stale">Google의 위험한 사이트 목록이 3일 넘게 업데이트되지 않아 새로운 위험한 사이트를 막지 못할 수 있습니다. Okapi는 계속 시도합니다.</string>
     <string name="history_empty">이 프로필에서 방문한 페이지가 여기에 표시됩니다.</string>
     <string name="bookmarks_empty">이 프로필에서 북마크하거나 고정한 페이지가 여기에 표시됩니다.</string>
     <string name="delete_from_history">방문 기록에서 %1$s 삭제</string>

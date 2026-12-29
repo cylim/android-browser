@@ -42,6 +42,10 @@ The website also publishes these steps as [security.txt](website/public/.well-kn
 
 Okapi's engine loads each site of each Profile, and of each Private Tab store, in page processes of its own. Each page process is an Android isolated process: it has no access to the app's files and none of its Android permissions. A page that breaks its renderer through a bug in the engine can read the pages, cookies and storage of its own site and store only. To reach another Profile, another site or what the app keeps on disk, it needs a second bug, in the engine's main process or its GPU process, which run as the app. [ADR 0019](docs/adr/0019-site-isolation-in-isolated-processes.md) has the details and what Firefox and Chrome ship. Report such a chain to Mozilla, and to us if Okapi's settings make it easier.
 
+## Safe Browsing's key
+
+Safe Browsing uses the key Mozilla builds into GeckoView to fetch Google's lists. Okapi adds none. Whether Google and Mozilla allow other browsers to use that key is an open question, recorded in [ADR 0002](docs/adr/0002-no-proprietary-dependencies-or-telemetry.md). If they don't, the lists stop updating. Settings then says under Safe Browsing that Google's lists haven't updated for over 3 days. Tell us if you see that line.
+
 ## Supported versions
 
 Only the latest release receives security fixes.

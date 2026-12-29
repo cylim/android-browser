@@ -179,6 +179,9 @@
     <string name="clear_history">清除历史记录</string>
     <string name="clear_history_title">要清除 %1$s 的历史记录吗？</string>
     <string name="clear_history_body">此个人资料在这段时间内访问的页面及当时关闭的标签页会从历史记录中删除。登录信息、Cookie 和已打开的标签页会保留。</string>
+    <string name="clear_history_pages_note">此个人资料打开的页面会重新加载，不再有后退和前进的页面。在表单字段中输入的文字会恢复，密码除外。页面中的声音、视频、通话和上传会停止。</string>
+    <string name="not_a_web_address">Okapi 只打开网页。此地址未发送给搜索引擎。</string>
+    <string name="safe_browsing_stale">Google 的危险网站列表已超过 3 天未更新，因此较新的危险网站可能无法被拦截。Okapi 会继续尝试。</string>
     <string name="history_empty">你在此个人资料中访问的页面会显示在这里。</string>
     <string name="bookmarks_empty">你在此个人资料中添加书签或固定的页面会显示在这里。</string>
     <string name="delete_from_history">从历史记录中删除 %1$s</string>

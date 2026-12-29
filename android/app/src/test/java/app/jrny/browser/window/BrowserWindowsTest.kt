@@ -33,7 +33,7 @@ class BrowserWindowsTest {
         }
 
         override val liveCount get() = live.size
-        override fun unloadable(keepPlaying: Boolean) = live.filterKeys { it != shownTab }.map { (id, entry) -> entry.second to id }
+        override fun unloadable() = live.filterKeys { it != shownTab }.map { (id, entry) -> entry.second to id }
         override fun unload(id: TabId) {
             live.remove(id)
         }

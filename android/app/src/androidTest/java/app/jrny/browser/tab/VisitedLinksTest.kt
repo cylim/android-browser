@@ -8,6 +8,7 @@ import app.jrny.browser.LeavesTabsAsFound
 import app.jrny.browser.MainActivity
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
+import app.jrny.browser.TestPages.runInPage
 import app.jrny.browser.TestServer
 import app.jrny.browser.library.HistoryRange
 import app.jrny.browser.profile.Profile
@@ -42,7 +43,14 @@ class VisitedLinksTest {
                     "a:visited{color:rgb(255,0,0);background-color:rgb(255,0,0)}</style><a href=\"/target$n\">target</a>",
                 "/target$n" to "<title>target$n</title><p>The page a link leads to.</p>",
             )
-        }.toMap(),
+        }.toMap() + mapOf(
+            "/target6" to "<title>target6</title><p>The page a link leads to.</p>",
+            "/links6" to "<title>links6</title><style>html,body{margin:0;height:100%}" +
+                "a{display:block;height:100%;color:rgb(0,0,255);background-color:rgb(0,0,255)}" +
+                "a:visited{color:rgb(255,0,0);background-color:rgb(255,0,0)}</style><a href=\"/target6\">target</a>",
+            "/form6" to "<title>form6</title><style>body{margin:0}a{display:block;height:200px}</style>" +
+                "<a href=\"/target6\">target</a><textarea id=\"note\"></textarea><input type=\"password\" id=\"secret\"><div style=\"height:6000px\"></div>",
+        ),
     )
     private lateinit var browser: BrowserState
     private lateinit var personal: Profile
@@ -187,6 +195,90 @@ class VisitedLinksTest {
         onMain { browser.selectTab(personal, background) }
         await("the Tab in the background shown") { browser.active.value?.selected?.id == background }
         staysColor({ shown() }, NOT_VISITED)
+    }
+
+    /**
+     * Clearing the last hour of history, twice in a row, loads the Profile's open pages again
+     * without the visited color, in a background Tab, the shown Tab and a Custom Tab alike. A
+     * page keeps what was typed into it a moment before and where it was scrolled, and loses its
+     * Back pages (SPEC, "Clear browsing data").
+     */
+    @Test
+    fun clearingHistoryKeepsTypedTextAndScrollButNeitherBackNorTheColor() {
+        open("/target6")
+        recorded("/target6")
+        onMain { browser.closeTab(opened.removeAt(opened.lastIndex)) }
+        // The form's Tab has the link behind Back, and another Tab shows it.
+        val form = open("/links6")
+        awaitColor(form, VISITED)
+        load(form, "/form6")
+        val typed = "half a comment, typed just now"
+        runInPage(form, "document.getElementById('note').value = '$typed'; document.getElementById('note').dispatchEvent(new Event('input', {bubbles: true})); window.scrollTo(0, 1500); true")
+        inPage(form, "scrolled", "window.scrollY") { it?.toDoubleOrNull()?.let { y -> y >= 1400 } == true }
+        val other = open("/links6")
+        awaitColor(other, VISITED)
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        app.jrny.browser.window.TestCustomTabClient.start(context, server.url("/links6"), false)
+        fun window() = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+            .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+            .filterIsInstance<app.jrny.browser.window.CustomTabActivity>().firstOrNull()?.pages
+        await("the Custom Tab's page", 20_000) { window()?.tab?.let { it.title == "links6" && !it.isLoading } == true }
+        try {
+            staysColor({ onMain { window()!!.tab } }, VISITED)
+            // Right after typing: the engine describes a page by itself only every 10 seconds.
+            onMain {
+                browser.clearHistory(personal, HistoryRange.LastHour)
+                browser.clearHistory(personal, HistoryRange.LastHour)
+            }
+            await("the history cleared") { browser.visits.value.none { it.url == server.url("/target6") } }
+            await("the Custom Tab loaded again", 20_000) { window()?.tab?.let { it.title == "links6" && !it.isLoading } == true }
+            staysColor({ onMain { window()!!.tab } }, NOT_VISITED)
+        } finally {
+            onMain {
+                androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+                    .filterIsInstance<app.jrny.browser.window.CustomTabActivity>().forEach { it.finish() }
+            }
+        }
+        await("the browser window back") { browser.active.value?.selected?.id == opened.last() }
+        staysColor({ shown() }, NOT_VISITED)
+        val formId = opened[opened.size - 2]
+        onMain { browser.selectTab(personal, formId) }
+        await("the form's Tab shown") { browser.active.value?.selected?.id == formId }
+        val back = shown()
+        loaded(back, "/form6")
+        inPage(back, "the typed text back", "document.getElementById('note').value") { it == "\"$typed\"" }
+        inPage(back, "scrolled where it was", "window.scrollY") { it?.toDoubleOrNull()?.let { y -> y >= 1400 } == true }
+        assertEquals(false, onMain { back.canGoBack })
+    }
+
+    /**
+     * Text typed a moment before the clear comes back too: the engine describes a page by itself
+     * only every 10 seconds, so the clear asks it to describe the page first.
+     */
+    @Test
+    fun textTypedJustBeforeAHistoryClearComesBack() {
+        val form = open("/form6")
+        Thread.sleep(500)
+        runInPage(form, "for (const [id, text] of [['note', 'typed a moment ago'], ['secret', 'hunter2']]) { const field = document.getElementById(id); field.value = text; field.dispatchEvent(new Event('input', {bubbles: true})) } true")
+        val session = onMain { form.session }
+        onMain { browser.clearHistory(personal, HistoryRange.Everything) }
+        await("the page ended", 20_000) { !session.isOpen }
+        loaded(form, "/form6")
+        inPage(form, "the typed text back", "document.getElementById('note').value") { it == "\"typed a moment ago\"" }
+        // A password never comes back, as the dialog says.
+        assertEquals("\"\"", runInPage(form, "document.getElementById('secret').value"))
+    }
+
+    /** Waits up to 15 seconds for [script]'s result in [tab]'s page to pass [check]. */
+    private fun inPage(tab: Tab, what: String, script: String, check: (String?) -> Boolean) {
+        val end = System.currentTimeMillis() + 15_000
+        var seen = runCatching { runInPage(tab, script) }.getOrNull()
+        while (!check(seen)) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$what: the page gives $seen")
+            Thread.sleep(200)
+            seen = runCatching { runInPage(tab, script) }.getOrNull()
+        }
     }
 
     @Test
