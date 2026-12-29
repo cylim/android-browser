@@ -1017,6 +1017,18 @@ Everything below is new in 0.1.0, in the order it landed.
 - Sync can bring Site settings and Site Rules, each when you include it in Settings, Sync. A Site Rule or a site allowed more that another device brings waits in Sync until you add it, and a block another device removes stays. Profiles with a lock stay out, and an older Okapi neither takes nor deletes them.
 - An app that opens a Custom Tab through its session hears when a load starts, finishes or fails and when the Custom Tab shows or hides, as Chrome tells it, never the address.
 
+### Review fixes, round 10
+
+- A file has one fetch at a time: a Retry tapped while the file goes on in the background, or after it finished, no longer writes the rest twice.
+- Sync keeps this device's Site Rule for a site while a rule another device moved to another Profile waits for you, offers no rule a Profile with a lock holds here, and stamps a change you make after an offer later than it. Turning "Include Site settings" or "Include Site Rules" on again takes your other devices' values instead of overwriting them.
+- The sites with data in Site settings belong to the Profile shown, also after you switch Profile with the panel open.
+- A Site Rule's Undo, after Android rebuilt the window, lasts only the time it had left.
+- A name Go searches for, such as `notes.txt`, offers the other search engines too.
+- The bar that says nothing saves a sign-in ends when you leave the page it shows over.
+- The Profile editor and the other whole-window dialogs keep the status bar hidden, so the window under them no longer moves down.
+- A search of a pasted paragraph uses its first 32 words, so it no longer fails on Android 10.
+- The greyed Listen row says "Only for articles", on one line at 200% text.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
