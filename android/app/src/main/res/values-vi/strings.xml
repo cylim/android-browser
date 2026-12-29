@@ -834,7 +834,15 @@
     <string name="sync">Đồng bộ</string>
     <string name="sync_explanation">Dấu trang, danh sách đọc và thẻ đang mở, giống nhau trên các thiết bị của bạn, qua một thư mục mà một ứng dụng bạn đang dùng chuyển giữa các thiết bị.</string>
     <string name="sync_body">Okapi ghi tệp đã mã hóa của thiết bị này vào thư mục bạn chọn và đọc các tệp mà các thiết bị khác của bạn ghi vào đó. Một ứng dụng bạn đang dùng, như ổ đĩa đám mây hoặc Syncthing, chuyển thư mục giữa các thiết bị. Okapi không kết nối với máy chủ nào.</string>
-    <string name="sync_what">Mỗi hồ sơ không bị khóa đồng bộ tên và giao diện, dấu trang, thư mục và danh sách đọc của hồ sơ, và hiện các thẻ đang mở của hồ sơ trên các thiết bị khác của bạn. Thẻ riêng tư, cookie, thông tin đăng nhập và cài đặt trang ở lại trên từng thiết bị.</string>
+    <string name="sync_what">Mỗi hồ sơ không bị khóa đồng bộ tên và giao diện, dấu trang, thư mục và danh sách đọc của hồ sơ, và hiện các thẻ đang mở của hồ sơ trên các thiết bị khác của bạn. Cài đặt trang và quy tắc trang của hồ sơ cũng được đồng bộ khi bạn bao gồm chúng. Thẻ riêng tư, cookie, thông tin đăng nhập và các hồ sơ bị khóa ở lại trên từng thiết bị.</string>
+    <string name="sync_include_site_settings">Bao gồm cài đặt trang</string>
+    <string name="sync_include_site_rules">Bao gồm quy tắc trang</string>
+    <string name="sync_offers_title">Từ các thiết bị khác của bạn</string>
+    <string name="sync_offers_explanation">Các mục này cho phép một trang làm nhiều hơn, hoặc gửi liên kết đến một hồ sơ. Không mục nào được đưa vào cho đến khi bạn thêm chúng.</string>
+    <string name="sync_offer_setting">%1$s: cho phép %2$s, trong %3$s</string>
+    <string name="sync_offers_add">Thêm</string>
+    <string name="sync_offers_decline">Không thêm</string>
+    <string name="sync_offers_in_all">Tổng cộng: %1$d</string>
     <string name="sync_device_name">Tên thiết bị này</string>
     <string name="sync_folder_shown">Nơi lưu tệp</string>
     <string name="sync_passphrase">Cụm mật khẩu</string>

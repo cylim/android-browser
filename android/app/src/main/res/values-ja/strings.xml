@@ -834,7 +834,15 @@
     <string name="sync">同期</string>
     <string name="sync_explanation">ブックマーク、リーディングリスト、開いているタブを、あなたがすでに使っているアプリが端末間で運ぶフォルダーを通して、すべての端末でそろえます。</string>
     <string name="sync_body">Okapi はこの端末用の暗号化ファイルを選んだフォルダーに書き込み、ほかの端末がそこに書いたファイルを読み込みます。クラウドドライブや Syncthing など、すでに使っているアプリがフォルダーを端末間で運びます。Okapi はどのサーバーにも接続しません。</string>
-    <string name="sync_what">ロックのない各プロファイルは、名前と外観、ブックマーク、フォルダー、リーディングリストを同期し、開いているタブをほかの端末に表示します。プライベートタブ、Cookie、ログイン、サイト設定は各端末に残ります。</string>
+    <string name="sync_what">ロックのない各プロファイルは、名前と外観、ブックマーク、フォルダー、リーディングリストを同期し、開いているタブをほかの端末に表示します。サイト設定とサイトルールも、含めるようにすると同期されます。プライベートタブ、Cookie、ログイン、ロックのあるプロファイルは各端末に残ります。</string>
+    <string name="sync_include_site_settings">サイト設定を含める</string>
+    <string name="sync_include_site_rules">サイトルールを含める</string>
+    <string name="sync_offers_title">ほかの端末から</string>
+    <string name="sync_offers_explanation">これらはサイトにより多くを許可するか、リンクをプロファイルに送ります。追加するまで、どれも取り込まれません。</string>
+    <string name="sync_offer_setting">%1$s: %2$s を許可、%3$s</string>
+    <string name="sync_offers_add">追加</string>
+    <string name="sync_offers_decline">追加しない</string>
+    <string name="sync_offers_in_all">合計: %1$d</string>
     <string name="sync_device_name">この端末の名前</string>
     <string name="sync_folder_shown">ファイルの保存先</string>
     <string name="sync_passphrase">パスフレーズ</string>

@@ -336,7 +336,7 @@ private fun ZoomRow(origin: SiteOrigin, percent: Int, onReset: () -> Unit) {
     }
 }
 
-private fun settingName(setting: SiteSetting): Int = when (setting) {
+internal fun settingName(setting: SiteSetting): Int = when (setting) {
     SiteSetting.Camera -> R.string.site_setting_camera
     SiteSetting.Microphone -> R.string.site_setting_microphone
     SiteSetting.Location -> R.string.site_setting_location

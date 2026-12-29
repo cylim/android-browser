@@ -47,6 +47,21 @@ data class SyncStatus(
     val visitsLeftOut: Int = 0,
 )
 
+/**
+ * Another device's Site Rule or Site setting that lets a site do more here, which waits for the
+ * person to add it (SPEC, "Sync"): [value] for [key], in the Profile named [profile].
+ */
+data class SyncOffer(val key: SyncKey, val value: String, val profile: String) {
+    /** The Site Rule's pattern, or null for a Site setting. */
+    val pattern: String? get() = if (key.kind == SyncItems.RULE) SyncItems.siteRule(value)?.pattern else null
+
+    /** The Site setting, or null for a Site Rule. */
+    val setting: app.jrny.browser.backup.BackupSiteSetting? get() = if (key.kind == SyncItems.SITE) SyncItems.siteSetting(value) else null
+
+    /** What names it among those declined: the key and the hash of the value. */
+    val id: String get() = "$key=${SyncItems.hash(value)}"
+}
+
 /** The Tabs open on another device in one Profile, as its file last said, written at [writtenAt]. */
 data class DeviceTabs(val device: String, val writtenAt: Long, val tabs: List<OtherTab>)
 
@@ -94,6 +109,27 @@ class Sync(
     /** The other devices whose files the last sync read, newest first, which "Send to device" and the dialog list. */
     val devices: StateFlow<List<SyncDevice>> = _devices.asStateFlow()
 
+    private val _offers = MutableStateFlow<List<SyncOffer>>(emptyList())
+
+    /** The other devices' Site Rules and allowed Site settings that wait for the person, as the last sync found them. */
+    val offers: StateFlow<List<SyncOffer>> = _offers.asStateFlow()
+
+    /** Adds the [offers] the last sync found, then syncs, so the other devices see them kept. */
+    suspend fun addOffers() = mutex.withLock {
+        val adding = _offers.value
+        withContext(Dispatchers.IO) {
+            dao.apply(emptyMap(), adding.mapNotNull { SyncItems.change(it.key, it.value, null) }, now(), HistoryRepository.bound(now()))
+        }
+        run()
+    }
+
+    /** Leaves the [offers] out: they stay on the devices that have them, and aren't offered again. */
+    suspend fun declineOffers() = mutex.withLock {
+        val declined = _offers.value.map { it.id }
+        withContext(Dispatchers.IO) { store.decline(declined) }
+        _offers.value = emptyList()
+    }
+
     /**
      * Sends [url], open in [profile], to [device]: it opens there as a Tab of the same Profile at
      * that device's next sync. Nothing is sent from a Profile with a lock, which takes no part.
@@ -137,7 +173,7 @@ class Sync(
      * Turns sync on with [folder] and [passphrase], then syncs. Refused when the folder holds other
      * devices' files and the passphrase opens none of them, so a mistyped passphrase isn't kept.
      */
-    suspend fun start(folder: String, passphrase: CharArray, name: String, history: Boolean): SyncStart = mutex.withLock {
+    suspend fun start(folder: String, passphrase: CharArray, name: String, history: Boolean, sites: Boolean = false, rules: Boolean = false): SyncStart = mutex.withLock {
         val outcome = withContext(Dispatchers.IO) {
             val device = store.deviceId()
             val (opened, unread) = try {
@@ -152,7 +188,7 @@ class Sync(
             if (opened.isNotEmpty() && opened.none { it is Opened.Device } && opened.any { it is Opened.WrongPassphrase }) {
                 return@withContext if (unread) SyncStart.FolderCrowded else SyncStart.WrongPassphrase
             }
-            store.save(SyncConfig(folder, device, name, history), passphrase)
+            store.save(SyncConfig(folder, device, name, history, sites, rules), passphrase)
             read = emptyMap()
             SyncStart.Started
         }
@@ -179,6 +215,20 @@ class Sync(
     /** Brings history along, or stops. */
     suspend fun setHistory(history: Boolean) = mutex.withLock {
         withContext(Dispatchers.IO) { store.config?.let { store.save(it.copy(history = history), null) } }
+        run()
+    }
+
+    /** Brings Site settings along, or stops. */
+    suspend fun setSites(sites: Boolean) = mutex.withLock {
+        withContext(Dispatchers.IO) { store.config?.let { store.save(it.copy(sites = sites), null) } }
+        if (!sites) _offers.update { list -> list.filter { it.key.kind != SyncItems.SITE } }
+        run()
+    }
+
+    /** Brings Site Rules along, or stops. */
+    suspend fun setRules(rules: Boolean) = mutex.withLock {
+        withContext(Dispatchers.IO) { store.config?.let { store.save(it.copy(rules = rules), null) } }
+        if (!rules) _offers.update { list -> list.filter { it.key.kind != SyncItems.RULE } }
         run()
     }
 
@@ -217,6 +267,7 @@ class Sync(
         read = emptyMap()
         _otherTabs.value = emptyMap()
         _devices.value = emptyList()
+        _offers.value = emptyList()
         _status.value = SyncStatus()
     }
 
@@ -303,24 +354,26 @@ class Sync(
             val newest = copies.maxBy { it.writtenAt }
             newest.copy(sent = copies.flatMap { it.sent }.distinctBy { it.id }, opened = copies.flatMapTo(HashSet()) { it.opened })
         }
-        val states = files.map { it.state }
+        val ledger = store.ledger()
 
         val profiles = backups.snapshot(history = config.history).profiles.filter { it.id != null }
         val locked = dao.profiles().filter { it.heldFromSync }.map { it.syncId }.toSet()
         val mine = profiles.filter { it.id !in locked }
         val clearing = dao.profiles().filter { it.clearOnClose }.map { it.syncId }.toSet()
         val local = LocalState(
-            items = mine.flatMap { SyncItems.of(it, config.history).entries }.associate { it.key to it.value },
+            items = mine.flatMap { SyncItems.of(it, config.history, config.sites, config.rules).entries }.associate { it.key to it.value },
             names = mine.associate { checkNotNull(it.id) to it.name },
             held = profiles.filter { it.id in locked }.associate { checkNotNull(it.id) to it.name },
             clearing = clearing,
             kept = profiles.filter { it.id in clearing }.flatMap { SyncItems.of(it, config.history).keys }.filterTo(HashSet()) { it.kind == SyncMerge.VISIT },
         )
-        val merged = SyncMerge.merge(local, store.ledger(), states, config.device, now(), config.history)
+        val (states, offers) = held(files.map { it.state }, local, ledger, config, config.device)
+        val merged = SyncMerge.merge(local, ledger, states, config.device, now(), config.history, config.sites, config.rules)
         val before = local.items.mapKeys { it.key.mapped(merged.renames) }
         val changes = merged.changes.mapNotNull { (key, value) -> SyncItems.change(key, value, before[key]) }
         dao.apply(merged.renames, changes, now(), HistoryRepository.bound(now()))
         store.save(merged.ledger)
+        _offers.value = offers
 
         val here = dao.profiles().filter { !it.heldFromSync }.associate { it.syncId to ProfileId(it.id.toString()) }
         val sends = receive(store.sends(), devices, setOf(config.device) + former, here, merged.ledger.aliases).after(devices, now())
@@ -347,6 +400,41 @@ class Sync(
         }.filter { it.second.tabs.isNotEmpty() }.groupBy({ it.first }, { it.second }).mapValues { (_, list) -> list.sortedByDescending { it.writtenAt } }
         _status.update { it.copy(unreadable = read.values.count { it.second == null }, devices = others.size, visitsLeftOut = visitsLeftOut) }
         return null
+    }
+
+    /**
+     * [remotes] without what waits for the person, and what waits ([SyncOffer]): a Site Rule that
+     * is new here or sends links elsewhere, and a site allowed more, newer than what this device
+     * last saw of it, unless the person declined it before. A delete that would take a site's
+     * block away is left out too, so the block stays here. Nothing comes for a Profile that takes
+     * no part, as the merge takes nothing for it.
+     */
+    private fun held(remotes: List<RemoteState>, local: LocalState, ledger: Ledger, config: SyncConfig, device: String): Pair<List<RemoteState>, List<SyncOffer>> {
+        val declined = store.declined()
+        val offered = mutableMapOf<SyncKey, Triple<String, Stamp, String>>()
+        fun included(kind: Char) = (config.sites && kind == SyncItems.SITE) || (config.rules && kind == SyncItems.RULE)
+        // Each thing by the id its Profile has once the merge has joined Profiles of one name.
+        val joined = SyncMerge.join(local, ledger, remotes.filter { it.device != device })
+        val items = local.items.mapKeys { it.key.mapped(joined.renames) }
+        val seen = ledger.seen.mapKeys { it.key.mapped(joined.renames) }
+        val names = local.names.mapKeys { joined.renames[it.key] ?: it.key }
+        val held = local.held.keys.mapTo(HashSet()) { joined.renames[it] ?: it }
+        val kept = remotes.map { remote ->
+            remote.copy(
+                items = remote.items.filter { (key, value) ->
+                    val here = key.mapped(joined.aliases)
+                    val waits = included(key.kind) && here.profile !in held && SyncItems.loosens(key, value.first, items[here]) &&
+                        seen[here]?.let { value.second > it.stamp } != false
+                    if (waits && offered[here]?.second?.let { it >= value.second } != true) {
+                        offered[here] = Triple(value.first, value.second, names[here.profile] ?: remote.names[key.profile].orEmpty())
+                    }
+                    !waits
+                },
+                deleted = remote.deleted.filterNot { (key, _) -> SyncItems.unblocks(key, items[key.mapped(joined.aliases)]) },
+            )
+        }
+        val offers = offered.map { (key, it) -> SyncOffer(key, it.first, it.third) }.filter { it.id !in declined }
+        return kept to offers.sortedWith(compareBy({ it.profile }, { it.key.kind }, { it.pattern ?: it.setting?.origin }))
     }
 
     /**

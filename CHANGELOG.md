@@ -996,6 +996,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Downloads, sync and windows, round 10
 
 - A file a dropped connection stopped goes on by itself once the network is back, also when Android ended Okapi meanwhile (Android 14 and later) and when the window shows another Profile. It waits until no extension kept out of its Profile runs, and a locked Profile's file still waits for Retry.
+- Sync can bring Site settings and Site Rules, each when you include it in Settings, Sync. A Site Rule or a site allowed more that another device brings waits in Sync until you add it, and a block another device removes stays. Profiles with a lock stay out, and an older Okapi neither takes nor deletes them.
 
 ### Known limits
 
@@ -1005,7 +1006,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.
 - Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. An extension keeps one set of settings and data for all the Profiles it works in, so uBlock Origin's trusted sites and settings apply in every Profile it works in.
-- Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
+- Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Which Profiles each extension works in stays on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
 - Okapi has two browser windows at most. A Tab moves to the other window from its menu, not by dragging. Moved to another Profile's window, it loads again there.
 - Not in v1: a built-in password manager.

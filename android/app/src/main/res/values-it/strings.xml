@@ -876,7 +876,15 @@
     <string name="sync">Sincronizzazione</string>
     <string name="sync_explanation">Segnalibri, elenco di lettura e schede aperte, uguali su tutti i tuoi dispositivi, tramite una cartella che un\'app che già usi porta tra di essi.</string>
     <string name="sync_body">Okapi scrive un file crittografato per questo dispositivo in una cartella che scegli, e legge i file che gli altri tuoi dispositivi vi scrivono. Un\'app che già usi, come un archivio cloud o Syncthing, porta la cartella tra i dispositivi. Okapi non contatta alcun server.</string>
-    <string name="sync_what">Ogni profilo senza blocco sincronizza nome e aspetto, segnalibri, cartelle ed elenco di lettura, e mostra le sue schede aperte sugli altri tuoi dispositivi. Schede private, cookie, accessi e impostazioni del sito restano su ciascun dispositivo.</string>
+    <string name="sync_what">Ogni profilo senza blocco sincronizza nome e aspetto, segnalibri, cartelle ed elenco di lettura, e mostra le sue schede aperte sugli altri tuoi dispositivi. Anche le sue impostazioni del sito e regole del sito si sincronizzano, una volta che le includi. Schede private, cookie, accessi e profili con blocco restano su ciascun dispositivo.</string>
+    <string name="sync_include_site_settings">Includi impostazioni del sito</string>
+    <string name="sync_include_site_rules">Includi regole del sito</string>
+    <string name="sync_offers_title">Dagli altri tuoi dispositivi</string>
+    <string name="sync_offers_explanation">Queste consentono di più a un sito, o mandano i link a un profilo. Nessuna entra finché non le aggiungi.</string>
+    <string name="sync_offer_setting">%1$s: %2$s consentito, in %3$s</string>
+    <string name="sync_offers_add">Aggiungi</string>
+    <string name="sync_offers_decline">Non aggiungere</string>
+    <string name="sync_offers_in_all">In tutto: %1$d</string>
     <string name="sync_device_name">Nome di questo dispositivo</string>
     <string name="sync_folder_shown">Dove sono i file</string>
     <string name="sync_passphrase">Passphrase</string>

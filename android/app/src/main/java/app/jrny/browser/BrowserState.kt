@@ -1891,6 +1891,11 @@ class BrowserState(
         scope.launch { sync.setHistory(history) }
     }
 
+    /** Runs [change] on sync in the browser's scope, as the Sync dialog's other choices do. */
+    fun changeSync(change: suspend app.jrny.browser.sync.Sync.() -> Unit) {
+        scope.launch { sync.change() }
+    }
+
     fun setSyncPassphrase(passphrase: CharArray) {
         scope.launch { sync.setPassphrase(passphrase) }
     }

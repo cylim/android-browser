@@ -11,6 +11,7 @@ import app.jrny.browser.data.HistoryBound
 import app.jrny.browser.data.HistoryEntity
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.data.ProfileEntity
+import app.jrny.browser.data.SiteSettingEntity
 import app.jrny.browser.library.ReadingEntity
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.rules.LinkWrapperRepository
@@ -103,6 +104,72 @@ class SyncTest {
         devices.forEach { it.close() }
         scope.cancel()
         root.deleteRecursively()
+    }
+
+    /**
+     * With Site settings and Site Rules included on both devices, a site's block comes in at once,
+     * while a Site Rule and a permission allowed wait for the person, as an import names them.
+     * Added, they come in; declined, they aren't offered again and stay on the device that has
+     * them. A block another device removes stays here. A locked Profile's stay out, and a device
+     * that leaves them out deletes none of them.
+     */
+    @Test
+    fun siteSettingsAndRulesSyncOnceIncludedAndWhatLoosensWaitsForThePerson() = runBlocking {
+        val phone = Device("phone")
+        val work = phone.profile("Work")
+        val bank = phone.database.profiles().insertActive(ProfileEntity(name = "Bank", color = "Blue", icon = "Person", locked = true))
+        val settings = phone.database.siteSettings()
+        settings.set(SiteSettingEntity(work, "https://ads.example", "javascript", enabled = false))
+        settings.set(SiteSettingEntity(work, "https://maps.example", "location", enabled = true))
+        settings.set(SiteSettingEntity(bank, "https://bank.example", "camera", enabled = true))
+        phone.database.siteRules().save(null, "mail.example", work, createdAt = 1)
+        phone.database.siteRules().save(null, "bank.example", bank, createdAt = 2)
+        assertEquals(SyncStart.Started, phone.sync.start(shared.path, PASSPHRASE.toCharArray(), "phone", history = false, sites = true, rules = true))
+
+        // An older device, or one that leaves them out, takes none and deletes none.
+        val old = Device("old")
+        old.profile("Work")
+        assertEquals(SyncStart.Started, old.start())
+        phone.sync.syncNow()
+        old.sync.syncNow()
+        assertTrue(old.database.siteRules().all().isEmpty())
+        assertEquals(2, settings.observe(work).first().size)
+        assertEquals(2, phone.database.siteRules().all().size)
+
+        val tablet = Device("tablet")
+        tablet.profile("Work")
+        assertEquals(SyncStart.Started, tablet.sync.start(shared.path, PASSPHRASE.toCharArray(), "tablet", history = false, sites = true, rules = true))
+        val tabletWork = tablet.only("work").id
+        // The block came in; the allow and the rule wait.
+        assertEquals(listOf("https://ads.example" to false), tablet.database.siteSettings().observe(tabletWork).first().map { it.origin to it.enabled })
+        assertTrue(tablet.database.siteRules().all().isEmpty())
+        val offered = tablet.sync.offers.value
+        assertEquals(setOf("mail.example"), offered.mapNotNull { it.pattern }.toSet())
+        assertEquals(listOf("https://maps.example"), offered.mapNotNull { it.setting?.origin })
+        assertTrue("the locked Profile's stay out", offered.none { it.pattern == "bank.example" || it.setting?.origin == "https://bank.example" })
+        assertTrue(offered.all { it.profile.equals("Work", ignoreCase = true) })
+
+        tablet.sync.addOffers()
+        assertEquals(listOf("mail.example"), tablet.database.siteRules().all().map { it.pattern })
+        assertEquals(setOf("https://ads.example", "https://maps.example"), tablet.database.siteSettings().observe(tabletWork).first().map { it.origin }.toSet())
+        assertTrue(tablet.sync.offers.value.isEmpty())
+
+        // A new allow from the phone is declined, and isn't offered again; the phone keeps it.
+        settings.set(SiteSettingEntity(work, "https://video.example", "popups", enabled = true))
+        phone.sync.syncNow()
+        tablet.sync.syncNow()
+        assertEquals(listOf("https://video.example"), tablet.sync.offers.value.mapNotNull { it.setting?.origin })
+        tablet.sync.declineOffers()
+        tablet.sync.syncNow()
+        assertTrue(tablet.sync.offers.value.isEmpty())
+        phone.sync.syncNow()
+        assertTrue(settings.observe(work).first().any { it.origin == "https://video.example" })
+
+        // The phone removes its block: the tablet keeps it.
+        settings.delete(work, "https://ads.example", "javascript")
+        phone.sync.syncNow()
+        tablet.sync.syncNow()
+        assertEquals(false, tablet.database.siteSettings().get(tabletWork, "https://ads.example", "javascript"))
     }
 
     @Test

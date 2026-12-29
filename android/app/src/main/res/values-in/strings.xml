@@ -834,7 +834,15 @@
     <string name="sync">Sinkronisasi</string>
     <string name="sync_explanation">Bookmark, daftar bacaan, dan tab terbuka, sama di perangkat Anda, melalui folder yang dipindahkan antarperangkat oleh aplikasi yang sudah Anda gunakan.</string>
     <string name="sync_body">Okapi menulis file terenkripsi perangkat ini ke folder yang Anda pilih dan membaca file yang ditulis perangkat lain Anda di sana. Aplikasi yang sudah Anda gunakan, seperti penyimpanan cloud atau Syncthing, memindahkan folder antarperangkat. Okapi tidak terhubung ke server mana pun.</string>
-    <string name="sync_what">Setiap profil tanpa kunci menyinkronkan nama dan tampilannya, bookmark, folder, dan daftar bacaannya, serta menampilkan tab terbukanya di perangkat Anda yang lain. Tab pribadi, cookie, info masuk, dan pengaturan situs tetap di setiap perangkat.</string>
+    <string name="sync_what">Setiap profil tanpa kunci menyinkronkan nama dan tampilannya, bookmark, folder, dan daftar bacaannya, serta menampilkan tab terbukanya di perangkat Anda yang lain. Pengaturan situs dan aturan situsnya juga disinkronkan setelah Anda menyertakannya. Tab pribadi, cookie, info masuk, dan profil dengan kunci tetap di setiap perangkat.</string>
+    <string name="sync_include_site_settings">Sertakan pengaturan situs</string>
+    <string name="sync_include_site_rules">Sertakan aturan situs</string>
+    <string name="sync_offers_title">Dari perangkat Anda yang lain</string>
+    <string name="sync_offers_explanation">Ini membolehkan situs berbuat lebih banyak, atau mengirim link ke sebuah profil. Tidak satu pun masuk sampai Anda menambahkannya.</string>
+    <string name="sync_offer_setting">%1$s: %2$s diizinkan, di %3$s</string>
+    <string name="sync_offers_add">Tambahkan</string>
+    <string name="sync_offers_decline">Jangan tambahkan</string>
+    <string name="sync_offers_in_all">Total: %1$d</string>
     <string name="sync_device_name">Nama perangkat ini</string>
     <string name="sync_folder_shown">Lokasi file</string>
     <string name="sync_passphrase">Frasa sandi</string>

@@ -115,7 +115,12 @@ object SyncMerge {
         device: String,
         now: Long,
         history: Boolean,
+        sites: Boolean = false,
+        rules: Boolean = false,
     ): SyncOutcome {
+        // A kind the person left out, or one of a later version, is neither written nor taken.
+        fun included(kind: Char) =
+            kind in SyncItems.KINDS && (history || kind != VISIT) && (sites || kind != SyncItems.SITE) && (rules || kind != SyncItems.RULE)
         val others = remotes.filter { it.device != device }
         val (aliases, renames, postponed) = join(local, ledger, others)
 
@@ -124,9 +129,9 @@ object SyncMerge {
         val before = ledger.seen.mapKeys { it.key.mapped(renames) }
         val left = (ledger.left + before.keys.map { it.profile } - local.held.keys) - names.keys
         fun syncs(key: SyncKey) =
-            key.profile !in local.held && key.profile !in left && key.profile !in postponed && (history || key.kind != VISIT)
+            key.profile !in local.held && key.profile !in left && key.profile !in postponed && included(key.kind)
         // A Profile that isn't synced now keeps what was seen of it, for when it is again; a deleted one keeps nothing.
-        val seen = before.filterKeys { it.profile !in left && (history || it.kind != VISIT) }.toMutableMap()
+        val seen = before.filterKeys { it.profile !in left && included(it.kind) }.toMutableMap()
         // What this device saw of a clearing Profile's visits, once cleared, counts as older than
         // every device's copy, so its own clear is no change, and the copies come back once it
         // syncs again. A visit not cleared yet keeps what was seen, so another device's delete wins.
@@ -197,7 +202,7 @@ object SyncMerge {
         )
     }
 
-    private data class Joined(val aliases: Map<String, String>, val renames: Map<String, String>, val postponed: Set<String>)
+    internal data class Joined(val aliases: Map<String, String>, val renames: Map<String, String>, val postponed: Set<String>)
 
     /**
      * Profiles of the same name, ignoring case, on devices that never met become one: each new id
@@ -207,7 +212,7 @@ object SyncMerge {
      * [Joined.renames] this device's own Profiles that take another id. An id named like a Profile
      * here that has a lock waits, [Joined.postponed], so its unlock doesn't find two of that name.
      */
-    private fun join(local: LocalState, ledger: Ledger, others: List<RemoteState>): Joined {
+    internal fun join(local: LocalState, ledger: Ledger, others: List<RemoteState>): Joined {
         val aliases = ledger.aliases.toMutableMap()
         val renames = mutableMapOf<String, String>()
         val postponed = mutableSetOf<String>()

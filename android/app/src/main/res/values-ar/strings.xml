@@ -939,7 +939,15 @@
     <string name="sync">المزامنة</string>
     <string name="sync_explanation">الإشارات المرجعية وقائمة القراءة وعلامات التبويب المفتوحة، متطابقة على أجهزتك، عبر مجلد ينقله بينها تطبيق تستخدمه من قبل.</string>
     <string name="sync_body">يكتب Okapi ملفًا مشفّرًا لهذا الجهاز في مجلد تختاره، ويقرأ الملفات التي تكتبها أجهزتك الأخرى هناك. ينقل تطبيق تستخدمه من قبل، مثل خدمة تخزين سحابي أو Syncthing، المجلد بين الأجهزة. لا يتصل Okapi بأي خادم.</string>
-    <string name="sync_what">يزامن كل ملف شخصي بلا قفل اسمه ومظهره وإشاراته المرجعية ومجلداته وقائمة القراءة، ويعرض علامات التبويب المفتوحة فيه على أجهزتك الأخرى. تبقى علامات التبويب الخاصة وملفات تعريف الارتباط وتسجيلات الدخول وإعدادات المواقع على كل جهاز.</string>
+    <string name="sync_what">يزامن كل ملف شخصي بلا قفل اسمه ومظهره وإشاراته المرجعية ومجلداته وقائمة القراءة، ويعرض علامات التبويب المفتوحة فيه على أجهزتك الأخرى. وتُزامَن إعدادات الموقع وقواعد الموقع الخاصة به أيضًا بعد أن تضمّنها. تبقى علامات التبويب الخاصة وملفات تعريف الارتباط وتسجيلات الدخول والملفات الشخصية ذات القفل على كل جهاز.</string>
+    <string name="sync_include_site_settings">تضمين إعدادات الموقع</string>
+    <string name="sync_include_site_rules">تضمين قواعد الموقع</string>
+    <string name="sync_offers_title">من أجهزتك الأخرى</string>
+    <string name="sync_offers_explanation">تتيح هذه لموقع أن يفعل أكثر، أو ترسل الروابط إلى ملف شخصي. لا يدخل أيّ منها حتى تضيفها.</string>
+    <string name="sync_offer_setting">%1$s: مسموح بـ %2$s، في %3$s</string>
+    <string name="sync_offers_add">إضافة</string>
+    <string name="sync_offers_decline">عدم الإضافة</string>
+    <string name="sync_offers_in_all">المجموع: %1$d</string>
     <string name="sync_device_name">اسم هذا الجهاز</string>
     <string name="sync_folder_shown">مكان الملفات</string>
     <string name="sync_passphrase">عبارة المرور</string>

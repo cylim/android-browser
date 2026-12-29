@@ -876,7 +876,15 @@
     <string name="sync">Sincronización</string>
     <string name="sync_explanation">Marcadores, la lista de lectura y las pestañas abiertas, iguales en tus dispositivos, a través de una carpeta que una app que ya usas lleva entre ellos.</string>
     <string name="sync_body">Okapi escribe un archivo cifrado para este dispositivo en una carpeta que eliges, y lee los archivos que tus otros dispositivos escriben allí. Una app que ya usas, como una unidad en la nube o Syncthing, lleva la carpeta entre los dispositivos. Okapi no contacta con ningún servidor.</string>
-    <string name="sync_what">Cada perfil sin bloqueo sincroniza su nombre y aspecto, marcadores, carpetas y lista de lectura, y muestra sus pestañas abiertas en tus otros dispositivos. Las pestañas privadas, las cookies, los inicios de sesión y los ajustes del sitio se quedan en cada dispositivo.</string>
+    <string name="sync_what">Cada perfil sin bloqueo sincroniza su nombre y aspecto, marcadores, carpetas y lista de lectura, y muestra sus pestañas abiertas en tus otros dispositivos. Sus ajustes del sitio y reglas de sitio también se sincronizan cuando los incluyes. Las pestañas privadas, las cookies, los inicios de sesión y los perfiles con bloqueo se quedan en cada dispositivo.</string>
+    <string name="sync_include_site_settings">Incluir ajustes del sitio</string>
+    <string name="sync_include_site_rules">Incluir reglas de sitio</string>
+    <string name="sync_offers_title">De tus otros dispositivos</string>
+    <string name="sync_offers_explanation">Estos permiten más a un sitio o envían enlaces a un perfil. Ninguno entra hasta que los añadas.</string>
+    <string name="sync_offer_setting">%1$s: %2$s permitido, en %3$s</string>
+    <string name="sync_offers_add">Añadir</string>
+    <string name="sync_offers_decline">No añadir</string>
+    <string name="sync_offers_in_all">En total: %1$d</string>
     <string name="sync_device_name">Nombre de este dispositivo</string>
     <string name="sync_folder_shown">Dónde están los archivos</string>
     <string name="sync_passphrase">Frase de contraseña</string>

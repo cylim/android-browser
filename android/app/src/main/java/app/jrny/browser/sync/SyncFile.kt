@@ -99,7 +99,7 @@ object SyncFile {
         if (sync.device.isBlank()) return null
         val profiles = backup.profiles.filter { !it.id.isNullOrBlank() }.distinctBy { it.id }
         val items = profiles.flatMap { profile ->
-            SyncItems.of(profile, history = true).map { (key, value) -> key to (value to sane(sync.stamps[key.toString()], sync.device)) }
+            SyncItems.of(profile, history = true, sites = true, rules = true).map { (key, value) -> key to (value to sane(sync.stamps[key.toString()], sync.device)) }
         }.toMap()
         val deleted = sync.deleted.mapNotNull { (text, stamp) -> SyncKey.parse(text)?.let { it to sane(stamp, sync.device) } }.toMap()
         val state = RemoteState(sync.device, items, deleted, profiles.associate { checkNotNull(it.id) to it.name })

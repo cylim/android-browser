@@ -855,7 +855,15 @@
     <string name="sync">Synchronisatie</string>
     <string name="sync_explanation">Bladwijzers, de leeslijst en open tabbladen, gelijk op je apparaten, via een map die een app die je al gebruikt tussen ze meeneemt.</string>
     <string name="sync_body">Okapi schrijft een versleuteld bestand voor dit apparaat naar een map die je kiest, en leest de bestanden die je andere apparaten daar schrijven. Een app die je al gebruikt, zoals een clouddrive of Syncthing, neemt de map mee tussen apparaten. Okapi neemt contact op met geen enkele server.</string>
-    <string name="sync_what">Elk profiel zonder vergrendeling synchroniseert zijn naam en uiterlijk, bladwijzers, mappen en leeslijst, en toont zijn open tabbladen op je andere apparaten. Privétabbladen, cookies, aanmeldingen en website-instellingen blijven op elk apparaat.</string>
+    <string name="sync_what">Elk profiel zonder vergrendeling synchroniseert zijn naam en uiterlijk, bladwijzers, mappen en leeslijst, en toont zijn open tabbladen op je andere apparaten. Zijn website-instellingen en siteregels synchroniseren ook zodra je ze meeneemt. Privétabbladen, cookies, aanmeldingen en profielen met vergrendeling blijven op elk apparaat.</string>
+    <string name="sync_include_site_settings">Website-instellingen meenemen</string>
+    <string name="sync_include_site_rules">Siteregels meenemen</string>
+    <string name="sync_offers_title">Van je andere apparaten</string>
+    <string name="sync_offers_explanation">Deze staan een website meer toe, of sturen links naar een profiel. Geen ervan komt binnen tot je ze toevoegt.</string>
+    <string name="sync_offer_setting">%1$s: %2$s toegestaan, in %3$s</string>
+    <string name="sync_offers_add">Toevoegen</string>
+    <string name="sync_offers_decline">Niet toevoegen</string>
+    <string name="sync_offers_in_all">In totaal: %1$d</string>
     <string name="sync_device_name">Naam van dit apparaat</string>
     <string name="sync_folder_shown">Waar de bestanden staan</string>
     <string name="sync_passphrase">Wachtzin</string>

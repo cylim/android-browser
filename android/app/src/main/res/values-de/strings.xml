@@ -855,7 +855,15 @@
     <string name="sync">Sync</string>
     <string name="sync_explanation">Lesezeichen, die Leseliste und offene Tabs, auf deinen Geräten gleich, über einen Ordner, den eine App, die du schon nutzt, zwischen ihnen überträgt.</string>
     <string name="sync_body">Okapi schreibt eine verschlüsselte Datei für dieses Gerät in einen Ordner, den du wählst, und liest die Dateien, die deine anderen Geräte dort schreiben. Eine App, die du schon nutzt, etwa ein Cloud-Speicher oder Syncthing, überträgt den Ordner zwischen den Geräten. Okapi kontaktiert keinen Server.</string>
-    <string name="sync_what">Jedes Profil ohne Sperre synchronisiert seinen Namen und sein Aussehen, Lesezeichen, Ordner und Leseliste und zeigt seine offenen Tabs auf deinen anderen Geräten. Private Tabs, Cookies, Anmeldungen und Website-Einstellungen bleiben auf jedem Gerät.</string>
+    <string name="sync_what">Jedes Profil ohne Sperre synchronisiert seinen Namen und sein Aussehen, Lesezeichen, Ordner und Leseliste und zeigt seine offenen Tabs auf deinen anderen Geräten. Seine Website-Einstellungen und Website-Regeln werden ebenfalls synchronisiert, sobald du sie einschließt. Private Tabs, Cookies, Anmeldungen und Profile mit Sperre bleiben auf jedem Gerät.</string>
+    <string name="sync_include_site_settings">Website-Einstellungen einschließen</string>
+    <string name="sync_include_site_rules">Website-Regeln einschließen</string>
+    <string name="sync_offers_title">Von deinen anderen Geräten</string>
+    <string name="sync_offers_explanation">Diese erlauben einer Website mehr oder schicken Links in ein Profil. Keine davon kommt herein, bevor du sie hinzufügst.</string>
+    <string name="sync_offer_setting">%1$s: %2$s erlaubt, in %3$s</string>
+    <string name="sync_offers_add">Hinzufügen</string>
+    <string name="sync_offers_decline">Nicht hinzufügen</string>
+    <string name="sync_offers_in_all">Insgesamt: %1$d</string>
     <string name="sync_device_name">Name dieses Geräts</string>
     <string name="sync_folder_shown">Ort der Dateien</string>
     <string name="sync_passphrase">Passphrase</string>

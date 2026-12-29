@@ -834,7 +834,15 @@
     <string name="sync">同步</string>
     <string name="sync_explanation">透過一個由你已在使用的應用程式在裝置之間傳送的資料夾，讓書籤、閱讀清單和已開啟的分頁在你的各部裝置上保持一致。</string>
     <string name="sync_body">Okapi 將這部裝置的加密檔案寫入你選擇的資料夾，並讀取你其他裝置寫入那裡的檔案。由你已在使用的應用程式，例如雲端硬碟或 Syncthing，在裝置之間傳送該資料夾。Okapi 不會連線至任何伺服器。</string>
-    <string name="sync_what">每個未鎖定的設定檔都會同步其名稱和外觀、書籤、資料夾和閱讀清單，並在你的其他裝置上顯示其已開啟的分頁。私密分頁、Cookie、登入資訊和網站設定留在各自的裝置上。</string>
+    <string name="sync_what">每個未鎖定的設定檔都會同步其名稱和外觀、書籤、資料夾和閱讀清單，並在你的其他裝置上顯示其已開啟的分頁。你選擇包含後，其網站設定和網站規則也會同步。私密分頁、Cookie、登入資訊和已鎖定的設定檔留在各自的裝置上。</string>
+    <string name="sync_include_site_settings">包含網站設定</string>
+    <string name="sync_include_site_rules">包含網站規則</string>
+    <string name="sync_offers_title">來自你的其他裝置</string>
+    <string name="sync_offers_explanation">這些會允許網站做更多事，或把連結傳送到某個設定檔。在你新增之前，它們都不會生效。</string>
+    <string name="sync_offer_setting">%1$s：允許%2$s，在%3$s中</string>
+    <string name="sync_offers_add">新增</string>
+    <string name="sync_offers_decline">不新增</string>
+    <string name="sync_offers_in_all">共計：%1$d</string>
     <string name="sync_device_name">這部裝置的名稱</string>
     <string name="sync_folder_shown">檔案所在位置</string>
     <string name="sync_passphrase">通關密語</string>

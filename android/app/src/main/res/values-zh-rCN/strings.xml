@@ -834,7 +834,15 @@
     <string name="sync">同步</string>
     <string name="sync_explanation">通过一个由你已在使用的应用在设备之间传送的文件夹，让书签、阅读列表和已打开的标签页在你的各台设备上保持一致。</string>
     <string name="sync_body">Okapi 将此设备的加密文件写入你选择的文件夹，并读取你其他设备写入那里的文件。由你已在使用的应用，例如云盘或 Syncthing，在设备之间传送该文件夹。Okapi 不会连接任何服务器。</string>
-    <string name="sync_what">每个未锁定的个人资料都会同步其名称和外观、书签、文件夹和阅读列表，并在你的其他设备上显示其已打开的标签页。隐私标签页、Cookie、登录信息和网站设置留在各自的设备上。</string>
+    <string name="sync_what">每个未锁定的个人资料都会同步其名称和外观、书签、文件夹和阅读列表，并在你的其他设备上显示其已打开的标签页。你选择包含后，其网站设置和网站规则也会同步。隐私标签页、Cookie、登录信息和已锁定的个人资料留在各自的设备上。</string>
+    <string name="sync_include_site_settings">包含网站设置</string>
+    <string name="sync_include_site_rules">包含网站规则</string>
+    <string name="sync_offers_title">来自你的其他设备</string>
+    <string name="sync_offers_explanation">这些会允许网站做更多事，或把链接发送到某个个人资料。在你添加之前，它们都不会生效。</string>
+    <string name="sync_offer_setting">%1$s：允许%2$s，在%3$s中</string>
+    <string name="sync_offers_add">添加</string>
+    <string name="sync_offers_decline">不添加</string>
+    <string name="sync_offers_in_all">共计：%1$d</string>
     <string name="sync_device_name">此设备的名称</string>
     <string name="sync_folder_shown">文件所在位置</string>
     <string name="sync_passphrase">密码短语</string>

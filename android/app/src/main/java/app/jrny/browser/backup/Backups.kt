@@ -173,11 +173,12 @@ class Backups(
 
     /**
      * [profile], from another device's sync file, as Okapi would store it (ADR 0014): what it
-     * wouldn't store is left out, as an import leaves it. Null without a stable id.
+     * wouldn't store is left out, as an import leaves it. Null without a stable id. A site's
+     * allowed permissions stay: sync holds them for the person to add (SPEC, "Sync").
      */
     fun clean(profile: BackupProfile): BackupProfile? {
         val id = profile.id?.takeIf(::isSyncId) ?: return null
-        return profile.copy(id = id).toRows(allows = false).toBackup(active = null).copy(id = id)
+        return profile.copy(id = id).toRows(allows = true).toBackup(active = null).copy(id = id)
     }
 
     private fun ProfileRows.toBackup(active: Long?): BackupProfile {

@@ -897,7 +897,15 @@
     <string name="sync">Synchronizacja</string>
     <string name="sync_explanation">Zakładki, lista do przeczytania i otwarte karty, takie same na Twoich urządzeniach, przez folder, który przenosi między nimi aplikacja, której już używasz.</string>
     <string name="sync_body">Okapi zapisuje zaszyfrowany plik tego urządzenia w wybranym folderze i odczytuje pliki, które zapisują tam Twoje inne urządzenia. Aplikacja, której już używasz, na przykład dysk w chmurze lub Syncthing, przenosi folder między urządzeniami. Okapi nie łączy się z żadnym serwerem.</string>
-    <string name="sync_what">Każdy profil bez blokady synchronizuje swoją nazwę i wygląd, zakładki, foldery i listę do przeczytania oraz pokazuje swoje otwarte karty na Twoich innych urządzeniach. Karty prywatne, pliki cookie, logowania i ustawienia witryn zostają na każdym urządzeniu.</string>
+    <string name="sync_what">Każdy profil bez blokady synchronizuje swoją nazwę i wygląd, zakładki, foldery i listę do przeczytania oraz pokazuje swoje otwarte karty na Twoich innych urządzeniach. Jego ustawienia witryn i reguły witryny też się synchronizują, gdy je uwzględnisz. Karty prywatne, pliki cookie, logowania i profile z blokadą zostają na każdym urządzeniu.</string>
+    <string name="sync_include_site_settings">Uwzględnij ustawienia witryn</string>
+    <string name="sync_include_site_rules">Uwzględnij reguły witryny</string>
+    <string name="sync_offers_title">Z Twoich innych urządzeń</string>
+    <string name="sync_offers_explanation">Pozwalają one witrynie na więcej albo wysyłają linki do profilu. Żadne z nich nie trafi tutaj, dopóki ich nie dodasz.</string>
+    <string name="sync_offer_setting">%1$s: %2$s dozwolone, w %3$s</string>
+    <string name="sync_offers_add">Dodaj</string>
+    <string name="sync_offers_decline">Nie dodawaj</string>
+    <string name="sync_offers_in_all">Łącznie: %1$d</string>
     <string name="sync_device_name">Nazwa tego urządzenia</string>
     <string name="sync_folder_shown">Gdzie są pliki</string>
     <string name="sync_passphrase">Fraza hasła</string>

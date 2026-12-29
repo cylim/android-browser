@@ -876,7 +876,15 @@
     <string name="sync">Synchronisation</string>
     <string name="sync_explanation">Les marque-pages, la liste de lecture et les onglets ouverts, identiques sur vos appareils, grâce à un dossier qu\'une appli que vous utilisez déjà transporte entre eux.</string>
     <string name="sync_body">Okapi écrit un fichier chiffré pour cet appareil dans un dossier que vous choisissez, et lit les fichiers que vos autres appareils y écrivent. Une appli que vous utilisez déjà, comme un stockage en ligne ou Syncthing, transporte le dossier entre les appareils. Okapi ne contacte aucun serveur.</string>
-    <string name="sync_what">Chaque profil sans verrou synchronise son nom et son apparence, ses marque-pages, ses dossiers et sa liste de lecture, et montre ses onglets ouverts sur vos autres appareils. Les onglets privés, les cookies, les connexions et les paramètres du site restent sur chaque appareil.</string>
+    <string name="sync_what">Chaque profil sans verrou synchronise son nom et son apparence, ses marque-pages, ses dossiers et sa liste de lecture, et montre ses onglets ouverts sur vos autres appareils. Ses paramètres du site et ses règles de site se synchronisent aussi une fois que vous les incluez. Les onglets privés, les cookies, les connexions et les profils avec verrou restent sur chaque appareil.</string>
+    <string name="sync_include_site_settings">Inclure les paramètres du site</string>
+    <string name="sync_include_site_rules">Inclure les règles de site</string>
+    <string name="sync_offers_title">De vos autres appareils</string>
+    <string name="sync_offers_explanation">Ces éléments permettent davantage à un site, ou envoient des liens vers un profil. Aucun n\'entre tant que vous ne les ajoutez pas.</string>
+    <string name="sync_offer_setting">%1$s : %2$s autorisé, dans %3$s</string>
+    <string name="sync_offers_add">Ajouter</string>
+    <string name="sync_offers_decline">Ne pas ajouter</string>
+    <string name="sync_offers_in_all">Au total : %1$d</string>
     <string name="sync_device_name">Nom de cet appareil</string>
     <string name="sync_folder_shown">Emplacement des fichiers</string>
     <string name="sync_passphrase">Phrase secrète</string>

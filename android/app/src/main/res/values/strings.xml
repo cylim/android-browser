@@ -886,7 +886,15 @@
     <string name="sync">Sync</string>
     <string name="sync_explanation">Bookmarks, the reading list and open Tabs, the same on your devices, through a folder an app you already use carries between them.</string>
     <string name="sync_body">Okapi writes an encrypted file for this device to a folder you choose, and reads the files your other devices write there. An app you already use, such as a cloud drive or Syncthing, carries the folder between devices. Okapi contacts no server.</string>
-    <string name="sync_what">Each Profile without a lock syncs its name and look, bookmarks, Folders and reading list, and shows its open Tabs on your other devices. Private Tabs, cookies, sign-ins and Site settings stay on each device.</string>
+    <string name="sync_what">Each Profile without a lock syncs its name and look, bookmarks, Folders and reading list, and shows its open Tabs on your other devices. Its Site settings and Site Rules sync too once you include them. Private Tabs, cookies, sign-ins and Profiles with a lock stay on each device.</string>
+    <string name="sync_include_site_settings">Include Site settings</string>
+    <string name="sync_include_site_rules">Include Site Rules</string>
+    <string name="sync_offers_title">From your other devices</string>
+    <string name="sync_offers_explanation">These let a site do more, or send links to a Profile. None of them comes in until you add them.</string>
+    <string name="sync_offer_setting">%1$s: %2$s allowed, in %3$s</string>
+    <string name="sync_offers_add">Add</string>
+    <string name="sync_offers_decline">Don\'t add</string>
+    <string name="sync_offers_in_all">In all: %1$d</string>
     <string name="sync_device_name">This device\'s name</string>
     <string name="sync_folder_shown">Where the files are</string>
     <string name="sync_passphrase">Passphrase</string>

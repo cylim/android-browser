@@ -855,7 +855,15 @@
     <string name="sync">Eşitleme</string>
     <string name="sync_explanation">Yer işaretleri, okuma listesi ve açık sekmeler, zaten kullandığınız bir uygulamanın cihazlarınız arasında taşıdığı bir klasör aracılığıyla tüm cihazlarınızda aynı.</string>
     <string name="sync_body">Okapi, bu cihazın şifreli dosyasını seçtiğiniz bir klasöre yazar ve diğer cihazlarınızın oraya yazdığı dosyaları okur. Zaten kullandığınız bir uygulama, örneğin bir bulut sürücü veya Syncthing, klasörü cihazlar arasında taşır. Okapi hiçbir sunucuya bağlanmaz.</string>
-    <string name="sync_what">Kilitsiz her profil adını ve görünümünü, yer işaretlerini, klasörlerini ve okuma listesini eşitler ve açık sekmelerini diğer cihazlarınızda gösterir. Gizli sekmeler, çerezler, oturumlar ve site ayarları her cihazda kalır.</string>
+    <string name="sync_what">Kilitsiz her profil adını ve görünümünü, yer işaretlerini, klasörlerini ve okuma listesini eşitler ve açık sekmelerini diğer cihazlarınızda gösterir. Site ayarları ve site kuralları da siz dahil ettiğinizde eşitlenir. Gizli sekmeler, çerezler, oturumlar ve kilitli profiller her cihazda kalır.</string>
+    <string name="sync_include_site_settings">Site ayarlarını dahil et</string>
+    <string name="sync_include_site_rules">Site kurallarını dahil et</string>
+    <string name="sync_offers_title">Diğer cihazlarınızdan</string>
+    <string name="sync_offers_explanation">Bunlar bir siteye daha fazla izin verir ya da bağlantıları bir profile gönderir. Siz eklemeden hiçbiri gelmez.</string>
+    <string name="sync_offer_setting">%1$s: %2$s izinli, %3$s içinde</string>
+    <string name="sync_offers_add">Ekle</string>
+    <string name="sync_offers_decline">Ekleme</string>
+    <string name="sync_offers_in_all">Toplam: %1$d</string>
     <string name="sync_device_name">Bu cihazın adı</string>
     <string name="sync_folder_shown">Dosyaların yeri</string>
     <string name="sync_passphrase">Parola ifadesi</string>
