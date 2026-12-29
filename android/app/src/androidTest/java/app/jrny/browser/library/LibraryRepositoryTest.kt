@@ -94,6 +94,47 @@ class LibraryRepositoryTest {
         searching.cancel()
     }
 
+    /**
+     * Scrolled to the end page after page as fast as each page shows, as a fling does: every
+     * page read stays. A check of the older pages that started before the last page was read
+     * once took that page away again, and the list stopped there.
+     */
+    @Test
+    fun theHistoryKeepsEveryPageWhenScrolledQuickly() = runBlocking {
+        val db = database.openHelper.writableDatabase
+        db.beginTransaction()
+        try {
+            db.compileStatement("INSERT INTO history (profileId, url, title, visitedAt, search) VALUES (1, ?, '', ?, ?)").use { insert ->
+                repeat(20_000) { i ->
+                    insert.bindString(1, "https://example.com/$i")
+                    insert.bindLong(2, 1_000L + i)
+                    insert.bindString(3, SearchText.ofVisit("https://example.com/$i", ""))
+                    insert.executeInsert()
+                }
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        val all = history.search(personal, "", limit = HistoryRepository.MAX_VISITS).first()
+        repeat(5) { pass ->
+            val wanted = MutableStateFlow(HistoryRepository.PAGE)
+            val shown = MutableStateFlow(emptyList<Visit>())
+            val reading = launch(kotlinx.coroutines.Dispatchers.Default) { history.browse(personal, "", wanted).collect { shown.value = it } }
+            try {
+                while (shown.value.size < all.size) {
+                    wanted.value = shown.value.size + HistoryRepository.PAGE
+                    val want = minOf(wanted.value, all.size)
+                    kotlinx.coroutines.withTimeoutOrNull(5_000) { shown.first { it.size >= want } }
+                        ?: error("pass $pass: wanted $want, ${shown.value.size} shown")
+                }
+                assertEquals(all, shown.value)
+            } finally {
+                reading.cancel()
+            }
+        }
+    }
+
     @Test
     fun searchingFindsAddressesAndTitlesIgnoringCaseAndTakesWildcardsLiterally() = runBlocking {
         history.record(personal, "https://mail.example.com/inbox")

@@ -36,7 +36,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -158,6 +157,8 @@ class TypingAndStartTest {
     fun theMainThreadKeepsDrawingWhileTenThousandBookmarksAreRanked() {
         val browser = fullProfile()
         await("bookmarks") { browser.bookmarks.value.size == BookmarkImport.MAX_BOOKMARKS }
+        // The bookmarks follow the Profile alone; its Tabs may come later.
+        await("active Profile") { browser.active.value != null }
         val tab = onMain { browser.active.value!!.selected }
         val word = "site12"
         val typing = scope.launch { (1..word.length).forEach { letters -> browser.suggest(tab, word.take(letters)) } }
@@ -212,7 +213,8 @@ class TypingAndStartTest {
             runBlocking {
                 while (shown.value.size < HistoryRepository.MAX_VISITS) {
                     wanted.value = shown.value.size + HistoryRepository.PAGE
-                    withTimeout(10_000) { shown.first { it.size >= minOf(wanted.value, HistoryRepository.MAX_VISITS) } }
+                    val want = minOf(wanted.value, HistoryRepository.MAX_VISITS)
+                    withTimeoutOrNull(10_000) { shown.first { it.size >= want } } ?: error("Scrolling: wanted $want, ${shown.value.size} shown")
                 }
             }
             val scrolled = (System.nanoTime() - start) / 1_000_000
@@ -220,7 +222,8 @@ class TypingAndStartTest {
                 val visit = System.nanoTime()
                 runBlocking {
                     repositories.history.record(personal, "https://loading.example/$i")
-                    withTimeout(10_000) { shown.first { it.first().url == "https://loading.example/$i" } }
+                    withTimeoutOrNull(10_000) { shown.first { it.first().url == "https://loading.example/$i" } }
+                        ?: error("Visit $i never showed: ${shown.value.size} shown, the first ${shown.value.firstOrNull()?.url}")
                 }
                 (System.nanoTime() - visit) / 1_000_000
             }

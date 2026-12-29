@@ -173,7 +173,8 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
                     lock.withLock {
                         val rows = older.value
                         val last = rows.lastOrNull() ?: return@withLock
-                        val keys = if (folded.isEmpty()) dao.keysBetween(id, bottom, end.visitedAt) else dao.keysMatchingBetween(id, folded, bottom, end.visitedAt)
+                        // Down to the last visit read now: a page read since this sum came may already be in.
+                        val keys = if (folded.isEmpty()) dao.keysBetween(id, last.visitedAt, end.visitedAt) else dao.keysMatchingBetween(id, folded, last.visitedAt, end.visitedAt)
                         val known = rows.mapTo(HashSet()) { it.id }
                         // Within the older pages: after the newest page's end, down to the last visit read.
                         fun inOlder(key: VisitKey) = key.newerThan(last.visitedAt, last.id - 1) && !key.newerThan(end.visitedAt, end.id - 1)

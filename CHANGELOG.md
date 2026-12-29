@@ -967,6 +967,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - A backup too large to save no longer tells you to leave out history: it is too large without it.
 - From Android 14, nothing holds Okapi while a download waits for the network, as SPEC now says: the file goes on by itself only if Android kept the app running.
 
+### Fixes from the tablet run, 2026-12-29
+
+- The history panel no longer drops a page it has just read when you scroll fast. A check of the older pages that started before that page came compared it with visits it had not read, took the page away, and the list stopped growing.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
