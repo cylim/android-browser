@@ -381,6 +381,10 @@ class ProfilesUiTest {
                 ProfileEditorDialog(null, canDelete = false, onSave = { _, _, _ -> }, onDelete = {}, onDismiss = {})
             }
         }
+        // This checks the editor without the keyboard. Once on Android 12 the name field got the
+        // keyboard without a tap, and a Pixel 5 then has no room for the emoji row above it.
+        compose.waitForIdle()
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
         compose.onNodeWithTag("icon-Person").assertIsDisplayed()
         compose.onNodeWithTag("emoji-🏠").assertIsDisplayed()
         // Unclipped: the colors may be below the fold, where the clipped bounds are empty.
