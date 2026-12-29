@@ -110,6 +110,7 @@
     <string name="move_to_profile">Przenieś do profilu…</string>
     <string name="open_in_profile">Otwórz w profilu…</string>
     <string name="menu_needs_second_profile">Wymaga drugiego profilu</string>
+    <string name="menu_not_in_private_tab">Nie z karty prywatnej</string>
     <string name="move_to_profile_title">Przenieś do profilu</string>
     <string name="move_to_profile_body">Ta karta zamknie się tutaj, a strona wczyta się ponownie w wybranym profilu. Niewysłane dane z formularzy zostaną utracone.</string>
     <string name="open_in_profile_title">Otwórz w profilu</string>
@@ -229,6 +230,8 @@
     <string name="open_as_site">Otwórz jako witrynę</string>
     <string name="downloads">Pobrane</string>
     <string name="downloads_empty">Tu pojawią się pliki pobrane w tym profilu.</string>
+    <string name="search_downloads">Szukaj w pobranych</string>
+    <string name="downloads_no_match">Żaden plik pobrany w tym profilu nie pasuje.</string>
     <string name="download_title">Pobrać %1$s?</string>
     <string name="download_from">Z %1$s</string>
     <string name="download_from_with_size">Z %1$s · %2$s</string>
@@ -839,6 +842,7 @@
     <string name="icon_heart">Serce</string>
     <string name="icon_face">Twarz</string>
     <string name="close_all_tabs">Zamknij wszystkie karty</string>
+    <string name="close_private_tabs">Zamknij karty prywatne</string>
     <plurals name="close_all_tabs_title">
         <item quantity="one">Zamknąć %1$d kartę?</item>
         <item quantity="few">Zamknąć wszystkie %1$d karty?</item>
@@ -1245,6 +1249,8 @@
     <string name="bookmarks_import_not_web">Pominięte, bo to nie są adresy internetowe, które Okapi przechowuje: %1$d</string>
     <string name="bookmarks_import_over_limit">Pominięte, bo profil ma najwyżej 10 000 zakładek i 1000 folderów: %1$d</string>
     <string name="bookmarks_import_how">Trafiają za zakładki, które już tu są, w kolejności z pliku. Folder w innym folderze trafia do jego środka, tak jak w pliku. Żadna strona ani ikona nie jest wczytywana.</string>
+    <string name="bookmarks_import_in_folder">Umieść je w nowym folderze</string>
+    <string name="bookmarks_import_folder_name">Zaimportowane zakładki</string>
     <string name="bookmarks_imported">Zakładki zaimportowane</string>
     <string name="bookmarks_imported_body">Nowe zakładki i foldery są na końcu zakładek profilu %1$s. Cofnij usuwa je z powrotem.</string>
     <string name="bookmarks_import_undone">Import cofnięty: dodane przez niego zakładki i foldery zniknęły.</string>

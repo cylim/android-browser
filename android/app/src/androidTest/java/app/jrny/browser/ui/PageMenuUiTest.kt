@@ -143,6 +143,20 @@ class PageMenuUiTest {
     }
 
     @Test
+    fun inAPrivateTabTheGreyedProfileItemsSayWhy() {
+        loadWebPage()
+        val secret = TestTabs.tab(-3, "one", server.url("/one"), selected = true).copy(isPrivate = true)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(secret)), TestProfiles.ui()) }
+            }
+        }
+        openMenu()
+        compose.onNodeWithTag("menu-move").performScrollTo().assertIsNotEnabled().assert(hasText("Not from a Private Tab", substring = true))
+        compose.onNodeWithTag("menu-open-in").performScrollTo().assertIsNotEnabled().assert(hasText("Not from a Private Tab", substring = true))
+    }
+
+    @Test
     fun withOneProfileTheGreyedProfileItemsSayWhatTheyNeed() {
         loadPage()
         compose.setContent {

@@ -101,6 +101,7 @@
     <string name="move_to_profile">프로필로 이동…</string>
     <string name="open_in_profile">프로필에서 열기…</string>
     <string name="menu_needs_second_profile">두 번째 프로필이 필요합니다</string>
+    <string name="menu_not_in_private_tab">비공개 탭에서는 안 됩니다</string>
     <string name="move_to_profile_title">프로필로 이동</string>
     <string name="move_to_profile_body">이 탭은 여기서 닫히고 선택한 프로필에서 페이지가 다시 로드됩니다. 보내지 않은 양식 입력은 사라집니다.</string>
     <string name="open_in_profile_title">프로필에서 열기</string>
@@ -214,6 +215,8 @@
     <string name="open_as_site">사이트로 열기</string>
     <string name="downloads">다운로드</string>
     <string name="downloads_empty">이 프로필에서 다운로드한 파일이 여기에 표시됩니다.</string>
+    <string name="search_downloads">다운로드 검색</string>
+    <string name="downloads_no_match">이 프로필에 일치하는 다운로드가 없습니다.</string>
     <string name="download_title">%1$s을(를) 다운로드할까요?</string>
     <string name="download_from">출처: %1$s</string>
     <string name="download_from_with_size">출처: %1$s · %2$s</string>
@@ -779,6 +782,7 @@
     <string name="icon_heart">하트</string>
     <string name="icon_face">얼굴</string>
     <string name="close_all_tabs">모든 탭 닫기</string>
+    <string name="close_private_tabs">비공개 탭 닫기</string>
     <plurals name="close_all_tabs_title">
         <item quantity="other">탭 %1$d개를 모두 닫을까요?</item>
     </plurals>
@@ -1158,6 +1162,8 @@
     <string name="bookmarks_import_not_web">Okapi가 보관하는 웹 주소가 아니어서 제외: %1$d</string>
     <string name="bookmarks_import_over_limit">프로필 하나에는 북마크 10,000개와 폴더 1,000개까지만 있어 제외: %1$d</string>
     <string name="bookmarks_import_how">여기 있는 북마크 뒤에 파일 순서대로 추가됩니다. 다른 폴더 안의 폴더는 파일에서처럼 그 폴더 안에 들어갑니다. 페이지나 아이콘은 불러오지 않습니다.</string>
+    <string name="bookmarks_import_in_folder">새 폴더에 넣기</string>
+    <string name="bookmarks_import_folder_name">가져온 북마크</string>
     <string name="bookmarks_imported">북마크를 가져왔습니다</string>
     <string name="bookmarks_imported_body">새 북마크와 폴더는 %1$s 북마크의 끝에 있습니다. 실행취소를 누르면 다시 빠집니다.</string>
     <string name="bookmarks_import_undone">가져오기를 취소했습니다. 추가된 북마크와 폴더가 삭제되었습니다.</string>

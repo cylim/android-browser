@@ -42,6 +42,23 @@ class LanguagesUiTest {
         }
     }
 
+    /** Okapi's text in a device set to [tag], as Android picks it from the APK's folders. */
+    private fun textIn(tag: String): String {
+        val configuration = android.content.res.Configuration(context.resources.configuration)
+        configuration.setLocales(android.os.LocaleList.forLanguageTags(tag))
+        return context.createConfigurationContext(configuration).getString(app.jrny.browser.R.string.new_tab)
+    }
+
+    @Test
+    fun aDeviceInEuropeanOrAnyPortugueseGetsPortuguese() {
+        assertEquals("Nova aba", textIn("pt-BR"))
+        // Okapi's Portuguese is written for Brazil, and it is still Portuguese, not English, for Portugal and the rest.
+        assertEquals("Nova aba", textIn("pt-PT"))
+        assertEquals("Nova aba", textIn("pt"))
+        assertEquals("Nova aba", textIn("pt-AO"))
+        assertEquals("New Tab", textIn("en-GB"))
+    }
+
     @Test
     fun aListIsJoinedTheWayItsLanguageJoinsIt() {
         showList("ja", listOf("A", "B", "C"))

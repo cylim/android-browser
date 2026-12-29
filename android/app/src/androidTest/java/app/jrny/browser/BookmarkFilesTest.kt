@@ -159,7 +159,8 @@ class BookmarkFilesTest {
         await("read") { browser.backupStep is BackupStep.BookmarksReady }
         // News is here already; "work" is the Profile's own Work; Clients inside it is new.
         assertEquals(
-            BookmarkSummary("Personal", bookmarks = 3, folders = 1, already = 1, notWeb = 1, overLimit = 0),
+            // In a new Folder, the file's work and its Clients are new inside it.
+            BookmarkSummary("Personal", bookmarks = 3, folders = 1, already = 1, notWeb = 1, overLimit = 0, newFolder = "Imported bookmarks", foldersInIt = 3, inFolder = false),
             (onMain { browser.backupStep } as BackupStep.BookmarksReady).summary,
         )
         // Nothing changes before the person says yes.
@@ -178,7 +179,7 @@ class BookmarkFilesTest {
         onMain { browser.openBookmarks(personal, source) }
         await("read again") { browser.backupStep is BackupStep.BookmarksReady }
         assertEquals(
-            BookmarkSummary("Personal", bookmarks = 0, folders = 0, already = 4, notWeb = 1, overLimit = 0),
+            BookmarkSummary("Personal", bookmarks = 0, folders = 0, already = 4, notWeb = 1, overLimit = 0, newFolder = "Imported bookmarks", foldersInIt = 0),
             (onMain { browser.backupStep } as BackupStep.BookmarksReady).summary,
         )
         onMain { browser.dismissBackup() }
@@ -209,6 +210,59 @@ class BookmarkFilesTest {
         onMain { browser.undoBookmarkImport() }
         await("undone") { browser.backupStep == BackupStep.BookmarksUndone }
         assertEquals(listOf("My news", "Work [Mail, Clients [Alpha]]", "Recipes", "Later"), shape())
+    }
+
+    /** A browser's file of [count] bookmarks loose in its bookmarks bar, as Chrome writes it. */
+    private fun largeFile(count: Int) = buildString {
+        append("<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=UTF-8\">\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n")
+        append("<DT><H3 ADD_DATE=\"1600000000\" PERSONAL_TOOLBAR_FOLDER=\"true\">Bookmarks bar</H3>\n<DL><p>\n")
+        repeat(count) { append("<DT><A HREF=\"https://site$it.example/\" ADD_DATE=\"1650000000\">Site $it</A>\n") }
+        append("</DL><p>\n</DL><p>\n")
+    }
+
+    @Test
+    fun aLargeFileGoesInANewClosedFolderAtFirstAndUndoTakesTheFolderAway() {
+        runBlocking {
+            repositories.bookmarks.add(personal.id, "https://mine.example/", "Mine")
+            // A Folder of that name is here already, so the new one gets another.
+            repositories.bookmarks.addFolder(personal.id, "Imported bookmarks")
+        }
+        await("bookmarked") { browser.bookmarks.value.size == 1 }
+        val before = shape()
+
+        onMain { browser.openBookmarks(personal, file(largeFile(2_000))) }
+        await("read") { browser.backupStep is BackupStep.BookmarksReady }
+        val summary = (onMain { browser.backupStep } as BackupStep.BookmarksReady).summary
+        assertEquals(BookmarkSummary("Personal", 2_000, 0, 0, 0, 0, newFolder = "Imported bookmarks 2", foldersInIt = 1, inFolder = true), summary)
+
+        val started = System.nanoTime()
+        onMain { browser.importBookmarks(inFolder = summary.inFolder) }
+        await("imported") { browser.backupStep == BackupStep.BookmarksImported("Personal") }
+        android.util.Log.i("BookmarkFilesTest", "2000 bookmarks imported into a Folder in ${(System.nanoTime() - started) / 1_000_000} ms")
+        // The top level gains one closed Folder, and the 2,000 are in it.
+        val top = pinned()
+        assertEquals(before.size + 1, top.size)
+        val folder = top.filterIsInstance<PinnedItem.Group>().single { it.folder.name == "Imported bookmarks 2" }.folder
+        assertTrue(folder.collapsed)
+        assertEquals(2_000, folder.bookmarks.size)
+        assertEquals("Site 0", folder.bookmarks.first().title)
+
+        onMain { browser.undoBookmarkImport() }
+        await("undone") { browser.backupStep == BackupStep.BookmarksUndone }
+        assertEquals(before, shape())
+    }
+
+    @Test
+    fun theFileKeepsItsPlacesWhenThePersonTurnsTheNewFolderOff() {
+        onMain { browser.openBookmarks(personal, file(largeFile(30))) }
+        await("read") { browser.backupStep is BackupStep.BookmarksReady }
+        assertTrue((onMain { browser.backupStep } as BackupStep.BookmarksReady).summary.inFolder)
+        onMain { browser.importBookmarks(inFolder = false) }
+        await("imported") { browser.backupStep == BackupStep.BookmarksImported("Personal") }
+        assertEquals((0 until 30).map { "Site $it" }, shape())
+        onMain { browser.undoBookmarkImport() }
+        await("undone") { browser.backupStep == BackupStep.BookmarksUndone }
+        assertTrue(pinned().isEmpty())
     }
 
     @Test

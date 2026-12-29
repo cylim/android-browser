@@ -107,6 +107,7 @@
     <string name="move_to_profile">Sposta in un profilo…</string>
     <string name="open_in_profile">Apri in un profilo…</string>
     <string name="menu_needs_second_profile">Serve un secondo profilo</string>
+    <string name="menu_not_in_private_tab">Non da una scheda privata</string>
     <string name="move_to_profile_title">Sposta in un profilo</string>
     <string name="move_to_profile_body">Questa scheda si chiude qui e la pagina si ricarica nel profilo che scegli. Quanto inserito nei moduli non inviati andrà perso.</string>
     <string name="open_in_profile_title">Apri in un profilo</string>
@@ -224,6 +225,8 @@
     <string name="open_as_site">Apri come sito</string>
     <string name="downloads">Download</string>
     <string name="downloads_empty">I file che scarichi in questo profilo compaiono qui.</string>
+    <string name="search_downloads">Cerca nei download</string>
+    <string name="downloads_no_match">Nessun download di questo profilo corrisponde.</string>
     <string name="download_title">Scaricare %1$s?</string>
     <string name="download_from">Da %1$s</string>
     <string name="download_from_with_size">Da %1$s · %2$s</string>
@@ -819,6 +822,7 @@
     <string name="icon_heart">Cuore</string>
     <string name="icon_face">Viso</string>
     <string name="close_all_tabs">Chiudi tutte le schede</string>
+    <string name="close_private_tabs">Chiudi schede private</string>
     <plurals name="close_all_tabs_title">
         <item quantity="one">Chiudere %1$d scheda?</item>
         <item quantity="many">Chiudere tutte le %1$d schede?</item>
@@ -1216,6 +1220,8 @@
     <string name="bookmarks_import_not_web">Esclusi perché non sono indirizzi web che Okapi conserva: %1$d</string>
     <string name="bookmarks_import_over_limit">Esclusi perché un profilo ha al massimo 10.000 segnalibri e 1.000 cartelle: %1$d</string>
     <string name="bookmarks_import_how">Arrivano dopo i segnalibri presenti, nell\'ordine del file. Una cartella dentro un\'altra arriva al suo interno, come nel file. Non viene caricata nessuna pagina né icona.</string>
+    <string name="bookmarks_import_in_folder">Mettili in una nuova cartella</string>
+    <string name="bookmarks_import_folder_name">Segnalibri importati</string>
     <string name="bookmarks_imported">Segnalibri importati</string>
     <string name="bookmarks_imported_body">I nuovi segnalibri e le nuove cartelle sono in fondo ai segnalibri di %1$s. Annulla li toglie di nuovo.</string>
     <string name="bookmarks_import_undone">L\'importazione è annullata: i segnalibri e le cartelle che ha aggiunto non ci sono più.</string>

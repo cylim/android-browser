@@ -1443,23 +1443,24 @@ abstract class BookmarkDao {
 
     /** What [file] would add to the Profile now, or null for a Profile that is gone (SPEC, "Bookmark files"). */
     @Transaction
-    open suspend fun planImport(profileId: Long, file: BookmarkFile): BookmarkImport? {
+    open suspend fun planImport(profileId: Long, file: BookmarkFile, into: String? = null): BookmarkImport? {
         if (!profileIsLive(profileId)) return null
-        return BookmarkImport.plan(file, urls(profileId).toSet(), folderKeys(profileId).keys)
+        return BookmarkImport.plan(file, urls(profileId).toSet(), folderKeys(profileId).keys, into)
     }
 
     /**
      * Adds what [file] holds and the Profile doesn't, in one step: after the Profile's own
      * bookmarks and Folders, in the file's order, each with the file's date or else [now]. A
      * Folder the Profile has at a path, ignoring case, takes the file's bookmarks there, at its
-     * end, and a new Folder goes inside the one it is in. Returns what was added, or null for a
-     * Profile that is gone.
+     * end, and a new Folder goes inside the one it is in. With [into], all of it goes in a new
+     * collapsed Folder of that name ([BookmarkImport.freeName]). Returns what was added, or null
+     * for a Profile that is gone.
      */
     @Transaction
-    open suspend fun importFile(profileId: Long, file: BookmarkFile, now: Long): ImportedBookmarks? {
+    open suspend fun importFile(profileId: Long, file: BookmarkFile, now: Long, into: String? = null): ImportedBookmarks? {
         if (!profileIsLive(profileId)) return null
         val folders = folderKeys(profileId)
-        val plan = BookmarkImport.plan(file, urls(profileId).toSet(), folders.keys.toSet())
+        val plan = BookmarkImport.plan(file, urls(profileId).toSet(), folders.keys.toSet(), into)
         var position = nextPosition(profileId)
         val bookmarks = ArrayList<Long>()
         val added = ArrayList<Long>()
@@ -1468,7 +1469,7 @@ abstract class BookmarkDao {
                 is BookmarkImport.Step.NewFolder -> {
                     // The plan names a parent before its Folders, so its id is known.
                     val parent = step.parent?.let(folders::get)
-                    val id = insertFolder(FolderEntity(profileId = profileId, name = step.name, position = position++, createdAt = step.addedAt ?: now, parentId = parent))
+                    val id = insertFolder(FolderEntity(profileId = profileId, name = step.name, position = position++, collapsed = step.collapsed, createdAt = step.addedAt ?: now, parentId = parent))
                     folders[step.key] = id
                     added += id
                 }

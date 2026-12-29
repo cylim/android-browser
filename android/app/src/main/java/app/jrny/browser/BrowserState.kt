@@ -60,6 +60,7 @@ import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.library.AddressChange
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.BookmarkFile
+import app.jrny.browser.library.BookmarkImport
 import app.jrny.browser.library.FileEntry
 import app.jrny.browser.library.Folder
 import app.jrny.browser.library.HistoryRange
@@ -2572,12 +2573,18 @@ class BrowserState(
                     BookmarksHtmlReader.read(stream)
                 }
                 val plan = bookmarkRepository.planImport(profile.id, file)
+                val inFolder = bookmarkRepository.planImport(profile.id, file, context.getString(R.string.bookmarks_import_folder_name))
                 when {
                     file.entries.none { it is FileEntry.Bookmark } && file.notWeb == 0 -> BackupStep.Failed(BackupFailure.NoBookmarks)
-                    plan == null -> BackupStep.Failed(BackupFailure.CantImportBookmarks)
+                    plan == null || inFolder == null -> BackupStep.Failed(BackupFailure.CantImportBookmarks)
                     else -> {
                         openedBookmarks = profile to file
-                        BackupStep.BookmarksReady(BookmarkSummary(profile.name, plan.bookmarks, plan.folders, plan.already, plan.notWeb, plan.overLimit))
+                        BackupStep.BookmarksReady(
+                            BookmarkSummary(
+                                profile.name, plan.bookmarks, plan.folders, plan.already, plan.notWeb, plan.overLimit,
+                                newFolder = inFolder.into, foldersInIt = inFolder.folders, inFolder = plan.bookmarks > BookmarkImport.FOLDER_FROM,
+                            ),
+                        )
                     }
                 }
             } catch (_: BookmarkFileTooLarge) {
@@ -2589,15 +2596,18 @@ class BrowserState(
         }
     }
 
-    /** Imports the bookmark file the person said yes to, in one step, and offers "Undo". */
-    fun importBookmarks() {
+    /**
+     * Imports the bookmark file the person said yes to, in one step, and offers "Undo". With
+     * [inFolder], everything goes in a new collapsed Folder, so the Tab list stays about Tabs.
+     */
+    fun importBookmarks(inFolder: Boolean = false) {
         val (profile, file) = openedBookmarks ?: return
         if (locksBefore(profile).isNotEmpty()) return
         backupWork?.cancel()
         backupStep = BackupStep.ImportingBookmarks
         backupWork = scope.launch {
             val imported = try {
-                bookmarkRepository.importFile(profile.id, file)
+                bookmarkRepository.importFile(profile.id, file, context.getString(R.string.bookmarks_import_folder_name).takeIf { inFolder })
             } catch (_: android.database.SQLException) {
                 null
             }

@@ -101,6 +101,7 @@
     <string name="move_to_profile">移到个人资料…</string>
     <string name="open_in_profile">在个人资料中打开…</string>
     <string name="menu_needs_second_profile">需要第二个个人资料</string>
+    <string name="menu_not_in_private_tab">不能从隐私标签页</string>
     <string name="move_to_profile_title">移到个人资料</string>
     <string name="move_to_profile_body">此标签页会在这里关闭，页面会在你选择的个人资料中重新加载。未提交的表单内容会丢失。</string>
     <string name="open_in_profile_title">在个人资料中打开</string>
@@ -214,6 +215,8 @@
     <string name="open_as_site">作为网站打开</string>
     <string name="downloads">下载</string>
     <string name="downloads_empty">你在此个人资料中下载的文件会显示在这里。</string>
+    <string name="search_downloads">搜索下载</string>
+    <string name="downloads_no_match">此个人资料中没有匹配的下载。</string>
     <string name="download_title">要下载 %1$s 吗？</string>
     <string name="download_from">来自 %1$s</string>
     <string name="download_from_with_size">来自 %1$s · %2$s</string>
@@ -779,6 +782,7 @@
     <string name="icon_heart">爱心</string>
     <string name="icon_face">脸</string>
     <string name="close_all_tabs">关闭所有标签页</string>
+    <string name="close_private_tabs">关闭隐私标签页</string>
     <plurals name="close_all_tabs_title">
         <item quantity="other">要关闭全部 %1$d 个标签页吗？</item>
     </plurals>
@@ -1158,6 +1162,8 @@
     <string name="bookmarks_import_not_web">不是 Okapi 保存的网址，已略过：%1$d</string>
     <string name="bookmarks_import_over_limit">一个个人资料最多 10,000 个书签和 1,000 个文件夹，已略过：%1$d</string>
     <string name="bookmarks_import_how">它们按文件中的顺序排在这里已有的书签之后。文件夹中的文件夹会像文件里一样放进那个文件夹。不会加载任何网页或图标。</string>
+    <string name="bookmarks_import_in_folder">放进新文件夹</string>
+    <string name="bookmarks_import_folder_name">导入的书签</string>
     <string name="bookmarks_imported">书签已导入</string>
     <string name="bookmarks_imported_body">新的书签和文件夹在 %1$s 书签的末尾。撤消会再次移除它们。</string>
     <string name="bookmarks_import_undone">已撤消导入：它添加的书签和文件夹已移除。</string>

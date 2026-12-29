@@ -101,6 +101,7 @@
     <string name="move_to_profile">プロファイルに移動…</string>
     <string name="open_in_profile">プロファイルで開く…</string>
     <string name="menu_needs_second_profile">2 つ目のプロファイルが必要です</string>
+    <string name="menu_not_in_private_tab">プライベートタブからはできません</string>
     <string name="move_to_profile_title">プロファイルに移動</string>
     <string name="move_to_profile_body">このタブはここで閉じられ、選んだプロファイルでページが再読み込みされます。送信していないフォームの入力は失われます。</string>
     <string name="open_in_profile_title">プロファイルで開く</string>
@@ -214,6 +215,8 @@
     <string name="open_as_site">サイトとして開く</string>
     <string name="downloads">ダウンロード</string>
     <string name="downloads_empty">このプロファイルでダウンロードしたファイルがここに表示されます。</string>
+    <string name="search_downloads">ダウンロードを検索</string>
+    <string name="downloads_no_match">このプロファイルに一致するダウンロードはありません。</string>
     <string name="download_title">%1$s をダウンロードしますか？</string>
     <string name="download_from">%1$s から</string>
     <string name="download_from_with_size">%1$s から · %2$s</string>
@@ -779,6 +782,7 @@
     <string name="icon_heart">ハート</string>
     <string name="icon_face">顔</string>
     <string name="close_all_tabs">すべてのタブを閉じる</string>
+    <string name="close_private_tabs">プライベートタブを閉じる</string>
     <plurals name="close_all_tabs_title">
         <item quantity="other">%1$d 個のタブをすべて閉じますか？</item>
     </plurals>
@@ -1158,6 +1162,8 @@
     <string name="bookmarks_import_not_web">Okapi が保存するウェブアドレスではないため除外: %1$d</string>
     <string name="bookmarks_import_over_limit">1 つのプロファイルはブックマーク 10,000 件、フォルダー 1,000 個までのため除外: %1$d</string>
     <string name="bookmarks_import_how">ここにあるブックマークの後に、ファイルの順序で追加されます。フォルダーの中のフォルダーは、ファイルと同じようにそのフォルダーの中に入ります。ページやアイコンは読み込まれません。</string>
+    <string name="bookmarks_import_in_folder">新しいフォルダーに入れる</string>
+    <string name="bookmarks_import_folder_name">インポートしたブックマーク</string>
     <string name="bookmarks_imported">ブックマークをインポートしました</string>
     <string name="bookmarks_imported_body">新しいブックマークとフォルダーは %1$s のブックマークの最後にあります。元に戻すと再び取り除かれます。</string>
     <string name="bookmarks_import_undone">インポートを元に戻しました。追加されたブックマークとフォルダーは削除されました。</string>

@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,8 +82,8 @@ class BackupUi(
     val exportBookmarks: (Uri) -> Unit = {},
     /** Reads the chosen bookmark file, to import it into the Active Profile. */
     val openBookmarks: (Uri) -> Unit = {},
-    /** Imports the bookmark file the person said yes to. */
-    val importBookmarks: () -> Unit = {},
+    /** Imports the bookmark file the person said yes to, in a new Folder when true. */
+    val importBookmarks: (Boolean) -> Unit = {},
     /** Takes out what the last bookmark import added. */
     val undoBookmarks: () -> Unit = {},
 )
@@ -293,6 +294,7 @@ private fun Done(title: Int, body: String, onDismiss: () -> Unit, tag: String = 
  */
 @Composable
 private fun ImportBookmarksDialog(summary: BookmarkSummary, ui: BackupUi) {
+    var inFolder by rememberSaveable(summary) { mutableStateOf(summary.inFolder && summary.newFolder != null) }
     AlertDialog(
         onDismissRequest = ui.dismiss,
         modifier = Modifier.testTag("import-bookmarks-dialog"),
@@ -304,17 +306,36 @@ private fun ImportBookmarksDialog(summary: BookmarkSummary, ui: BackupUi) {
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.testTag("bookmarks-summary"),
                 )
-                if (summary.folders > 0) Text(stringResource(R.string.bookmarks_import_folders, summary.folders))
+                val folders = if (inFolder) summary.foldersInIt else summary.folders
+                if (folders > 0) Text(stringResource(R.string.bookmarks_import_folders, folders))
                 if (summary.already > 0) Text(stringResource(R.string.bookmarks_import_already, summary.profile, summary.already))
                 if (summary.notWeb > 0) Text(stringResource(R.string.bookmarks_import_not_web, summary.notWeb), modifier = Modifier.testTag("bookmarks-not-web"))
                 if (summary.overLimit > 0) Text(stringResource(R.string.bookmarks_import_over_limit, summary.overLimit))
                 // Where new bookmarks go matters only when some come.
                 if (summary.bookmarks > 0) Text(stringResource(R.string.bookmarks_import_how), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // A large file would push the Tabs far down the Tab list, so it goes in a closed Folder at first.
+                if (summary.bookmarks > 0 && summary.newFolder != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .toggleable(value = inFolder, role = Role.Switch) { inFolder = it }
+                            .testTag("bookmarks-in-folder"),
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.bookmarks_import_in_folder), style = MaterialTheme.typography.bodyLarge)
+                            Text(summary.newFolder, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(checked = inFolder, onCheckedChange = null)
+                    }
+                }
             }
         },
         confirmButton = {
             if (summary.bookmarks > 0) {
-                TextButton(onClick = ui.importBookmarks, modifier = Modifier.testTag("confirm-import-bookmarks")) { Text(stringResource(R.string.backup_import)) }
+                TextButton(onClick = { ui.importBookmarks(inFolder) }, modifier = Modifier.testTag("confirm-import-bookmarks")) { Text(stringResource(R.string.backup_import)) }
             } else {
                 // Nothing to import: the one answer is that the person has read it.
                 TextButton(onClick = ui.dismiss, modifier = Modifier.testTag("import-bookmarks-ok")) { Text(stringResource(R.string.ok)) }

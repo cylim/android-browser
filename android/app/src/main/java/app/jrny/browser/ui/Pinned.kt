@@ -608,7 +608,7 @@ fun PinDialogs(dialog: PinDialog, pins: PinsUi, onDialog: (PinDialog) -> Unit, o
  */
 @Composable
 internal fun NameDialog(title: Int, label: Int, initial: String, confirm: Int, maxLength: Int, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
-    var name by remember { mutableStateOf(TextFieldValue(initial, TextRange(0, initial.length))) }
+    var name by rememberDraft(LocalKeepDrafts.current, TextFieldValue.Saver) { TextFieldValue(initial, TextRange(0, initial.length)) }
     val clean = name.text.trim().takeIf { it.isNotEmpty() }
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) { field.requestFocus() }

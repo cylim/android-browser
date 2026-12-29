@@ -310,8 +310,12 @@ fun PageMenu(
             Item(R.string.manage_extensions, JrnyIcons.Extension, "menu-extensions") { onPanel(Panel.Extensions) }
 
             Section(R.string.menu_profile)
-            // With one Profile, the greyed items say what they wait for.
-            val needsProfile = R.string.menu_needs_second_profile.takeIf { profiles.all.size < 2 }
+            // Greyed, the items say why: a Private Tab stays private, and with one Profile they wait for another.
+            val needsProfile = when {
+                private -> R.string.menu_not_in_private_tab
+                profiles.all.size < 2 -> R.string.menu_needs_second_profile
+                else -> null
+            }
             Item(R.string.move_to_profile, Icons.AutoMirrored.Filled.ExitToApp, "menu-move", enabled = canUseOtherProfile, hint = needsProfile) {
                 onPick(ProfilePick.Move)
             }

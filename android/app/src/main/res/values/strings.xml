@@ -101,6 +101,7 @@
     <string name="move_to_profile">Move to Profile…</string>
     <string name="open_in_profile">Open in Profile…</string>
     <string name="menu_needs_second_profile">Needs a second Profile</string>
+    <string name="menu_not_in_private_tab">Not from a Private Tab</string>
     <string name="move_to_profile_title">Move to Profile</string>
     <string name="move_to_profile_body">This Tab closes here, and the page loads again in the Profile you choose. Unsaved form input will be lost.</string>
     <string name="open_in_profile_title">Open in Profile</string>
@@ -218,6 +219,8 @@
     <string name="open_as_site">Open as a site</string>
     <string name="downloads">Downloads</string>
     <string name="downloads_empty">Files you download in this Profile show here.</string>
+    <string name="search_downloads">Search downloads</string>
+    <string name="downloads_no_match">No download in this Profile matches.</string>
     <string name="download_title">Download %1$s?</string>
     <string name="download_from">From %1$s</string>
     <string name="download_from_with_size">From %1$s · %2$s</string>
@@ -826,6 +829,7 @@
     <string name="icon_heart">Heart</string>
     <string name="icon_face">Face</string>
     <string name="close_all_tabs">Close all Tabs</string>
+    <string name="close_private_tabs">Close Private Tabs</string>
     <plurals name="close_all_tabs_title">
         <item quantity="one">Close %1$d Tab?</item>
         <item quantity="other">Close all %1$d Tabs?</item>
@@ -1230,6 +1234,8 @@
     <string name="bookmarks_import_not_web">Left out, as they aren\'t web addresses Okapi keeps: %1$d</string>
     <string name="bookmarks_import_over_limit">Left out, as a Profile holds at most 10,000 bookmarks and 1,000 Folders: %1$d</string>
     <string name="bookmarks_import_how">They come after the bookmarks here, in the file\'s order. A Folder inside another one comes in inside it, as in the file. No page or icon is loaded.</string>
+    <string name="bookmarks_import_in_folder">Put them in a new Folder</string>
+    <string name="bookmarks_import_folder_name">Imported bookmarks</string>
     <string name="bookmarks_imported">Bookmarks imported</string>
     <string name="bookmarks_imported_body">The new bookmarks and Folders are at the end of %1$s\'s bookmarks. Undo takes them out again.</string>
     <string name="bookmarks_import_undone">The import is undone: the bookmarks and Folders it added are gone.</string>

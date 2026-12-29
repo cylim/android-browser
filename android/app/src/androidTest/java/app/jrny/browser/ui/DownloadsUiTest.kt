@@ -15,6 +15,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -251,6 +253,25 @@ class DownloadsUiTest {
         compose.onNodeWithText("OK").performClick()
         assertEquals(1, dismissed)
         assertEquals(emptyList<DownloadRequest>(), started)
+    }
+
+    @Test
+    fun theSearchFieldFindsDownloadsByTheWordsOfTheirName() {
+        downloads = listOf(download(3, "Tax return 2026.pdf"), download(2, "holiday.jpg"), download(1, "Résumé.pdf"))
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-downloads").performScrollTo().performClick()
+        // Words in any order, in either case.
+        compose.onNodeWithTag("downloads-search").performTextInput("2026 TAX")
+        compose.onNodeWithText("Tax return 2026.pdf").assertExists()
+        compose.onNodeWithText("holiday.jpg").assertDoesNotExist()
+        compose.onNodeWithTag("downloads-search").performTextReplacement("résumé")
+        compose.onNodeWithText("Résumé.pdf").assertExists()
+        compose.onNodeWithText("Tax return 2026.pdf").assertDoesNotExist()
+        compose.onNodeWithTag("downloads-search").performTextReplacement("nothing")
+        compose.onNodeWithText("No download in this Profile matches.").assertExists()
+        compose.onNodeWithTag("downloads-search-clear").performClick()
+        compose.onNodeWithText("holiday.jpg").assertExists()
     }
 
     @Test

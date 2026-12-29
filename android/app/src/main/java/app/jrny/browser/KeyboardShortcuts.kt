@@ -2,7 +2,9 @@ package app.jrny.browser
 
 import android.content.Context
 import android.widget.FrameLayout
+import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.KeyboardShortcutGroup
 import android.view.KeyboardShortcutInfo
 import androidx.annotation.StringRes
@@ -74,6 +76,21 @@ enum class Shortcut(val keyCode: Int, val modifiers: Int, @StringRes val label: 
             var held = (if (event.isCtrlPressed) CTRL else 0) or (if (event.isShiftPressed) SHIFT else 0) or (if (event.isAltPressed) ALT else 0)
             if (event.keyCode == KeyEvent.KEYCODE_PLUS || (key == KeyEvent.KEYCODE_EQUALS && held == CTRL or SHIFT)) held = held and SHIFT.inv()
             return entries.firstOrNull { it.keyCode == key && it.modifiers == held }
+        }
+
+        /**
+         * Ctrl and a mouse wheel's turn: away from the person zooms in and toward them out, as in
+         * Chrome and Firefox on a computer. A wheel without Ctrl scrolls as before.
+         */
+        fun ofScroll(event: MotionEvent): Shortcut? {
+            if (event.actionMasked != MotionEvent.ACTION_SCROLL || !event.isFromSource(InputDevice.SOURCE_CLASS_POINTER)) return null
+            if (event.metaState and KeyEvent.META_CTRL_ON == 0 || event.metaState and (KeyEvent.META_META_ON or KeyEvent.META_ALT_ON) != 0) return null
+            val turn = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
+            return when {
+                turn > 0 -> ZoomIn
+                turn < 0 -> ZoomOut
+                else -> null
+            }
         }
 
         private val SAME_KEYS = mapOf(

@@ -104,6 +104,7 @@
     <string name="move_to_profile">Profile taşı…</string>
     <string name="open_in_profile">Profilde aç…</string>
     <string name="menu_needs_second_profile">İkinci bir profil gerekir</string>
+    <string name="menu_not_in_private_tab">Gizli sekmeden olmaz</string>
     <string name="move_to_profile_title">Profile taşı</string>
     <string name="move_to_profile_body">Bu sekme burada kapanır ve sayfa seçtiğiniz profilde yeniden yüklenir. Gönderilmemiş form girişleri kaybolur.</string>
     <string name="open_in_profile_title">Profilde aç</string>
@@ -219,6 +220,8 @@
     <string name="open_as_site">Site olarak aç</string>
     <string name="downloads">İndirmeler</string>
     <string name="downloads_empty">Bu profilde indirdiğiniz dosyalar burada görünür.</string>
+    <string name="search_downloads">İndirmelerde ara</string>
+    <string name="downloads_no_match">Bu profilde eşleşen indirme yok.</string>
     <string name="download_title">%1$s indirilsin mi?</string>
     <string name="download_from">Kaynak: %1$s</string>
     <string name="download_from_with_size">Kaynak: %1$s · %2$s</string>
@@ -799,6 +802,7 @@
     <string name="icon_heart">Kalp</string>
     <string name="icon_face">Yüz</string>
     <string name="close_all_tabs">Tüm sekmeleri kapat</string>
+    <string name="close_private_tabs">Gizli sekmeleri kapat</string>
     <plurals name="close_all_tabs_title">
         <item quantity="one">%1$d sekme kapatılsın mı?</item>
         <item quantity="other">%1$d sekmenin tümü kapatılsın mı?</item>
@@ -1187,6 +1191,8 @@
     <string name="bookmarks_import_not_web">Okapi\'nin sakladığı web adresleri olmadığı için dışarıda bırakıldı: %1$d</string>
     <string name="bookmarks_import_over_limit">Bir profilde en fazla 10.000 yer imi ve 1.000 klasör olduğu için dışarıda bırakıldı: %1$d</string>
     <string name="bookmarks_import_how">Buradaki yer işaretlerinden sonra, dosyadaki sırayla gelirler. Başka bir klasörün içindeki klasör, dosyadaki gibi onun içine gelir. Hiçbir sayfa veya simge yüklenmez.</string>
+    <string name="bookmarks_import_in_folder">Yeni bir klasöre koy</string>
+    <string name="bookmarks_import_folder_name">İçe aktarılan yer imleri</string>
     <string name="bookmarks_imported">Yer imleri içe aktarıldı</string>
     <string name="bookmarks_imported_body">Yeni yer imleri ve klasörler, %1$s profilinin yer imlerinin sonunda. Geri al onları yeniden kaldırır.</string>
     <string name="bookmarks_import_undone">İçe aktarma geri alındı: eklediği yer imleri ve klasörler kaldırıldı.</string>

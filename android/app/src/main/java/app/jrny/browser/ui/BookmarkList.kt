@@ -59,7 +59,7 @@ fun BookmarkList(
     onDeleteSeveral: (List<Bookmark>) -> Unit = {},
 ) {
     var query by remember { mutableStateOf("") }
-    var dialog by remember { mutableStateOf<PinDialog?>(null) }
+    var dialog by rememberPinDialog(pins.items, emptyList())
     val selection = rememberSaveable(saver = BookmarkSelection.Saver) { BookmarkSelection() }
     dialog?.let { PinDialogs(it, pins, onDialog = { next -> dialog = next }, onDone = { dialog = null }) }
     val folders = pins.folders

@@ -101,6 +101,7 @@
     <string name="move_to_profile">Pindahkan ke profil…</string>
     <string name="open_in_profile">Buka di profil…</string>
     <string name="menu_needs_second_profile">Perlu Profil kedua</string>
+    <string name="menu_not_in_private_tab">Tidak dari tab pribadi</string>
     <string name="move_to_profile_title">Pindahkan ke profil</string>
     <string name="move_to_profile_body">Tab ini ditutup di sini dan halaman dimuat ulang di profil yang Anda pilih. Isian formulir yang belum dikirim akan hilang.</string>
     <string name="open_in_profile_title">Buka di profil</string>
@@ -214,6 +215,8 @@
     <string name="open_as_site">Buka sebagai situs</string>
     <string name="downloads">Unduhan</string>
     <string name="downloads_empty">File yang Anda unduh di profil ini muncul di sini.</string>
+    <string name="search_downloads">Cari di unduhan</string>
+    <string name="downloads_no_match">Tidak ada unduhan di profil ini yang cocok.</string>
     <string name="download_title">Unduh %1$s?</string>
     <string name="download_from">Dari %1$s</string>
     <string name="download_from_with_size">Dari %1$s · %2$s</string>
@@ -779,6 +782,7 @@
     <string name="icon_heart">Hati</string>
     <string name="icon_face">Wajah</string>
     <string name="close_all_tabs">Tutup semua tab</string>
+    <string name="close_private_tabs">Tutup tab pribadi</string>
     <plurals name="close_all_tabs_title">
         <item quantity="other">Tutup semua %1$d tab?</item>
     </plurals>
@@ -1158,6 +1162,8 @@
     <string name="bookmarks_import_not_web">Tidak dimasukkan karena bukan alamat web yang disimpan Okapi: %1$d</string>
     <string name="bookmarks_import_over_limit">Tidak dimasukkan karena satu profil memuat paling banyak 10.000 bookmark dan 1.000 folder: %1$d</string>
     <string name="bookmarks_import_how">Bookmark ini masuk setelah bookmark yang ada, sesuai urutan file. Folder di dalam folder lain masuk ke dalamnya, seperti di file. Tidak ada halaman atau ikon yang dimuat.</string>
+    <string name="bookmarks_import_in_folder">Masukkan ke folder baru</string>
+    <string name="bookmarks_import_folder_name">Bookmark yang diimpor</string>
     <string name="bookmarks_imported">Bookmark diimpor</string>
     <string name="bookmarks_imported_body">Bookmark dan folder baru ada di akhir bookmark %1$s. Urungkan akan mengeluarkannya lagi.</string>
     <string name="bookmarks_import_undone">Impor diurungkan: bookmark dan folder yang ditambahkannya sudah hilang.</string>

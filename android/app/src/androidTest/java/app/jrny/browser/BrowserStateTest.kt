@@ -666,6 +666,24 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aFormThatPostsToItsOwnAddressKeepsOneRowWithTheLatestTitle() {
+        // A sign-in page whose form posts back to its own address, as many sites' /login does.
+        val form = "<title>Sign in</title><form method=post action=/login><input name=user value=okapi></form><script>setTimeout(() => document.forms[0].submit(), 300)</script>"
+        TestServer(mapOf("/login" to form, "POST /login" to "<title>Signed in</title><p>Welcome")).use { server ->
+            val browser = newBrowser()
+            val tab = show(browser, active(browser).selected.id)
+            onMain { tab.load(server.url("/login")) }
+            await("posted") { server.bodies.any { it.second == "POST" } }
+            await("signed in") { !tab.isLoading && tab.title == "Signed in" }
+            Thread.sleep(1_500)
+            val rows = onMain { browser.visits.value.map { it.url to it.title } }
+            // The engine reports no visit for a page a POST answered, so the address keeps one row,
+            // and its title is the latest the page at that address showed.
+            assertEquals(listOf(server.url("/login") to "Signed in"), rows)
+        }
+    }
+
+    @Test
     fun anIncomingLinkThroughARedirectLeavesOnlyThePageItLeadsToInTheHistory() {
         // As a newsletter's click tracking or t.co sends the person on to the article.
         TestServer(mapOf("/click" to "redirect:/hop", "/hop" to "<script>location.replace('/article')</script>", "/article" to "<title>The article</title>")).use { server ->
@@ -3177,6 +3195,32 @@ class BrowserStateTest {
             onMain { browser.selectTab(profile, behind.id) }
             show(browser, behind.id)
             assertTrue("the sign-in went while the Tab was behind", onMain { tab.httpAuth != null })
+        }
+    }
+
+    @Test
+    fun aDialogAskedBehindAnotherTabShowsOnceTheTabDoes() {
+        // A page that asks a question a moment after it loads, as a mail app asks "Stay signed in?".
+        TestServer(mapOf("/ask" to "<title>ask</title><script>setTimeout(() => { document.title = confirm('Stay signed in?') ? 'stayed' : 'left' }, 1500)</script>", "/plain" to "<title>plain</title>")).use { server ->
+            val browser = newBrowser()
+            val profile = active(browser).profile
+            val first = active(browser).selected
+            val shown = show(browser, first.id)
+            load(shown, server.url("/plain"), "plain")
+            onMain { browser.openInNewTab(first, server.url("/plain")) }
+            await("opened behind") { browser.active.value?.tabs?.size == 2 }
+            val behind = active(browser).tabs.single { it.id != first.id }
+            onMain { browser.selectTab(profile, behind.id) }
+            val tab = show(browser, behind.id)
+            load(tab, server.url("/ask"), "ask")
+            // The Tab goes behind another before its page asks.
+            onMain { browser.selectTab(profile, first.id) }
+            show(browser, first.id)
+            await("asked behind") { tab.prompt != null }
+            assertEquals("ask", onMain { tab.title })
+            onMain { browser.selectTab(profile, behind.id) }
+            show(browser, behind.id)
+            assertTrue("the question went while the Tab was behind", onMain { tab.prompt != null })
         }
     }
 

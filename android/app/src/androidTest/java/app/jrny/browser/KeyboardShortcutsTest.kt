@@ -171,6 +171,51 @@ class KeyboardShortcutsTest {
         compose.waitUntil(10_000) { selected().id == one }
     }
 
+    /** A mouse wheel's turn of [turn] over the middle of [tab]'s page, with Ctrl held when [ctrl]. */
+    private fun wheel(tab: Tab, turn: Float, ctrl: Boolean = true) {
+        val place = IntArray(2)
+        var size = 0 to 0
+        compose.runOnUiThread {
+            val view = SessionViews.viewOf(tab.session)!!
+            view.getLocationOnScreen(place)
+            size = view.width to view.height
+        }
+        val now = SystemClock.uptimeMillis()
+        val pointer = arrayOf(android.view.MotionEvent.PointerProperties().apply { id = 0; toolType = android.view.MotionEvent.TOOL_TYPE_MOUSE })
+        val at = arrayOf(
+            android.view.MotionEvent.PointerCoords().apply {
+                x = place[0] + size.first / 2f
+                y = place[1] + size.second / 2f
+                setAxisValue(android.view.MotionEvent.AXIS_VSCROLL, turn)
+            },
+        )
+        val meta = if (ctrl) KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON else 0
+        val event = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_SCROLL, 1, pointer, at, meta, 0, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_MOUSE, 0)
+        InstrumentationRegistry.getInstrumentation().uiAutomation.injectInputEvent(event, true)
+        event.recycle()
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun ctrlAndTheMouseWheelZoomTheSiteAndTheWheelAloneDoesNot() {
+        TestServer(mapOf("/page" to "<title>wheel</title><p>wheel")).use { server ->
+            focusedPage("wheel", server.url("/page"))
+            val tab = shownTab()
+            wheel(tab, 1f)
+            compose.waitUntil(10_000) { tab.zoom == 110 }
+            wheel(tab, 1f)
+            compose.waitUntil(10_000) { tab.zoom == 125 }
+            wheel(tab, -1f)
+            compose.waitUntil(10_000) { tab.zoom == 110 }
+            // Without Ctrl the wheel scrolls the page and leaves the zoom.
+            wheel(tab, 1f, ctrl = false)
+            Thread.sleep(500)
+            assertEquals(110, tab.zoom)
+            wheel(tab, -1f)
+            compose.waitUntil(10_000) { tab.zoom == 100 }
+        }
+    }
+
     @Test
     fun ctrlZoomsTheSiteBookmarksItAndPrintsIt() {
         TestServer(mapOf("/page" to "<title>zoomed</title><p>zoomed")).use { server ->

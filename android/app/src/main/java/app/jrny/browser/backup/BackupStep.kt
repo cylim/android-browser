@@ -47,9 +47,21 @@ sealed interface BackupStep {
 /**
  * What a bookmark file adds to the Profile [profile] names: [bookmarks] new bookmarks, [folders] new
  * Folders, and how many of its bookmarks are there [already], aren't web addresses ([notWeb]) or
- * don't fit under the Profile's limits ([overLimit]).
+ * don't fit under the Profile's limits ([overLimit]). [newFolder] is the name of the new Folder they
+ * can go in instead, which adds [foldersInIt] new Folders, and [inFolder] whether that is the
+ * choice at first, as for a large file.
  */
-data class BookmarkSummary(val profile: String, val bookmarks: Int, val folders: Int, val already: Int, val notWeb: Int, val overLimit: Int)
+data class BookmarkSummary(
+    val profile: String,
+    val bookmarks: Int,
+    val folders: Int,
+    val already: Int,
+    val notWeb: Int,
+    val overLimit: Int,
+    val newFolder: String? = null,
+    val foldersInIt: Int = folders,
+    val inFolder: Boolean = false,
+)
 
 enum class BackupFailure {
     /** The chosen place couldn't be written to. */

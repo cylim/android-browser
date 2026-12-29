@@ -458,10 +458,10 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
     )
 
     /** What [file] would add to [profile] now, or null for a Profile that is gone (SPEC, "Bookmark files"). */
-    suspend fun planImport(profile: ProfileId, file: BookmarkFile): BookmarkImport? = dao.planImport(profile.toLong(), file)
+    suspend fun planImport(profile: ProfileId, file: BookmarkFile, into: String? = null): BookmarkImport? = dao.planImport(profile.toLong(), file, into)
 
-    /** Adds what [file] holds and [profile] doesn't, in one step. Null for a Profile that is gone. */
-    suspend fun importFile(profile: ProfileId, file: BookmarkFile): ImportedBookmarks? = dao.importFile(profile.toLong(), file, now())
+    /** Adds what [file] holds and [profile] doesn't, in one step, in a new Folder named after [into] if given. Null for a Profile that is gone. */
+    suspend fun importFile(profile: ProfileId, file: BookmarkFile, into: String? = null): ImportedBookmarks? = dao.importFile(profile.toLong(), file, now(), into)
 
     /** Takes out again what [importFile] added. */
     suspend fun undoImport(imported: ImportedBookmarks) = dao.undoImport(imported)

@@ -244,6 +244,20 @@ class ProfilesUiTest {
     }
 
     @Test
+    fun theProfileSheetOutlivesARebuiltWindow() {
+        val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        restore.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(), TestProfiles.ui(switched = switched)) }
+            }
+        }
+        compose.onNodeWithTag("profile-avatar").performClick()
+        compose.onNodeWithTag("profile-sheet").assertExists()
+        restore.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("profile-list").assertExists()
+    }
+
+    @Test
     fun newProfileAndEditOpenTheEditor() {
         show(PHONE_PORTRAIT)
         compose.onNodeWithTag("profile-avatar").performClick()

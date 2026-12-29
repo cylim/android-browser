@@ -164,7 +164,8 @@ class TestServer(
         referrers += path to referrer
         authorizations += path to authorization
         ports += path to client.port
-        val page = pages[path]?.let { found ->
+        // A key "POST /path" answers only that method at the path; "/path" answers any.
+        val page = (pages["${requestLine[0]} $path"] ?: pages[path])?.let { found ->
             if (!found.startsWith("slow:")) return@let found
             val slow = found.removePrefix("slow:")
             Thread.sleep(slow.substringBefore(':').toLong())

@@ -289,7 +289,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         // The Active Profile's bookmarks, only once its lock is open (SPEC, "Bookmark files").
         exportBookmarks = { target -> guarded(browser.locksBefore(profile)) { browser.exportBookmarks(profile, target) } },
         openBookmarks = { source -> guarded(browser.locksBefore(profile)) { browser.openBookmarks(profile, source) } },
-        importBookmarks = { guarded(browser.locksBefore(profile)) { browser.importBookmarks() } },
+        importBookmarks = { inFolder -> guarded(browser.locksBefore(profile)) { browser.importBookmarks(inFolder) } },
         undoBookmarks = { guarded(browser.locksBeforeBookmarkUndo()) { browser.undoBookmarkImport() } },
     )
     // Okapi's installer of its own new versions, in the GitHub build only (ADR 0020).
@@ -791,6 +791,8 @@ fun BrowserWindow(
 
     // One line a row or two, as the settings say, for every Tab list in the window.
     CompositionLocalProvider(
+        // A locked Profile's or a Private Tab's typing never outlives the window (SPEC, "Profiles").
+        LocalKeepDrafts provides (!profiles.active.locked && !private),
         LocalCompactTabs provides settings.settings.compactTabs,
         LocalPullToRefresh provides settings.settings.pullToRefresh,
         LocalReaderStyle provides settings.settings.reader,
