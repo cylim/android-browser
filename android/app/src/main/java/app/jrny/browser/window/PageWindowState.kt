@@ -63,6 +63,8 @@ class PageWindowState(
     val store: WebProfile = WebProfile.of(profile.id),
     /** The `content:` address of a file from another app, the one thing the window loads ([LocalFileActivity]). */
     private val localFile: String? = null,
+    /** Runs for each of the window's pages when its address, title or loading changes ([Tab]'s own). */
+    private val onPageChanged: (Tab) -> Unit = {},
 ) {
     /**
      * An ephemeral Custom Tab's window: as a Private Tab, it writes nothing to the Profile's
@@ -149,6 +151,7 @@ class PageWindowState(
         val tab = Tab(
             context,
             store,
+            onPageChanged = onPageChanged,
             onVisited = { visits?.visited(it) },
             onPageSeen = { url, title -> visits?.seen(url, title) },
             // Links show as visited from the Profile's history, as in its Tabs; an ephemeral window's never do.

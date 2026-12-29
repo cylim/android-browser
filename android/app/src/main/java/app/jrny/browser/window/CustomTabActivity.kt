@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.luminance
 import app.jrny.browser.JrnyApplication
 import app.jrny.browser.profile.Profile
+import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.SystemBarsFollowTheme
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -56,26 +57,6 @@ open class CustomTabActivity : PageWindowActivity() {
         // another app's. Without a known session Android doesn't say who asked, and the items show
         // as they came; a tap still hands only the page's address to the item's own app.
         val owner = CustomTabSessions.uidOf(request.session)
-        val tab = window.tab
-        androidx.compose.runtime.LaunchedEffect(tab) {
-            var wasLoading = false
-            androidx.compose.runtime.snapshotFlow { tab.isLoading to (tab.loadError != null) }.collect { (loading, failed) ->
-                CustomTabEvents.of(wasLoading, loading, failed)?.let { CustomTabEvents.send(request.session, it) }
-                wasLoading = loading
-            }
-        }
-        androidx.compose.runtime.DisposableEffect(request.session) {
-            // Added while started, it hears ON_START at once: the Custom Tab is shown.
-            val shown = androidx.lifecycle.LifecycleEventObserver { _, event ->
-                when (event) {
-                    androidx.lifecycle.Lifecycle.Event.ON_START -> CustomTabEvents.send(request.session, CustomTabEvents.TAB_SHOWN)
-                    androidx.lifecycle.Lifecycle.Event.ON_STOP -> CustomTabEvents.send(request.session, CustomTabEvents.TAB_HIDDEN)
-                    else -> Unit
-                }
-            }
-            lifecycle.addObserver(shown)
-            onDispose { lifecycle.removeObserver(shown) }
-        }
         fun ours(action: CustomTabRequest.CallerAction) = owner == null || action.intent.creatorUid == owner
         val color = request.toolbarColor
         SystemBarsFollowTheme(dark = if (color != null) ToolbarColors.contentOn(color) == ToolbarColors.WHITE else MaterialTheme.colorScheme.surface.luminance() < 0.5f)
@@ -91,6 +72,49 @@ open class CustomTabActivity : PageWindowActivity() {
                 WindowBarButton(action.icon!!, action.label) { send(window, action) }
             },
         )
+    }
+
+    /** The caller has heard that the Custom Tab shows, and not yet that it is hidden. */
+    private var toldShown = false
+    private var started = false
+
+    /** The page whose loading the caller hears of, and whether it was loading. */
+    private var told: Tab? = null
+    private var wasLoading = false
+
+    /** Tells the caller the Custom Tab shows, once it is started, behind a lock as well. */
+    private fun tellShown() {
+        if (!started || toldShown || request == null) return
+        toldShown = true
+        CustomTabEvents.send(request?.session, CustomTabEvents.TAB_SHOWN)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        started = true
+        tellShown()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        started = false
+        if (toldShown) CustomTabEvents.send(request?.session, CustomTabEvents.TAB_HIDDEN)
+        toldShown = false
+    }
+
+    /**
+     * The navigation events of the page on screen, as its [Tab] reports each change: a page that
+     * loads before the window is first drawn, or closes at once, still has its start and end told.
+     */
+    override fun pageChanged(tab: Tab) {
+        if (tab != pages?.tab) return
+        tellShown()
+        if (tab != told) {
+            told = tab
+            wasLoading = false
+        }
+        CustomTabEvents.of(wasLoading, tab.isLoading, tab.loadError != null)?.let { CustomTabEvents.send(request?.session, it) }
+        wasLoading = tab.isLoading
     }
 
     /**

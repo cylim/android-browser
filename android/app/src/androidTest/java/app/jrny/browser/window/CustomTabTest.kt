@@ -383,6 +383,26 @@ class CustomTabTest {
         }
     }
 
+    /** Behind the lock nothing loads, so the caller's session hears only that the Custom Tab shows. */
+    @Test
+    fun aLockedProfilesCustomTabTellsItsCallerOnlyThatItShows() {
+        TestServer(mapOf("/locked" to "<title>Secret</title>")).use { server ->
+            runBlocking { profiles.update(personal.copy(locked = true)) }
+            try {
+                TestCustomTabClient.start(context, server.url("/locked"), true)
+                compose.waitUntil(15_000) { runCatching { compose.onNodeWithTag("locked-screen").assertExists() }.isSuccess }
+                settle(compose, 1_000)
+                onMain { customTab()?.finish() }
+                await("the caller hears the Custom Tab closed") { results.isNotEmpty() }
+                // "Hidden" comes as the window stops, which may be after the result.
+                val kinds = results.single().getStringArrayListExtra("events").orEmpty().map { it.split(' ')[1].toInt() }
+                assertEquals(listOf(CustomTabEvents.TAB_SHOWN), kinds.filter { it != CustomTabEvents.TAB_HIDDEN })
+            } finally {
+                runBlocking { profiles.update(personal.copy(locked = false)) }
+            }
+        }
+    }
+
     @Test
     fun aWindowBehindTheBrowserUnloadsWhenMemoryRunsShortAndLoadsAgainWhenShown() {
         TestServer(mapOf("/page" to "<title>Window page</title>")).use { server ->

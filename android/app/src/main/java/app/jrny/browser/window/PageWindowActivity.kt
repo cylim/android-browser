@@ -25,6 +25,7 @@ import app.jrny.browser.engine.GatedPages
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.UploadFiles
 import app.jrny.browser.ui.PrivateTextInput
 import app.jrny.browser.ui.HiddenFromRecents
@@ -96,6 +97,9 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
 
     @Composable
     protected abstract fun Bar(window: PageWindowState)
+
+    /** Runs as [Tab]'s own callback, at once, for each change of a page's address, title or loading. */
+    protected open fun pageChanged(tab: Tab) {}
 
     private var profile by mutableStateOf<Profile?>(null)
 
@@ -201,7 +205,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         // Counted with the other asks, so a lock's own ask that ends doesn't clear it (SecureWindow).
         if (private && privateStore == null) app.jrny.browser.ui.keepSecure(window)
         val store = if (private) privateStore ?: WebProfile.ephemeralOf(profile.id, nextPrivateWindow.incrementAndGet()).also(::holdStore) else WebProfile.of(profile.id)
-        pages = PageWindowState(this, profile, lifecycleScope, onClosed = ::finish, displayMode = displayMode, store = store, localFile = localFile).also { it.open(url) }
+        pages = PageWindowState(this, profile, lifecycleScope, onClosed = ::finish, displayMode = displayMode, store = store, localFile = localFile, onPageChanged = ::pageChanged).also { it.open(url) }
         OpenWindows.pagesLive()
     }
 

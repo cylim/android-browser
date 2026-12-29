@@ -1029,6 +1029,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - A search of a pasted paragraph uses its first 32 words, so it no longer fails on Android 10.
 - The greyed Listen row says "Only for articles", on one line at 200% text.
 
+### Device suite fixes, round 10
+
+- An app's Custom Tab session hears every load's start and end, also of a page that loads before the window is first drawn or that the person closes at once. A locked Profile's Custom Tab tells that it shows, and nothing more, before the unlock.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
