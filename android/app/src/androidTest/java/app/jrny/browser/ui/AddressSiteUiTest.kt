@@ -204,29 +204,36 @@ class AddressSiteUiTest {
 
     /**
      * At double text the cut part before the owner ends at the owner: no gap after its dot, as
-     * "…eb. proofpoint.com" had, where the cut text's spare room fell after it.
+     * "…eb. proofpoint.com" had, where the cut text's spare room fell after it. The gap is measured
+     * in the ink, against the same "web." before the same owner when it isn't cut.
      */
     @Test
     fun atDoubleTextTheCutPartEndsWhereTheOwnerStarts() {
+        var host by mutableStateOf("web.proofpoint.com")
+        var width by mutableStateOf(300.dp)
         compose.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
-                JrnyTheme { Box(Modifier.width(240.dp).background(Color.White)) { SiteName("urldefense.us.web.proofpoint.com", prefixColor = Color.Black) } }
+                JrnyTheme { Box(Modifier.width(width).background(Color.White)) { SiteName(host, prefixColor = Color.Black) } }
             }
         }
         val prefix = compose.onNodeWithTag("address-site-prefix", useUnmergedTree = true)
+        fun gap(): Int {
+            val row = compose.onNodeWithTag("address-site", useUnmergedTree = true)
+            val left = row.fetchSemanticsNode().boundsInRoot.left
+            val boundary = (prefix.fetchSemanticsNode().boundsInRoot.right - left).toInt()
+            val image = row.captureToImage().toPixelMap()
+            fun inked(x: Int) = (0 until image.height).any { y -> image[x, y].luminance() < 0.5f }
+            return (boundary until image.width).first(::inked) - (boundary - 1 downTo 0).first(::inked) - 1
+        }
+        assertFalse(prefix.textLayout().isCutOnOneLine())
+        val whole = gap()
+        host = "urldefense.us.web.proofpoint.com"
+        width = 240.dp
+        compose.waitForIdle()
         assertTrue(prefix.textLayout().isCutOnOneLine())
-        // The ink of the row's two texts: no more room between the cut part's dot and the owner
-        // than a dot and a letter take, under an eighth of the text's height. The cut text's spare
-        // room fell after its dot, 31 px at this width on a Pixel 7, against 12 px uncut.
-        val row = compose.onNodeWithTag("address-site", useUnmergedTree = true)
-        val left = row.fetchSemanticsNode().boundsInRoot.left
-        val boundary = (prefix.fetchSemanticsNode().boundsInRoot.right - left).toInt()
-        val image = row.captureToImage().toPixelMap()
-        fun inked(x: Int) = (0 until image.height).any { y -> image[x, y].luminance() < 0.5f }
-        val lastInk = (boundary - 1 downTo 0).first(::inked)
-        val firstInk = (boundary until image.width).first(::inked)
-        val gap = firstInk - lastInk - 1
-        assertTrue("a gap of $gap px after the cut part, at a text ${image.height} px high", gap < image.height / 8)
+        val cut = gap()
+        // Cut, the spare room fell after the dot: 31 px on a Pixel 7, against 12 px whole.
+        assertTrue("a gap of $cut px after the cut part, against $whole px when whole", cut <= whole + 3)
     }
 
     /** An owner too long for the field even at its smallest stays on one line, cut from its start, so its end shows. */
