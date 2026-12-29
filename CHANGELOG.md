@@ -1071,6 +1071,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Ctrl and the mouse wheel zoom the page.
 - SPEC says, and a test checks, that a device in the Portuguese of Portugal gets Okapi's Portuguese, and that a page dialog or a sign-in from a Tab behind another waits for that Tab.
 
+### Merging round 11
+
+- While its page is held for a clear, a Tab keeps the state its old page described last. The empty page that stands in for it no longer replaces that state, so the page comes back with its typed text and scroll every time, not only most times.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

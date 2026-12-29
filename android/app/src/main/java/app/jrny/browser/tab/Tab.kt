@@ -2252,7 +2252,9 @@ class Tab(
         }
 
         override fun onSessionStateChange(session: GeckoSession, sessionState: GeckoSession.SessionState) {
-            if (session != this@Tab.session) return
+            // While held for a wipe, the fresh session describes only its empty page: the state
+            // the old session flushed is the one resumeAfterWipe brings back.
+            if (session != this@Tab.session || heldForWipe) return
             this@Tab.sessionState = sessionState
             onSessionState(sessionState)
         }
