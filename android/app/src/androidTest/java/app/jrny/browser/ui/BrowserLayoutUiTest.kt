@@ -183,6 +183,8 @@ class BrowserLayoutUiTest {
         val second = crash()
         compose.waitUntil(5_000) { tab.crashed }
         compose.onNodeWithText("This page stopped working.").assertIsDisplayed()
+        // A way on besides Reload, in the Sidebar too.
+        compose.onNodeWithTag("page-crashed-close").assertIsDisplayed()
         // The new session is already in the window, behind the message.
         compose.waitUntil(5_000) { tab.session !== second && SessionViews.viewOf(tab.session)?.isAttachedToWindow == true }
 

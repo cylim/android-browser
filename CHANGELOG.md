@@ -979,6 +979,11 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - The error page of a site that keeps to HTTPS only (HSTS) and shows a certificate the engine refuses has "Details" again. Once the engine knew the site from HSTS, it gave that error a code of its own, and the page had no "Details" to say what was wrong.
 
+### Pages and privacy, round ten, 2026-12-29
+
+- A page that stopped working names its site and offers Close Tab besides Reload. In a Custom Tab or a page's own window, Close closes that window.
+- After you clear the history, a page opened next no longer shows a link in the visited color because another page of the site, in the background, behind Back or in the other window, still showed it. The Profile's open pages end and load again, as they do when you clear cookies.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

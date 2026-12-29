@@ -66,6 +66,9 @@ fun PageView(
      * left out of what a screen reader reads and of where the keyboard's focus moves.
      */
     covered: Boolean = false,
+    /** Closes the Tab, or the window it is in, from the "page stopped working" screen; [closeLabel] says which. */
+    onClose: (() -> Unit)? = null,
+    @androidx.annotation.StringRes closeLabel: Int = R.string.close_tab,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     // Shown, or shown again with a new session: a page Android ended meanwhile loads again.
@@ -100,7 +103,7 @@ fun PageView(
         }
         // Floats over the page.
         overlay()
-        if (tab.crashed) CrashedPage(tab)
+        if (tab.crashed) CrashedPage(tab, onClose, closeLabel)
     }
 }
 
@@ -207,17 +210,36 @@ internal fun SessionHost(
     )
 }
 
+/**
+ * Says which site's page stopped working, and offers to load it again or to close it. It is
+ * drawn over the page view, so it shows wherever the Tab's page does: the browser window, the
+ * second window, a Custom Tab or a page's own window. The host is written left to right.
+ */
 @Composable
-private fun CrashedPage(tab: Tab) {
-    Surface(Modifier.fillMaxSize()) {
+private fun CrashedPage(tab: Tab, onClose: (() -> Unit)?, @androidx.annotation.StringRes closeLabel: Int) {
+    Surface(Modifier.fillMaxSize().testTag("page-crashed")) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxSize().padding(32.dp),
         ) {
+            val host = tab.displayHost
+            if (host.isNotEmpty()) {
+                Text(
+                    host,
+                    style = MaterialTheme.typography.titleMedium.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(bottom = 8.dp).testTag("page-crashed-site"),
+                )
+            }
             Text(stringResource(R.string.page_crashed), textAlign = TextAlign.Center)
             Button(onClick = tab::reload, modifier = Modifier.padding(top = 16.dp)) {
                 Text(stringResource(R.string.reload))
+            }
+            if (onClose != null) {
+                androidx.compose.material3.OutlinedButton(onClick = onClose, modifier = Modifier.padding(top = 8.dp).testTag("page-crashed-close")) {
+                    Text(stringResource(closeLabel))
+                }
             }
         }
     }

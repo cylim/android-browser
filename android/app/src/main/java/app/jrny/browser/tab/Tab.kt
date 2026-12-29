@@ -1681,6 +1681,8 @@ class Tab(
         val again = revivedAt?.let { SystemClock.elapsedRealtime() - it < REVIVED_MS } == true
         val crash = crashed || again
         takeFreshSession()
+        // The dead session lets go of the Tab, as a closed one does (ShownSessions).
+        dead.closeShown()
         this.crashed = crash
         killed = !crash && url != null
         // Android ends the page process first when memory runs short (SPEC, "Tabs").

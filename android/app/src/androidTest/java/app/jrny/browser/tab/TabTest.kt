@@ -226,6 +226,10 @@ class TabTest {
             onMain { dying.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE)) }
             await("content process gone") { tab.session !== dying }
             assertNull(onMain { tab.findInPage.state })
+            // The dead session lets go of the Tab: GeckoView keeps a session it showed for good.
+            assertNull(onMain { dying.contentDelegate })
+            assertNull(onMain { dying.navigationDelegate })
+            assertNull(onMain { dying.promptDelegate })
         }
         crash()
         assertFalse(onMain { tab.crashed })

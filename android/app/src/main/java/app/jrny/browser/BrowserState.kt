@@ -3121,35 +3121,62 @@ class BrowserState(
      */
     fun clearBrowsingData(profile: Profile, choices: Set<BrowsingData>, range: HistoryRange = HistoryRange.Everything) {
         if (choices.isEmpty()) return
-        if (BrowsingData.Cookies in choices) {
+        val since = range.since(System.currentTimeMillis(), ZoneId.systemDefault())
+        val cookies = BrowsingData.Cookies in choices
+        val visits = BrowsingData.History in choices
+        // Done once the history is cleared, which waits for the open pages to end.
+        val historyCleared = kotlinx.coroutines.CompletableDeferred<Unit>()
+        if (!visits) historyCleared.complete(Unit)
+        if (cookies) {
             // Its service workers go with its site data, and their subscriptions with them.
             webPush.stop(profile.id)
+        }
+        if (cookies || visits) {
             // An open page keeps its sign-in and a tracker its id in memory, and would write them
-            // back: the Profile's open pages end first, and load again once the wipe is done.
+            // back. The engine also keeps the color of a visited link while a page that shows it
+            // is open, in the background, behind Back or in another window, and gives it to the
+            // next page that shows the link without asking the history again. So the Profile's
+            // open pages end first, and load again once the wipe and the history are done.
             // A wipe the extension never answers for still answers (Engine.clearContext).
-            // A second clear while the first runs: the pages load again only after the last wipe,
+            // A second clear while the first runs: the pages load again only after the last one,
             // or a page loaded after the first could write back during the second.
             wipesRunning[profile.id] = (wipesRunning[profile.id] ?: 0) + 1
             holdOpenPages(profile.id) {
-                WebProfile.of(profile.id).clear(context) {
-                    val left = (wipesRunning[profile.id] ?: 1) - 1
-                    if (left > 0) {
-                        wipesRunning[profile.id] = left
-                    } else {
-                        wipesRunning.remove(profile.id)
-                        reloadOpenPages(profile.id)
+                var waiting = 1
+                val one = {
+                    if (--waiting == 0) {
+                        val left = (wipesRunning[profile.id] ?: 1) - 1
+                        if (left > 0) {
+                            wipesRunning[profile.id] = left
+                        } else {
+                            wipesRunning.remove(profile.id)
+                            reloadOpenPages(profile.id)
+                        }
                     }
                 }
+                if (cookies) {
+                    waiting++
+                    WebProfile.of(profile.id).clear(context) { one() }
+                }
+                if (visits) {
+                    waiting++
+                    scope.launch {
+                        try {
+                            history.clear(profile.id, since)
+                            // The Back and Forward pages kept for each Tab carry no time: all of them go.
+                            forgetBackForward(profile.id)
+                        } finally {
+                            historyCleared.complete(Unit)
+                            one()
+                        }
+                    }
+                }
+                one()
             }
         }
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
-        val since = range.since(System.currentTimeMillis(), ZoneId.systemDefault())
         scope.launch {
-            if (BrowsingData.History in choices) {
-                history.clear(profile.id, since)
-                // The Back and Forward pages kept for each Tab carry no time: all of them go.
-                forgetBackForward(profile.id)
-            }
+            historyCleared.await()
             if (BrowsingData.SiteSettings in choices) {
                 // "Block fingerprinters" is on again too: the engine keeps those exceptions itself.
                 WebProfile.of(profile.id).clearTrackingExceptions(context)

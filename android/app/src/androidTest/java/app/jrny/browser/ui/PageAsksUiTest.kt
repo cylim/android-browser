@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
@@ -90,6 +91,9 @@ class PageAsksUiTest {
     /** The test's window, for the orientation fullscreen asks for. */
     private var activity: Activity? = null
 
+    /** The Tabs the window closed. */
+    private val closed = mutableListOf<TabId>()
+
     /** How many times the window asked Android for notifications. */
     private var notificationAsks = 0
 
@@ -101,7 +105,7 @@ class PageAsksUiTest {
                     val shown = SavedTab(TabId(if (private) -1 else 1), TestProfiles.personal.id, tab.url, "", 0, selected = true, isPrivate = private)
                     BrowserWindow(
                         tab,
-                        TestTabs.ui(all = listOf(shown)),
+                        TestTabs.ui(all = listOf(shown), closed = closed),
                         TestProfiles.ui(),
                         siteSettings = SiteSettingsUi(rememberPermission = { origin, settings, allowed -> remembered += Triple(origin, settings, allowed) }),
                     )
@@ -681,6 +685,64 @@ class PageAsksUiTest {
         compose.mainClock.advanceTimeByFrame()
         compose.waitUntil(15_000) { tab.title.startsWith("loaded ") && tab.title != before }
         compose.onNodeWithText("This page stopped working.").assertDoesNotExist()
+    }
+
+    /**
+     * Ends the page's content process with Gecko's own address for it, and waits for the Tab's
+     * new session. The first end counts as Android ending it, and the page loads again by itself;
+     * a second one right after it counts as a crash (TabTest).
+     */
+    private fun endPageProcess() {
+        val dying = compose.runOnUiThread { tab.session }
+        compose.runOnUiThread {
+            dying.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE))
+        }
+        compose.waitUntil(15_000) { tab.session !== dying }
+        // The page view takes the new session on the next frame.
+        compose.mainClock.advanceTimeByFrame()
+    }
+
+    @Test
+    fun aPageWhoseProcessDiesInFullscreenLeavesItAndSaysWhatHappened() {
+        show()
+        load(videoPage())
+        tapUntilFullscreen()
+        endPageProcess()
+        // The window leaves fullscreen and its orientation, and the page loads again in the layout.
+        compose.waitUntil(15_000) { !exists("fullscreen-video") }
+        assertNull(compose.runOnUiThread { tab.fullscreen })
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, activity?.requestedOrientation)
+        tapUntilFullscreen()
+
+        // Again at once: a crash, which the page's place says, with its site and a way on.
+        endPageProcess()
+        compose.waitUntil(5_000) { tab.crashed }
+        compose.waitUntil(15_000) { !exists("fullscreen-video") }
+        compose.onNodeWithTag("page-crashed").assertIsDisplayed()
+        compose.onNodeWithTag("page-crashed-site").assertTextContains("127.0.0.1")
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, activity?.requestedOrientation)
+        compose.onNodeWithText("Reload").performClick()
+        compose.waitUntil(15_000) { !tab.crashed }
+        awaitTitle("video")
+    }
+
+    @Test
+    fun aPageWhoseProcessDiesWithAQuestionOpenDropsItAndCloseTabClosesTheTab() {
+        show()
+        load(serve("<title>before</title><script>onload=function(){setTimeout(function(){alert('Hello there');document.title='after'},0)}</script>"))
+        compose.waitUntil(15_000) { exists("page-alert") }
+        endPageProcess()
+        // The question went with the page, which loads again and asks again.
+        assertNull(compose.runOnUiThread { tab.prompt })
+        compose.waitUntil(15_000) { exists("page-alert") }
+
+        endPageProcess()
+        compose.waitUntil(5_000) { tab.crashed }
+        compose.waitUntil(5_000) { !exists("page-alert") }
+        assertNull(compose.runOnUiThread { tab.prompt })
+        compose.onNodeWithTag("page-crashed").assertIsDisplayed()
+        compose.onNodeWithTag("page-crashed-close").assertTextContains("Close Tab").performClick()
+        assertEquals(listOf(TabId(1)), closed.toList())
     }
 
     @Test
