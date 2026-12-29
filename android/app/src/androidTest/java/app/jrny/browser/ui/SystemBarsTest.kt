@@ -50,21 +50,32 @@ class SystemBarsTest {
         server.close()
     }
 
-    /** Whether the status bar's icons are dark, and whether it shows, as the window asks Android now. */
+    /**
+     * Whether the status bar's icons are dark, as the window asks, and whether the status bar shows.
+     * From Android 11 the window's insets say whether it shows. Before, a flag hides it, and a dialog
+     * with the focus sets its own while the window's flag is cleared, so the flags Android last
+     * applied to the screen say it, as `dumpsys window` reports them.
+     */
     private fun statusBar(): Pair<Boolean, Boolean> {
-        var bar = false to false
+        var light = false
+        var visible = false
         compose.activityRule.scenario.onActivity { activity ->
             val window = activity.window
-            // Before Android 11 the window hides it with a flag, which its insets don't reflect at once.
-            @Suppress("DEPRECATION")
-            val visible = if (android.os.Build.VERSION.SDK_INT >= 30) {
-                window.decorView.rootWindowInsets.isVisible(android.view.WindowInsets.Type.statusBars())
-            } else {
-                window.decorView.systemUiVisibility and android.view.View.SYSTEM_UI_FLAG_FULLSCREEN == 0
+            light = WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                visible = window.decorView.rootWindowInsets.isVisible(android.view.WindowInsets.Type.statusBars())
             }
-            bar = WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars to visible
         }
-        return bar
+        if (android.os.Build.VERSION.SDK_INT < 30) {
+            val dump = android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys window"),
+            ).use { it.readBytes().decodeToString() }
+            val flags = Regex("mLastSystemUiFlags=0x([0-9a-f]+)").find(dump)?.groupValues?.get(1)?.toInt(16)
+                ?: throw AssertionError("dumpsys window names no mLastSystemUiFlags")
+            @Suppress("DEPRECATION")
+            visible = flags and android.view.View.SYSTEM_UI_FLAG_FULLSCREEN == 0
+        }
+        return light to visible
     }
 
     /** True when a camera cutout sits along the top edge, where the status bar stays. */
