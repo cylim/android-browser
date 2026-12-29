@@ -1225,6 +1225,10 @@ class Tab(
     private fun landRestore() {
         restoreInFlight = false
         main.removeCallbacks(restoreLanded)
+        if (fromSiteOnLand) {
+            fromSiteOnLand = false
+            session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE)
+        }
         val waiting = afterRestore ?: return
         afterRestore = null
         if (scope.isActive) waiting()
@@ -1265,12 +1269,13 @@ class Tab(
 
     /**
      * Forgets the Back and Forward pages, as clearing the history does. The page stays. The
-     * engine describes the Tab anew only on a timer, so the old [sessionState] goes now: unloading
-     * the Tab or leaving the app before must not keep the pages the clear took.
+     * engine describes the Tab anew only on a timer, so the old [sessionState] keeps only the
+     * shown page now, with what was typed into it and its scroll: unloading the Tab, leaving the
+     * app or [resumeAfterWipe] before must not bring back the pages the clear took.
      */
     fun purgeHistory() {
         session.purgeHistory()
-        sessionState = null
+        sessionState = sessionState?.let { ShownPageOnly.of(it) }
     }
 
     /**
@@ -1726,6 +1731,7 @@ class Tab(
         canGoBack = false
         canGoForward = false
         // The new session brings back nothing: a load that waited for the old one goes there.
+        fromSiteOnLand = false
         landRestore()
     }
 
@@ -1756,6 +1762,12 @@ class Tab(
             override fun onBeforeUnloadPrompt(session: GeckoSession, prompt: PromptDelegate.BeforeUnloadPrompt): GeckoResult<PromptResponse> =
                 GeckoResult.fromValue(prompt.confirm(AllowOrDeny.ALLOW))
         }
+        var blankAsked = false
+        fun leave() {
+            if (blankAsked) return
+            blankAsked = true
+            old.loadUri("about:blank")
+        }
         old.progressDelegate = object : ProgressDelegate {
             override fun onPageStart(session: GeckoSession, url: String) {
                 if (url == "about:blank") blankStarted = true
@@ -1764,18 +1776,39 @@ class Tab(
             override fun onPageStop(session: GeckoSession, success: Boolean) {
                 if (blankStarted) gone()
             }
+
+            // What the person typed and where the page was scrolled, as of now: the engine
+            // otherwise describes them only every 10 seconds. Kept in memory only, so the page
+            // comes back with them; a write to disk here could bring back Back pages a clear took.
+            override fun onSessionStateChange(session: GeckoSession, sessionState: GeckoSession.SessionState) {
+                if (blankAsked) return
+                this@Tab.sessionState = sessionState
+                leave()
+            }
         }
-        old.loadUri("about:blank")
-        main.postDelayed({ gone() }, HOLD_MS)
+        old.flushSessionState()
+        main.postDelayed({ leave() }, FLUSH_MS)
+        main.postDelayed({ gone() }, FLUSH_MS + HOLD_MS)
         return true
     }
 
-    /** Loads the page [holdForWipe] ended again, with its Back and Forward pages, scrolled to where it was. */
-    fun resumeAfterWipe() {
+    /**
+     * Loads the page [holdForWipe] ended again, with its Back and Forward pages, scrolled to where
+     * it was. With [signedOut], once its cookies are gone, the page comes from the site again:
+     * the engine brings a kept page back from its cache, which would show what the page showed
+     * signed in.
+     */
+    fun resumeAfterWipe(signedOut: Boolean = false) {
         if (!heldForWipe) return
         heldForWipe = false
-        url?.let { restore(it, title, restoreScrollY, sessionState) }
+        val address = url ?: return
+        val kept = sessionState
+        restore(address, title, restoreScrollY, kept)
+        if (signedOut && kept?.let { it.getOrNull(it.currentIndex)?.uri == address } == true) fromSiteOnLand = true
     }
+
+    /** True from a [resumeAfterWipe] that signed out until its kept page arrives, which then loads again from the site. */
+    private var fromSiteOnLand = false
 
     /** True from [holdForWipe] until [resumeAfterWipe]. */
     private var heldForWipe = false
@@ -2747,6 +2780,9 @@ class Tab(
 
         /** How long [holdForWipe] waits at most for a page to unload. */
         const val HOLD_MS = 2_000L
+
+        /** How long [holdForWipe] waits at most for the engine to describe the page as it is now. */
+        const val FLUSH_MS = 1_000L
 
         /** How long the engine may take to bring back kept pages before a load asked for meanwhile goes anyway. */
         const val RESTORE_ARRIVES_MS = 5_000L

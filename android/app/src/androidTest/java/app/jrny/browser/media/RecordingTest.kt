@@ -155,6 +155,27 @@ class RecordingTest {
         assertTrue(onMain { browser.recordingIn(id) }.isEmpty())
     }
 
+    /** Opening more Tabs than the limit keeps live never ends a recording, nor does a memory warning (SPEC, "Tabs"). */
+    @Test
+    fun aRecordingTabStaysLiveWhenOtherTabsOpenAndThroughAMemoryWarning() {
+        val browser = newBrowser()
+        val (id, tab) = shownTab(browser)
+        record(tab)
+        val profile = onMain { browser.active.value!!.profile }
+        val others = (0..onMain { browser.liveTabLimit }).map {
+            val before = onMain { browser.active.value!!.selected.id }
+            onMain { browser.openTab(profile) }
+            await("a new Tab shown") { browser.active.value?.selected?.id != before }
+            shownTab(browser).first
+        }
+        assertEquals(others.size, others.toSet().size)
+        assertTrue(onMain { browser.isLive(id) })
+        assertFalse(onMain { browser.isLive(others.first()) })
+        onMain { browser.memoryWarning(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) }
+        assertTrue(onMain { browser.isLive(id) })
+        assertEquals(setOf(RecordingDevice.Camera), onMain { tab.recording })
+    }
+
     @Test
     fun aLockedProfilesRecordingNamesNoSiteOrProfile() {
         val browser = newBrowser()

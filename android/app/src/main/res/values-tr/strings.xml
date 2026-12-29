@@ -184,6 +184,7 @@
     <string name="clear_history">Geçmişi temizle</string>
     <string name="clear_history_title">%1$s geçmişi temizlensin mi?</string>
     <string name="clear_history_body">Bu profilin o sürede ziyaret ettiği sayfalar ve o sırada kapattığı sekmeler geçmişinden silinir. Oturumlar, çerezler ve açık sekmeler kalır.</string>
+    <string name="clear_history_pages_note">Profilin açık sayfaları Geri ve İleri sayfaları olmadan yeniden yüklenir. Form alanlarına yazılan metin geri gelir, şifreler hariç. İçlerindeki ses, video, aramalar ve yüklemeler durur.</string>
     <string name="history_empty">Bu profilde ziyaret ettiğiniz sayfalar burada görünür.</string>
     <string name="bookmarks_empty">Bu profilde yer işareti eklediğiniz veya sabitlediğiniz sayfalar burada görünür.</string>
     <string name="delete_from_history">Geçmişten sil: %1$s</string>

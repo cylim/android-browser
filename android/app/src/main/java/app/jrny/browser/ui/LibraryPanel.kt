@@ -238,6 +238,8 @@ fun LibraryPanel(
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     HistoryRangeChoice(range) { range = it }
                     Text(stringResource(R.string.clear_history_body), modifier = Modifier.padding(top = 8.dp))
+                    // The open pages load again, so no visited link keeps its color (SPEC, "Clear browsing data").
+                    Text(stringResource(R.string.clear_history_pages_note), modifier = Modifier.padding(top = 8.dp).testTag("clear-history-pages-note"))
                 }
             },
             confirmButton = {

@@ -780,6 +780,14 @@ private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingD
                         modifier = Modifier.padding(top = 8.dp).testTag("clear-range-note"),
                     )
                 }
+                // The open pages load again, so no visited link keeps its color (SPEC, "Clear browsing data").
+                if (BrowsingData.History in chosen) {
+                    Text(
+                        stringResource(R.string.clear_history_pages_note),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp).testTag("clear-history-pages-note"),
+                    )
+                }
                 // The engine can clear its cache only for every Profile at once (SPEC, "Clear browsing data").
                 if (BrowsingData.Cache in chosen) {
                     Text(

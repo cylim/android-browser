@@ -184,6 +184,7 @@
     <string name="clear_history">Geschiedenis wissen</string>
     <string name="clear_history_title">De geschiedenis van %1$s wissen?</string>
     <string name="clear_history_body">De pagina\'s die dit profiel in die periode bezocht, worden uit de geschiedenis verwijderd, en de tabbladen die het toen sloot. Aanmeldingen, cookies en open tabbladen blijven.</string>
+    <string name="clear_history_pages_note">De open pagina\'s van het profiel laden opnieuw, zonder hun pagina\'s voor Terug en Vooruit. Tekst die in hun formuliervelden is getypt komt terug, behalve wachtwoorden. Geluid, video, gesprekken en uploads daarin stoppen.</string>
     <string name="history_empty">Pagina\'s die je in dit profiel bezoekt, verschijnen hier.</string>
     <string name="bookmarks_empty">Pagina\'s waarvoor je in dit profiel een bladwijzer maakt of die je vastzet, verschijnen hier.</string>
     <string name="delete_from_history">%1$s uit de geschiedenis verwijderen</string>

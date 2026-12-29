@@ -179,6 +179,7 @@
     <string name="clear_history">Xóa lịch sử</string>
     <string name="clear_history_title">Xóa lịch sử của %1$s?</string>
     <string name="clear_history_body">Các trang hồ sơ này đã truy cập trong khoảng thời gian đó sẽ bị xóa khỏi lịch sử, cùng các thẻ đã đóng lúc đó. Thông tin đăng nhập, cookie và các thẻ đang mở được giữ lại.</string>
+    <string name="clear_history_pages_note">Các trang đang mở của hồ sơ tải lại mà không còn trang Quay lại và Tiến tới. Văn bản đã nhập vào các trường biểu mẫu của chúng được giữ lại, trừ mật khẩu. Âm thanh, video, cuộc gọi và tải lên trong đó sẽ dừng.</string>
     <string name="history_empty">Các trang bạn truy cập trong hồ sơ này hiện ở đây.</string>
     <string name="bookmarks_empty">Các trang bạn đánh dấu hoặc ghim trong hồ sơ này hiện ở đây.</string>
     <string name="delete_from_history">Xóa %1$s khỏi lịch sử</string>

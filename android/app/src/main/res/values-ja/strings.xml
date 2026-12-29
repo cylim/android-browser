@@ -179,6 +179,7 @@
     <string name="clear_history">履歴を消去</string>
     <string name="clear_history_title">%1$s の履歴を消去しますか？</string>
     <string name="clear_history_body">このプロファイルがその期間に訪れたページと、その間に閉じたタブが履歴から削除されます。ログイン、Cookie、開いているタブは残ります。</string>
+    <string name="clear_history_pages_note">このプロファイルで開いているページは、戻る・進むのページなしで再読み込みされます。フォームの欄に入力したテキストは戻りますが、パスワードは戻りません。ページの音声、動画、通話、アップロードは止まります。</string>
     <string name="history_empty">このプロファイルで訪れたページがここに表示されます。</string>
     <string name="bookmarks_empty">このプロファイルでブックマークまたは固定したページがここに表示されます。</string>
     <string name="delete_from_history">%1$s を履歴から削除</string>

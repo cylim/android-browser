@@ -179,6 +179,7 @@
     <string name="clear_history">清除歷史紀錄</string>
     <string name="clear_history_title">要清除 %1$s 的歷史紀錄嗎？</string>
     <string name="clear_history_body">這個設定檔在這段時間內造訪的頁面及當時關閉的分頁會從歷史紀錄中刪除。登入資訊、Cookie 和已開啟的分頁會保留。</string>
+    <string name="clear_history_pages_note">此設定檔開啟的頁面會重新載入，不再有上一頁和下一頁。在表單欄位中輸入的文字會恢復，密碼除外。頁面中的聲音、影片、通話和上傳會停止。</string>
     <string name="history_empty">你在這個設定檔中造訪的頁面會顯示在這裡。</string>
     <string name="bookmarks_empty">你在這個設定檔中加入書籤或固定的頁面會顯示在這裡。</string>
     <string name="delete_from_history">從歷史紀錄中刪除 %1$s</string>

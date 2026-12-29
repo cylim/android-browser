@@ -540,7 +540,7 @@ class BrowserStateTest {
     }
 
     @Test
-    fun aTabPlayingSoundStaysThroughAMemoryWarning() = TestServer(mapOf("/page" to app.jrny.browser.media.tonePage("<audio id=a loop autoplay></audio>", onTap = "a.play()"))).use { server ->
+    fun aTabPlayingSoundStaysWhenOtherTabsOpenAndThroughAMemoryWarning() = TestServer(mapOf("/page" to app.jrny.browser.media.tonePage("<audio id=a loop autoplay></audio>", onTap = "a.play()"))).use { server ->
         val browser = newBrowser()
         val profile = active(browser).profile
         val site = app.jrny.browser.site.SiteOrigin.of(server.url("/"))!!
@@ -550,8 +550,12 @@ class BrowserStateTest {
         val playing = show(browser, song)
         onMain { playing.load(server.url("/page")) }
         await("playing") { playing.media?.playing == true }
-        val other = runBlocking { tabs.open(firstWindow(profile.id)) }
-        show(browser, other)
+        // More Tabs shown than the limit keeps live: the one playing is never the one to go.
+        val others = (0..onMain { browser.liveTabLimit }).map { runBlocking { tabs.open(firstWindow(profile.id)) }.also { show(browser, it) } }
+        assertTrue(onMain { browser.isLive(song) })
+        assertTrue(onMain { playing.media?.playing == true })
+        assertFalse(onMain { browser.isLive(others.first()) })
+        val other = others.last()
 
         onMain { browser.memoryWarning(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) }
         assertTrue(onMain { browser.isLive(song) })

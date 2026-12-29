@@ -184,6 +184,7 @@
     <string name="clear_history">Verlauf löschen</string>
     <string name="clear_history_title">Verlauf von %1$s löschen?</string>
     <string name="clear_history_body">Die Seiten, die dieses Profil in diesem Zeitraum besucht hat, werden aus seinem Verlauf entfernt, ebenso die Tabs, die es damals geschlossen hat. Anmeldungen, Cookies und offene Tabs bleiben.</string>
+    <string name="clear_history_pages_note">Die offenen Seiten des Profils laden neu, ohne ihre Seiten für Zurück und Vor. In ihre Formularfelder eingegebener Text kommt zurück, außer Passwörtern. Ton, Videos, Anrufe und Uploads darin enden.</string>
     <string name="history_empty">Seiten, die du in diesem Profil besuchst, erscheinen hier.</string>
     <string name="bookmarks_empty">Seiten, für die du in diesem Profil ein Lesezeichen setzt oder die du anheftest, erscheinen hier.</string>
     <string name="delete_from_history">%1$s aus dem Verlauf entfernen</string>

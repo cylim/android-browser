@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.DpSize
@@ -240,6 +241,10 @@ class LibraryUiTest {
         compose.onNodeWithTag("clear-history").performClick()
         compose.onNodeWithText("Clear the history of Personal?").assertExists()
         compose.onNodeWithTag("range-Everything").assertIsSelected()
+        // It says what the open pages lose as they load again.
+        compose.onNodeWithTag("clear-history-pages-note").performScrollTo()
+            .assertTextContains("without their Back and Forward pages", substring = true)
+            .assertTextContains("Sound, video, calls and uploads in them stop.", substring = true)
         assertEquals(emptyList<HistoryRange>(), cleared)
         compose.onNodeWithTag("confirm-clear-history").performClick()
         compose.onNodeWithTag("clear-history").performClick()
