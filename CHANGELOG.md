@@ -1057,6 +1057,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A host without an icon of its own shows its registrable domain's, never a sibling host's or another Profile's.
 - The Downloads list has a search field.
 - Ctrl and the mouse wheel zoom the page.
+- SPEC says, and a test checks, that a device in the Portuguese of Portugal gets Okapi's Portuguese, and that a page dialog or a sign-in from a Tab behind another waits for that Tab.
 
 ### Known limits
 

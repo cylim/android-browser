@@ -3195,6 +3195,32 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aDialogAskedBehindAnotherTabShowsOnceTheTabDoes() {
+        // A page that asks a question a moment after it loads, as a mail app asks "Stay signed in?".
+        TestServer(mapOf("/ask" to "<title>ask</title><script>setTimeout(() => { document.title = confirm('Stay signed in?') ? 'stayed' : 'left' }, 1500)</script>", "/plain" to "<title>plain</title>")).use { server ->
+            val browser = newBrowser()
+            val profile = active(browser).profile
+            val first = active(browser).selected
+            val shown = show(browser, first.id)
+            load(shown, server.url("/plain"), "plain")
+            onMain { browser.openInNewTab(first, server.url("/plain")) }
+            await("opened behind") { browser.active.value?.tabs?.size == 2 }
+            val behind = active(browser).tabs.single { it.id != first.id }
+            onMain { browser.selectTab(profile, behind.id) }
+            val tab = show(browser, behind.id)
+            load(tab, server.url("/ask"), "ask")
+            // The Tab goes behind another before its page asks.
+            onMain { browser.selectTab(profile, first.id) }
+            show(browser, first.id)
+            await("asked behind") { tab.prompt != null }
+            assertEquals("ask", onMain { tab.title })
+            onMain { browser.selectTab(profile, behind.id) }
+            show(browser, behind.id)
+            assertTrue("the question went while the Tab was behind", onMain { tab.prompt != null })
+        }
+    }
+
+    @Test
     fun aTabThatIsntOnScreenCantAsk() {
         TestServer(mapOf("/cam" to askForCamera), loopback = true).use { server ->
             val browser = newBrowser()
