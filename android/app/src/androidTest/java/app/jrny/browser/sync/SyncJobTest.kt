@@ -113,11 +113,19 @@ class SyncJobTest {
 
     /** Runs the job as Android would once its time and network have come, and waits for it to end. */
     private fun runJob() {
-        shell("cmd jobscheduler run -f ${context.packageName} ${SyncJob.ID}")
-        // The job ends within seconds; then the scheduler no longer lists it as running.
-        val deadline = System.currentTimeMillis() + 20_000
-        Thread.sleep(500)
-        while (System.currentTimeMillis() < deadline && shell("cmd jobscheduler get-job-state ${context.packageName} ${SyncJob.ID}").contains("active")) Thread.sleep(200)
+        // The scheduler can take more than a second to start the job, so wait for the job itself to ask for its Sync.
+        val started = java.util.concurrent.CountDownLatch(1)
+        val syncOf = SyncJob.syncOf
+        SyncJob.syncOf = { started.countDown(); syncOf(it) }
+        try {
+            shell("cmd jobscheduler run -f ${context.packageName} ${SyncJob.ID}")
+            assertTrue("the job started", started.await(20, TimeUnit.SECONDS))
+            // The job ends within seconds; then the scheduler no longer lists it as running.
+            val deadline = System.currentTimeMillis() + 20_000
+            while (System.currentTimeMillis() < deadline && shell("cmd jobscheduler get-job-state ${context.packageName} ${SyncJob.ID}").contains("active")) Thread.sleep(200)
+        } finally {
+            SyncJob.syncOf = syncOf
+        }
     }
 
     private fun shell(command: String): String =

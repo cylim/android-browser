@@ -77,7 +77,8 @@ class TabsAndDataUiTest {
         compose.onNodeWithTag("clear-cookies-warning").assertExists()
         // From all time at first. With a shorter time, it says what the time leaves out.
         compose.onNodeWithTag("clear-range-note").assertDoesNotExist()
-        compose.onNodeWithText("Last hour").performClick()
+        // The boxes above scrolled the dialog down: on a shorter screen the times are out of view.
+        compose.onNodeWithTag("range-LastHour").performScrollTo().performClick()
         compose.onNodeWithText("The time applies only to history, recently closed Tabs and the list of downloads. The engine clears the rest from all time.").performScrollTo().assertExists()
         compose.onNodeWithTag("clear-Downloads").performScrollTo().assertTextContains("stay on the device", substring = true).performClick()
         compose.onNodeWithTag("confirm-clear-data").performClick()
