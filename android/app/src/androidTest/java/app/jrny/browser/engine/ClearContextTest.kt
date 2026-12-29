@@ -50,10 +50,11 @@ class ClearContextTest {
             hold(tab)
             val answers = CopyOnWriteArrayList<Boolean>()
             var late: ((Boolean) -> Unit)? = null
-            // As the browser does, the page loads again as soon as the caller is answered.
+            // As the browser does after a wipe of cookies, the page loads again from the site as
+            // soon as the caller is answered: the engine's cache still has it signed in.
             val answered = { finished: Boolean ->
                 answers += finished
-                tab.resumeAfterWipe()
+                tab.resumeAfterWipe(signedOut = true)
             }
             onMain { Engine.clearContext(context, profile.name, done = answered, wipe = { _, then -> late = then }, waitMs = 1_000) }
             await("the caller is answered", timeoutMs = 10_000) { answers.isNotEmpty() }
@@ -80,8 +81,8 @@ class ClearContextTest {
             onMain { Engine.clearContext(context, profile.name, done = { answers += it }) }
             await("the caller is answered", timeoutMs = 20_000) { answers.isNotEmpty() }
             assertEquals(listOf(true), answers.toList())
-            // The page loads again once it is done, and the site gets no cookie.
-            onMain { tab.resumeAfterWipe() }
+            // The page loads again from the site once it is done, and the site gets no cookie.
+            onMain { tab.resumeAfterWipe(signedOut = true) }
             await("loaded again signed out", timeoutMs = 20_000) { tab.title.trim() == "cookies:" }
         }
     }
