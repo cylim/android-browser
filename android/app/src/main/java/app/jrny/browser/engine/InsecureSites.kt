@@ -89,6 +89,16 @@ object InsecureSites {
         ask("clearSiteData", profile, { it?.optBoolean("ok") == true }, then) { put("host", host) }
 
     /**
+     * The sites, by registrable domain and in order, that keep cookies or site storage in
+     * [profile]'s store, as the engine's cookie service and quota manager have them; null when
+     * the engine couldn't be asked.
+     */
+    fun sitesWithData(profile: WebProfile, then: (List<String>?) -> Unit) =
+        ask("sitesWithData", profile, { reply ->
+            reply?.takeIf { it.optBoolean("ok") }?.optJSONArray("result")?.let { sites -> List(sites.length()) { sites.optString(it) }.filter(String::isNotEmpty) }
+        }, then) {}
+
+    /**
      * How many cookies [profile]'s store holds, as the engine's cookie service has them, in memory
      * for a private store; null when the engine couldn't be asked. Tests read through it what no
      * page can reach, such as an ended private store.

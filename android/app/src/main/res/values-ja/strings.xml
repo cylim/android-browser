@@ -70,6 +70,7 @@
     <string name="switch_profile">プロファイルを切り替え</string>
     <string name="active_profile">アクティブなプロファイル</string>
     <string name="new_profile">新しいプロファイル</string>
+    <string name="new_profile_linkable">プロファイルはCookie、サイトデータ、履歴を分けて保ちます。それでも、2つのプロファイルで開いたサイトには、どちらも同じデバイスと同じネットワークにあることがわかります。</string>
     <string name="edit_profile">プロファイルを編集</string>
     <string name="edit_profile_named">%1$s を編集</string>
     <string name="profile_name">名前</string>
@@ -356,7 +357,8 @@
     <string name="site_setting_protected_content">保護されたコンテンツ (DRM)</string>
     <string name="site_setting_persistent_storage">永続ストレージ</string>
     <string name="permission_ask_protected_content">%1$s に保護されたコンテンツ (DRM)、たとえばストリーミングサイトの映画の再生を許可しますか?</string>
-    <string name="permission_ask_persistent_storage">%1$s がこのデバイスにデータを保持することを許可しますか? 空き容量が少なくなっても Okapi は削除しません。サイトのデータを消去すると削除されます。</string>
+    <string name="permission_ask_persistent_storage">%1$s がこのデバイスにデータを保持することを許可しますか?</string>
+    <string name="permission_ask_persistent_storage_body">空き容量が少なくなっても Okapi は削除しません。サイトのデータを消去すると削除されます。</string>
     <string name="web_notification_channel">サイトからの通知</string>
     <string name="web_notification_public">サイトが通知を送りました</string>
     <string name="web_notification_locked">ロックされたプロファイルのサイトに通知があります</string>
@@ -683,7 +685,7 @@
     <string name="lock_private_tabs">離れるときにプライベートタブをロック</string>
     <string name="lock_private_tabs_explanation">プライベートタブは、指紋、顔、または画面ロックのあとでだけ再表示されます</string>
     <string name="password_manager">パスワード マネージャー</string>
-    <string name="password_manager_explanation">Okapi はパスワードを保存しません。このアプリが Android の自動入力でパスワードを保存し、入力します。</string>
+    <string name="password_manager_explanation">Okapi はパスワードを保存しません。このアプリが Android の自動入力でパスワードを保存し、入力します。住所やカードも入力しますが、Okapi はそこに入力された内容をこのアプリに渡さないため、保存はできません。</string>
     <string name="password_manager_none_explanation">選択されていないため、ログイン情報は保存されません。Okapi はパスワードを保存しません。タップして Android の設定で選択します。</string>
     <string name="password_manager_none">なし</string>
     <string name="private_password_fill">プライベートタブでのパスワード マネージャー</string>
@@ -1017,6 +1019,8 @@
     <string name="password_not_secure">パスワードには安全ではありません</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cookie とサイトデータを消去</string>
+    <string name="site_data_sites">ここに Cookie やサイトデータを保存しているサイト</string>
+    <string name="clear_site_data_of">%1$s の Cookie とサイトデータを消去</string>
     <string name="site_data_cleared">Cookie とサイトデータを消去しました</string>
     <string name="capture_lost">カメラを開いている間にページのファイル欄が閉じたため、Okapi は写真または動画を削除しました。ページでもう一度ファイルを選んでください。</string>
     <string name="clear_site_data_title">%1$s の Cookie とサイトデータを消去しますか？</string>

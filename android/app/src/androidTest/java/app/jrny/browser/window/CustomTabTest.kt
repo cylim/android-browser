@@ -248,6 +248,30 @@ class CustomTabTest {
     }
 
     @Test
+    fun aCustomTabWhosePageCrashesSaysSoAndCloseClosesIt() {
+        // Each load names itself anew, so the test sees that the page loaded again.
+        TestServer(mapOf("/dies" to "<title>Dies</title><script>document.title='loaded '+performance.timeOrigin</script>")).use { server ->
+            TestCustomTabClient.start(context, server.url("/dies"), false)
+            val tab = shown(server.url("/dies")).tab
+            // Twice at once: the first end counts as Android's and loads the page again once the
+            // window shows the new session, the second as a crash (TabTest). The test's clock
+            // draws the window's frames, so the waits are Compose's.
+            var before = ""
+            repeat(2) {
+                compose.waitUntil(15_000) { onMain { tab.title.startsWith("loaded ") && tab.title != before && !tab.isLoading } }
+                before = onMain { tab.title }
+                val dying = onMain { tab.session }
+                onMain { dying.load(org.mozilla.geckoview.GeckoSession.Loader().uri("about:crashcontent").flags(org.mozilla.geckoview.GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE)) }
+                compose.waitUntil(15_000) { onMain { tab.session !== dying } }
+            }
+            compose.waitUntil(5_000) { onMain { tab.crashed } }
+            compose.waitUntil(15_000) { runCatching { compose.onNodeWithTag("page-crashed").assertIsDisplayed() }.isSuccess }
+            compose.onNodeWithTag("page-crashed-close").performClick()
+            await("the Custom Tab closed") { customTab() == null }
+        }
+    }
+
+    @Test
     fun openInOkapiOpensTheAddressAsAFullTabOfTheProfile() {
         TestServer(mapOf("/o" to "<title>O</title>")).use { server ->
             TestCustomTabClient.start(context, server.url("/o"), false)

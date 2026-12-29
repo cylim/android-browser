@@ -68,7 +68,7 @@ fun PageWindow(window: PageWindowState, bar: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         bar()
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            PageView(tab, Modifier.fillMaxSize()) {
+            PageView(tab, Modifier.fillMaxSize(), onClose = { window.closeWindow(tab) }, closeLabel = R.string.close) {
                 LoadProgress(tab, Modifier.align(Alignment.TopCenter))
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp),

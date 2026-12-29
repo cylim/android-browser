@@ -39,7 +39,7 @@ class UpdateBarUiTest {
     }
 
     @Test
-    fun theBarsInstallSaysWhatAndroidAsksAfterTheBarGoes() {
+    fun theBarsInstallSaysWhatAndroidAsksAndTheBarStaysUntilInstalled() {
         val page = compose.runOnUiThread { Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId("test-update-bar"))).also { tab = it } }
         val did = mutableListOf<String>()
         var notice: UpdateNotice by mutableStateOf(UpdateNotice.Ready("0.2.0"))
@@ -52,11 +52,36 @@ class UpdateBarUiTest {
             }
         }
         compose.onNodeWithTag("update-ready-action").performClick()
-        // The bar is gone, and Android doesn't let Okapi install apps yet: Okapi says what comes next.
-        compose.onNodeWithTag("update-ready-prompt").assertDoesNotExist()
+        // Android doesn't let Okapi install apps yet: Okapi says what comes next.
         compose.onNodeWithTag("update-permission-dialog").assertIsDisplayed()
         assertEquals(emptyList<String>(), did)
         compose.onNodeWithTag("update-permission-continue").performClick()
         assertEquals(listOf("install"), did)
+        // The bar isn't dismissed by Install: backing out of Android's "Update this app?" leaves it there to try again.
+        assertEquals(UpdateNotice.Ready("0.2.0"), notice)
+        compose.onNodeWithTag("update-ready-prompt").assertIsDisplayed()
+    }
+
+    @Test
+    fun theUpdatedBarGoesByItself() {
+        val page = compose.runOnUiThread { Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId("test-update-bar"))).also { tab = it } }
+        var notice: UpdateNotice by mutableStateOf(UpdateNotice.Installed("0.2.0"))
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 891.dp))) {
+                JrnyTheme {
+                    BrowserWindow(page, TestTabs.ui(), TestProfiles.ui(), links = LinksUi(update = notice, dismissUpdate = { notice = UpdateNotice.None }))
+                }
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag("update-installed-prompt").assertIsDisplayed()
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.onNodeWithTag("update-installed-prompt").assertIsDisplayed()
+        // Gone by itself, as "Opened in a new Tab" goes, without a tap.
+        compose.mainClock.advanceTimeBy(30_000)
+        compose.waitForIdle()
+        assertEquals(UpdateNotice.None, notice)
+        compose.onNodeWithTag("update-installed-prompt").assertDoesNotExist()
     }
 }

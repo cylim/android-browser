@@ -70,6 +70,7 @@
     <string name="switch_profile">Chuyển hồ sơ</string>
     <string name="active_profile">Hồ sơ đang dùng</string>
     <string name="new_profile">Hồ sơ mới</string>
+    <string name="new_profile_linkable">Các hồ sơ giữ riêng cookie, dữ liệu trang web và lịch sử. Một trang bạn mở trong hai hồ sơ vẫn có thể thấy cả hai ở trên cùng một thiết bị và cùng một mạng.</string>
     <string name="edit_profile">Sửa hồ sơ</string>
     <string name="edit_profile_named">Sửa %1$s</string>
     <string name="profile_name">Tên</string>
@@ -356,7 +357,8 @@
     <string name="site_setting_protected_content">Nội dung được bảo vệ (DRM)</string>
     <string name="site_setting_persistent_storage">Bộ nhớ lâu dài</string>
     <string name="permission_ask_protected_content">Cho phép %1$s phát nội dung được bảo vệ (DRM), như phim trên trang phát trực tuyến?</string>
-    <string name="permission_ask_persistent_storage">Cho phép %1$s giữ dữ liệu trên thiết bị này? Khi đó Okapi không xóa dữ liệu khi sắp hết dung lượng. Xóa dữ liệu trang vẫn xóa chúng.</string>
+    <string name="permission_ask_persistent_storage">Cho phép %1$s giữ dữ liệu trên thiết bị này?</string>
+    <string name="permission_ask_persistent_storage_body">Khi đó Okapi không xóa dữ liệu khi sắp hết dung lượng. Xóa dữ liệu trang vẫn xóa chúng.</string>
     <string name="web_notification_channel">Thông báo từ trang</string>
     <string name="web_notification_public">Một trang đã gửi thông báo</string>
     <string name="web_notification_locked">Một trang trong hồ sơ bị khóa có thông báo</string>
@@ -683,7 +685,7 @@
     <string name="lock_private_tabs">Khóa thẻ riêng tư khi thoát</string>
     <string name="lock_private_tabs_explanation">Thẻ riêng tư chỉ hiện lại sau khi xác thực bằng vân tay, khuôn mặt hoặc khóa màn hình</string>
     <string name="password_manager">Trình quản lý mật khẩu</string>
-    <string name="password_manager_explanation">Okapi không lưu mật khẩu nào. Ứng dụng này lưu và điền mật khẩu qua tính năng Tự động điền của Android.</string>
+    <string name="password_manager_explanation">Okapi không lưu mật khẩu nào. Ứng dụng này lưu và điền mật khẩu qua tính năng Tự động điền của Android. Ứng dụng này cũng điền địa chỉ và thẻ, nhưng Okapi không chuyển cho nó những gì được nhập vào đó, nên nó không thể lưu chúng.</string>
     <string name="password_manager_none_explanation">Chưa chọn trình nào nên thông tin đăng nhập không được lưu. Okapi không lưu mật khẩu nào. Nhấn để chọn một trình trong phần cài đặt của Android.</string>
     <string name="password_manager_none">Không có</string>
     <string name="private_password_fill">Trình quản lý mật khẩu trong thẻ riêng tư</string>
@@ -1017,6 +1019,8 @@
     <string name="password_not_secure">Không an toàn cho mật khẩu</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Xóa cookie và dữ liệu trang</string>
+    <string name="site_data_sites">Các trang lưu cookie hoặc dữ liệu trang ở đây</string>
+    <string name="clear_site_data_of">Xóa cookie và dữ liệu trang của %1$s</string>
     <string name="site_data_cleared">Đã xóa cookie và dữ liệu trang</string>
     <string name="capture_lost">Trường tệp của trang đã đóng khi máy ảnh đang mở, nên Okapi đã xóa ảnh hoặc video. Hãy chọn lại tệp trên trang.</string>
     <string name="clear_site_data_title">Xóa cookie và dữ liệu trang của %1$s?</string>

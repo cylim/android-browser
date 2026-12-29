@@ -183,8 +183,9 @@ class BackupUiTest {
         compose.onNodeWithTag("import-Replace").performClick()
         compose.onNodeWithTag("backup-replace-settings").performScrollTo()
         compose.onNodeWithText("These settings change:").assertExists()
-        assertEquals(listOf("Only secure connections: Off", "Secure DNS: Off"), lines("backup-replace-weakens"))
-        assertEquals(listOf("Tell sites not to sell or share my data: Off"), lines("backup-replace-change"))
+        // Global Privacy Control off is a protection gone too, so it is red with the others.
+        assertEquals(listOf("Only secure connections: Off", "Secure DNS: Off", "Tell sites not to sell or share my data: Off"), lines("backup-replace-weakens"))
+        assertEquals(emptyList<String>(), lines("backup-replace-change"))
     }
 
     /**
@@ -195,12 +196,22 @@ class BackupUiTest {
     fun replacingMarksEachSettingThatWeakensAProtection() {
         val resolver = SecureDns(DnsProvider.Custom, customAddress = "https://dns.attacker.example/dns-query")
         val engine = CustomSearch.of("https://find.example/?q=%s", keyword = "f", suggest = "https://find.example/suggest?q=%s")!!
-        val incoming = Settings(trustDeviceCertificates = true, privatePasswordFill = true, secureDns = resolver, customSearches = listOf(engine), textZoom = 120)
+        val incoming = Settings(
+            trustDeviceCertificates = true,
+            privatePasswordFill = true,
+            secureDns = resolver,
+            customSearches = listOf(engine),
+            searchEngine = engine,
+            globalPrivacyControl = false,
+            textZoom = 120,
+        )
         showStep(BackupStep.Ready(BackupSummary(listOf("Personal"), bookmarks = 0, visits = 0, tabs = 0, settings = incoming)), here = Settings())
         compose.onNodeWithTag("import-Replace").performClick()
         compose.onNodeWithTag("backup-replace-settings").performScrollTo()
         val weakens = lines("backup-replace-weakens")
-        assertEquals(weakens.toString(), 4, weakens.size)
+        assertEquals(weakens.toString(), 6, weakens.size)
+        assertTrue(weakens.toString(), weakens.any { it.startsWith("Search engine:") && "find.example" in it })
+        assertTrue(weakens.toString(), weakens.any { it.startsWith("Tell sites not to sell or share my data:") })
         assertTrue(weakens.toString(), weakens.any { it.startsWith("Password manager in Private Tabs:") })
         assertTrue(weakens.toString(), weakens.any { it.startsWith("Secure DNS:") })
         assertTrue(weakens.toString(), weakens.any { it.startsWith("Trust certificates installed on this device:") })

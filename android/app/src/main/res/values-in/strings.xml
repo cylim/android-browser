@@ -70,6 +70,7 @@
     <string name="switch_profile">Ganti profil</string>
     <string name="active_profile">Profil aktif</string>
     <string name="new_profile">Profil baru</string>
+    <string name="new_profile_linkable">Profil memisahkan cookie, data situs, dan riwayat. Situs yang Anda buka di dua profil tetap dapat melihat bahwa keduanya ada di satu perangkat dan satu jaringan.</string>
     <string name="edit_profile">Edit profil</string>
     <string name="edit_profile_named">Edit %1$s</string>
     <string name="profile_name">Nama</string>
@@ -356,7 +357,8 @@
     <string name="site_setting_protected_content">Konten terlindungi (DRM)</string>
     <string name="site_setting_persistent_storage">Penyimpanan persisten</string>
     <string name="permission_ask_protected_content">Izinkan %1$s memutar konten terlindungi (DRM), seperti film di situs streaming?</string>
-    <string name="permission_ask_persistent_storage">Izinkan %1$s menyimpan datanya di perangkat ini? Okapi lalu tidak menghapusnya saat ruang hampir habis. Menghapus data situs tetap menghapusnya.</string>
+    <string name="permission_ask_persistent_storage">Izinkan %1$s menyimpan datanya di perangkat ini?</string>
+    <string name="permission_ask_persistent_storage_body">Okapi lalu tidak menghapusnya saat ruang hampir habis. Menghapus data situs tetap menghapusnya.</string>
     <string name="web_notification_channel">Notifikasi situs</string>
     <string name="web_notification_public">Sebuah situs mengirim notifikasi</string>
     <string name="web_notification_locked">Situs di profil yang terkunci punya notifikasi</string>
@@ -683,7 +685,7 @@
     <string name="lock_private_tabs">Kunci tab pribadi saat keluar</string>
     <string name="lock_private_tabs_explanation">Tab pribadi muncul lagi hanya setelah sidik jari, wajah, atau kunci layar Anda</string>
     <string name="password_manager">Pengelola sandi</string>
-    <string name="password_manager_explanation">Okapi tidak menyimpan sandi. Aplikasi ini menyimpan dan mengisinya melalui Isi Otomatis Android.</string>
+    <string name="password_manager_explanation">Okapi tidak menyimpan sandi. Aplikasi ini menyimpan dan mengisinya melalui Isi Otomatis Android. Aplikasi ini juga mengisi alamat dan kartu, tetapi Okapi tidak memberikan apa yang diketik di sana, jadi aplikasi ini tidak dapat menyimpannya.</string>
     <string name="password_manager_none_explanation">Belum ada yang dipilih, jadi info masuk tidak disimpan. Okapi tidak menyimpan sandi. Ketuk untuk memilih satu di setelan Android.</string>
     <string name="password_manager_none">Tidak ada</string>
     <string name="private_password_fill">Pengelola sandi di tab pribadi</string>
@@ -1017,6 +1019,8 @@
     <string name="password_not_secure">Tidak aman untuk sandi</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Hapus cookie dan data situs</string>
+    <string name="site_data_sites">Situs yang menyimpan cookie atau data situs di sini</string>
+    <string name="clear_site_data_of">Hapus cookie dan data situs untuk %1$s</string>
     <string name="site_data_cleared">Cookie dan data situs dihapus</string>
     <string name="capture_lost">Kolom file di halaman tertutup saat kamera terbuka, sehingga Okapi menghapus foto atau video itu. Pilih file lagi di halaman.</string>
     <string name="clear_site_data_title">Hapus cookie dan data situs %1$s?</string>

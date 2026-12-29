@@ -81,7 +81,15 @@ class AppLink private constructor(
             if (scheme != "intent") {
                 // As other browsers send them: apps that may be opened from a browser take phone,
                 // mail, message and map links as a view of the link.
-                return AppLink(url, scheme, browsable(Intent(Intent.ACTION_VIEW, uri)), fallback = null, webAddress = null)
+                val view = browsable(Intent(Intent.ACTION_VIEW, uri))
+                // Where Android shows Okapi the apps (every app before Android 11, else only for the
+                // schemes the manifest lists), a link that no app opens offers no Open: the bar says
+                // so at once. For another scheme Okapi can't know until Open.
+                val seen = Build.VERSION.SDK_INT < 30 || scheme in LISTED_SCHEMES
+                if (seen && context.packageManager.queryIntentActivities(view, PackageManager.MATCH_DEFAULT_ONLY).isEmpty()) {
+                    return AppLink(url, scheme, null, fallback = null, webAddress = null)
+                }
+                return AppLink(url, scheme, view, fallback = null, webAddress = null)
             }
             val parsed = try {
                 Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
@@ -147,6 +155,9 @@ class AppLink private constructor(
 
         private fun browsers(context: Context, scheme: String): Set<String> =
             browserActivities(context, scheme.lowercase()).map { it.packageName }.toSet() + context.packageName
+
+        /** The schemes besides the web's that the manifest's `<queries>` lists, so Android shows Okapi their apps. */
+        internal val LISTED_SCHEMES = setOf("tel", "mailto", "sms", "smsto", "geo", "market", "zoommtg", "zoomus", "msteams", "slack", "whatsapp", "tg", "sgnl", "spotify")
 
         /** An Android package name, as an app store's address takes it. */
         private val PACKAGE = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")

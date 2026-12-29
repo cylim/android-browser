@@ -165,16 +165,26 @@ class VisitedLinksTest {
         recorded("/target1")
         awaitColor(open("/links1"), VISITED)
 
-        // Once the history is cleared, no more. The engine keeps a link's color while a page that
-        // shows it is open, as Firefox for Android does, so those close first.
-        // Both take a moment: the history goes in the background, and the Tab on screen ends
-        // once the window shows another, which under test needs Compose to recompose.
+        // Once the history is cleared, no more, though pages that showed the link are still
+        // open: the engine keeps a link's color while a page that shows it is open. One Tab in
+        // the background shows the link, and another has it behind Back.
+        val background = onMain { browser.active.value!!.selected.id }
+        val behindBack = open("/links1")
+        awaitColor(behindBack, VISITED)
+        load(behindBack, "/target1")
+        val sessions = onMain { pages.map { it.session } }
         onMain { browser.clearHistory(personal, HistoryRange.Everything) }
-        onMain { opened.forEach(browser::closeTab) }
         await("the history cleared") { browser.visits.value.isEmpty() }
-        compose.waitUntil(15_000) { compose.runOnUiThread { pages.none { it.session.isOpen } } }
-        Thread.sleep(1_000)
-        staysColor(open("/links1"), NOT_VISITED)
+        // The pages of the Profile end and load again, so no page keeps the color. That they
+        // ended is asserted after the color, so a run without it fails on what a person sees.
+        val ended = runCatching { await("the open pages ended", 20_000) { sessions.none { it.isOpen } } }
+        val fresh = open("/links1")
+        staysColor(fresh, NOT_VISITED)
+        ended.getOrThrow()
+        // The Tab in the background, shown again, has its page back without the color.
+        onMain { browser.selectTab(personal, background) }
+        await("the Tab in the background shown") { browser.active.value?.selected?.id == background }
+        staysColor({ shown() }, NOT_VISITED)
     }
 
     @Test

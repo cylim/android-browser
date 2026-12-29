@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.background
@@ -66,6 +68,9 @@ fun PageView(
      * left out of what a screen reader reads and of where the keyboard's focus moves.
      */
     covered: Boolean = false,
+    /** Closes the Tab, or the window it is in, from the "page stopped working" screen; [closeLabel] says which. */
+    onClose: (() -> Unit)? = null,
+    @androidx.annotation.StringRes closeLabel: Int = R.string.close_tab,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     // Shown, or shown again with a new session: a page Android ended meanwhile loads again.
@@ -100,7 +105,7 @@ fun PageView(
         }
         // Floats over the page.
         overlay()
-        if (tab.crashed) CrashedPage(tab)
+        if (tab.crashed) CrashedPage(tab, onClose, closeLabel)
     }
 }
 
@@ -207,17 +212,36 @@ internal fun SessionHost(
     )
 }
 
+/**
+ * Says which site's page stopped working, and offers to load it again or to close it. It is
+ * drawn over the page view, so it shows wherever the Tab's page does: the browser window, the
+ * second window, a Custom Tab or a page's own window. The host is written left to right.
+ */
 @Composable
-private fun CrashedPage(tab: Tab) {
-    Surface(Modifier.fillMaxSize()) {
+private fun CrashedPage(tab: Tab, onClose: (() -> Unit)?, @androidx.annotation.StringRes closeLabel: Int) {
+    Surface(Modifier.fillMaxSize().testTag("page-crashed")) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxSize().padding(32.dp),
         ) {
+            val host = tab.displayHost
+            if (host.isNotEmpty()) {
+                Text(
+                    labelsInOrder(host),
+                    style = MaterialTheme.typography.titleMedium.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(bottom = 8.dp).testTag("page-crashed-site"),
+                )
+            }
             Text(stringResource(R.string.page_crashed), textAlign = TextAlign.Center)
             Button(onClick = tab::reload, modifier = Modifier.padding(top = 16.dp)) {
                 Text(stringResource(R.string.reload))
+            }
+            if (onClose != null) {
+                androidx.compose.material3.OutlinedButton(onClick = onClose, modifier = Modifier.padding(top = 8.dp).testTag("page-crashed-close")) {
+                    Text(stringResource(closeLabel))
+                }
             }
         }
     }
@@ -293,7 +317,30 @@ private fun HistoryButton(tab: Tab, forward: Boolean) {
         }
         DropdownMenu(expanded = pages.isNotEmpty(), onDismissRequest = { pages = emptyList() }, modifier = Modifier.testTag("history-list")) {
             pages.forEach { page ->
-                HoldMenuItem(page.title.ifBlank { page.url }, "history-${page.index}", icon = null, close = { pages = emptyList() }) { tab.goToHistory(page) }
+                // The site under the title, so two pages with one title tell apart.
+                val site = app.jrny.browser.tab.displayHost(page.url).takeIf { page.title.isNotBlank() && it.isNotEmpty() }
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(page.title.ifBlank { page.url }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (site != null) {
+                                Text(
+                                    labelsInOrder(site),
+                                    style = MaterialTheme.typography.bodySmall.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.StartEllipsis,
+                                    modifier = Modifier.testTag("history-${page.index}-site"),
+                                )
+                            }
+                        }
+                    },
+                    onClick = {
+                        pages = emptyList()
+                        tab.goToHistory(page)
+                    },
+                    modifier = Modifier.testTag("history-${page.index}"),
+                )
             }
         }
     }

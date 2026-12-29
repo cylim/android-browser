@@ -46,6 +46,7 @@ import app.jrny.browser.download.saveFromPage
 import app.jrny.browser.download.FetchedImage
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.EngineAge
+import app.jrny.browser.engine.InsecureSites
 import app.jrny.browser.engine.UpdateNotice
 import app.jrny.browser.engine.ExtensionGate
 import app.jrny.browser.engine.GatedPages
@@ -678,7 +679,8 @@ class BrowserState(
     private fun updateNotice(settings: Settings, known: app.jrny.browser.engine.KnownRelease?, state: app.jrny.browser.update.UpdateState) =
         UpdateNotice.of(
             settings.checkForUpdates, known, app.jrny.browser.engine.AppVersion.parse(BuildConfig.VERSION_NAME), EngineAge.builtAt, Instant.now(),
-            ready = (state as? app.jrny.browser.update.UpdateState.Ready)?.version,
+            // Waiting on Android's "Update this app?" is still ready: backing out of it leaves the bar to install.
+            ready = (state as? app.jrny.browser.update.UpdateState.Ready)?.version ?: (state as? app.jrny.browser.update.UpdateState.Confirming)?.version,
             installed = (state as? app.jrny.browser.update.UpdateState.Installed)?.version,
         )
 
@@ -1310,13 +1312,31 @@ class BrowserState(
      * other live Tabs of the same store that show the site load again, so none keeps its page,
      * signed in, from before.
      */
-    private fun siteDataCleared(cleared: SavedTab, host: String) {
+    private fun siteDataCleared(cleared: SavedTab, host: String) =
+        reloadSite(cleared.profileId, cleared.isPrivate, host) { it.id != cleared.id }
+
+    /** Loads again the live Tabs of [profile]'s store, private or not, that show [host]'s site and that [which] picks. */
+    private fun reloadSite(profile: ProfileId, private: Boolean, host: String, which: (SavedTab) -> Boolean = { true }) {
         val site = WebAddress.splitAtRegistrableDomain(host).second
-        live.values.filter { it.saved.id != cleared.id && it.saved.profileId == cleared.profileId && it.saved.isPrivate == cleared.isPrivate }.forEach { other ->
+        live.values.filter { which(it.saved) && it.saved.profileId == profile && it.saved.isPrivate == private }.forEach { other ->
             val url = other.tab.url?.takeIf(WebAddress::isWebAddress) ?: return@forEach
             if (WebAddress.splitAtRegistrableDomain(WebAddress.hostOf(url)).second == site) other.tab.reload()
         }
     }
+
+    /** The sites that keep cookies or site data in [profile]'s store, for Site settings; null when the engine can't say. */
+    fun sitesWithData(profile: Profile, then: (List<String>?) -> Unit) = InsecureSites.sitesWithData(WebProfile.of(profile.id), then)
+
+    /**
+     * Clears [site]'s cookies and site data in [profile]'s store only, from Site settings, and
+     * loads its open pages there again, so none keeps its sign-in (SPEC, "Site permissions and
+     * Site settings"). [then] gets whether the engine cleared them.
+     */
+    fun clearSiteData(profile: Profile, site: String, then: (Boolean) -> Unit) =
+        InsecureSites.clearSiteData(site, WebProfile.of(profile.id)) { cleared ->
+            if (cleared) reloadSite(profile.id, private = false, site)
+            then(cleared)
+        }
 
     /**
      * A page of [opener] opens a new window at [uri] (SPEC, "New windows"): it becomes a Tab of
@@ -3121,35 +3141,62 @@ class BrowserState(
      */
     fun clearBrowsingData(profile: Profile, choices: Set<BrowsingData>, range: HistoryRange = HistoryRange.Everything) {
         if (choices.isEmpty()) return
-        if (BrowsingData.Cookies in choices) {
+        val since = range.since(System.currentTimeMillis(), ZoneId.systemDefault())
+        val cookies = BrowsingData.Cookies in choices
+        val visits = BrowsingData.History in choices
+        // Done once the history is cleared, which waits for the open pages to end.
+        val historyCleared = kotlinx.coroutines.CompletableDeferred<Unit>()
+        if (!visits) historyCleared.complete(Unit)
+        if (cookies) {
             // Its service workers go with its site data, and their subscriptions with them.
             webPush.stop(profile.id)
+        }
+        if (cookies || visits) {
             // An open page keeps its sign-in and a tracker its id in memory, and would write them
-            // back: the Profile's open pages end first, and load again once the wipe is done.
+            // back. The engine also keeps the color of a visited link while a page that shows it
+            // is open, in the background, behind Back or in another window, and gives it to the
+            // next page that shows the link without asking the history again. So the Profile's
+            // open pages end first, and load again once the wipe and the history are done.
             // A wipe the extension never answers for still answers (Engine.clearContext).
-            // A second clear while the first runs: the pages load again only after the last wipe,
+            // A second clear while the first runs: the pages load again only after the last one,
             // or a page loaded after the first could write back during the second.
             wipesRunning[profile.id] = (wipesRunning[profile.id] ?: 0) + 1
             holdOpenPages(profile.id) {
-                WebProfile.of(profile.id).clear(context) {
-                    val left = (wipesRunning[profile.id] ?: 1) - 1
-                    if (left > 0) {
-                        wipesRunning[profile.id] = left
-                    } else {
-                        wipesRunning.remove(profile.id)
-                        reloadOpenPages(profile.id)
+                var waiting = 1
+                val one = {
+                    if (--waiting == 0) {
+                        val left = (wipesRunning[profile.id] ?: 1) - 1
+                        if (left > 0) {
+                            wipesRunning[profile.id] = left
+                        } else {
+                            wipesRunning.remove(profile.id)
+                            reloadOpenPages(profile.id)
+                        }
                     }
                 }
+                if (cookies) {
+                    waiting++
+                    WebProfile.of(profile.id).clear(context) { one() }
+                }
+                if (visits) {
+                    waiting++
+                    scope.launch {
+                        try {
+                            history.clear(profile.id, since)
+                            // The Back and Forward pages kept for each Tab carry no time: all of them go.
+                            forgetBackForward(profile.id)
+                        } finally {
+                            historyCleared.complete(Unit)
+                            one()
+                        }
+                    }
+                }
+                one()
             }
         }
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
-        val since = range.since(System.currentTimeMillis(), ZoneId.systemDefault())
         scope.launch {
-            if (BrowsingData.History in choices) {
-                history.clear(profile.id, since)
-                // The Back and Forward pages kept for each Tab carry no time: all of them go.
-                forgetBackForward(profile.id)
-            }
+            historyCleared.await()
             if (BrowsingData.SiteSettings in choices) {
                 // "Block fingerprinters" is on again too: the engine keeps those exceptions itself.
                 WebProfile.of(profile.id).clearTrackingExceptions(context)

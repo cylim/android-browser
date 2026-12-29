@@ -74,6 +74,7 @@
     <string name="switch_profile">Trocar de perfil</string>
     <string name="active_profile">Perfil ativo</string>
     <string name="new_profile">Novo perfil</string>
+    <string name="new_profile_linkable">Os perfis mantêm cookies, dados de sites e histórico separados. Um site que você abre em dois perfis ainda pode ver que os dois estão no mesmo dispositivo e na mesma rede.</string>
     <string name="edit_profile">Editar perfil</string>
     <string name="edit_profile_named">Editar %1$s</string>
     <string name="profile_name">Nome</string>
@@ -374,7 +375,8 @@
     <string name="site_setting_protected_content">Conteúdo protegido (DRM)</string>
     <string name="site_setting_persistent_storage">Armazenamento persistente</string>
     <string name="permission_ask_protected_content">Deixar %1$s reproduzir conteúdo protegido (DRM), como filmes de um site de streaming?</string>
-    <string name="permission_ask_persistent_storage">Permitir que %1$s guarde seus dados neste dispositivo? O Okapi não os remove quando o espaço acabar. Limpar os dados do site ainda os remove.</string>
+    <string name="permission_ask_persistent_storage">Permitir que %1$s guarde seus dados neste dispositivo?</string>
+    <string name="permission_ask_persistent_storage_body">O Okapi não os remove quando o espaço acabar. Limpar os dados do site ainda os remove.</string>
     <string name="web_notification_channel">Notificações de sites</string>
     <string name="web_notification_public">Um site enviou uma notificação</string>
     <string name="web_notification_locked">Um site em um perfil bloqueado tem uma notificação</string>
@@ -721,7 +723,7 @@
     <string name="lock_private_tabs">Bloquear abas privadas ao sair</string>
     <string name="lock_private_tabs_explanation">As abas privadas só aparecem de novo após sua impressão digital, seu rosto ou o bloqueio de tela</string>
     <string name="password_manager">Gerenciador de senhas</string>
-    <string name="password_manager_explanation">O Okapi não guarda senhas. Este app as salva e preenche pelo preenchimento automático do Android.</string>
+    <string name="password_manager_explanation">O Okapi não guarda senhas. Este app as salva e preenche pelo preenchimento automático do Android. Ele também preenche endereços e cartões, mas o Okapi não passa a ele o que é digitado neles, então ele não pode salvá-los.</string>
     <string name="password_manager_none_explanation">Nenhum foi escolhido, então os logins não são salvos. O Okapi não guarda senhas. Toque para escolher um nas configurações do Android.</string>
     <string name="password_manager_none">Nenhum</string>
     <string name="private_password_fill">Gerenciador de senhas em abas privadas</string>
@@ -1063,6 +1065,8 @@
     <string name="password_not_secure">Não seguro para senhas</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Limpar cookies e dados do site</string>
+    <string name="site_data_sites">Sites que guardam cookies ou dados do site aqui</string>
+    <string name="clear_site_data_of">Limpar cookies e dados do site de %1$s</string>
     <string name="site_data_cleared">Cookies e dados do site limpos</string>
     <string name="capture_lost">O campo de arquivo da página fechou enquanto a câmera estava aberta, então o Okapi apagou a foto ou o vídeo. Escolha o arquivo de novo na página.</string>
     <string name="clear_site_data_title">Limpar os cookies e os dados do site %1$s?</string>

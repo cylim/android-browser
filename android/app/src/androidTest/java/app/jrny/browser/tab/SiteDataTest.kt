@@ -5,9 +5,11 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.TestServer
+import app.jrny.browser.engine.InsecureSites
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -98,5 +100,40 @@ class SiteDataTest {
 
         reopened(WebProfile.of(ProfileId("test-site-data-b")), "cookie, storage")
         reopened(privateStore, "cookie, storage")
+    }
+
+    private fun sitesWithData(profile: WebProfile): List<String>? {
+        val sites = AtomicReference<Result<List<String>?>>()
+        onMain { InsecureSites.sitesWithData(profile) { sites.set(Result.success(it)) } }
+        await("the engine's list") { sites.get() != null }
+        return sites.get().getOrThrow()
+    }
+
+    /**
+     * Site settings lists the sites that keep cookies or storage in its Profile, from the
+     * engine's own stores, and clears one there without opening it (SPEC, "Site permissions and
+     * Site settings"). Another Profile lists only its own.
+     */
+    @Test
+    fun aProfileListsTheSitesThatKeepDataInItAndClearsOneWithoutOpeningIt() {
+        val profile = WebProfile.of(ProfileId("test-site-data-list-${System.nanoTime()}"))
+        val other = WebProfile.of(ProfileId("test-site-data-list-other-${System.nanoTime()}"))
+        assertEquals(emptyList<String>(), sitesWithData(profile))
+        val tab = opened(profile)
+        // Its page closes: the list comes from the store, not from a page.
+        onMain {
+            tab.destroy()
+            tabs -= tab
+        }
+        val host = android.net.Uri.parse(server.url("/")).host!!
+        assertEquals(listOf(host), sitesWithData(profile))
+        assertEquals(emptyList<String>(), sitesWithData(other))
+
+        val cleared = AtomicReference<Boolean>()
+        onMain { InsecureSites.clearSiteData(host, profile) { cleared.set(it) } }
+        await("cleared") { cleared.get() != null }
+        assertTrue(cleared.get())
+        assertEquals(emptyList<String>(), sitesWithData(profile))
+        reopened(profile, "no cookie, no storage")
     }
 }

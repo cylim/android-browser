@@ -46,6 +46,19 @@ class AppLinkTest {
         assertEquals("Test link app", AppLink.of(context, "zoommtg://zoom.us/join?confno=123")!!.appName(context))
     }
 
+    /**
+     * A link for a scheme Okapi lists that no app on the device opens offers no Open, so the bar
+     * says at once that no app can open it. The emulator has no Signal app.
+     */
+    @Test
+    fun aLinkForAListedSchemeThatNoAppOpensIsNotOpenable() {
+        val signal = Intent(Intent.ACTION_VIEW, Uri.parse("sgnl://signal.me/#p/+15550100")).addCategory(Intent.CATEGORY_BROWSABLE)
+        assumeTrue(context.packageManager.queryIntentActivities(signal, PackageManager.MATCH_DEFAULT_ONLY).isEmpty())
+        assertFalse(AppLink.of(context, "sgnl://signal.me/#p/+15550100")!!.openable)
+        // One the test app opens stays openable.
+        assertTrue(AppLink.of(context, "zoommtg://zoom.us/join?confno=123")!!.openable)
+    }
+
     @Test
     fun aWebPageIsNoLinkForAnotherApp() {
         assertNull(AppLink.of(context, "https://example.com/"))

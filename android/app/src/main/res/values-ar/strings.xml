@@ -80,6 +80,7 @@
     <string name="switch_profile">تبديل الملف الشخصي</string>
     <string name="active_profile">الملف الشخصي النشط</string>
     <string name="new_profile">ملف شخصي جديد</string>
+    <string name="new_profile_linkable">تفصل الملفات الشخصية ملفات تعريف الارتباط وبيانات المواقع والسجل. ومع ذلك يمكن لموقع تفتحه في ملفين شخصيين أن يرى أنهما على جهاز واحد وشبكة واحدة.</string>
     <string name="edit_profile">تعديل الملف الشخصي</string>
     <string name="edit_profile_named">تعديل %1$s</string>
     <string name="profile_name">الاسم</string>
@@ -401,7 +402,8 @@
     <string name="site_setting_protected_content">المحتوى المحمي (DRM)</string>
     <string name="site_setting_persistent_storage">التخزين الدائم</string>
     <string name="permission_ask_protected_content">هل تسمح لـ %1$s بتشغيل المحتوى المحمي (DRM)، مثل الأفلام على موقع بث؟</string>
-    <string name="permission_ask_persistent_storage">هل تسمح لـ %1$s بالاحتفاظ ببياناته على هذا الجهاز؟ لن يزيلها Okapi حينئذٍ عند نفاد المساحة. ويظل مسح بيانات الموقع يزيلها.</string>
+    <string name="permission_ask_persistent_storage">هل تسمح لـ %1$s بالاحتفاظ ببياناته على هذا الجهاز؟</string>
+    <string name="permission_ask_persistent_storage_body">لن يزيلها Okapi حينئذٍ عند نفاد المساحة. ويظل مسح بيانات الموقع يزيلها.</string>
     <string name="web_notification_channel">إشعارات من المواقع</string>
     <string name="web_notification_public">أرسل موقع إشعارًا</string>
     <string name="web_notification_locked">لدى موقع في ملف شخصي مقفل إشعار</string>
@@ -778,7 +780,7 @@
     <string name="lock_private_tabs">قفل علامات التبويب الخاصة عند المغادرة</string>
     <string name="lock_private_tabs_explanation">لا تظهر علامات التبويب الخاصة مجددًا إلا بعد بصمة إصبعك أو وجهك أو قفل الشاشة</string>
     <string name="password_manager">مدير كلمات المرور</string>
-    <string name="password_manager_explanation">لا يحتفظ Okapi بأي كلمات مرور. هذا التطبيق يحفظها ويملؤها من خلال الملء التلقائي في Android.</string>
+    <string name="password_manager_explanation">لا يحتفظ Okapi بأي كلمات مرور. هذا التطبيق يحفظها ويملؤها من خلال الملء التلقائي في Android. ويملأ العناوين والبطاقات أيضًا، لكن Okapi لا يسلّمه ما يُكتب فيها، فلا يمكنه حفظها.</string>
     <string name="password_manager_none_explanation">لم يتم اختيار أي مدير، لذلك لا تُحفظ بيانات تسجيل الدخول. لا يحتفظ Okapi بأي كلمات مرور. انقر لاختيار مدير في إعدادات Android.</string>
     <string name="password_manager_none">لا يوجد</string>
     <string name="private_password_fill">مدير كلمات المرور في علامات التبويب الخاصة</string>
@@ -1132,6 +1134,8 @@
     <string name="password_not_secure">غير آمن لكلمات المرور</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">مسح ملفات تعريف الارتباط وبيانات الموقع</string>
+    <string name="site_data_sites">مواقع تحتفظ هنا بملفات تعريف الارتباط أو بيانات الموقع</string>
+    <string name="clear_site_data_of">مسح ملفات تعريف الارتباط وبيانات الموقع لـ %1$s</string>
     <string name="site_data_cleared">تم مسح ملفات تعريف الارتباط وبيانات الموقع</string>
     <string name="capture_lost">أُغلق حقل الملفات في الصفحة بينما كانت الكاميرا مفتوحة، لذا حذف Okapi الصورة أو الفيديو. اختر الملف مرة أخرى في الصفحة.</string>
     <string name="clear_site_data_title">هل تريد مسح ملفات تعريف الارتباط وبيانات الموقع لـ %1$s؟</string>

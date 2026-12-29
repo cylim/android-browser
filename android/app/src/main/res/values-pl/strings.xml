@@ -76,6 +76,7 @@
     <string name="switch_profile">Przełącz profil</string>
     <string name="active_profile">Aktywny profil</string>
     <string name="new_profile">Nowy profil</string>
+    <string name="new_profile_linkable">Profile oddzielają pliki cookie, dane witryn i historię. Witryna otwarta w dwóch profilach nadal może zobaczyć, że oba są na jednym urządzeniu i w jednej sieci.</string>
     <string name="edit_profile">Edytuj profil</string>
     <string name="edit_profile_named">Edytuj %1$s</string>
     <string name="profile_name">Nazwa</string>
@@ -383,7 +384,8 @@
     <string name="site_setting_protected_content">Treści chronione (DRM)</string>
     <string name="site_setting_persistent_storage">Pamięć trwała</string>
     <string name="permission_ask_protected_content">Pozwolić %1$s odtwarzać treści chronione (DRM), na przykład filmy w serwisie streamingowym?</string>
-    <string name="permission_ask_persistent_storage">Pozwolić witrynie %1$s zachować dane na tym urządzeniu? Okapi nie usunie ich wtedy, gdy zabraknie miejsca. Wyczyszczenie danych witryny nadal je usuwa.</string>
+    <string name="permission_ask_persistent_storage">Pozwolić witrynie %1$s zachować dane na tym urządzeniu?</string>
+    <string name="permission_ask_persistent_storage_body">Okapi nie usunie ich wtedy, gdy zabraknie miejsca. Wyczyszczenie danych witryny nadal je usuwa.</string>
     <string name="web_notification_channel">Powiadomienia z witryn</string>
     <string name="web_notification_public">Witryna wysłała powiadomienie</string>
     <string name="web_notification_locked">Witryna w zablokowanym profilu ma powiadomienie</string>
@@ -740,7 +742,7 @@
     <string name="lock_private_tabs">Blokuj karty prywatne po wyjściu</string>
     <string name="lock_private_tabs_explanation">Karty prywatne pokażą się ponownie dopiero po odcisku palca, twarzy lub blokadzie ekranu</string>
     <string name="password_manager">Menedżer haseł</string>
-    <string name="password_manager_explanation">Okapi nie przechowuje haseł. Ta aplikacja zapisuje je i wypełnia przez autouzupełnianie Androida.</string>
+    <string name="password_manager_explanation">Okapi nie przechowuje haseł. Ta aplikacja zapisuje je i wypełnia przez autouzupełnianie Androida. Wypełnia też adresy i karty, ale Okapi nie przekazuje jej tego, co się w nie wpisuje, więc nie może ich zapisać.</string>
     <string name="password_manager_none_explanation">Nie wybrano żadnego, więc dane logowania nie są zapisywane. Okapi nie przechowuje haseł. Kliknij, aby wybrać menedżer w ustawieniach Androida.</string>
     <string name="password_manager_none">Brak</string>
     <string name="private_password_fill">Menedżer haseł w kartach prywatnych</string>
@@ -1086,6 +1088,8 @@
     <string name="password_not_secure">Niezabezpieczone dla haseł</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Wyczyść pliki cookie i dane witryny</string>
+    <string name="site_data_sites">Witryny, które przechowują tu pliki cookie lub dane witryny</string>
+    <string name="clear_site_data_of">Wyczyść pliki cookie i dane witryny %1$s</string>
     <string name="site_data_cleared">Wyczyszczono pliki cookie i dane witryny</string>
     <string name="capture_lost">Pole pliku na stronie zamknęło się, gdy aparat był otwarty, więc Okapi usunął zdjęcie lub film. Wybierz plik ponownie na stronie.</string>
     <string name="clear_site_data_title">Wyczyścić pliki cookie i dane witryny %1$s?</string>

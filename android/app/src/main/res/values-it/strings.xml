@@ -74,6 +74,7 @@
     <string name="switch_profile">Cambia profilo</string>
     <string name="active_profile">Profilo attivo</string>
     <string name="new_profile">Nuovo profilo</string>
+    <string name="new_profile_linkable">I profili tengono separati cookie, dati dei siti e cronologia. Un sito che apri in due profili può comunque vedere che sono sullo stesso dispositivo e sulla stessa rete.</string>
     <string name="edit_profile">Modifica profilo</string>
     <string name="edit_profile_named">Modifica %1$s</string>
     <string name="profile_name">Nome</string>
@@ -374,7 +375,8 @@
     <string name="site_setting_protected_content">Contenuti protetti (DRM)</string>
     <string name="site_setting_persistent_storage">Archiviazione persistente</string>
     <string name="permission_ask_protected_content">Consentire a %1$s di riprodurre contenuti protetti (DRM), come i film di un sito di streaming?</string>
-    <string name="permission_ask_persistent_storage">Consentire a %1$s di conservare i suoi dati su questo dispositivo? Okapi non li rimuove quando lo spazio scarseggia. Cancellare i dati del sito li rimuove comunque.</string>
+    <string name="permission_ask_persistent_storage">Consentire a %1$s di conservare i suoi dati su questo dispositivo?</string>
+    <string name="permission_ask_persistent_storage_body">Okapi non li rimuove quando lo spazio scarseggia. Cancellare i dati del sito li rimuove comunque.</string>
     <string name="web_notification_channel">Notifiche dai siti</string>
     <string name="web_notification_public">Un sito ha inviato una notifica</string>
     <string name="web_notification_locked">Un sito in un profilo bloccato ha una notifica</string>
@@ -721,7 +723,7 @@
     <string name="lock_private_tabs">Blocca le schede private quando esci</string>
     <string name="lock_private_tabs_explanation">Le schede private ricompaiono solo dopo la tua impronta, il tuo volto o il blocco schermo</string>
     <string name="password_manager">Gestore delle password</string>
-    <string name="password_manager_explanation">Okapi non conserva password. Questa app le salva e le compila tramite la compilazione automatica di Android.</string>
+    <string name="password_manager_explanation">Okapi non conserva password. Questa app le salva e le compila tramite la compilazione automatica di Android. Compila anche indirizzi e carte, ma Okapi non le passa ciò che vi si digita, quindi non può salvarli.</string>
     <string name="password_manager_none_explanation">Nessuno è scelto, quindi gli accessi non vengono salvati. Okapi non conserva password. Tocca per sceglierne uno nelle impostazioni di Android.</string>
     <string name="password_manager_none">Nessuno</string>
     <string name="private_password_fill">Gestore delle password nelle schede private</string>
@@ -1063,6 +1065,8 @@
     <string name="password_not_secure">Non sicuro per le password</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cancella cookie e dati del sito</string>
+    <string name="site_data_sites">Siti che conservano qui cookie o dati del sito</string>
+    <string name="clear_site_data_of">Cancella cookie e dati del sito di %1$s</string>
     <string name="site_data_cleared">Cookie e dati del sito cancellati</string>
     <string name="capture_lost">Il campo file della pagina si è chiuso mentre la fotocamera era aperta, quindi Okapi ha eliminato la foto o il video. Scegli di nuovo il file nella pagina.</string>
     <string name="clear_site_data_title">Cancellare cookie e dati del sito di %1$s?</string>

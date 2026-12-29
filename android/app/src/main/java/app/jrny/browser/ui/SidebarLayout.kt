@@ -181,7 +181,7 @@ fun SidebarLayout(
                                 }
                                 // The Rail has no address field: whose page this is shows here, always.
                                 if (collapsed) RailSiteLine(tab, Modifier.padding(bottom = GUTTER))
-                                PageView(tab, Modifier.fillMaxWidth().weight(1f), covered = startPage != null, overlay = if (startPage == null) prompt else ({}))
+                                PageView(tab, Modifier.fillMaxWidth().weight(1f), covered = startPage != null, onClose = { tabs.close(tabs.selected.id) }, overlay = if (startPage == null) prompt else ({}))
                             }
                             if (startPage != null) {
                                 // In the page's place, its list ending clear of the gesture handle.

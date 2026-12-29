@@ -86,6 +86,16 @@
         ]
       },
       {
+        "name": "sitesWithData",
+        "type": "function",
+        "async": true,
+        "description": "Lists the sites that keep cookies or storage in one session context, private or not.",
+        "parameters": [
+          { "name": "contextId", "type": "string" },
+          { "name": "privateMode", "type": "boolean" }
+        ]
+      },
+      {
         "name": "clearSiteData",
         "type": "function",
         "async": true,

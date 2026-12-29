@@ -412,6 +412,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         autoplay = appSettings.autoplay,
         hideCookieNotices = appSettings.hideCookieNotices,
         darkenPages = appSettings.darkenPages,
+        sitesWithData = { then -> browser.sitesWithData(profile, then) },
+        clearSiteData = { site, then -> browser.clearSiteData(profile, site, then) },
     )
 
     // A web page that an extension opens, or that its pages link to, opens in a new Tab of the Active Profile, a Private Tab while one shows.
@@ -1051,6 +1053,14 @@ fun BrowserWindow(
                         PageBar.Update -> {
                             // With "Install new versions" on, the bar downloads or installs; else it leads to GitHub (ADR 0020).
                             val downloads = links.update is UpdateNotice.Newer && links.selfUpdate?.canDownload == true
+                            // "Okapi was updated" only tells: it goes by itself, as the other notes do.
+                            if (links.update is UpdateNotice.Installed) {
+                                val accessibility = LocalAccessibilityManager.current
+                                LaunchedEffect(links.update) {
+                                    delay(accessibility?.calculateRecommendedTimeoutMillis(OPENED_BEHIND_MS, containsIcons = true, containsText = true, containsControls = true) ?: OPENED_BEHIND_MS)
+                                    links.dismissUpdate()
+                                }
+                            }
                             UpdatePrompt(
                                 links.update,
                                 action = when {
@@ -1061,7 +1071,9 @@ fun BrowserWindow(
                                     else -> stringResource(R.string.get_newest_version)
                                 },
                                 onGet = {
-                                    links.dismissUpdate()
+                                    // A version ready to install keeps its bar until it is installed, so
+                                    // backing out of Android's question leaves a way to try again.
+                                    if (links.update !is UpdateNotice.Ready) links.dismissUpdate()
                                     when {
                                         links.update is UpdateNotice.Ready -> installUpdate()
                                         downloads -> links.selfUpdate?.download?.invoke()
@@ -1443,7 +1455,7 @@ fun BrowserWindow(
     }
 }
 
-/** How long "Opened in a new Tab" stays before it goes by itself. */
+/** How long "Opened in a new Tab", and "Okapi was updated", stay before they go by themselves. */
 private const val OPENED_BEHIND_MS = 4_000L
 
 /** How often the download bar asks whether its file is done. */

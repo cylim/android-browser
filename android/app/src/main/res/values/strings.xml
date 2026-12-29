@@ -69,6 +69,7 @@
     <string name="switch_profile">Switch Profile</string>
     <string name="active_profile">Active Profile</string>
     <string name="new_profile">New Profile</string>
+    <string name="new_profile_linkable">Profiles keep cookies, site data and history apart. A site you open in two Profiles can still see that both are on one device and one network.</string>
     <string name="edit_profile">Edit Profile</string>
     <string name="edit_profile_named">Edit %1$s</string>
     <string name="profile_name">Name</string>
@@ -366,7 +367,8 @@
     <string name="site_setting_protected_content">Protected content (DRM)</string>
     <string name="site_setting_persistent_storage">Persistent storage</string>
     <string name="permission_ask_protected_content">Let %1$s play protected content (DRM), such as films on a streaming site?</string>
-    <string name="permission_ask_persistent_storage">Let %1$s keep its data on this device? Okapi then doesn\'t remove it when space runs low. Clearing the site\'s data still does.</string>
+    <string name="permission_ask_persistent_storage">Let %1$s keep its data on this device?</string>
+    <string name="permission_ask_persistent_storage_body">Okapi then doesn\'t remove it when space runs low. Clearing the site\'s data still does.</string>
     <string name="web_notification_channel">Notifications from sites</string>
     <string name="web_notification_public">A site sent a notification</string>
     <string name="web_notification_locked">A site in a locked Profile has a notification</string>
@@ -725,7 +727,7 @@
     <string name="lock_private_tabs">Lock Private Tabs when you leave</string>
     <string name="lock_private_tabs_explanation">Private Tabs show again only after your fingerprint, face or screen lock</string>
     <string name="password_manager">Password manager</string>
-    <string name="password_manager_explanation">Okapi keeps no passwords. This app saves and fills them through Android Autofill.</string>
+    <string name="password_manager_explanation">Okapi keeps no passwords. This app saves and fills them through Android Autofill. It fills addresses and cards too, but Okapi doesn\'t hand it what is typed in them, so it can\'t save them.</string>
     <string name="password_manager_none_explanation">None is chosen, so sign-ins aren\'t saved. Okapi keeps no passwords. Tap to choose one in Android\'s settings.</string>
     <string name="password_manager_none">None</string>
     <string name="private_password_fill">Password manager in Private Tabs</string>
@@ -1082,6 +1084,8 @@
     <string name="password_not_secure">Not secure for passwords</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Clear cookies and site data</string>
+    <string name="site_data_sites">Sites that keep cookies or site data here</string>
+    <string name="clear_site_data_of">Clear cookies and site data for %1$s</string>
     <string name="site_data_cleared">Cookies and site data cleared</string>
     <string name="capture_lost">The page\'s file field closed while the camera was open, so Okapi deleted the photo or video. Choose the file again on the page.</string>
     <string name="clear_site_data_title">Clear cookies and site data for %1$s?</string>

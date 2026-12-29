@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -328,6 +329,8 @@ class ProfilesUiTest {
             }
         }
         compose.onNodeWithTag("save-profile").assertIsNotEnabled()
+        // A new Profile says what it keeps apart, and that sites can still link the two.
+        compose.onNodeWithTag("new-profile-linkable").assertTextContains("one device and one network", substring = true)
         // Each choice is named in words, not by its name in the code, and is a 48dp target.
         compose.onNodeWithTag("icon-Favorite").assertContentDescriptionEquals("Icon: Heart").assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
         compose.onNodeWithTag("icon-ShoppingCart").assertContentDescriptionEquals("Icon: Shopping cart")
@@ -433,6 +436,8 @@ class ProfilesUiTest {
                 ProfileEditorDialog(TestProfiles.work, canDelete = true, onSave = { name, look, _ -> saved = name to look }, onDelete = {}, onDismiss = {})
             }
         }
+        // Made already: the editor doesn't say again what a new Profile does.
+        compose.onNodeWithTag("new-profile-linkable").assertDoesNotExist()
         // As it is: its icon, and the middle strength.
         compose.onNodeWithTag("icon-Build").performScrollTo().assertIsSelected()
         compose.onNodeWithTag("tint-Medium").performScrollTo().assertIsSelected()

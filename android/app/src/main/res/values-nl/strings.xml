@@ -72,6 +72,7 @@
     <string name="switch_profile">Ander profiel kiezen</string>
     <string name="active_profile">Actief profiel</string>
     <string name="new_profile">Nieuw profiel</string>
+    <string name="new_profile_linkable">Profielen houden cookies, sitegegevens en geschiedenis gescheiden. Een site die je in twee profielen opent, kan toch zien dat beide op één apparaat en één netwerk zitten.</string>
     <string name="edit_profile">Profiel bewerken</string>
     <string name="edit_profile_named">%1$s bewerken</string>
     <string name="profile_name">Naam</string>
@@ -365,7 +366,8 @@
     <string name="site_setting_protected_content">Beschermde inhoud (DRM)</string>
     <string name="site_setting_persistent_storage">Blijvende opslag</string>
     <string name="permission_ask_protected_content">Mag %1$s beschermde inhoud (DRM) afspelen, zoals films op een streamingsite?</string>
-    <string name="permission_ask_persistent_storage">%1$s zijn gegevens op dit apparaat laten bewaren? Okapi verwijdert ze dan niet als de ruimte opraakt. Websitegegevens wissen verwijdert ze nog steeds.</string>
+    <string name="permission_ask_persistent_storage">%1$s zijn gegevens op dit apparaat laten bewaren?</string>
+    <string name="permission_ask_persistent_storage_body">Okapi verwijdert ze dan niet als de ruimte opraakt. Websitegegevens wissen verwijdert ze nog steeds.</string>
     <string name="web_notification_channel">Meldingen van sites</string>
     <string name="web_notification_public">Een site heeft een melding gestuurd</string>
     <string name="web_notification_locked">Een site in een vergrendeld profiel heeft een melding</string>
@@ -702,7 +704,7 @@
     <string name="lock_private_tabs">Privétabbladen vergrendelen als je weggaat</string>
     <string name="lock_private_tabs_explanation">Privétabbladen verschijnen pas weer na je vingerafdruk, je gezicht of je schermvergrendeling</string>
     <string name="password_manager">Wachtwoordbeheerder</string>
-    <string name="password_manager_explanation">Okapi bewaart geen wachtwoorden. Deze app slaat ze op en vult ze in via Android Autofill.</string>
+    <string name="password_manager_explanation">Okapi bewaart geen wachtwoorden. Deze app slaat ze op en vult ze in via Android Autofill. Hij vult ook adressen en kaarten in, maar Okapi geeft hem niet wat erin wordt getypt, dus hij kan ze niet opslaan.</string>
     <string name="password_manager_none_explanation">Er is er geen gekozen, dus inloggegevens worden niet opgeslagen. Okapi bewaart geen wachtwoorden. Tik om er een te kiezen in de instellingen van Android.</string>
     <string name="password_manager_none">Geen</string>
     <string name="private_password_fill">Wachtwoordbeheerder in privétabbladen</string>
@@ -1040,6 +1042,8 @@
     <string name="password_not_secure">Niet veilig voor wachtwoorden</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cookies en websitegegevens wissen</string>
+    <string name="site_data_sites">Sites die hier cookies of websitegegevens bewaren</string>
+    <string name="clear_site_data_of">Cookies en websitegegevens van %1$s wissen</string>
     <string name="site_data_cleared">Cookies en websitegegevens gewist</string>
     <string name="capture_lost">Het bestandsveld van de pagina is gesloten terwijl de camera open was, dus Okapi heeft de foto of video verwijderd. Kies het bestand opnieuw op de pagina.</string>
     <string name="clear_site_data_title">Cookies en websitegegevens van %1$s wissen?</string>

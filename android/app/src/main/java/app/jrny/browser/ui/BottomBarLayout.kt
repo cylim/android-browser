@@ -273,6 +273,7 @@ private fun BarAndPage(
                         .fillMaxSize()
                         .windowInsetsPadding(pageInsets),
                     covered = startPage != null,
+                    onClose = { tabs.close(tabs.selected.id) },
                     overlay = if (startPage == null) floating else ({}),
                 )
                 if (startPage != null) {
