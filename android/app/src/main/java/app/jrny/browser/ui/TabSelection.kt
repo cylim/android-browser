@@ -29,7 +29,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.profile.Profile
+import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.TabId
 
@@ -76,10 +80,35 @@ class TabSelection {
 
     /** Whether [tab] is picked, or null while nothing is being selected. */
     fun checked(tab: SavedTab): Boolean? = ids?.let { tab.id in it }
+
+    /** Leaves out the picked Tabs that aren't among [present] any more, as after a rebuilt window. */
+    fun keepOnly(present: Collection<TabId>) {
+        val picked = ids ?: return
+        if (!present.containsAll(picked)) ids = picked.intersect(present.toSet())
+    }
+
+    companion object {
+        /** Keeps the picked Tabs' ids across a rebuilt window, and nothing while not selecting. */
+        val Saver: Saver<TabSelection, LongArray> = Saver(
+            save = { selection -> selection.ids?.map { it.value }?.toLongArray() },
+            restore = { saved -> TabSelection().apply { ids = saved.map(::TabId).toSet() } },
+        )
+    }
 }
 
+/**
+ * The Tabs picked, kept when Android rebuilds the window (SPEC, "Select Tabs"). Selecting ends
+ * with the [profile] shown: another Profile's list starts with nothing picked.
+ */
 @Composable
-fun rememberTabSelection(): TabSelection = remember { TabSelection() }
+fun rememberTabSelection(profile: ProfileId? = null): TabSelection =
+    rememberSaveable(profile?.value, saver = TabSelection.Saver) { TabSelection() }
+
+/** Drops from [selection] the Tabs no longer in [tabs]. */
+@Composable
+internal fun KeepPickedPresent(selection: TabSelection, tabs: List<SavedTab>) {
+    LaunchedEffect(selection, tabs) { selection.keepOnly(tabs.map { it.id }) }
+}
 
 /** While selecting, a row's or a card's tap picks it or leaves it, and a screen reader hears a checkbox. */
 fun Modifier.selectionToggle(checked: Boolean, onToggle: () -> Unit): Modifier =

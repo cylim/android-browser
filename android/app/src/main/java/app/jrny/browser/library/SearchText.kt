@@ -25,4 +25,12 @@ object SearchText {
      * spans the two.
      */
     fun ofVisit(url: String, title: String): String = fold(url) + "\n" + fold(title)
+
+    /**
+     * The words of a search, folded, each of which a match holds somewhere, in any order:
+     * `okapi github` finds a page titled "Okapi" on github.com. Empty for blank text.
+     */
+    fun words(query: String): List<String> = fold(query).split(SPACES).filter { it.isNotEmpty() }
+
+    private val SPACES = Regex("\\s+")
 }

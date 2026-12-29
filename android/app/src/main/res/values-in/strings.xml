@@ -125,6 +125,7 @@
     <string name="site_rules_one_profile">Anda punya satu profil, jadi setiap tautan dibuka di sana. Aturan situs berguna setelah Anda menambahkan profil kedua.</string>
     <string name="rule_opens_in">Dibuka di %1$s</string>
     <string name="delete_rule_for">Hapus aturan untuk %1$s</string>
+    <string name="rule_deleted">Aturan untuk %1$s dihapus</string>
     <string name="check_link">Periksa tautan</string>
     <string name="check_link_placeholder">Tempel tautan untuk melihat di mana tautan itu dibuka</string>
     <string name="check_link_rule">Dibuka di %1$s menurut aturan %2$s</string>
@@ -155,6 +156,7 @@
     <string name="link_wrappers_empty">Tidak ada pembungkus tautan. Aturan situs menilai setiap tautan dari alamatnya sendiri.</string>
     <string name="link_wrapper_reads">Membaca alamat dari %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s atau %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Hapus pembungkus tautan untuk %1$s</string>
     <string name="add_link_wrapper">Tambah pembungkus</string>
     <string name="use_default_link_wrappers">Gunakan daftar bawaan</string>

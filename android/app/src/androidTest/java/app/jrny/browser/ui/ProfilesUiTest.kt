@@ -15,6 +15,7 @@ import androidx.compose.ui.test.then
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -367,6 +368,24 @@ class ProfilesUiTest {
         compose.waitForIdle()
         compose.onNodeWithTag("profile-editor-more").assertDoesNotExist()
         compose.onNodeWithTag("profile-editor-above").assertIsDisplayed()
+    }
+
+    /** The avatar's icons and emoji come right under the name, so a phone shows them without scrolling. */
+    @Test
+    fun theEditorShowsTheEmojiWithoutScrolling() {
+        compose.setContent {
+            JrnyTheme {
+                ProfileEditorDialog(null, canDelete = false, onSave = { _, _, _ -> }, onDelete = {}, onDismiss = {})
+            }
+        }
+        compose.onNodeWithTag("icon-Person").assertIsDisplayed()
+        compose.onNodeWithTag("emoji-🏠").assertIsDisplayed()
+        // Unclipped: the colors may be below the fold, where the clipped bounds are empty.
+        val icon = compose.onNodeWithTag("icon-Person").getUnclippedBoundsInRoot().top
+        val emoji = compose.onNodeWithTag("emoji-🏠").getUnclippedBoundsInRoot().top
+        val color = compose.onNodeWithTag("color-Blue").getUnclippedBoundsInRoot().top
+        assertTrue("icons at $icon, then emoji at $emoji, then colors at $color", icon < emoji && emoji < color)
+        compose.assertSpokenInOrder("Name", "Icon", "Emoji", "Or type any emoji", "Color", "Lock")
     }
 
     @Test

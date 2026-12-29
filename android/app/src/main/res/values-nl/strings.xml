@@ -129,6 +129,7 @@
     <string name="site_rules_one_profile">Je hebt één profiel, dus elke link opent daar. Siteregels doen ertoe zodra je een tweede profiel toevoegt.</string>
     <string name="rule_opens_in">Opent in %1$s</string>
     <string name="delete_rule_for">De regel voor %1$s verwijderen</string>
+    <string name="rule_deleted">Regel voor %1$s verwijderd</string>
     <string name="check_link">Een link controleren</string>
     <string name="check_link_placeholder">Plak een link om te zien waar die opent</string>
     <string name="check_link_rule">Opent in %1$s, door de regel %2$s</string>
@@ -160,6 +161,7 @@
     <string name="link_wrappers_empty">Geen linkomleidingen. Siteregels beoordelen elke link op zijn eigen adres.</string>
     <string name="link_wrapper_reads">Leest het adres in %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s of %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">De linkomleiding voor %1$s verwijderen</string>
     <string name="add_link_wrapper">Omleiding toevoegen</string>
     <string name="use_default_link_wrappers">Standaardlijst gebruiken</string>

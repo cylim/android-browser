@@ -12,12 +12,15 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.RawQuery
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Upsert
 import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteQuery
 import app.jrny.browser.library.BookmarkFile
 import app.jrny.browser.library.BookmarkImport
 import app.jrny.browser.library.FolderTree
@@ -748,32 +751,46 @@ abstract class HistoryDao {
     abstract fun observe(profileId: Long, limit: Int): Flow<List<HistoryEntity>>
 
     /**
-     * A Profile's visits whose address or title contains [folded], text folded by [SearchText],
-     * newest first. SQLite's LIKE can't be trusted with case: it leaves "İ" apart from "i".
+     * A Profile's visits whose address or title contains each of [words], text folded by
+     * [SearchText], in any order, newest first. SQLite's LIKE can't be trusted with case: it
+     * leaves "İ" apart from "i". No words match every visit.
      */
-    @Query(
-        "SELECT * FROM history WHERE profileId = :profileId AND instr(search, :folded) > 0 " +
-            "ORDER BY visitedAt DESC, id DESC LIMIT :limit",
-    )
-    abstract fun search(profileId: Long, folded: String, limit: Int): Flow<List<HistoryEntity>>
+    fun search(profileId: Long, words: List<String>, limit: Int): Flow<List<HistoryEntity>> =
+        observeRows(visitQuery("SELECT * FROM history", profileId, words, "", emptyList(), "LIMIT ?", listOf(limit)))
 
     /**
      * Up to [limit] of the visits [search] would give that come after the visit at [at] with
      * [id] in its order, as the history panel reads its older pages: by where the last page
      * ended, not by an offset, and without the search column.
      */
-    @Query(
-        "SELECT id, url, title, visitedAt FROM history WHERE profileId = :profileId AND instr(search, :folded) > 0 " +
-            "AND visitedAt <= :at AND (visitedAt < :at OR id < :id) ORDER BY visitedAt DESC, id DESC LIMIT :limit",
-    )
-    abstract suspend fun searchBefore(profileId: Long, folded: String, at: Long, id: Long, limit: Int): List<app.jrny.browser.library.Visit>
+    suspend fun searchBefore(profileId: Long, words: List<String>, at: Long, id: Long, limit: Int): List<app.jrny.browser.library.Visit> =
+        visits(visitQuery(VISIT_COLUMNS, profileId, words, "AND visitedAt <= ? AND (visitedAt < ? OR id < ?)", listOf(at, at, id), "LIMIT ?", listOf(limit)))
 
     /** The visits [search] would give from the visit at [at] with [id] on, the newest end, read again on each write. */
-    @Query(
-        "SELECT id, url, title, visitedAt FROM history WHERE profileId = :profileId AND instr(search, :folded) > 0 " +
-            "AND visitedAt >= :at AND (visitedAt > :at OR id >= :id) ORDER BY visitedAt DESC, id DESC",
-    )
-    abstract fun searchFrom(profileId: Long, folded: String, at: Long, id: Long): Flow<List<app.jrny.browser.library.Visit>>
+    fun searchFrom(profileId: Long, words: List<String>, at: Long, id: Long): Flow<List<app.jrny.browser.library.Visit>> =
+        observeVisits(visitQuery(VISIT_COLUMNS, profileId, words, "AND visitedAt >= ? AND (visitedAt > ? OR id >= ?)", listOf(at, at, id), "", emptyList()))
+
+    @RawQuery(observedEntities = [HistoryEntity::class])
+    protected abstract fun observeRows(query: SupportSQLiteQuery): Flow<List<HistoryEntity>>
+
+    @RawQuery(observedEntities = [HistoryEntity::class])
+    protected abstract fun observeVisits(query: SupportSQLiteQuery): Flow<List<app.jrny.browser.library.Visit>>
+
+    @RawQuery
+    protected abstract suspend fun visits(query: SupportSQLiteQuery): List<app.jrny.browser.library.Visit>
+
+    @RawQuery
+    protected abstract suspend fun keys(query: SupportSQLiteQuery): List<VisitKey>
+
+    @RawQuery
+    protected abstract suspend fun pages(query: SupportSQLiteQuery): List<VisitedPage>
+
+    /** [select] of [profileId]'s visits that hold every one of [words], then [where] and [limit], newest first. */
+    private fun visitQuery(select: String, profileId: Long, words: List<String>, where: String, whereArgs: List<Any>, limit: String, limitArgs: List<Any>) =
+        SimpleSQLiteQuery(
+            "$select WHERE profileId = ? ${eachWord(words)} $where ORDER BY visitedAt DESC, id DESC $limit",
+            (listOf<Any>(profileId) + words + whereArgs + limitArgs).toTypedArray(),
+        )
 
     /**
      * A sum that changes when a visit from [from] to [to] comes, goes or changes its time, read
@@ -786,9 +803,9 @@ abstract class HistoryDao {
     @Query("SELECT id, visitedAt FROM history WHERE profileId = :profileId AND visitedAt BETWEEN :from AND :to")
     abstract suspend fun keysBetween(profileId: Long, from: Long, to: Long): List<VisitKey>
 
-    /** Which visits there are from [from] to [to] that [search] would give for [folded]. */
-    @Query("SELECT id, visitedAt FROM history WHERE profileId = :profileId AND visitedAt BETWEEN :from AND :to AND instr(search, :folded) > 0")
-    abstract suspend fun keysMatchingBetween(profileId: Long, folded: String, from: Long, to: Long): List<VisitKey>
+    /** Which visits there are from [from] to [to] that [search] would give for [words]. */
+    suspend fun keysMatchingBetween(profileId: Long, words: List<String>, from: Long, to: Long): List<VisitKey> =
+        keys(SimpleSQLiteQuery("SELECT id, visitedAt FROM history WHERE profileId = ? AND visitedAt BETWEEN ? AND ? ${eachWord(words)}", (listOf<Any>(profileId, from, to) + words).toTypedArray()))
 
     /**
      * Every visit of a Profile's latest [pages] distinct pages, newest first. Two addresses that
@@ -835,23 +852,31 @@ abstract class HistoryDao {
     protected abstract suspend fun setTitle(profileId: Long, url: String, title: String, search: String)
 
     /**
-     * The pages of [profileId]'s whole history whose address or latest title contains [folded],
-     * text folded by [SearchText], each once ([HistoryPageEntity]). Those whose site starts with
-     * it come first, then those where it starts a word, then the most used at [now]: their visits
+     * The pages of [profileId]'s whole history whose address or latest title contains each of
+     * [words], text folded by [SearchText], in any order, each page once ([HistoryPageEntity]).
+     * Those whose site starts with the first word come first, then those where it starts a word,
+     * so inline completion follows what is typed first, then the most used at [now]: their visits
      * and how lately, a rough match for [app.jrny.browser.library.PageRanking.frecency], which
      * SQLite can't compute without log and pow. At most [limit].
      */
-    @Query(
-        "SELECT url, title, visits, lastVisited FROM (SELECT url, title, visits, lastVisited, " +
-            "(instr(search, 'http://' || :folded) = 1 OR instr(search, 'https://' || :folded) = 1 " +
-            "OR instr(search, 'http://www.' || :folded) = 1 OR instr(search, 'https://www.' || :folded) = 1) AS siteFirst, " +
-            "(instr(search, '.' || :folded) > 0 OR instr(search, char(10) || :folded) > 0 " +
-            "OR instr(search, ' ' || :folded) > 0) AS wordFirst " +
-            "FROM history_pages WHERE profileId = :profileId AND instr(search, :folded) > 0) " +
-            "ORDER BY siteFirst DESC, wordFirst DESC, " +
-            "(visits + 1) * 1.0 / (1 + max(0, :now - lastVisited) / $MONTH_MS) DESC, lastVisited DESC LIMIT :limit",
-    )
-    abstract suspend fun matching(profileId: Long, folded: String, now: Long, limit: Int): List<VisitedPage>
+    suspend fun matching(profileId: Long, words: List<String>, now: Long, limit: Int): List<VisitedPage> {
+        val first = words.firstOrNull() ?: return emptyList()
+        // ?1 is the Profile, ?2 the first word, ?3 the time; the other words follow.
+        val others = words.drop(1).indices.joinToString("") { " AND instr(search, ?${it + 4}) > 0" }
+        return pages(
+            SimpleSQLiteQuery(
+                "SELECT url, title, visits, lastVisited FROM (SELECT url, title, visits, lastVisited, " +
+                    "(instr(search, 'http://' || ?2) = 1 OR instr(search, 'https://' || ?2) = 1 " +
+                    "OR instr(search, 'http://www.' || ?2) = 1 OR instr(search, 'https://www.' || ?2) = 1) AS siteFirst, " +
+                    "(instr(search, '.' || ?2) > 0 OR instr(search, char(10) || ?2) > 0 " +
+                    "OR instr(search, ' ' || ?2) > 0) AS wordFirst " +
+                    "FROM history_pages WHERE profileId = ?1 AND instr(search, ?2) > 0$others) " +
+                    "ORDER BY siteFirst DESC, wordFirst DESC, " +
+                    "(visits + 1) * 1.0 / (1 + max(0, ?3 - lastVisited) / $MONTH_MS) DESC, lastVisited DESC LIMIT $limit",
+                (listOf<Any>(profileId, first, now) + words.drop(1)).toTypedArray(),
+            ),
+        )
+    }
 
     @Query("DELETE FROM history WHERE id IN (:ids)")
     protected abstract suspend fun deleteSome(ids: List<Long>)
@@ -917,6 +942,12 @@ abstract class HistoryDao {
 
 /** 30 days in milliseconds, as SQL. */
 private const val MONTH_MS = "2592000000.0"
+
+/** The visits' columns the history panel reads, without the search column. */
+private const val VISIT_COLUMNS = "SELECT id, url, title, visitedAt FROM history"
+
+/** A condition that each of [words] is in a row's search column, one bound argument each. */
+private fun eachWord(words: List<String>): String = words.joinToString("") { "AND instr(search, ?) > 0 " }
 
 /** A visit's address without its fragment, in SQL: the page it is of. */
 private const val PAGE = "(CASE WHEN instr(url, '#') > 0 THEN substr(url, 1, instr(url, '#') - 1) ELSE url END)"
@@ -1597,6 +1628,23 @@ abstract class SiteRuleDao {
         deleteOthersWith(pattern, exceptId = id ?: 0)
         if (id != null && updateRow(id, pattern, profileId) > 0) return id
         return insertRow(SiteRuleEntity(pattern = pattern, profileId = profileId, createdAt = createdAt))
+    }
+
+    @Query("SELECT EXISTS(SELECT 1 FROM site_rules WHERE pattern = :pattern)")
+    protected abstract suspend fun hasPattern(pattern: String): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM site_rules WHERE id = :id)")
+    protected abstract suspend fun hasId(id: Long): Boolean
+
+    /**
+     * Puts back a rule just deleted, under its old [id] so it keeps its place among rules that
+     * cover the same links. Nothing comes back when its Profile is gone or a rule for the pattern
+     * was saved meanwhile, which stays. Returns whether it came back.
+     */
+    @Transaction
+    open suspend fun restore(id: Long, pattern: String, profileId: Long, createdAt: Long): Boolean {
+        if (!profileIsLive(profileId) || hasPattern(pattern)) return false
+        return insertRow(SiteRuleEntity(id = if (hasId(id)) 0 else id, pattern = pattern, profileId = profileId, createdAt = createdAt)) > 0
     }
 }
 

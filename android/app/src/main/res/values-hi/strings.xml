@@ -129,6 +129,7 @@
     <string name="site_rules_one_profile">आपकी एक प्रोफ़ाइल है, इसलिए हर लिंक उसी में खुलता है। साइट नियम तब काम के हैं जब आप दूसरी प्रोफ़ाइल जोड़ें।</string>
     <string name="rule_opens_in">%1$s में खुलता है</string>
     <string name="delete_rule_for">%1$s का नियम मिटाएं</string>
+    <string name="rule_deleted">%1$s का नियम मिटाया गया</string>
     <string name="check_link">लिंक जांचें</string>
     <string name="check_link_placeholder">लिंक चिपकाएं और देखें कि वह कहां खुलेगा</string>
     <string name="check_link_rule">नियम %2$s के अनुसार %1$s में खुलता है</string>
@@ -160,6 +161,7 @@
     <string name="link_wrappers_empty">कोई लिंक रैपर नहीं। साइट नियम हर लिंक को उसके अपने पते से आंकते हैं।</string>
     <string name="link_wrapper_reads">%1$s से पता पढ़ता है</string>
     <string name="link_wrapper_parameters_or">%1$s या %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">%1$s का लिंक रैपर मिटाएं</string>
     <string name="add_link_wrapper">रैपर जोड़ें</string>
     <string name="use_default_link_wrappers">डिफ़ॉल्ट सूची इस्तेमाल करें</string>

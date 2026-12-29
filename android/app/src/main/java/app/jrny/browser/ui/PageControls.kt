@@ -293,7 +293,9 @@ private fun HistoryButton(tab: Tab, forward: Boolean) {
         }
         DropdownMenu(expanded = pages.isNotEmpty(), onDismissRequest = { pages = emptyList() }, modifier = Modifier.testTag("history-list")) {
             pages.forEach { page ->
-                HoldMenuItem(page.title.ifBlank { page.url }, "history-${page.index}", icon = null, close = { pages = emptyList() }) { tab.goToHistory(page) }
+                // The site under the title tells apart two pages of one title, as in Chrome.
+                val site = app.jrny.browser.tab.displayHost(page.url).takeIf { it.isNotEmpty() && page.title.isNotBlank() }
+                HoldMenuItem(page.title.ifBlank { page.url }, site, "history-${page.index}", icon = null, close = { pages = emptyList() }) { tab.goToHistory(page) }
             }
         }
     }

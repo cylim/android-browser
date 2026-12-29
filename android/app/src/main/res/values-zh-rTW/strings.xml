@@ -125,6 +125,7 @@
     <string name="site_rules_one_profile">你只有一個設定檔，因此每個連結都在其中開啟。新增第二個設定檔後，網站規則才有用。</string>
     <string name="rule_opens_in">在 %1$s 中開啟</string>
     <string name="delete_rule_for">刪除 %1$s 的規則</string>
+    <string name="rule_deleted">已刪除 %1$s 的規則</string>
     <string name="check_link">檢查連結</string>
     <string name="check_link_placeholder">貼上連結，查看它會在哪裡開啟</string>
     <string name="check_link_rule">依規則 %2$s 在 %1$s 中開啟</string>
@@ -155,6 +156,7 @@
     <string name="link_wrappers_empty">沒有連結包裝器。網站規則依每個連結本身的網址判斷。</string>
     <string name="link_wrapper_reads">從 %1$s 讀取網址</string>
     <string name="link_wrapper_parameters_or">%1$s 或 %2$s</string>
+    <string name="list_joined">%1$s、%2$s</string>
     <string name="delete_link_wrapper">刪除 %1$s 的連結包裝器</string>
     <string name="add_link_wrapper">新增包裝器</string>
     <string name="use_default_link_wrappers">使用預設清單</string>

@@ -819,6 +819,36 @@ class TabsUiTest {
         row(news).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
     }
 
+    /** A rebuilt window keeps the picked Tabs and the open Inactive section, and drops a picked Tab that closed meanwhile. */
+    @Test
+    fun thePickedTabsAndTheOpenInactiveSectionOutliveARebuiltWindow() {
+        val old = TestTabs.tab(4, "Old news", "https://old.example.com/", shownAt = System.currentTimeMillis() - 15L * 24 * 60 * 60 * 1000)
+        var listed by mutableStateOf(listOf(news, mail, empty, old))
+        val restoration = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        restoration.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listed, selectedIds = selected, inactiveTabs = true), TestProfiles.ui()) }
+            }
+        }
+        compose.onNodeWithTag("inactive-label").performClick()
+        row(old).assertExists()
+        compose.onNodeWithTag("sidebar-tabs-menu").performClick()
+        compose.onNodeWithTag("select-tabs").performClick()
+        row(news).performClick()
+        row(mail).performClick()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        row(old).assertExists()
+        row(news).assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On))
+        row(mail).assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On))
+        row(empty).assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Off))
+        compose.onNodeWithTag("tabs-selected").assertTextEquals("2 Tabs selected")
+        // News closed elsewhere meanwhile: it is no longer counted.
+        listed = listOf(mail, empty, old)
+        compose.onNodeWithTag("tabs-selected").assertTextEquals("1 Tab selected")
+    }
+
     /** Selecting ends when another Profile shows, by a swipe or any other way: its list starts with nothing picked (SPEC, "Select Tabs"). */
     @Test
     fun selectingEndsWhenAnotherProfileShowsInTheSidebar() = selectingEndsWithTheProfile(TABLET_LANDSCAPE)

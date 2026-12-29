@@ -129,6 +129,7 @@
     <string name="site_rules_one_profile">Bir profiliniz var, bu yüzden her bağlantı onda açılır. Site kuralları ikinci bir profil eklediğinizde işe yarar.</string>
     <string name="rule_opens_in">Açıldığı profil: %1$s</string>
     <string name="delete_rule_for">Kuralı sil: %1$s</string>
+    <string name="rule_deleted">%1$s kuralı silindi</string>
     <string name="check_link">Bağlantıyı denetle</string>
     <string name="check_link_placeholder">Nerede açılacağını görmek için bir bağlantı yapıştırın</string>
     <string name="check_link_rule">%2$s kuralına göre şu profilde açılır: %1$s</string>
@@ -160,6 +161,7 @@
     <string name="link_wrappers_empty">Bağlantı sarmalayıcısı yok. Site kuralları her bağlantıyı kendi adresine göre değerlendirir.</string>
     <string name="link_wrapper_reads">Adresi şuradan okur: %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s veya %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Bağlantı sarmalayıcısını sil: %1$s</string>
     <string name="add_link_wrapper">Sarmalayıcı ekle</string>
     <string name="use_default_link_wrappers">Varsayılan listeyi kullan</string>

@@ -164,6 +164,12 @@ fun SidebarLayout(
                         if (panel != null) {
                             // In the page's place, next to the Sidebar. Its list ends clear of the gesture handle.
                             panel(PaddingValues(bottom = floatingBottomSpace(GUTTER)))
+                            // "Undo" for what was just deleted in a panel, such as a Folder, over its foot.
+                            Box(
+                                Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(start = PROMPT_GAP, end = PROMPT_GAP, bottom = floatingBottomSpace(PROMPT_GAP)),
+                            ) { slots.undoPrompt() }
                         } else {
                             val prompt: @Composable BoxScope.() -> Unit = {
                                 Box(
@@ -265,9 +271,7 @@ private fun Sidebar(tab: Tab, tabs: TabsUi, profiles: ProfilesUi, slots: WindowS
             // "Paste and go" sits above the Tab list while nothing is typed, and leaves it in place.
             slots.pasteAndGo?.invoke(Modifier.padding(top = GUTTER))
             // While several Tabs are picked, what can be done with them sits above the list (SPEC, "Select Tabs").
-            val selection = rememberTabSelection()
-            // Selecting ends with the Profile: another Profile's list starts with nothing picked.
-            LaunchedEffect(tabs.selected.profileId) { selection.end() }
+            val selection = rememberTabSelection(tabs.selected.profileId)
             if (selection.active) TabSelectionBar(selection, tabs, profiles.all.filter { it.id != profiles.active.id }, Modifier.padding(top = GUTTER))
             // "Pinned" comes first, once something is pinned. The "Tabs" label's text starts on
             // the content line; the new-Tab button sits in the icon column at the end, under the

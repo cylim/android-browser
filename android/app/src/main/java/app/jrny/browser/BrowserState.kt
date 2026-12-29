@@ -2723,6 +2723,11 @@ class BrowserState(
         scope.launch { siteRuleRepository.delete(rule) }
     }
 
+    /** Undo for [deleteSiteRule]: [rule] comes back, unless a rule for its site was saved meanwhile. */
+    fun restoreSiteRule(rule: SiteRule) {
+        scope.launch { siteRuleRepository.restore(rule) }
+    }
+
     /** Adds a Link Wrapper, or puts it in [existing]'s place. The list becomes the person's own. */
     fun saveLinkWrapper(existing: LinkWrapper?, wrapper: LinkWrapper) = linkWrapperRepository.update { it.save(existing, wrapper) }
 

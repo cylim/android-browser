@@ -133,6 +133,7 @@
     <string name="site_rules_one_profile">Tienes un perfil, así que todos los enlaces se abren en él. Las reglas de sitio sirven cuando añades un segundo perfil.</string>
     <string name="rule_opens_in">Se abre en %1$s</string>
     <string name="delete_rule_for">Eliminar la regla de %1$s</string>
+    <string name="rule_deleted">Se eliminó la regla de %1$s</string>
     <string name="check_link">Comprobar un enlace</string>
     <string name="check_link_placeholder">Pega un enlace para ver dónde se abre</string>
     <string name="check_link_rule">Se abre en %1$s, por la regla %2$s</string>
@@ -165,6 +166,7 @@
     <string name="link_wrappers_empty">No hay envoltorios de enlaces. Las reglas de sitio juzgan cada enlace por su propia dirección.</string>
     <string name="link_wrapper_reads">Lee la dirección en %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s o %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Eliminar el envoltorio de enlaces de %1$s</string>
     <string name="add_link_wrapper">Añadir envoltorio</string>
     <string name="use_default_link_wrappers">Usar la lista predeterminada</string>

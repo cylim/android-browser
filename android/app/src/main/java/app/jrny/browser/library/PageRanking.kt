@@ -35,6 +35,9 @@ object PageRanking {
     class Typed(text: String) {
         val folded = SearchText.fold(text.trim())
         val words = words(folded)
+
+        /** The parts between spaces, each of which a page may hold anywhere, in any order. */
+        val parts = SearchText.words(folded)
     }
 
     /**
@@ -97,6 +100,8 @@ object PageRanking {
             // The typed words at the start of a word of the title: "hack" or "hacker ne" in "Hacker News".
             typed.words.isNotEmpty() && page.titleWords.contains(" ${typed.words}") -> Match.Word
             text in page.bare || text in page.titleFolded -> Match.Anywhere
+            // Each part somewhere, in any order: "github pull" in "Pull requests" on github.com.
+            typed.parts.size > 1 && typed.parts.all { it in page.bare || it in page.titleFolded } -> Match.Anywhere
             else -> null
         }
     }

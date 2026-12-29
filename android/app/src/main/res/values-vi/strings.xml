@@ -125,6 +125,7 @@
     <string name="site_rules_one_profile">Bạn có một hồ sơ nên mọi liên kết đều mở ở đó. Quy tắc trang có ích khi bạn thêm hồ sơ thứ hai.</string>
     <string name="rule_opens_in">Mở trong %1$s</string>
     <string name="delete_rule_for">Xóa quy tắc cho %1$s</string>
+    <string name="rule_deleted">Đã xóa quy tắc cho %1$s</string>
     <string name="check_link">Kiểm tra liên kết</string>
     <string name="check_link_placeholder">Dán liên kết để xem liên kết mở ở đâu</string>
     <string name="check_link_rule">Mở trong %1$s theo quy tắc %2$s</string>
@@ -155,6 +156,7 @@
     <string name="link_wrappers_empty">Không có trình bọc liên kết. Quy tắc trang xét mỗi liên kết theo chính địa chỉ của nó.</string>
     <string name="link_wrapper_reads">Đọc địa chỉ từ %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s hoặc %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Xóa trình bọc liên kết cho %1$s</string>
     <string name="add_link_wrapper">Thêm trình bọc</string>
     <string name="use_default_link_wrappers">Dùng danh sách mặc định</string>

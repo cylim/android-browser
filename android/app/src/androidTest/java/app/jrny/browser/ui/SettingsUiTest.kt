@@ -177,12 +177,23 @@ class SettingsUiTest {
         compose.onNodeWithTag("settings-search").performTextReplacement("dns")
         compose.onNodeWithTag("setting-secure-dns").assertIsDisplayed()
         compose.onNodeWithTag("setting-autoplay").assertDoesNotExist()
-        // Headings go while searching: the rows found stand alone.
-        compose.onNodeWithText("Safety").assertDoesNotExist()
+        // While searching, a section's heading stands above the rows found in it, and only then.
+        val heading = compose.onNodeWithText("Safety").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val row = compose.onNodeWithTag("setting-secure-dns").fetchSemanticsNode().boundsInRoot
+        assertTrue("the heading is above its row", heading.bottom <= row.top)
+        compose.onNodeWithText("Theme").assertDoesNotExist()
+        // A section's title finds each of its rows.
+        compose.onNodeWithTag("settings-search").performTextReplacement("safety")
+        compose.onNodeWithTag("setting-safe-browsing").assertIsDisplayed()
+        compose.onNodeWithTag("setting-https-only").assertExists()
+        compose.onNodeWithTag("setting-autoplay").assertDoesNotExist()
         // Words of the explanation count too, in any order and case.
         compose.onNodeWithTag("settings-search").performTextReplacement("RESOLVER looks")
         compose.onNodeWithTag("setting-secure-dns").assertIsDisplayed()
         compose.onNodeWithTag("settings-search").performTextReplacement("dark")
+        // "Dark" is one of the app's themes: the heading says so.
+        compose.onNodeWithText("Theme").assertIsDisplayed()
+        compose.assertSpokenInOrder("Theme", "Light", "Dark")
         compose.onNodeWithTag("theme-Dark").assertIsDisplayed().performClick()
         compose.waitUntil(5_000) { settings.theme == app.jrny.browser.settings.ThemeChoice.Dark }
         compose.onNodeWithTag("setting-darken-pages").assertExists()

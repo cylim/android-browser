@@ -284,7 +284,8 @@ fun TabList(
     val inactiveIds = inactive.map { it.id }.toSet()
     val ordinary = others.filter { !it.isPrivate && it.id !in inactiveIds && it.id !in groupedIds }
     val privateTabs = others.filter { it.isPrivate }
-    var showInactive by remember { mutableStateOf(false) }
+    var showInactive by rememberSaveable { mutableStateOf(false) }
+    KeepPickedPresent(selection, tabs.all)
 
     /** A Tab row's key in the list below. */
     fun tabKey(tab: SavedTab) = "tab-${tab.id.value}"

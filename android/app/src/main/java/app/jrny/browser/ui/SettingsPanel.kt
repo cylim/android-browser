@@ -304,279 +304,290 @@ fun SettingsPanel(
         // The rows follow the search typed at their top (SettingsSearch.kt).
         CompositionLocalProvider(LocalSettingsFilter provides filter) { Column(Modifier.verticalScroll(rememberScrollState()).padding(contentPadding)) {
             PanelSearchField(query, { query = it }, R.string.search_settings, "settings-search")
-            Section(R.string.general)
-            DefaultBrowserRow()
-            LanguageRow()
-            Link(
-                title = R.string.website_languages,
-                explanation = stringResource(R.string.website_languages_explanation),
-                value = websiteLanguagesLabel(settings.websiteLanguages),
-                tag = "setting-website-languages",
-            ) { choosingLanguages = true }
-
-            Section(R.string.search_engine)
-            // The block shows for its heading and for any engine's name or keyword in it.
-            val engines = (SearchEngine.entries + settings.customSearches).flatMap { listOf(it.label, it.keyword) }
-            Searchable(stringResource(R.string.search_engine), stringResource(R.string.custom_search_add), stringResource(R.string.search_keyword_hint), *engines.toTypedArray()) {
-                SearchEngineChoices(settings, ui.update, ui.siteSearch)
-            }
-            Toggle(
-                title = R.string.search_suggestions,
-                explanation = if (settings.searchEngine.suggestTemplate == null) {
-                    stringResource(R.string.search_suggestions_custom_explanation, settings.searchEngine.label)
-                } else {
-                    stringResource(R.string.search_suggestions_explanation, settings.searchEngine.label)
-                },
-                checked = settings.suggestions,
-                tag = "setting-suggestions",
-            ) { on -> ui.update { it.copy(suggestions = on) } }
-
-            Section(R.string.safety)
-            Toggle(
-                title = R.string.safe_browsing,
-                explanation = stringResource(R.string.safe_browsing_explanation),
-                checked = settings.safeBrowsing,
-                tag = "setting-safe-browsing",
-            ) { on -> ui.update { it.copy(safeBrowsing = on) } }
-            Toggle(
-                title = R.string.https_only,
-                explanation = stringResource(R.string.https_only_explanation),
-                checked = settings.httpsOnly,
-                tag = "setting-https-only",
-            ) { on -> ui.update { it.copy(httpsOnly = on) } }
-            Toggle(
-                title = R.string.trust_device_certificates,
-                explanation = stringResource(R.string.trust_device_certificates_explanation),
-                checked = settings.trustDeviceCertificates,
-                tag = "setting-device-certificates",
-            ) { on -> if (on) askingTrust = true else ui.update { it.copy(trustDeviceCertificates = false) } }
-            Link(
-                title = R.string.secure_dns,
-                explanation = stringResource(R.string.secure_dns_explanation),
-                value = secureDnsLabel(settings.secureDns),
-                tag = "setting-secure-dns",
-                onClick = { choosingDns = true },
-            )
-            Link(
-                title = R.string.push,
-                explanation = stringResource(R.string.push_explanation),
-                value = pushLabel(settings.pushDistributor, distributors),
-                tag = "setting-push",
-                onClick = { choosingPush = true },
-            )
-            Toggle(
-                title = R.string.global_privacy_control,
-                explanation = stringResource(R.string.global_privacy_control_explanation),
-                checked = settings.globalPrivacyControl,
-                tag = "setting-gpc",
-            ) { on -> ui.update { it.copy(globalPrivacyControl = on) } }
-            Toggle(
-                title = R.string.hide_cookie_notices,
-                explanation = stringResource(R.string.hide_cookie_notices_explanation),
-                checked = settings.hideCookieNotices,
-                tag = "setting-cookie-notices",
-            ) { on -> ui.update { it.copy(hideCookieNotices = on) } }
-            Toggle(
-                title = R.string.lock_private_tabs,
-                explanation = stringResource(if (ui.canLock || settings.lockPrivateTabs) R.string.lock_private_tabs_explanation else R.string.lock_needs_screen_lock),
-                checked = settings.lockPrivateTabs,
-                tag = "setting-lock-private-tabs",
-                enabled = ui.canLock || settings.lockPrivateTabs,
-            ) { on -> ui.lockPrivateTabs(on) }
-            PasswordManagerRow()
-            Toggle(
-                title = R.string.private_password_fill,
-                explanation = stringResource(R.string.private_password_fill_explanation),
-                checked = settings.privatePasswordFill,
-                tag = "setting-private-password-fill",
-            ) { on -> ui.update { it.copy(privatePasswordFill = on) } }
-
-            Section(R.string.theme)
-            Searchable(stringResource(R.string.theme), stringResource(R.string.theme_system), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)) { Column(Modifier.selectableGroup()) {
-                ThemeChoice.entries.forEach { theme ->
-                    val label = when (theme) {
-                        ThemeChoice.System -> R.string.theme_system
-                        ThemeChoice.Light -> R.string.theme_light
-                        ThemeChoice.Dark -> R.string.theme_dark
-                    }
-                    Choice(stringResource(label), selected = settings.theme == theme, tag = "theme-${theme.name}") {
-                        ui.update { it.copy(theme = theme) }
-                    }
-                }
-            } }
-            // Where a person looking for a Profile's colors under Theme finds them.
-            Note(stringResource(R.string.theme_profile_colors), "theme-profile-colors")
-
-            Section(R.string.tabs)
-            // How the Tabs and the bar that lists them are laid out, then what becomes of old Tabs.
-            Toggle(
-                title = R.string.compact_tabs,
-                explanation = stringResource(R.string.compact_tabs_explanation),
-                checked = settings.compactTabs,
-                tag = "setting-compact-tabs",
-            ) { on -> ui.update { it.copy(compactTabs = on) } }
-            Toggle(
-                title = R.string.address_bar_top,
-                explanation = stringResource(R.string.address_bar_top_explanation),
-                checked = settings.addressBarTop,
-                tag = "setting-address-bar-top",
-            ) { on -> ui.update { it.copy(addressBarTop = on) } }
-            Link(
-                title = R.string.homepage,
-                explanation = stringResource(R.string.homepage_explanation),
-                value = homepageLabel(settings.homepage),
-                tag = "setting-homepage",
-                onClick = { choosingHomepage = true },
-            )
-            Toggle(
-                title = R.string.inactive_tabs_setting,
-                explanation = stringResource(R.string.inactive_tabs_explanation),
-                checked = settings.inactiveTabs,
-                tag = "setting-inactive-tabs",
-            ) { on -> ui.update { it.copy(inactiveTabs = on) } }
-            Toggle(
-                title = R.string.close_old_tabs_setting,
-                explanation = stringResource(R.string.close_old_tabs_explanation),
-                checked = settings.closeOldTabs,
-                tag = "setting-close-old-tabs",
-            ) { on ->
-                if (!on) {
-                    ui.update { it.copy(closeOldTabs = false) }
-                } else {
-                    scope.launch {
-                        val count = ui.countOldTabs()
-                        if (count == 0) ui.update { it.copy(closeOldTabs = true) } else closingOld = count
-                    }
-                }
+            SettingsSection(stringResource(R.string.general)) {
+                DefaultBrowserRow()
+                LanguageRow()
+                Link(
+                    title = R.string.website_languages,
+                    explanation = stringResource(R.string.website_languages_explanation),
+                    value = websiteLanguagesLabel(settings.websiteLanguages),
+                    tag = "setting-website-languages",
+                ) { choosingLanguages = true }
             }
 
-            Section(R.string.pages)
-            Toggle(
-                title = R.string.text_follows_device,
-                explanation = stringResource(R.string.text_follows_device_explanation),
-                checked = settings.textFollowsDevice,
-                tag = "setting-text-follows-device",
-            ) { on -> ui.update { it.copy(textFollowsDevice = on) } }
-            if (!settings.textFollowsDevice) Searchable(stringResource(R.string.text_size)) { TextSize(settings.textZoom) { zoom -> ui.update { it.copy(textZoom = zoom) } } }
-            Toggle(
-                title = R.string.darken_pages,
-                explanation = stringResource(R.string.darken_pages_explanation),
-                checked = settings.darkenPages,
-                tag = "setting-darken-pages",
-            ) { on -> ui.update { it.copy(darkenPages = on) } }
-            Toggle(
-                title = R.string.pull_to_refresh,
-                explanation = stringResource(R.string.pull_to_refresh_explanation),
-                checked = settings.pullToRefresh,
-                tag = "setting-pull-to-refresh",
-            ) { on -> ui.update { it.copy(pullToRefresh = on) } }
-            Toggle(
-                title = R.string.desktop_everywhere,
-                explanation = stringResource(R.string.desktop_everywhere_explanation),
-                checked = settings.desktopEverywhere,
-                tag = "setting-desktop-everywhere",
-            ) { on -> ui.update { it.copy(desktopEverywhere = on) } }
-            Link(
-                title = R.string.autoplay,
-                // The choices are too long for the row's end: the chosen one is its second line.
-                explanation = autoplayLabel(settings.autoplay),
-                value = "",
-                tag = "setting-autoplay",
-                onClick = { choosingAutoplay = true },
-            )
-            Link(
-                title = R.string.site_permissions,
-                explanation = sitePermissionsSummary(settings.blockedPermissions),
-                value = "",
-                tag = "setting-site-permissions",
-                keywords = permissionLabels(),
-                onClick = { choosingPermissions = true },
-            )
-            Link(
-                title = R.string.translations,
-                explanation = stringResource(R.string.translations_explanation),
-                value = "",
-                tag = "setting-translations",
-                onClick = onTranslations,
-            )
+            SettingsSection(stringResource(R.string.search_engine)) {
+                // The block shows for its heading and for any engine's name or keyword in it.
+                val engines = (SearchEngine.entries + settings.customSearches).flatMap { listOf(it.label, it.keyword) }
+                Searchable(stringResource(R.string.search_engine), stringResource(R.string.custom_search_add), stringResource(R.string.search_keyword_hint), *engines.toTypedArray()) {
+                    SearchEngineChoices(settings, ui.update, ui.siteSearch)
+                }
+                Toggle(
+                    title = R.string.search_suggestions,
+                    explanation = if (settings.searchEngine.suggestTemplate == null) {
+                        stringResource(R.string.search_suggestions_custom_explanation, settings.searchEngine.label)
+                    } else {
+                        stringResource(R.string.search_suggestions_explanation, settings.searchEngine.label)
+                    },
+                    checked = settings.suggestions,
+                    tag = "setting-suggestions",
+                ) { on -> ui.update { it.copy(suggestions = on) } }
+            }
 
-            Section(R.string.links_from_other_apps)
-            Link(
-                title = R.string.site_rules,
-                explanation = stringResource(R.string.site_rules_setting_explanation),
-                value = if (siteRules == 0) stringResource(R.string.site_rules_none) else pluralStringResource(R.plurals.site_rule_count, siteRules, siteRules),
-                tag = "setting-site-rules",
-                onClick = onSiteRules,
-            )
+            SettingsSection(stringResource(R.string.safety)) {
+                Toggle(
+                    title = R.string.safe_browsing,
+                    explanation = stringResource(R.string.safe_browsing_explanation),
+                    checked = settings.safeBrowsing,
+                    tag = "setting-safe-browsing",
+                ) { on -> ui.update { it.copy(safeBrowsing = on) } }
+                Toggle(
+                    title = R.string.https_only,
+                    explanation = stringResource(R.string.https_only_explanation),
+                    checked = settings.httpsOnly,
+                    tag = "setting-https-only",
+                ) { on -> ui.update { it.copy(httpsOnly = on) } }
+                Toggle(
+                    title = R.string.trust_device_certificates,
+                    explanation = stringResource(R.string.trust_device_certificates_explanation),
+                    checked = settings.trustDeviceCertificates,
+                    tag = "setting-device-certificates",
+                ) { on -> if (on) askingTrust = true else ui.update { it.copy(trustDeviceCertificates = false) } }
+                Link(
+                    title = R.string.secure_dns,
+                    explanation = stringResource(R.string.secure_dns_explanation),
+                    value = secureDnsLabel(settings.secureDns),
+                    tag = "setting-secure-dns",
+                    onClick = { choosingDns = true },
+                )
+                Link(
+                    title = R.string.push,
+                    explanation = stringResource(R.string.push_explanation),
+                    value = pushLabel(settings.pushDistributor, distributors),
+                    tag = "setting-push",
+                    onClick = { choosingPush = true },
+                )
+                Toggle(
+                    title = R.string.global_privacy_control,
+                    explanation = stringResource(R.string.global_privacy_control_explanation),
+                    checked = settings.globalPrivacyControl,
+                    tag = "setting-gpc",
+                ) { on -> ui.update { it.copy(globalPrivacyControl = on) } }
+                Toggle(
+                    title = R.string.hide_cookie_notices,
+                    explanation = stringResource(R.string.hide_cookie_notices_explanation),
+                    checked = settings.hideCookieNotices,
+                    tag = "setting-cookie-notices",
+                ) { on -> ui.update { it.copy(hideCookieNotices = on) } }
+                Toggle(
+                    title = R.string.lock_private_tabs,
+                    explanation = stringResource(if (ui.canLock || settings.lockPrivateTabs) R.string.lock_private_tabs_explanation else R.string.lock_needs_screen_lock),
+                    checked = settings.lockPrivateTabs,
+                    tag = "setting-lock-private-tabs",
+                    enabled = ui.canLock || settings.lockPrivateTabs,
+                ) { on -> ui.lockPrivateTabs(on) }
+                PasswordManagerRow()
+                Toggle(
+                    title = R.string.private_password_fill,
+                    explanation = stringResource(R.string.private_password_fill_explanation),
+                    checked = settings.privatePasswordFill,
+                    tag = "setting-private-password-fill",
+                ) { on -> ui.update { it.copy(privatePasswordFill = on) } }
+            }
 
-            Section(R.string.extensions)
-            Link(
-                title = R.string.extensions,
-                explanation = stringResource(R.string.extensions_explanation),
-                value = if (extensions == 0) stringResource(R.string.extensions_none) else pluralStringResource(R.plurals.extension_count, extensions, extensions),
-                tag = "setting-extensions",
-                onClick = onExtensions,
-            )
+            SettingsSection(stringResource(R.string.theme)) {
+                Searchable(stringResource(R.string.theme), stringResource(R.string.theme_system), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)) { Column(Modifier.selectableGroup()) {
+                    ThemeChoice.entries.forEach { theme ->
+                        val label = when (theme) {
+                            ThemeChoice.System -> R.string.theme_system
+                            ThemeChoice.Light -> R.string.theme_light
+                            ThemeChoice.Dark -> R.string.theme_dark
+                        }
+                        Choice(stringResource(label), selected = settings.theme == theme, tag = "theme-${theme.name}") {
+                            ui.update { it.copy(theme = theme) }
+                        }
+                    }
+                } }
+                // Where a person looking for a Profile's colors under Theme finds them.
+                Note(stringResource(R.string.theme_profile_colors), "theme-profile-colors")
+            }
 
-            Section(stringResource(R.string.settings_profile_section, profileName))
-            Link(
-                title = R.string.site_settings,
-                explanation = stringResource(R.string.site_settings_explanation, profileName),
-                value = if (sites == 0) stringResource(R.string.site_settings_none) else pluralStringResource(R.plurals.site_count, sites, sites),
-                tag = "setting-site-settings",
-                onClick = onSiteSettings,
-            )
-            Link(
-                title = R.string.clear_browsing_data,
-                explanation = stringResource(R.string.clear_browsing_data_explanation, profileName),
-                value = "",
-                tag = "setting-clear-data",
-                onClick = { clearing = true },
-            )
-            // A bookmark file holds the Active Profile's bookmarks only, so its rows are this Profile's.
-            Link(
-                title = R.string.export_bookmarks,
-                explanation = stringResource(R.string.export_bookmarks_explanation, profileName),
-                value = "",
-                tag = "setting-export-bookmarks",
-                onClick = { saveBookmarks.launch(bookmarksFileName()) },
-            )
-            Link(
-                title = R.string.import_bookmarks,
-                explanation = stringResource(R.string.import_bookmarks_explanation, profileName),
-                value = "",
-                tag = "setting-import-bookmarks",
-                // Some file managers call a .html file something else.
-                onClick = { openBookmarks.launch(arrayOf(BOOKMARKS_TYPE, "application/xhtml+xml", "application/octet-stream", "text/plain")) },
-            )
+            SettingsSection(stringResource(R.string.tabs)) {
+                // How the Tabs and the bar that lists them are laid out, then what becomes of old Tabs.
+                Toggle(
+                    title = R.string.compact_tabs,
+                    explanation = stringResource(R.string.compact_tabs_explanation),
+                    checked = settings.compactTabs,
+                    tag = "setting-compact-tabs",
+                ) { on -> ui.update { it.copy(compactTabs = on) } }
+                Toggle(
+                    title = R.string.address_bar_top,
+                    explanation = stringResource(R.string.address_bar_top_explanation),
+                    checked = settings.addressBarTop,
+                    tag = "setting-address-bar-top",
+                ) { on -> ui.update { it.copy(addressBarTop = on) } }
+                Link(
+                    title = R.string.homepage,
+                    explanation = stringResource(R.string.homepage_explanation),
+                    value = homepageLabel(settings.homepage),
+                    tag = "setting-homepage",
+                    onClick = { choosingHomepage = true },
+                )
+                Toggle(
+                    title = R.string.inactive_tabs_setting,
+                    explanation = stringResource(R.string.inactive_tabs_explanation),
+                    checked = settings.inactiveTabs,
+                    tag = "setting-inactive-tabs",
+                ) { on -> ui.update { it.copy(inactiveTabs = on) } }
+                Toggle(
+                    title = R.string.close_old_tabs_setting,
+                    explanation = stringResource(R.string.close_old_tabs_explanation),
+                    checked = settings.closeOldTabs,
+                    tag = "setting-close-old-tabs",
+                ) { on ->
+                    if (!on) {
+                        ui.update { it.copy(closeOldTabs = false) }
+                    } else {
+                        scope.launch {
+                            val count = ui.countOldTabs()
+                            if (count == 0) ui.update { it.copy(closeOldTabs = true) } else closingOld = count
+                        }
+                    }
+                }
+            }
 
-            Section(R.string.sync)
-            Link(
-                title = R.string.sync,
-                explanation = stringResource(R.string.sync_explanation),
-                value = syncLabel(ui.sync),
-                tag = "setting-sync",
-                onClick = { syncing = true },
-            )
+            SettingsSection(stringResource(R.string.pages)) {
+                Toggle(
+                    title = R.string.text_follows_device,
+                    explanation = stringResource(R.string.text_follows_device_explanation),
+                    checked = settings.textFollowsDevice,
+                    tag = "setting-text-follows-device",
+                ) { on -> ui.update { it.copy(textFollowsDevice = on) } }
+                if (!settings.textFollowsDevice) Searchable(stringResource(R.string.text_size)) { TextSize(settings.textZoom) { zoom -> ui.update { it.copy(textZoom = zoom) } } }
+                Toggle(
+                    title = R.string.darken_pages,
+                    explanation = stringResource(R.string.darken_pages_explanation),
+                    checked = settings.darkenPages,
+                    tag = "setting-darken-pages",
+                ) { on -> ui.update { it.copy(darkenPages = on) } }
+                Toggle(
+                    title = R.string.pull_to_refresh,
+                    explanation = stringResource(R.string.pull_to_refresh_explanation),
+                    checked = settings.pullToRefresh,
+                    tag = "setting-pull-to-refresh",
+                ) { on -> ui.update { it.copy(pullToRefresh = on) } }
+                Toggle(
+                    title = R.string.desktop_everywhere,
+                    explanation = stringResource(R.string.desktop_everywhere_explanation),
+                    checked = settings.desktopEverywhere,
+                    tag = "setting-desktop-everywhere",
+                ) { on -> ui.update { it.copy(desktopEverywhere = on) } }
+                Link(
+                    title = R.string.autoplay,
+                    // The choices are too long for the row's end: the chosen one is its second line.
+                    explanation = autoplayLabel(settings.autoplay),
+                    value = "",
+                    tag = "setting-autoplay",
+                    onClick = { choosingAutoplay = true },
+                )
+                Link(
+                    title = R.string.site_permissions,
+                    explanation = sitePermissionsSummary(settings.blockedPermissions),
+                    value = "",
+                    tag = "setting-site-permissions",
+                    keywords = permissionLabels(),
+                    onClick = { choosingPermissions = true },
+                )
+                Link(
+                    title = R.string.translations,
+                    explanation = stringResource(R.string.translations_explanation),
+                    value = "",
+                    tag = "setting-translations",
+                    onClick = onTranslations,
+                )
+            }
 
-            Section(R.string.backup)
-            Link(
-                title = R.string.export_backup,
-                explanation = stringResource(R.string.export_backup_explanation),
-                value = "",
-                tag = "setting-export-backup",
-                onClick = { askingExport = true },
-            )
-            Link(
-                title = R.string.import_backup,
-                explanation = stringResource(R.string.import_backup_explanation),
-                value = "",
-                tag = "setting-import-backup",
-                // Some file managers don't call a .json file JSON.
-                onClick = { openBackup.launch(arrayOf(BACKUP_TYPE, "application/octet-stream", "text/plain")) },
-            )
-            if (ui.pendingDeletions > 0) {
-                Note(pluralStringResource(R.plurals.profiles_pending_removal, ui.pendingDeletions, ui.pendingDeletions), "settings-pending-removal")
+            SettingsSection(stringResource(R.string.links_from_other_apps)) {
+                Link(
+                    title = R.string.site_rules,
+                    explanation = stringResource(R.string.site_rules_setting_explanation),
+                    value = if (siteRules == 0) stringResource(R.string.site_rules_none) else pluralStringResource(R.plurals.site_rule_count, siteRules, siteRules),
+                    tag = "setting-site-rules",
+                    onClick = onSiteRules,
+                )
+            }
+
+            SettingsSection(stringResource(R.string.extensions)) {
+                Link(
+                    title = R.string.extensions,
+                    explanation = stringResource(R.string.extensions_explanation),
+                    value = if (extensions == 0) stringResource(R.string.extensions_none) else pluralStringResource(R.plurals.extension_count, extensions, extensions),
+                    tag = "setting-extensions",
+                    onClick = onExtensions,
+                )
+            }
+
+            SettingsSection(stringResource(R.string.settings_profile_section, profileName)) {
+                Link(
+                    title = R.string.site_settings,
+                    explanation = stringResource(R.string.site_settings_explanation, profileName),
+                    value = if (sites == 0) stringResource(R.string.site_settings_none) else pluralStringResource(R.plurals.site_count, sites, sites),
+                    tag = "setting-site-settings",
+                    onClick = onSiteSettings,
+                )
+                Link(
+                    title = R.string.clear_browsing_data,
+                    explanation = stringResource(R.string.clear_browsing_data_explanation, profileName),
+                    value = "",
+                    tag = "setting-clear-data",
+                    onClick = { clearing = true },
+                )
+                // A bookmark file holds the Active Profile's bookmarks only, so its rows are this Profile's.
+                Link(
+                    title = R.string.export_bookmarks,
+                    explanation = stringResource(R.string.export_bookmarks_explanation, profileName),
+                    value = "",
+                    tag = "setting-export-bookmarks",
+                    onClick = { saveBookmarks.launch(bookmarksFileName()) },
+                )
+                Link(
+                    title = R.string.import_bookmarks,
+                    explanation = stringResource(R.string.import_bookmarks_explanation, profileName),
+                    value = "",
+                    tag = "setting-import-bookmarks",
+                    // Some file managers call a .html file something else.
+                    onClick = { openBookmarks.launch(arrayOf(BOOKMARKS_TYPE, "application/xhtml+xml", "application/octet-stream", "text/plain")) },
+                )
+            }
+
+            SettingsSection(stringResource(R.string.sync)) {
+                Link(
+                    title = R.string.sync,
+                    explanation = stringResource(R.string.sync_explanation),
+                    value = syncLabel(ui.sync),
+                    tag = "setting-sync",
+                    onClick = { syncing = true },
+                )
+            }
+
+            SettingsSection(stringResource(R.string.backup)) {
+                Link(
+                    title = R.string.export_backup,
+                    explanation = stringResource(R.string.export_backup_explanation),
+                    value = "",
+                    tag = "setting-export-backup",
+                    onClick = { askingExport = true },
+                )
+                Link(
+                    title = R.string.import_backup,
+                    explanation = stringResource(R.string.import_backup_explanation),
+                    value = "",
+                    tag = "setting-import-backup",
+                    // Some file managers don't call a .json file JSON.
+                    onClick = { openBackup.launch(arrayOf(BACKUP_TYPE, "application/octet-stream", "text/plain")) },
+                )
+                if (ui.pendingDeletions > 0) {
+                    Note(pluralStringResource(R.plurals.profiles_pending_removal, ui.pendingDeletions, ui.pendingDeletions), "settings-pending-removal")
+                }
             }
 
             AboutSection(
@@ -610,8 +621,6 @@ internal fun Section(title: Int) = Section(stringResource(title))
 
 @Composable
 internal fun Section(title: String) {
-    // The rows found by a Settings search are listed without their headings.
-    if (LocalSettingsFilter.current.searching) return
     Text(
         title,
         style = MaterialTheme.typography.labelLarge,

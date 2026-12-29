@@ -89,6 +89,7 @@ internal fun TabGrid(
     selection: TabSelection = rememberTabSelection(),
 ) {
     val order = TabListOrder.of(tabs.all, tabs.pins.items, tabs.selected.id, inactiveTabs = false, now = 0, hiding = false)
+    KeepPickedPresent(selection, tabs.all)
     // The Tabs the person can put in another order, as in the list: neither pinned, nor in a Folder, nor private.
     val bookmarks = tabs.pins.bookmarks.map { it.id }.toSet()
     val folders = tabs.pins.folders.map { it.id }.toSet()

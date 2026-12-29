@@ -125,6 +125,7 @@
     <string name="site_rules_one_profile">你只有一个个人资料，因此每个链接都在其中打开。添加第二个个人资料后，网站规则才有用。</string>
     <string name="rule_opens_in">在 %1$s 中打开</string>
     <string name="delete_rule_for">删除 %1$s 的规则</string>
+    <string name="rule_deleted">已删除 %1$s 的规则</string>
     <string name="check_link">检查链接</string>
     <string name="check_link_placeholder">粘贴链接，查看它会在哪里打开</string>
     <string name="check_link_rule">按规则 %2$s 在 %1$s 中打开</string>
@@ -155,6 +156,7 @@
     <string name="link_wrappers_empty">没有链接包装器。网站规则按每个链接自身的网址判断。</string>
     <string name="link_wrapper_reads">从 %1$s 读取网址</string>
     <string name="link_wrapper_parameters_or">%1$s 或 %2$s</string>
+    <string name="list_joined">%1$s、%2$s</string>
     <string name="delete_link_wrapper">删除 %1$s 的链接包装器</string>
     <string name="add_link_wrapper">添加包装器</string>
     <string name="use_default_link_wrappers">使用默认列表</string>

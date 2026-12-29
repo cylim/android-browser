@@ -125,6 +125,7 @@
     <string name="site_rules_one_profile">프로필이 하나뿐이라 모든 링크가 그 프로필에서 열립니다. 사이트 규칙은 두 번째 프로필을 추가하면 쓸모가 있습니다.</string>
     <string name="rule_opens_in">%1$s에서 열림</string>
     <string name="delete_rule_for">%1$s 규칙 삭제</string>
+    <string name="rule_deleted">%1$s 규칙 삭제됨</string>
     <string name="check_link">링크 확인</string>
     <string name="check_link_placeholder">링크를 붙여넣어 어디서 열리는지 확인</string>
     <string name="check_link_rule">%2$s 규칙에 따라 %1$s에서 열림</string>
@@ -155,6 +156,7 @@
     <string name="link_wrappers_empty">링크 래퍼가 없습니다. 사이트 규칙은 모든 링크를 그 자체 주소로 판단합니다.</string>
     <string name="link_wrapper_reads">%1$s에서 주소를 읽음</string>
     <string name="link_wrapper_parameters_or">%1$s 또는 %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">%1$s 링크 래퍼 삭제</string>
     <string name="add_link_wrapper">래퍼 추가</string>
     <string name="use_default_link_wrappers">기본 목록 사용</string>

@@ -145,6 +145,7 @@
     <string name="site_rules_one_profile">لديك ملف شخصي واحد، لذا يُفتح كل رابط فيه. تصبح لقواعد المواقع فائدة عندما تضيف ملفًا شخصيًا ثانيًا.</string>
     <string name="rule_opens_in">يُفتح في %1$s</string>
     <string name="delete_rule_for">حذف قاعدة %1$s</string>
+    <string name="rule_deleted">حُذفت قاعدة %1$s</string>
     <string name="check_link">التحقق من رابط</string>
     <string name="check_link_placeholder">الصق رابطًا لترى أين يُفتح</string>
     <string name="check_link_rule">يُفتح في %1$s، بالقاعدة %2$s</string>
@@ -180,6 +181,7 @@
     <string name="link_wrappers_empty">لا توجد مغلِّفات روابط. تحكم قواعد المواقع على كل رابط بعنوانه هو.</string>
     <string name="link_wrapper_reads">يقرأ العنوان في %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s أو %2$s</string>
+    <string name="list_joined">%1$s، %2$s</string>
     <string name="delete_link_wrapper">حذف مغلِّف الروابط لـ %1$s</string>
     <string name="add_link_wrapper">إضافة مغلِّف</string>
     <string name="use_default_link_wrappers">استخدام القائمة الافتراضية</string>

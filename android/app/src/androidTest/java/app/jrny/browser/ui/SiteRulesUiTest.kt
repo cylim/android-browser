@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -67,6 +68,7 @@ class SiteRulesUiTest {
     private var linkOffer by mutableStateOf<LinkOffer?>(null)
     private val saved = mutableListOf<Triple<SiteRule?, String, Profile>>()
     private val deleted = mutableListOf<SiteRule>()
+    private val restored = mutableListOf<SiteRule>()
     private var wrappers by mutableStateOf(LinkWrapperList.DEFAULT)
     private val savedWrappers = mutableListOf<Pair<LinkWrapper?, LinkWrapper>>()
     private val deletedWrappers = mutableListOf<LinkWrapper>()
@@ -117,6 +119,7 @@ class SiteRulesUiTest {
                         saveWrapper = { existing, wrapper -> savedWrappers += existing to wrapper },
                         deleteWrapper = { deletedWrappers += it },
                         useDefaultWrappers = { defaultsTaken++ },
+                        restore = { restored += it },
                     ),
                     links = LinksUi(justMoved = moved, undoMove = { undone++ }, dismissJustMoved = { moved = null }),
                 )
@@ -272,6 +275,14 @@ class SiteRulesUiTest {
 
         compose.onNodeWithContentDescription("Delete the rule for *.example.org/docs").performClick()
         assertEquals(listOf(second), deleted)
+        rules = listOf(first)
+
+        // The delete can be undone from the bar it shows, and the bar goes after.
+        compose.onNodeWithTag("rule-deleted-prompt").assertIsDisplayed()
+        compose.onNode(hasText("Deleted the rule for *.example.org/docs") and hasAnyAncestor(hasTestTag("rule-deleted-prompt"))).assertIsDisplayed()
+        compose.onNodeWithTag("rule-deleted-action").performClick()
+        assertEquals(listOf(second), restored)
+        compose.onNodeWithTag("rule-deleted-prompt").assertDoesNotExist()
     }
 
     @Test

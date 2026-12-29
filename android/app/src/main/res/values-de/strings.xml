@@ -129,6 +129,7 @@
     <string name="site_rules_one_profile">Du hast ein Profil, also öffnet sich jeder Link dort. Website-Regeln zählen erst ab einem zweiten Profil.</string>
     <string name="rule_opens_in">Öffnet sich in %1$s</string>
     <string name="delete_rule_for">Regel für %1$s löschen</string>
+    <string name="rule_deleted">Regel für %1$s gelöscht</string>
     <string name="check_link">Link prüfen</string>
     <string name="check_link_placeholder">Füge einen Link ein, um zu sehen, wo er sich öffnet</string>
     <string name="check_link_rule">Öffnet sich in %1$s, durch die Regel %2$s</string>
@@ -160,6 +161,7 @@
     <string name="link_wrappers_empty">Keine Link-Umleitungen. Website-Regeln beurteilen jeden Link nach seiner eigenen Adresse.</string>
     <string name="link_wrapper_reads">Liest die Adresse in %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s oder %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Link-Umleitung für %1$s löschen</string>
     <string name="add_link_wrapper">Umleitung hinzufügen</string>
     <string name="use_default_link_wrappers">Standardliste verwenden</string>

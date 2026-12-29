@@ -137,6 +137,7 @@
     <string name="site_rules_one_profile">Masz jeden profil, więc każdy link otwiera się w nim. Reguły witryn mają znaczenie, gdy dodasz drugi profil.</string>
     <string name="rule_opens_in">Otwiera się w %1$s</string>
     <string name="delete_rule_for">Usuń regułę dla %1$s</string>
+    <string name="rule_deleted">Usunięto regułę dla %1$s</string>
     <string name="check_link">Sprawdź link</string>
     <string name="check_link_placeholder">Wklej link, aby zobaczyć, gdzie się otworzy</string>
     <string name="check_link_rule">Otwiera się w %1$s według reguły %2$s</string>
@@ -170,6 +171,7 @@
     <string name="link_wrappers_empty">Brak przekierowań linków. Reguły witryn oceniają każdy link po jego własnym adresie.</string>
     <string name="link_wrapper_reads">Odczytuje adres z %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s lub %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Usuń przekierowanie linków dla %1$s</string>
     <string name="add_link_wrapper">Dodaj przekierowanie</string>
     <string name="use_default_link_wrappers">Użyj listy domyślnej</string>

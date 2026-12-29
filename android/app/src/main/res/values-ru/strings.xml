@@ -137,6 +137,7 @@
     <string name="site_rules_one_profile">У вас один профиль, поэтому все ссылки открываются в нём. Правила сайтов пригодятся, когда вы добавите второй профиль.</string>
     <string name="rule_opens_in">Открывается в %1$s</string>
     <string name="delete_rule_for">Удалить правило для %1$s</string>
+    <string name="rule_deleted">Правило для %1$s удалено</string>
     <string name="check_link">Проверить ссылку</string>
     <string name="check_link_placeholder">Вставьте ссылку, чтобы узнать, где она откроется</string>
     <string name="check_link_rule">Открывается в %1$s по правилу %2$s</string>
@@ -170,6 +171,7 @@
     <string name="link_wrappers_empty">Обёрток ссылок нет. Правила сайтов оценивают каждую ссылку по её собственному адресу.</string>
     <string name="link_wrapper_reads">Читает адрес из %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s или %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Удалить обёртку ссылок для %1$s</string>
     <string name="add_link_wrapper">Добавить обёртку</string>
     <string name="use_default_link_wrappers">Использовать список по умолчанию</string>

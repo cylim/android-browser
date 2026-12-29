@@ -126,6 +126,7 @@
     <string name="site_rules_one_profile">You have one Profile, so every link opens there. Site Rules matter once you add a second Profile.</string>
     <string name="rule_opens_in">Opens in %1$s</string>
     <string name="delete_rule_for">Delete the rule for %1$s</string>
+    <string name="rule_deleted">Deleted the rule for %1$s</string>
     <string name="check_link">Check a link</string>
     <string name="check_link_placeholder">Paste a link to see where it opens</string>
     <string name="check_link_rule">Opens in %1$s, by the rule %2$s</string>
@@ -158,6 +159,7 @@
     <string name="link_wrappers_empty">No link wrappers. Site Rules judge each link by its own address.</string>
     <string name="link_wrapper_reads">Reads the address in %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s or %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Delete the link wrapper for %1$s</string>
     <string name="add_link_wrapper">Add wrapper</string>
     <string name="use_default_link_wrappers">Use default list</string>

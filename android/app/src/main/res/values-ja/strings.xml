@@ -125,6 +125,7 @@
     <string name="site_rules_one_profile">プロファイルがひとつなので、どのリンクもそこで開きます。サイトルールはプロファイルを 2 つ以上にしたときに役立ちます。</string>
     <string name="rule_opens_in">%1$s で開く</string>
     <string name="delete_rule_for">%1$s のルールを削除</string>
+    <string name="rule_deleted">%1$s のルールを削除しました</string>
     <string name="check_link">リンクを確認</string>
     <string name="check_link_placeholder">リンクを貼り付けて、どこで開くかを確認</string>
     <string name="check_link_rule">ルール %2$s により %1$s で開きます</string>
@@ -155,6 +156,7 @@
     <string name="link_wrappers_empty">リンクラッパーはありません。サイトルールは各リンクをそのアドレスで判断します。</string>
     <string name="link_wrapper_reads">%1$s のアドレスを読み取ります</string>
     <string name="link_wrapper_parameters_or">%1$s または %2$s</string>
+    <string name="list_joined">%1$s、%2$s</string>
     <string name="delete_link_wrapper">%1$s のリンクラッパーを削除</string>
     <string name="add_link_wrapper">ラッパーを追加</string>
     <string name="use_default_link_wrappers">既定のリストを使う</string>

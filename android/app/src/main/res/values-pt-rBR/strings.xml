@@ -133,6 +133,7 @@
     <string name="site_rules_one_profile">Você tem um perfil, então todo link abre nele. As regras de site fazem diferença quando você adiciona um segundo perfil.</string>
     <string name="rule_opens_in">Abre em %1$s</string>
     <string name="delete_rule_for">Excluir a regra de %1$s</string>
+    <string name="rule_deleted">Regra de %1$s excluída</string>
     <string name="check_link">Verificar um link</string>
     <string name="check_link_placeholder">Cole um link para ver onde ele abre</string>
     <string name="check_link_rule">Abre em %1$s, pela regra %2$s</string>
@@ -165,6 +166,7 @@
     <string name="link_wrappers_empty">Nenhum redirecionador de links. As regras de site julgam cada link pelo próprio endereço.</string>
     <string name="link_wrapper_reads">Lê o endereço em %1$s</string>
     <string name="link_wrapper_parameters_or">%1$s ou %2$s</string>
+    <string name="list_joined">%1$s, %2$s</string>
     <string name="delete_link_wrapper">Excluir o redirecionador de links de %1$s</string>
     <string name="add_link_wrapper">Adicionar redirecionador</string>
     <string name="use_default_link_wrappers">Usar a lista padrão</string>

@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -624,7 +625,9 @@ internal fun NameDialog(title: Int, label: Int, initial: String, confirm: Int, m
 /**
  * Chooses where a Pinned Tab, a Tab or a Folder goes: one of the Profile's other Folders, each set
  * in under the one it is in, out of its Folder, or a new Folder. Rows are 56dp, with the icon on
- * the dialog's text line. A screen reader hears each Folder's path, as two can share a name.
+ * the dialog's text line. A screen reader hears each Folder's path, as two can share a name. The
+ * Folder it is in already shows in a quieter color and can't be chosen, so the Folders inside it aren't set in
+ * under nothing.
  */
 @Composable
 private fun MoveToFolderDialog(
@@ -652,7 +655,7 @@ private fun MoveToFolderDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 @Composable
-                fun Destination(icon: ImageVector, name: String, tag: String, depth: Int = 0, path: String? = null, onClick: () -> Unit) {
+                fun Destination(icon: ImageVector, name: String, tag: String, depth: Int = 0, path: String? = null, enabled: Boolean = true, onClick: () -> Unit) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
@@ -660,16 +663,16 @@ private fun MoveToFolderDialog(
                             .fillMaxWidth()
                             .heightIn(min = 56.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable(role = Role.Button, onClick = onClick)
+                            .clickable(role = Role.Button, enabled = enabled, onClick = onClick)
                             // The path in place of the name; the row keeps its click and role.
-                            .then(if (path != null) Modifier.clearAndSetSemantics { contentDescription = path } else Modifier)
+                            .then(if (path != null) Modifier.clearAndSetSemantics { contentDescription = path; if (!enabled) disabled() } else Modifier)
                             .padding(start = FOLDER_INDENT * depth),
                     ) {
                         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             name,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f).padding(start = 16.dp),
@@ -679,8 +682,8 @@ private fun MoveToFolderDialog(
                 if (offerOut) {
                     Destination(JrnyIcons.Pin, stringResource(R.string.out_of_folder), "move-to-top") { onMove(null) }
                 }
-                folders.filter { (folder, _) -> folder.id != current && takes(folder) }.forEach { (folder, path) ->
-                    Destination(JrnyIcons.Folder, folder.name, "move-to-folder-${folder.id}", depth = path.size - 1, path = path.joinToString(", ")) { onMove(folder) }
+                folders.filter { (folder, _) -> folder.id == current || takes(folder) }.forEach { (folder, path) ->
+                    Destination(JrnyIcons.Folder, folder.name, "move-to-folder-${folder.id}", depth = path.size - 1, path = path.joinToString(", "), enabled = folder.id != current) { onMove(folder) }
                 }
                 onNewFolder?.let { Destination(Icons.Filled.Add, stringResource(R.string.new_folder_ellipsis), "move-to-new-folder", onClick = it) }
             }

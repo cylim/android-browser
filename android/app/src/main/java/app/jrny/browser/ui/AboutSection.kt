@@ -79,48 +79,49 @@ fun AboutSection(
 ) {
     var licenses by remember { mutableStateOf(false) }
     if (licenses) LicensesDialog(onOpenWeb, onDismiss = { licenses = false })
-    Section(R.string.about)
-    val versions = stringResource(R.string.about_versions, version, org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION)
-    // A Settings search for "version" finds it, as it finds any other row.
-    Searchable(stringResource(R.string.about), stringResource(R.string.app_name), versions) {
-        Column(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp).testTag("about-version")) {
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.bodyLarge)
-            Text(
-                versions,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    SettingsSection(stringResource(R.string.about)) {
+        val versions = stringResource(R.string.about_versions, version, org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION)
+        // A Settings search for "version" finds it, as it finds any other row.
+        Searchable(stringResource(R.string.about), stringResource(R.string.app_name), versions) {
+            Column(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp).testTag("about-version")) {
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    versions,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-    }
-    val built = EngineAge.builtAt
-    when (notice) {
-        // Where Okapi downloads it, the installer's rows say it.
-        is UpdateNotice.Newer -> if (selfUpdate?.canDownload != true) Link(R.string.get_newest_version, updateText(notice).orEmpty(), "", "about-newer-version") { onOpenWeb(EngineAge.LATEST_RELEASE) }
-        is UpdateNotice.Ready, is UpdateNotice.Installed -> Unit
-        UpdateNotice.EngineOld -> if (built != null) {
-            // Okapi doesn't update itself. Without the check it asks no server: the date is in the app (SPEC, "About").
-            val date = remember(built) { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).format(built.atZone(ZoneId.systemDefault())) }
-            Link(R.string.get_newest_version, stringResource(R.string.engine_old, date), "", "about-engine-old") { onOpenWeb(EngineAge.LATEST_RELEASE) }
+        val built = EngineAge.builtAt
+        when (notice) {
+            // Where Okapi downloads it, the installer's rows say it.
+            is UpdateNotice.Newer -> if (selfUpdate?.canDownload != true) Link(R.string.get_newest_version, updateText(notice).orEmpty(), "", "about-newer-version") { onOpenWeb(EngineAge.LATEST_RELEASE) }
+            is UpdateNotice.Ready, is UpdateNotice.Installed -> Unit
+            UpdateNotice.EngineOld -> if (built != null) {
+                // Okapi doesn't update itself. Without the check it asks no server: the date is in the app (SPEC, "About").
+                val date = remember(built) { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).format(built.atZone(ZoneId.systemDefault())) }
+                Link(R.string.get_newest_version, stringResource(R.string.engine_old, date), "", "about-engine-old") { onOpenWeb(EngineAge.LATEST_RELEASE) }
+            }
+            UpdateNotice.None -> Unit
         }
-        UpdateNotice.None -> Unit
+        // Turned on, it says that it ran and what it found, so the person knows it works.
+        val explanation = stringResource(R.string.check_for_new_versions_explanation)
+        val checked = checkedAt?.takeIf { checking && notice !is UpdateNotice.Newer && notice !is UpdateNotice.Ready }?.let { at ->
+            val date = remember(at) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(java.time.Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())) }
+            stringResource(R.string.checked_no_newer_version, date)
+        }
+        // Searched as About's version row and "Install new versions" are, so it shows only with them.
+        if (selfUpdate != null) Searchable(stringResource(R.string.about), stringResource(R.string.app_name), versions, stringResource(R.string.install_updates)) { SelfUpdateRows(selfUpdate, notice, onOpenWeb) }
+        Toggle(R.string.check_for_new_versions, if (checked != null) "$explanation\n$checked" else explanation, checking, "setting-check-for-updates", onChange = onChecking)
+        when {
+            selfUpdate == null -> Unit
+            selfUpdate.managedBy != null -> ManagedByRow(selfUpdate.managedBy)
+            else -> Toggle(R.string.install_updates, stringResource(R.string.install_updates_explanation), installing, "setting-install-updates", onChange = onInstalling)
+        }
+        Link(R.string.privacy_policy, stringResource(R.string.privacy_policy_explanation), "", "about-privacy") { onOpenWeb(PRIVACY_POLICY) }
+        Link(R.string.source_code, stringResource(R.string.source_code_explanation), "", "about-source") { onOpenWeb(SOURCE_CODE) }
+        Link(R.string.open_source_licenses, stringResource(R.string.open_source_licenses_explanation), "", "about-licenses") { licenses = true }
     }
-    // Turned on, it says that it ran and what it found, so the person knows it works.
-    val explanation = stringResource(R.string.check_for_new_versions_explanation)
-    val checked = checkedAt?.takeIf { checking && notice !is UpdateNotice.Newer && notice !is UpdateNotice.Ready }?.let { at ->
-        val date = remember(at) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(java.time.Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())) }
-        stringResource(R.string.checked_no_newer_version, date)
-    }
-    // Searched as About's version row and "Install new versions" are, so it shows only with them.
-    if (selfUpdate != null) Searchable(stringResource(R.string.about), stringResource(R.string.app_name), versions, stringResource(R.string.install_updates)) { SelfUpdateRows(selfUpdate, notice, onOpenWeb) }
-    Toggle(R.string.check_for_new_versions, if (checked != null) "$explanation\n$checked" else explanation, checking, "setting-check-for-updates", onChange = onChecking)
-    when {
-        selfUpdate == null -> Unit
-        selfUpdate.managedBy != null -> ManagedByRow(selfUpdate.managedBy)
-        else -> Toggle(R.string.install_updates, stringResource(R.string.install_updates_explanation), installing, "setting-install-updates", onChange = onInstalling)
-    }
-    Link(R.string.privacy_policy, stringResource(R.string.privacy_policy_explanation), "", "about-privacy") { onOpenWeb(PRIVACY_POLICY) }
-    Link(R.string.source_code, stringResource(R.string.source_code_explanation), "", "about-source") { onOpenWeb(SOURCE_CODE) }
-    Link(R.string.open_source_licenses, stringResource(R.string.open_source_licenses_explanation), "", "about-licenses") { licenses = true }
 }
 
 /** Every library Okapi ships, with its license. Choosing one shows that license's text. */

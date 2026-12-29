@@ -72,7 +72,7 @@ class WindowSlots(
     val pageMenu: @Composable () -> Unit,
     /** The Incoming Link prompt, floating at the bottom of the page. Empty when there's nothing to offer. */
     val pagePrompt: @Composable () -> Unit,
-    /** "Undo" for the Tab that just closed or the Pinned Tab just unpinned, for the Tab Overview, where the page's prompt doesn't show. Empty otherwise. */
+    /** "Undo" for the Tab that just closed, the Pinned Tab just unpinned or the Folder just deleted, for the Tab Overview and an open panel, where the page's prompt doesn't show. Empty otherwise. */
     val undoPrompt: @Composable () -> Unit = {},
     /**
      * The open panel (history or bookmarks), which the layout shows in the page's place, or null.
@@ -352,6 +352,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         browser::useDefaultLinkWrappers,
         locked = browser.locksBefore(all).map { it.id }.toSet(),
         unlock = { then -> guarded(browser.locksBefore(all), then) },
+        restore = browser::restoreSiteRule,
     )
 
     val links = LinksUi(

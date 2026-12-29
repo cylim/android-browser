@@ -983,6 +983,14 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - A name such as `node.js` or `notes.txt` is searched for, as in Firefox, since no registry hands out its last part. A real domain (`readme.md` is Moldova's), a name on your network (`printer.local`, `router.lan`, `nas.home.arpa`) and anything with a path, a port or a scheme still loads. The suggestions offer such a name as a site too, and once you have visited it, Go opens it.
 - Deleting a Folder offers Undo, which puts it back in its place with its name, color and what it held, also after Android rebuilt the window.
+- The history, Bookmarks and Tab searches and the address field's suggestions find every word typed, in any order: `okapi github` finds the page titled Okapi on github.com.
+- Deleting a Site Rule offers Undo, which puts the rule back in its place.
+- An Undo bar shows over an open panel too, so a Folder or bookmark deleted in the Bookmarks panel can be put back from there.
+- The Settings search keeps each section's heading above the rows it finds there, and a section's name finds its rows: "Safety" lists every row of Safety.
+- Holding Back or Forward lists each page with its site under its title, so two pages of one title differ.
+- On Android 10 to 12, a list of alternatives such as a Link Wrapper's parameters uses the language's own comma.
+- The Profile editor lists the icons and emoji right under the name, so a phone shows the emoji without scrolling.
+- The Tabs you picked and an open Inactive section stay as they were after Android rebuilt the window. Move to Folder shows the Folder a Tab is in, dimmed, instead of leaving a gap.
 
 ### Known limits
 

@@ -124,11 +124,12 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
         dao.observe(profile.toLong(), SHOWN_VISITS).map { rows -> rows.map(::toVisit) }
 
     /**
-     * [profile]'s visits whose address or title contains [query], ignoring case, newest first, at
-     * most [limit]. An empty [query] matches every visit (SPEC, "Browsing features").
+     * [profile]'s visits whose address or title contains each word of [query], in any order and
+     * ignoring case, newest first, at most [limit]. An empty [query] matches every visit (SPEC,
+     * "Browsing features").
      */
     fun search(profile: ProfileId, query: String, limit: Int): Flow<List<Visit>> {
-        return dao.search(profile.toLong(), SearchText.fold(query.trim()), limit).map { rows -> rows.map(::toVisit) }
+        return dao.search(profile.toLong(), SearchText.words(query), limit).map { rows -> rows.map(::toVisit) }
     }
 
     /**
@@ -143,7 +144,7 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
      */
     fun browse(profile: ProfileId, query: String, wanted: Flow<Int>): Flow<List<Visit>> = channelFlow {
         val id = profile.toLong()
-        val folded = SearchText.fold(query.trim())
+        val folded = SearchText.words(query)
         val first = dao.searchBefore(id, folded, Long.MAX_VALUE, Long.MAX_VALUE, PAGE)
         // Where the newest page ends. With less than a page, every match is in it.
         val end = first.takeIf { it.size == PAGE }?.last()
@@ -222,15 +223,15 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
     }
 
     /**
-     * The pages of [profile]'s whole history that contain [query] in their address or title, at
-     * most [MAX_MATCHES], for [PageRanking] to order. The sites that start with it come first, so
+     * The pages of [profile]'s whole history that hold each word of [query] in their address or
+     * title, at most [MAX_MATCHES], for [PageRanking] to order. The sites that start with it come first, so
      * a rarely visited one isn't left out among the often visited pages that only contain it, and
      * then the pages where it starts a word of the title or a part of the site's name.
      */
     suspend fun matching(profile: ProfileId, query: String): List<PageCandidate> {
-        val folded = SearchText.fold(query.trim())
-        if (folded.isEmpty()) return emptyList()
-        return dao.matching(profile.toLong(), folded, now(), MAX_MATCHES)
+        val words = SearchText.words(query)
+        if (words.isEmpty()) return emptyList()
+        return dao.matching(profile.toLong(), words, now(), MAX_MATCHES)
             .map { PageCandidate(it.url, it.title, it.visits, it.lastVisited, bookmarked = false) }
     }
 
