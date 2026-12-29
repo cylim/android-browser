@@ -1050,7 +1050,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
-- On Android 10 to 13, a download that Android ends with the app stops until you tap Retry.
+- A download that Android ends with the app while it is written stops until you tap Retry. On Android 10 to 13 so does one that waited for the network.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.
