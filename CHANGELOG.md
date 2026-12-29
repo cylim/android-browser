@@ -1033,6 +1033,10 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - An app's Custom Tab session hears every load's start and end, also of a page that loads before the window is first drawn or that the person closes at once. A locked Profile's Custom Tab tells that it shows, and nothing more, before the unlock.
 
+### Device suite fixes, Android 12
+
+- A Tab no longer shows an error page for an earlier load that failed after the next page started, which replaced that page. It happened when a restored Tab reloaded a site that was down and another page loaded at once.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

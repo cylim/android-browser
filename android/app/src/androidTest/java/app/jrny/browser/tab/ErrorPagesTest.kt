@@ -25,6 +25,38 @@ class ErrorPagesTest {
 
     private fun html(address: String): String = String(Base64.decode(address.substringAfter(";base64,"), Base64.DEFAULT))
 
+    /**
+     * The engine can report a load's failure after the next page started, when a restored Tab's
+     * reload fails as another load begins. That failure gets no error page, which would take the
+     * newer page's place. The newer page's own failure still gets one.
+     */
+    @Test
+    fun anOlderLoadsFailureReportedAfterTheNextPageStartedShowsNoErrorPage() {
+        val gone = "http://127.0.0.1:9/gone"
+        val next = "http://127.0.0.1:9/next"
+        val refused = WebRequestError(WebRequestError.ERROR_CONNECTION_REFUSED, WebRequestError.ERROR_CATEGORY_NETWORK)
+        val tab = app.jrny.browser.TestPages.onMain {
+            Tab(context, app.jrny.browser.profile.WebProfile.of(app.jrny.browser.profile.ProfileId("test-error-older-load")))
+        }
+        try {
+            app.jrny.browser.TestPages.onMain {
+                val session = tab.session
+                val progress = session.progressDelegate!!
+                val pages = session.navigationDelegate!!
+                progress.onPageStart(session, gone)
+                progress.onPageStop(session, false)
+                progress.onPageStart(session, next)
+                assertNull(pages.onLoadError(session, gone, refused))
+                assertNull(tab.loadError)
+                assertTrue(tab.isLoading)
+                assertTrue(pages.onLoadError(session, next, refused) != null)
+                assertTrue(tab.loadError != null)
+            }
+        } finally {
+            app.jrny.browser.TestPages.onMain { tab.destroy() }
+        }
+    }
+
     /** A refused certificate gets "Details", on a host the engine knows from HSTS too, and no other failure does. */
     @Test
     fun aRefusedCertificateHasDetailsOnAHostWithHstsToo() {

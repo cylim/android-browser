@@ -1008,6 +1008,16 @@ class Tab(
     /** True once the page's own load failed, while Okapi's error page shows in its place. */
     private var loadFailed = false
 
+    /** The address of the page that started last, and whether its load stopped without a page. */
+    private var startedUrl: String? = null
+    private var startedFailed = false
+
+    /**
+     * The page before [startedUrl], if its load stopped without a page. The engine can report that
+     * failure after the next page started, and an error page for it would take that page's place.
+     */
+    private var supersededUrl: String? = null
+
     /** The address whose load failed, while [loadFailed]: another address that arrives ends the failure. */
     private var failedUrl: String? = null
 
@@ -2100,6 +2110,9 @@ class Tab(
 
         override fun onLoadError(session: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
             if (session != this@Tab.session || uri == null) return null
+            // An earlier page's failure, told after the next page started: no error page, which
+            // would replace the next page. Null makes the engine show nothing.
+            if (uri == supersededUrl && uri != startedUrl) return null
             // The page didn't load. Keep the title it was saved with, or none, so the Tab shows its site.
             loadFailed = true
             failedUrl = uri
@@ -2136,6 +2149,9 @@ class Tab(
             loadingOwnBlank = url == "about:blank" && this@Tab.url != "about:blank"
             if (loadingOwnBlank) return
             pageStarts++
+            supersededUrl = startedUrl.takeIf { startedFailed }
+            startedUrl = url
+            startedFailed = false
             // The https try of an http address ends with this page, or another page comes.
             if (upgradedFrom?.let { "https:" + it.substringAfter(':') } != url) upgradedFrom = null
             // Reader view belongs to the page that was there, as does whether it has an article.
@@ -2211,6 +2227,7 @@ class Tab(
                 loadingOwnBlank = false
                 return
             }
+            startedFailed = !success
             isLoading = false
             // No page arrived: a 204, a stop, a file. The Tab goes back to the page it shows.
             if (pageStarting) {
