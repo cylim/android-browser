@@ -21,10 +21,11 @@ Status: not submitted. [ROADMAP.md](../ROADMAP.md) puts the Google Play release 
 
 ### 2. Check the final build's merged manifest
 
-The debug build's merged manifest on 2026-12-28 (`android/app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml`) asks for:
+The debug build's merged manifest on 2026-12-29 (`android/app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml`) asks for:
 
 - `INTERNET`, and `ACCESS_NETWORK_STATE` and `WAKE_LOCK`, which GeckoView's own manifest adds
 - `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`, for downloads that go on after the person leaves the app (`download/DownloadService.kt`). `POST_NOTIFICATIONS` also shows the notifications of sites the person allowed, while one of their pages is open or, with push on, from a push (`notify/SiteNotifications.kt`). Okapi itself contacts no push server
+- `RUN_USER_INITIATED_JOBS`, which runs downloads from Android 14 in a user-initiated data transfer job in place of that service (`DownloadJob` in `download/DownloadGuard.kt`)
 - `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, for the media notification and lock screen controls while a page plays sound or video (`media/MediaPlaybackService.kt`)
 - `USE_BIOMETRIC`, for the Profile and Private Tab locks (`ui/Unlock.kt`)
 - `ACCESS_LOCAL_NETWORK`, which Android 17 and later asks the person for the first time they open a device on their own network, such as a router or a printer, by its address (`tab/LocalNetwork.kt`). Pages still can't reach these devices
