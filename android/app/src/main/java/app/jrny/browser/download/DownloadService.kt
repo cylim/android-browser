@@ -101,7 +101,8 @@ object DownloadNotifications {
 
     /** What is being written now: one file by its name, or how many, with how far they have got. */
     fun progress(context: Context): Notification {
-        val files = SystemDownloader.writing.values.toList()
+        // A copy through toArray: toList asks the size first, and a file that ends meanwhile would leave it short.
+        val files = ArrayList(SystemDownloader.writing.values)
         val single = files.singleOrNull()
         // One listed file from the web can be paused there, as from its row.
         val pause = SystemDownloader.writing.entries.singleOrNull()?.takeIf { it.value.notice.named && it.value.notice.resumable }?.let { (file, _) ->

@@ -52,7 +52,7 @@ class SystemDownloader(private val context: Context) : Downloader {
     private fun sizeOf(fileUri: String): Long = failures.getString(fileUri, null)?.substringAfter(':', "")?.toLongOrNull() ?: 0
 
     private fun forgetFailure(fileUri: String) {
-        DownloadWaits.forget(fileUri)
+        DownloadWaits.forget(context, fileUri)
         failures.edit().remove(fileUri).apply()
     }
 
@@ -82,10 +82,11 @@ class SystemDownloader(private val context: Context) : Downloader {
      */
     private fun write(file: Uri, progress: Writing, append: Boolean) {
         val address = file.toString()
+        // Written before it stops waiting, so nothing lets the process go between the two.
+        writing[address] = progress
         forgetFailure(address)
         // What was said of it when it failed or paused no longer holds.
         DownloadNotifications.cancel(context, address)
-        writing[address] = progress
         DownloadGuard.start(context)
         writer.execute {
             val resolver = context.contentResolver

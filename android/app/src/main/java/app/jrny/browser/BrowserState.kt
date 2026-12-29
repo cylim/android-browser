@@ -41,7 +41,7 @@ import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.unlistDownloads
 import app.jrny.browser.download.Refetch
-import app.jrny.browser.download.Refetched
+import app.jrny.browser.download.goOn
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.saveFromPage
 import app.jrny.browser.download.FetchedImage
@@ -3438,23 +3438,11 @@ class BrowserState(
     }
 
     private suspend fun retryFetch(profile: Profile, download: Download, file: String?, offset: Long, byTap: Boolean) {
-        val refetch = file?.let { Refetched.fetch(context, WebProfile.of(profile.id), download.url, offset, download.validator) }
-        val fetched = (refetch as? Refetch.Got)?.file
-        val append = fetched?.follows(offset)
-        val body = fetched?.response?.body
-        if (file == null || fetched == null || append == null || body == null) {
-            fetched?.response?.body?.let { runCatching { it.close() } }
-            fetched?.close()
-            // A Tab would show only the engine's error page, or open with no tap.
-            if (refetch == Refetch.Unreached || !byTap) return
-            val id = tabRepository.openBehind(listFor(profile.id), download.url) ?: return
-            openedBehind = SavedTab(id, profile.id, download.url, "", 0, selected = false)
-            return
-        }
-        withContext(Dispatchers.IO) { downloader.resume(file, download.fileName, download.mimeType, fetched.size, body, append, FileNotice(private = false, locked = isLocked(profile.id), resumable = true)) }
-        // The session holds the body until it is read.
-        while (withContext(Dispatchers.IO) { downloader.savedStatus(file) } is DownloadStatus.Running) delay(SAVED_CHECK_MS)
-        fetched.close()
+        val refetch = file?.let { goOn(context, downloader, profile.id, download, it, offset, isLocked(profile.id)) }
+        // A Tab would show only the engine's error page, or open with no tap.
+        if (refetch is Refetch.Got || refetch == Refetch.Unreached || !byTap) return
+        val id = tabRepository.openBehind(listFor(profile.id), download.url) ?: return
+        openedBehind = SavedTab(id, profile.id, download.url, "", 0, selected = false)
     }
 
     /** Opens a finished download. False when no app can show it, or the file is gone. */
@@ -3482,11 +3470,11 @@ class BrowserState(
      * pages"). A page that failed while online, a name not found or a site that timed out, waits
      * for "Try again": the network coming back says nothing about it.
      */
-    fun networkReturned() {
+    fun networkReturned(): Set<String> {
         active.value?.selected?.let { live[it.id]?.tab }?.takeIf { it.loadError == ErrorPages.Kind.Offline }?.reload()
-        val profile = active.value?.profile ?: return
+        val profile = active.value?.profile ?: return emptySet()
         // With the window in the background, a Profile whose lock closed waits for its unlock.
-        if (isLocked(profile.id)) return
+        if (isLocked(profile.id)) return emptySet()
         val listed = downloads.value
         scope.launch {
             val broken = withContext(Dispatchers.IO) {
@@ -3498,10 +3486,14 @@ class BrowserState(
             // Asked again here: the window's callback and the background's may both have asked.
             broken.filter { it.id !in retrying && autoResumes.merge(it.id, 1, Int::plus)!! <= MAX_AUTO_RESUMES }.forEach { retryDownload(profile, it, byTap = false) }
         }
+        return listed.mapNotNullTo(HashSet()) { it.fileUri }
     }
 
-    /** The network is back while a download waits, with the window in front or not ([DownloadWaits]). */
-    private val onNetworkBack: () -> Unit = { networkReturned() }.also { DownloadWaits.listen(it) }
+    /**
+     * The network is back while downloads wait, with the window in front or not ([DownloadWaits]).
+     * The window takes those of its Profile; the others go on without it.
+     */
+    private val onNetworkBack: (Set<String>) -> Set<String> = { waiting: Set<String> -> networkReturned() intersect waiting }.also { DownloadWaits.listen(it) }
 
     /** How often each download went on by itself, by list id ([networkReturned]). */
     private val autoResumes = java.util.concurrent.ConcurrentHashMap<Long, Int>()

@@ -76,6 +76,8 @@ class JrnyApplication : Application() {
         Engine.runtime(this)
         // A site's notification or push may come before any window opens (SPEC, "Push").
         services.serveSites()
+        // A download that waited for the network goes on in a Profile no window shows, or with none open (SPEC, "Browsing features").
+        app.jrny.browser.download.DownloadWaits.elsewhere = services::goOnWaiting
         // While sync is on, it runs every few hours with Okapi closed too (SPEC, "Sync").
         app.jrny.browser.sync.SyncJob.follow(this, services.sync)
         MainScope().launch {

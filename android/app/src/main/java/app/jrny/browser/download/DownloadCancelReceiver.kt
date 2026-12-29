@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 class DownloadCancelReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val downloader = SystemDownloader(context)
-        val file = intent.getStringExtra(EXTRA_FILE) ?: return SystemDownloader.writing.keys.toList().forEach(downloader::cancelSaved)
+        val file = intent.getStringExtra(EXTRA_FILE) ?: return ArrayList(SystemDownloader.writing.keys).forEach(downloader::cancelSaved)
         // A notification left from before the file was resumed and finished: the whole file and its row stay.
         if (downloader.savedStatus(file) is DownloadStatus.Done) return DownloadNotifications.cancel(context, file)
         downloader.cancelSaved(file)

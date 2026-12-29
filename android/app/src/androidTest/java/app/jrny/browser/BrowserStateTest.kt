@@ -22,6 +22,7 @@ import app.jrny.browser.data.HistoryEntity
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
+import app.jrny.browser.download.DownloadWaits
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.Failure
@@ -2687,6 +2688,50 @@ class BrowserStateTest {
                 while (downloader.resumed.size == before && System.currentTimeMillis() < deadline) Thread.sleep(100)
             }
             assertEquals(BrowserState.MAX_AUTO_RESUMES, downloader.resumed.size)
+        }
+    }
+
+    /**
+     * A file that waited for the network goes on by itself once it is back while the window shows
+     * another Profile, and also when Android ended the app meanwhile: the new process finds the
+     * address in the preferences file, and the app's services fetch it with no window. A file of
+     * a Profile whose lock is on waits for the person's Retry (SPEC, "Browsing features").
+     */
+    @Test
+    fun aWaitingFileGoesOnInAProfileNoWindowShowsAndAfterTheProcessEnded() {
+        TestServer(mapOf("/work.txt" to "ranged:work.txt:0123456789", "/bank.txt" to "ranged:bank.txt:0123456789")).use { server ->
+            val (personal, work) = personalAndWork()
+            val bank = runBlocking { profiles.create("Bank", ProfileColor.Teal, ProfileIcon.Build, locked = true).also { profiles.activate(personal.id) } }
+            val browser = newBrowser()
+            await("Personal shown") { browser.active.value?.profile?.id == personal.id }
+            val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons)
+            val files = listOf(work to "work.txt", bank to "bank.txt").map { (profile, name) ->
+                val file = "content://test/$name"
+                runBlocking { repositories.downloads.addSaved(profile.id, file, DownloadRequest(server.url("/$name"), name, "text/plain", 10, validator = "\"v1\"")) }
+                downloader.status[file] = DownloadStatus.Failed(Failure.Network)
+                downloader.partial[file] = 4
+                file
+            }
+            val kept = context.getSharedPreferences("download_waits", Context.MODE_PRIVATE)
+            val before = DownloadWaits.elsewhere
+            try {
+                DownloadWaits.reset()
+                DownloadWaits.elsewhere = services::goOnWaiting
+                files.forEach { DownloadWaits.wait(context, it) }
+                // Android ends the app: what the process held is gone, the preferences file stays.
+                DownloadWaits.reset()
+                DownloadWaits.restore(context)
+                DownloadWaits.networkReturned()
+                await("Work's file went on", 20_000) { downloader.resumed.isNotEmpty() }
+                Thread.sleep(1_000)
+                assertEquals(listOf(files[0] to "456789"), downloader.resumed.map { it.first to String(it.third) })
+                // The locked Profile's file no longer waits by itself: its notification's Retry asks for the lock.
+                await("the locked file forgotten") { !kept.contains(files[1]) }
+            } finally {
+                DownloadWaits.elsewhere = before
+                files.forEach { DownloadWaits.forget(context, it) }
+                DownloadWaits.reset()
+            }
         }
     }
 

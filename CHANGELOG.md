@@ -993,10 +993,14 @@ Everything below is new in 0.1.0, in the order it landed.
 - The Profile editor lists the icons and emoji right under the name, so a phone shows the emoji without scrolling.
 - The Tabs you picked and an open Inactive section stay as they were after Android rebuilt the window. Move to Folder shows the Folder a Tab is in, dimmed, instead of leaving a gap.
 
+### Downloads, sync and windows, round 10
+
+- A file a dropped connection stopped goes on by itself once the network is back, also when Android ended Okapi meanwhile (Android 14 and later) and when the window shows another Profile. It waits until no extension kept out of its Profile runs, and a locked Profile's file still waits for Retry.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
-- A download that Android ends with the app stops until you tap Retry.
+- On Android 10 to 13, a download that Android ends with the app stops until you tap Retry.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.

@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.stateIn
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.download.DownloadRepository
 import app.jrny.browser.download.Downloader
+import app.jrny.browser.download.DownloadWaits
+import app.jrny.browser.download.failure
 import app.jrny.browser.icons.SiteIconStore
 import app.jrny.browser.settings.SearchSuggestions
 import app.jrny.browser.settings.SettingsRepository
@@ -251,6 +253,33 @@ class BrowserServices(
             allowed = ::allowsNotifications,
             controller = { Engine.runtime(context).webPushController },
         )
+    }
+
+    /**
+     * Goes on with the downloads that waited for the network and that no window took, those of a
+     * Profile no window shows, or all of them when Android ended the app meanwhile (SPEC,
+     * "Browsing features"). Each is fetched once no extension kept out of its Profile runs, as a
+     * push wakes its site. A Profile whose lock is on, or that is gone, has its file wait for the
+     * person's Retry. Main thread only.
+     */
+    fun goOnWaiting(files: Set<String>) = files.forEach { file -> scope.launch { goOnWaiting(file) } }
+
+    private suspend fun goOnWaiting(file: String) {
+        val (id, download) = repositories.downloads.byFile(file) ?: return DownloadWaits.forget(context, file)
+        val profile = liveProfile(id)
+        val failure = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { downloader.savedStatus(file).failure }
+        if (profile == null || profile.locked || !download.webFile || failure != app.jrny.browser.download.Failure.Network) return DownloadWaits.forget(context, file)
+        DownloadWaits.goOn(file) {
+            openFiles.update { it + (id to (it[id] ?: 0) + 1) }
+            try {
+                kotlinx.coroutines.suspendCancellableCoroutine<Unit> { gone -> extensionGate.beforeOpening(id) { gone.resumeWith(Result.success(Unit)) } }
+                val offset = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { downloader.written(file) }
+                // A site that isn't reached keeps it waiting for the next time the network comes back.
+                if (app.jrny.browser.download.goOn(context, downloader, id, download, file, offset, locked = false) == app.jrny.browser.download.Refetch.NoFile) DownloadWaits.forget(context, file)
+            } finally {
+                openFiles.update { files -> (files[id] ?: 1).let { if (it <= 1) files - id else files + (id to it - 1) } }
+            }
+        }
     }
 
     /**
