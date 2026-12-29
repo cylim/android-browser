@@ -638,6 +638,39 @@ class TabsUiTest {
     }
 
     @Test
+    fun closePrivateTabsClosesOnlyThemInTheTabOverview() = closePrivateTabsClosesOnlyThem(PHONE_PORTRAIT)
+
+    @Test
+    fun closePrivateTabsClosesOnlyThemInTheSidebar() = closePrivateTabsClosesOnlyThem(TABLET_LANDSCAPE)
+
+    private fun closePrivateTabsClosesOnlyThem(size: DpSize) {
+        val closedTogether = mutableListOf<List<TabId>>()
+        val secret = TestTabs.tab(-7, "Secret", "https://secret.example.com/").copy(isPrivate = true)
+        var all by mutableStateOf(listOf(news, mail, empty))
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(all, closedInactive = closedTogether), TestProfiles.ui()) }
+            }
+        }
+        fun openMenu() = if (size == PHONE_PORTRAIT) {
+            if (compose.onAllNodesWithTag("tab-overview").fetchSemanticsNodes().isEmpty()) compose.onNodeWithTag("tab-count").performClick()
+            compose.onNodeWithTag("overview-menu").performClick()
+        } else {
+            compose.onNodeWithTag("sidebar-tabs-menu").performClick()
+        }
+        // Without Private Tabs there is nothing to offer.
+        openMenu()
+        compose.onNodeWithTag("close-private-tabs").assertDoesNotExist()
+        Espresso.pressBack()
+        all = listOf(news, mail, empty, secret)
+        compose.waitForIdle()
+        openMenu()
+        compose.onNodeWithTag("close-private-tabs").performClick()
+        // Through the path of Tabs closed together, so the shown one is replaced; the others stay.
+        assertEquals(listOf(listOf(secret.id)), closedTogether)
+    }
+
+    @Test
     fun inARightToLeftLanguageSwipingRightGoesToTheNextTab() {
         compose.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT) then DeviceConfigurationOverride.LayoutDirection(LayoutDirection.Rtl)) {

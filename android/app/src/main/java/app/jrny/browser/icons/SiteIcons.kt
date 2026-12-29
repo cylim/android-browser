@@ -3,6 +3,7 @@ package app.jrny.browser.icons
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import app.jrny.browser.address.WebAddress
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.tab.displayHost
 import kotlinx.coroutines.CoroutineDispatcher
@@ -41,13 +42,21 @@ class SiteIconStore(private val root: File, private val io: CoroutineDispatcher 
     /** The icon kept in memory for the site of [url] in [profile], without touching the disk. */
     fun cached(profile: ProfileId, url: String?): Bitmap? = key(profile, url)?.let(memory::get)
 
-    /** The icon of the site of [url] in [profile], or null when it has none yet. */
+    /**
+     * The icon of the site of [url] in [profile], or null when it has none yet. A host without
+     * an icon of its own, such as `m.example.com`, takes that of its registrable domain,
+     * `example.com` or `www.example.com`, once [profile] has one: the same site, never a sibling
+     * such as `blog.example.com`, and never another registrable domain's, such as another
+     * `github.io` site's.
+     */
     suspend fun load(profile: ProfileId, url: String?): Bitmap? {
         val key = key(profile, url) ?: return null
         memory.get(key)?.let { return it }
         return withContext(io) {
-            val file = file(profile, displayHost(url))
-            if (!file.exists()) null else BitmapFactory.decodeFile(file.path)?.also { memory.put(key, it) }
+            val host = displayHost(url).lowercase()
+            sameSite(host).firstNotNullOfOrNull { name ->
+                file(profile, name).takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) }
+            }?.also { memory.put(key, it) }
         }
     }
 
@@ -93,6 +102,9 @@ class SiteIconStore(private val root: File, private val io: CoroutineDispatcher 
             return true
         }
         if (!written) return false
+        // Hosts of this site that showed its old icon in place of their own show the new one.
+        val host = displayHost(url).lowercase()
+        memory.snapshot().keys.filter { it.startsWith(profile.value + "/") && it.endsWith(".$host") }.forEach(memory::remove)
         memory.put(key, small)
         changes.update { it + 1 }
         return true
@@ -139,6 +151,9 @@ class SiteIconStore(private val root: File, private val io: CoroutineDispatcher 
         displayHost(url).takeIf { it.isNotEmpty() }?.let { profile.value + "/" + it.lowercase() }
 
     private fun folder(profile: ProfileId) = File(root, profile.value)
+
+    /** The hosts whose icon [host] shows, in order: its own, then its registrable domain's, which `www.` shares. */
+    private fun sameSite(host: String): List<String> = listOf(host, WebAddress.splitAtRegistrableDomain(host).second).distinct()
 
     private fun file(profile: ProfileId, host: String) = File(folder(profile), fileName(host))
 

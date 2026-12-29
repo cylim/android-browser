@@ -101,6 +101,7 @@
     <string name="move_to_profile">Chuyển sang hồ sơ…</string>
     <string name="open_in_profile">Mở trong hồ sơ…</string>
     <string name="menu_needs_second_profile">Cần hồ sơ thứ hai</string>
+    <string name="menu_not_in_private_tab">Không từ thẻ riêng tư</string>
     <string name="move_to_profile_title">Chuyển sang hồ sơ</string>
     <string name="move_to_profile_body">Thẻ này đóng ở đây và trang tải lại trong hồ sơ bạn chọn. Nội dung biểu mẫu chưa gửi sẽ mất.</string>
     <string name="open_in_profile_title">Mở trong hồ sơ</string>
@@ -211,6 +212,8 @@
     <string name="open_as_site">Mở dưới dạng trang</string>
     <string name="downloads">Tệp tải xuống</string>
     <string name="downloads_empty">Các tệp bạn tải xuống trong hồ sơ này hiện ở đây.</string>
+    <string name="search_downloads">Tìm trong tệp tải xuống</string>
+    <string name="downloads_no_match">Không có tệp tải xuống nào trong hồ sơ này khớp.</string>
     <string name="download_title">Tải xuống %1$s?</string>
     <string name="download_from">Từ %1$s</string>
     <string name="download_from_with_size">Từ %1$s · %2$s</string>
@@ -776,6 +779,7 @@
     <string name="icon_heart">Trái tim</string>
     <string name="icon_face">Khuôn mặt</string>
     <string name="close_all_tabs">Đóng tất cả thẻ</string>
+    <string name="close_private_tabs">Đóng thẻ riêng tư</string>
     <plurals name="close_all_tabs_title">
         <item quantity="other">Đóng tất cả %1$d thẻ?</item>
     </plurals>

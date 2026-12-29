@@ -45,8 +45,8 @@ class SiteIconStoreTest {
         // Any page of the site has it, with or without "www.", and at once from memory.
         assertEquals(Color.RED, store.cached(personal, "https://example.com/other")?.getPixel(0, 0))
         assertEquals(Color.RED, store.load(personal, "http://EXAMPLE.com/")?.getPixel(0, 0))
-        // Another site of the same domain has its own.
-        assertNull(store.load(personal, "https://mail.example.com/"))
+        // Another host of the same site shows the site's icon until it has its own.
+        assertEquals(Color.RED, store.load(personal, "https://mail.example.com/")?.getPixel(0, 0))
 
         // As after the app restarts: nothing in memory, read from the file.
         val restarted = SiteIconStore(root)
@@ -57,6 +57,28 @@ class SiteIconStoreTest {
         // A newer icon replaces it.
         store.save(personal, "https://example.com/", icon(Color.BLUE))
         assertEquals(Color.BLUE, SiteIconStore(root).load(personal, "https://example.com/")?.getPixel(0, 0))
+    }
+
+    @Test
+    fun aHostWithoutAnIconTakesOnlyItsOwnSitesAndProfilesOne() = runBlocking {
+        val store = SiteIconStore(root)
+        store.save(personal, "https://m.example.com/", icon(Color.GREEN))
+        // A sibling never takes another host's icon, only that of the site itself.
+        assertNull(store.load(personal, "https://blog.example.com/"))
+        assertNull(store.load(personal, "https://example.com/"))
+        store.save(personal, "https://example.com/", icon(Color.RED))
+        assertEquals(Color.RED, store.load(personal, "https://blog.example.com/")?.getPixel(0, 0))
+        assertEquals(Color.GREEN, store.load(personal, "https://m.example.com/")?.getPixel(0, 0))
+        // Nor another Profile's.
+        assertNull(store.load(work, "https://blog.example.com/"))
+        // Sites under a public suffix belong to different people: one github.io site's icon is not another's.
+        store.save(personal, "https://github.io/", icon(Color.BLUE))
+        store.save(personal, "https://alice.github.io/", icon(Color.YELLOW))
+        assertNull(store.load(personal, "https://bob.github.io/"))
+        assertEquals(Color.YELLOW, store.load(personal, "https://docs.alice.github.io/")?.getPixel(0, 0))
+        // The site's new icon reaches the hosts that showed its old one, at once.
+        store.save(personal, "https://example.com/", icon(Color.BLUE))
+        assertEquals(Color.BLUE, store.cached(personal, "https://blog.example.com/")?.getPixel(0, 0) ?: store.load(personal, "https://blog.example.com/")?.getPixel(0, 0))
     }
 
     @Test

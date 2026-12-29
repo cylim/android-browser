@@ -110,6 +110,7 @@
     <string name="move_to_profile">Переместить в профиль…</string>
     <string name="open_in_profile">Открыть в профиле…</string>
     <string name="menu_needs_second_profile">Нужен второй профиль</string>
+    <string name="menu_not_in_private_tab">Не из приватной вкладки</string>
     <string name="move_to_profile_title">Переместить в профиль</string>
     <string name="move_to_profile_body">Эта вкладка закроется здесь, а страница заново загрузится в выбранном профиле. Неотправленные данные форм будут потеряны.</string>
     <string name="open_in_profile_title">Открыть в профиле</string>
@@ -226,6 +227,8 @@
     <string name="open_as_site">Открыть как сайт</string>
     <string name="downloads">Загрузки</string>
     <string name="downloads_empty">Здесь появятся файлы, которые вы скачиваете в этом профиле.</string>
+    <string name="search_downloads">Поиск в загрузках</string>
+    <string name="downloads_no_match">В этом профиле нет подходящих загрузок.</string>
     <string name="download_title">Скачать %1$s?</string>
     <string name="download_from">С %1$s</string>
     <string name="download_from_with_size">С %1$s · %2$s</string>
@@ -836,6 +839,7 @@
     <string name="icon_heart">Сердце</string>
     <string name="icon_face">Лицо</string>
     <string name="close_all_tabs">Закрыть все вкладки</string>
+    <string name="close_private_tabs">Закрыть приватные вкладки</string>
     <plurals name="close_all_tabs_title">
         <item quantity="one">Закрыть %1$d вкладку?</item>
         <item quantity="few">Закрыть все %1$d вкладки?</item>

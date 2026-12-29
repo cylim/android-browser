@@ -205,6 +205,8 @@ class StartPageUiTest {
         compose.onNodeWithTag("start-tile-1").assert(contains("Docs"))
         compose.onNodeWithTag("start-tile-2").assert(contains("Mail"))
         compose.onNodeWithTag("start-page-folder-5").assert(contains("Work"))
+        // A heading, as "Pinned" is, so TalkBack's headings reach each Folder.
+        compose.onNodeWithTag("start-page-folder-5").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         // The Folder's name sits above its tiles.
         val folderLabel = compose.onNodeWithTag("start-page-folder-5").getUnclippedBoundsInRoot()
         assertTrue(compose.onNodeWithTag("start-tile-3").getUnclippedBoundsInRoot().top >= folderLabel.bottom)

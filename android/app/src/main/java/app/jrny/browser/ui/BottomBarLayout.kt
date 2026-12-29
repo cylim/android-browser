@@ -451,8 +451,8 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
 }
 
 /**
- * The Tab Overview's menu, and the Sidebar's beside its "Tabs" label: "Select Tabs", and "Close
- * all Tabs", which asks first. [button] opens it.
+ * The Tab Overview's menu, and the Sidebar's beside its "Tabs" label: "Select Tabs", "Close
+ * all Tabs", which asks first, and "Close Private Tabs" while the Profile has some. [button] opens it.
  */
 @Composable
 internal fun OverviewMenu(
@@ -479,6 +479,11 @@ internal fun OverviewMenu(
                 },
                 modifier = Modifier.testTag("close-all-tabs"),
             )
+            // Private Tabs end on their own, as in Chrome's and Firefox's private views, and the others stay.
+            val privateIds = tabs.all.filter { it.isPrivate }.map { it.id }
+            if (privateIds.isNotEmpty()) {
+                HoldMenuItem(R.string.close_private_tabs, "close-private-tabs", JrnyIcons.Private, close = { menu = false }) { tabs.closeInactive(privateIds) }
+            }
         }
     }
     if (confirm) {

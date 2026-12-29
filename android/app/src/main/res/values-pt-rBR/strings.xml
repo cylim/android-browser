@@ -107,6 +107,7 @@
     <string name="move_to_profile">Mover para perfil…</string>
     <string name="open_in_profile">Abrir em perfil…</string>
     <string name="menu_needs_second_profile">Precisa de um segundo perfil</string>
+    <string name="menu_not_in_private_tab">Não a partir de uma aba privada</string>
     <string name="move_to_profile_title">Mover para perfil</string>
     <string name="move_to_profile_body">Esta aba fecha aqui, e a página carrega de novo no perfil que você escolher. O que foi digitado em formulários e não enviado será perdido.</string>
     <string name="open_in_profile_title">Abrir em perfil</string>
@@ -221,6 +222,8 @@
     <string name="open_as_site">Abrir como site</string>
     <string name="downloads">Downloads</string>
     <string name="downloads_empty">Os arquivos que você baixa neste perfil aparecem aqui.</string>
+    <string name="search_downloads">Pesquisar nos downloads</string>
+    <string name="downloads_no_match">Nenhum download deste perfil corresponde.</string>
     <string name="download_title">Baixar %1$s?</string>
     <string name="download_from">De %1$s</string>
     <string name="download_from_with_size">De %1$s · %2$s</string>
@@ -816,6 +819,7 @@
     <string name="icon_heart">Coração</string>
     <string name="icon_face">Rosto</string>
     <string name="close_all_tabs">Fechar todas as abas</string>
+    <string name="close_private_tabs">Fechar abas privadas</string>
     <plurals name="close_all_tabs_title">
         <item quantity="one">Fechar %1$d aba?</item>
         <item quantity="many">Fechar todas as %1$d abas?</item>

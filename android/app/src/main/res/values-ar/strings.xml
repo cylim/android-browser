@@ -116,6 +116,7 @@
     <string name="move_to_profile">نقل إلى ملف شخصي…</string>
     <string name="open_in_profile">فتح في ملف شخصي…</string>
     <string name="menu_needs_second_profile">يحتاج إلى ملف شخصي ثانٍ</string>
+    <string name="menu_not_in_private_tab">ليس من علامة تبويب خاصة</string>
     <string name="move_to_profile_title">نقل إلى ملف شخصي</string>
     <string name="move_to_profile_body">تُغلق علامة التبويب هذه هنا، وتُحمَّل الصفحة من جديد في الملف الشخصي الذي تختاره. ستضيع بيانات النماذج غير المحفوظة.</string>
     <string name="open_in_profile_title">فتح في ملف شخصي</string>
@@ -236,6 +237,8 @@
     <string name="open_as_site">فتح كموقع</string>
     <string name="downloads">التنزيلات</string>
     <string name="downloads_empty">تظهر هنا الملفات التي تنزّلها في هذا الملف الشخصي.</string>
+    <string name="search_downloads">البحث في التنزيلات</string>
+    <string name="downloads_no_match">لا يطابق أي تنزيل في هذا الملف الشخصي.</string>
     <string name="download_title">هل تريد تنزيل %1$s؟</string>
     <string name="download_from">من %1$s</string>
     <string name="download_from_with_size">من %1$s · %2$s</string>
@@ -876,6 +879,7 @@
     <string name="icon_heart">قلب</string>
     <string name="icon_face">وجه</string>
     <string name="close_all_tabs">إغلاق كل علامات التبويب</string>
+    <string name="close_private_tabs">إغلاق علامات التبويب الخاصة</string>
     <plurals name="close_all_tabs_title">
         <item quantity="zero">هل تريد إغلاق %1$d علامة تبويب؟</item>
         <item quantity="one">هل تريد إغلاق علامة تبويب واحدة (%1$d)؟</item>

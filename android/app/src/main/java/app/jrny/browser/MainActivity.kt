@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
 import android.view.Menu
+import android.view.MotionEvent
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
@@ -179,6 +180,13 @@ open class MainActivity : ComponentActivity() {
      */
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean = takeShortcut(event) || super.dispatchKeyEvent(event)
+
+    /** Ctrl and the mouse wheel zoom the page as Ctrl and + or - do, wherever the pointer is (SPEC, "Mouse"). */
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        val shortcut = Shortcut.ofScroll(event)
+        val browser = browser
+        return if (shortcut != null && browser != null) browser.run(shortcut, shortcutRequests) else super.dispatchGenericMotionEvent(event)
+    }
 
     /** Lists the shortcuts in Android's keyboard shortcut helper (Meta+/). */
     override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {

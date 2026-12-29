@@ -333,7 +333,9 @@ private fun LazyListScope.pinnedSection(
                     overflow = TextOverflow.Ellipsis,
                     modifier = column
                         .padding(start = START_PAGE_TEXT_INSET, end = START_PAGE_TEXT_INSET, top = if (index > 0) 16.dp else 0.dp, bottom = 8.dp)
-                        .testTag("start-page-folder-${folder.id}"),
+                        .testTag("start-page-folder-${folder.id}")
+                        // A heading, as "Pinned" and "Recent" are, so TalkBack's headings reach each group.
+                        .semantics { heading() },
                 )
             }
         }

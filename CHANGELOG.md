@@ -1053,6 +1053,10 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Importing a bookmark file offers to put everything in a new Folder, on at first when more than 20 bookmarks come. The Folder arrives collapsed, with a name the Profile's top level doesn't have yet, so the Tab list stays about Tabs. Undo takes the Folder away again.
 - The Profile sheet and the name typed into a new or renamed Folder or bookmark outlive a window that Android rebuilds, except for a locked Profile or a Private Tab.
+- In a Private Tab the greyed Move and Open in Profile say why. The Tab Overview's and the Sidebar's menu offer "Close Private Tabs". A collapsed Folder keeps the Pinned Tab on screen listed under it. The Start Page reads each Folder's name as a heading.
+- A host without an icon of its own shows its registrable domain's, never a sibling host's or another Profile's.
+- The Downloads list has a search field.
+- Ctrl and the mouse wheel zoom the page.
 
 ### Known limits
 

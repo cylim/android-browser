@@ -662,6 +662,24 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aFormThatPostsToItsOwnAddressKeepsOneRowWithTheLatestTitle() {
+        // A sign-in page whose form posts back to its own address, as many sites' /login does.
+        val form = "<title>Sign in</title><form method=post action=/login><input name=user value=okapi></form><script>setTimeout(() => document.forms[0].submit(), 300)</script>"
+        TestServer(mapOf("/login" to form, "POST /login" to "<title>Signed in</title><p>Welcome")).use { server ->
+            val browser = newBrowser()
+            val tab = show(browser, active(browser).selected.id)
+            onMain { tab.load(server.url("/login")) }
+            await("posted") { server.bodies.any { it.second == "POST" } }
+            await("signed in") { !tab.isLoading && tab.title == "Signed in" }
+            Thread.sleep(1_500)
+            val rows = onMain { browser.visits.value.map { it.url to it.title } }
+            // The engine reports no visit for a page a POST answered, so the address keeps one row,
+            // and its title is the latest the page at that address showed.
+            assertEquals(listOf(server.url("/login") to "Signed in"), rows)
+        }
+    }
+
+    @Test
     fun anIncomingLinkThroughARedirectLeavesOnlyThePageItLeadsToInTheHistory() {
         // As a newsletter's click tracking or t.co sends the person on to the article.
         TestServer(mapOf("/click" to "redirect:/hop", "/hop" to "<script>location.replace('/article')</script>", "/article" to "<title>The article</title>")).use { server ->

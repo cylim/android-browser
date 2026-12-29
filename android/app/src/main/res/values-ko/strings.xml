@@ -101,6 +101,7 @@
     <string name="move_to_profile">프로필로 이동…</string>
     <string name="open_in_profile">프로필에서 열기…</string>
     <string name="menu_needs_second_profile">두 번째 프로필이 필요합니다</string>
+    <string name="menu_not_in_private_tab">비공개 탭에서는 안 됩니다</string>
     <string name="move_to_profile_title">프로필로 이동</string>
     <string name="move_to_profile_body">이 탭은 여기서 닫히고 선택한 프로필에서 페이지가 다시 로드됩니다. 보내지 않은 양식 입력은 사라집니다.</string>
     <string name="open_in_profile_title">프로필에서 열기</string>
@@ -211,6 +212,8 @@
     <string name="open_as_site">사이트로 열기</string>
     <string name="downloads">다운로드</string>
     <string name="downloads_empty">이 프로필에서 다운로드한 파일이 여기에 표시됩니다.</string>
+    <string name="search_downloads">다운로드 검색</string>
+    <string name="downloads_no_match">이 프로필에 일치하는 다운로드가 없습니다.</string>
     <string name="download_title">%1$s을(를) 다운로드할까요?</string>
     <string name="download_from">출처: %1$s</string>
     <string name="download_from_with_size">출처: %1$s · %2$s</string>
@@ -776,6 +779,7 @@
     <string name="icon_heart">하트</string>
     <string name="icon_face">얼굴</string>
     <string name="close_all_tabs">모든 탭 닫기</string>
+    <string name="close_private_tabs">비공개 탭 닫기</string>
     <plurals name="close_all_tabs_title">
         <item quantity="other">탭 %1$d개를 모두 닫을까요?</item>
     </plurals>

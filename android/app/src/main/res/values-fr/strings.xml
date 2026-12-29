@@ -107,6 +107,7 @@
     <string name="move_to_profile">Déplacer vers un profil…</string>
     <string name="open_in_profile">Ouvrir dans un profil…</string>
     <string name="menu_needs_second_profile">Nécessite un deuxième profil</string>
+    <string name="menu_not_in_private_tab">Pas depuis un onglet privé</string>
     <string name="move_to_profile_title">Déplacer vers un profil</string>
     <string name="move_to_profile_body">Cet onglet se ferme ici, et la page se recharge dans le profil que vous choisissez. Ce qui a été saisi dans un formulaire non envoyé sera perdu.</string>
     <string name="open_in_profile_title">Ouvrir dans un profil</string>
@@ -221,6 +222,8 @@
     <string name="open_as_site">Ouvrir comme site</string>
     <string name="downloads">Téléchargements</string>
     <string name="downloads_empty">Les fichiers que vous téléchargez dans ce profil s\'affichent ici.</string>
+    <string name="search_downloads">Rechercher dans les téléchargements</string>
+    <string name="downloads_no_match">Aucun téléchargement de ce profil ne correspond.</string>
     <string name="download_title">Télécharger %1$s ?</string>
     <string name="download_from">De %1$s</string>
     <string name="download_from_with_size">De %1$s · %2$s</string>
@@ -816,6 +819,7 @@
     <string name="icon_heart">Cœur</string>
     <string name="icon_face">Visage</string>
     <string name="close_all_tabs">Fermer tous les onglets</string>
+    <string name="close_private_tabs">Fermer les onglets privés</string>
     <plurals name="close_all_tabs_title">
         <item quantity="one">Fermer %1$d onglet ?</item>
         <item quantity="many">Fermer les %1$d onglets ?</item>

@@ -104,6 +104,7 @@
     <string name="move_to_profile">In Profil verschieben…</string>
     <string name="open_in_profile">In Profil öffnen…</string>
     <string name="menu_needs_second_profile">Braucht ein zweites Profil</string>
+    <string name="menu_not_in_private_tab">Nicht aus einem privaten Tab</string>
     <string name="move_to_profile_title">In Profil verschieben</string>
     <string name="move_to_profile_body">Dieser Tab wird hier geschlossen, und die Seite lädt im gewählten Profil neu. Nicht gesendete Formulareingaben gehen verloren.</string>
     <string name="open_in_profile_title">In Profil öffnen</string>
@@ -216,6 +217,8 @@
     <string name="open_as_site">Als Website öffnen</string>
     <string name="downloads">Downloads</string>
     <string name="downloads_empty">Dateien, die du in diesem Profil herunterlädst, erscheinen hier.</string>
+    <string name="search_downloads">Downloads durchsuchen</string>
+    <string name="downloads_no_match">Kein Download in diesem Profil passt.</string>
     <string name="download_title">%1$s herunterladen?</string>
     <string name="download_from">Von %1$s</string>
     <string name="download_from_with_size">Von %1$s · %2$s</string>
@@ -796,6 +799,7 @@
     <string name="icon_heart">Herz</string>
     <string name="icon_face">Gesicht</string>
     <string name="close_all_tabs">Alle Tabs schließen</string>
+    <string name="close_private_tabs">Private Tabs schließen</string>
     <plurals name="close_all_tabs_title">
         <item quantity="one">%1$d Tab schließen?</item>
         <item quantity="other">Alle %1$d Tabs schließen?</item>

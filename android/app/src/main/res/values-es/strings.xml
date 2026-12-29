@@ -107,6 +107,7 @@
     <string name="move_to_profile">Mover a perfil…</string>
     <string name="open_in_profile">Abrir en perfil…</string>
     <string name="menu_needs_second_profile">Necesita un segundo perfil</string>
+    <string name="menu_not_in_private_tab">No desde una pestaña privada</string>
     <string name="move_to_profile_title">Mover a perfil</string>
     <string name="move_to_profile_body">Esta pestaña se cierra aquí y la página se vuelve a cargar en el perfil que elijas. Se perderá lo escrito en formularios sin enviar.</string>
     <string name="open_in_profile_title">Abrir en perfil</string>
@@ -221,6 +222,8 @@
     <string name="open_as_site">Abrir como sitio</string>
     <string name="downloads">Descargas</string>
     <string name="downloads_empty">Los archivos que descargues en este perfil aparecen aquí.</string>
+    <string name="search_downloads">Buscar en las descargas</string>
+    <string name="downloads_no_match">Ninguna descarga de este perfil coincide.</string>
     <string name="download_title">¿Descargar %1$s?</string>
     <string name="download_from">De %1$s</string>
     <string name="download_from_with_size">De %1$s · %2$s</string>
@@ -816,6 +819,7 @@
     <string name="icon_heart">Corazón</string>
     <string name="icon_face">Cara</string>
     <string name="close_all_tabs">Cerrar todas las pestañas</string>
+    <string name="close_private_tabs">Cerrar pestañas privadas</string>
     <plurals name="close_all_tabs_title">
         <item quantity="one">¿Cerrar %1$d pestaña?</item>
         <item quantity="many">¿Cerrar las %1$d pestañas?</item>

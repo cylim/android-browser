@@ -104,6 +104,7 @@
     <string name="move_to_profile">Profile taşı…</string>
     <string name="open_in_profile">Profilde aç…</string>
     <string name="menu_needs_second_profile">İkinci bir profil gerekir</string>
+    <string name="menu_not_in_private_tab">Gizli sekmeden olmaz</string>
     <string name="move_to_profile_title">Profile taşı</string>
     <string name="move_to_profile_body">Bu sekme burada kapanır ve sayfa seçtiğiniz profilde yeniden yüklenir. Gönderilmemiş form girişleri kaybolur.</string>
     <string name="open_in_profile_title">Profilde aç</string>
@@ -216,6 +217,8 @@
     <string name="open_as_site">Site olarak aç</string>
     <string name="downloads">İndirmeler</string>
     <string name="downloads_empty">Bu profilde indirdiğiniz dosyalar burada görünür.</string>
+    <string name="search_downloads">İndirmelerde ara</string>
+    <string name="downloads_no_match">Bu profilde eşleşen indirme yok.</string>
     <string name="download_title">%1$s indirilsin mi?</string>
     <string name="download_from">Kaynak: %1$s</string>
     <string name="download_from_with_size">Kaynak: %1$s · %2$s</string>
@@ -796,6 +799,7 @@
     <string name="icon_heart">Kalp</string>
     <string name="icon_face">Yüz</string>
     <string name="close_all_tabs">Tüm sekmeleri kapat</string>
+    <string name="close_private_tabs">Gizli sekmeleri kapat</string>
     <plurals name="close_all_tabs_title">
         <item quantity="one">%1$d sekme kapatılsın mı?</item>
         <item quantity="other">%1$d sekmenin tümü kapatılsın mı?</item>

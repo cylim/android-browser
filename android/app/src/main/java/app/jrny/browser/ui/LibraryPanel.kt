@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.jrny.browser.R
+import app.jrny.browser.library.SearchText
 import app.jrny.browser.library.ReadingItem
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
@@ -456,7 +457,12 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
             statuses = statuses + library.downloadStatuses(library.downloads.filter { statuses[it.id] is DownloadStatus.Running })
         }
     }
-    PanelList(items = library.downloads, key = { it.id }, dayOf = Download::startedAt, emptyText = R.string.downloads_empty, contentPadding = contentPadding) { download ->
+    // Finds a file by the words of its name and address, in any order, as the history's search does.
+    var query by rememberDraft(LocalKeepDrafts.current) { "" }
+    val words = SearchText.words(query)
+    val shown = if (words.isEmpty()) library.downloads else library.downloads.filter { download -> SearchText.fold(download.fileName + "\n" + download.url).let { text -> words.all(text::contains) } }
+    if (library.downloads.isNotEmpty()) PanelSearchField(query, { query = it }, R.string.search_downloads, "downloads-search")
+    PanelList(items = shown, key = { it.id }, dayOf = Download::startedAt, emptyText = if (words.isEmpty()) R.string.downloads_empty else R.string.downloads_no_match, contentPadding = contentPadding) { download ->
         val status = statuses[download.id]
         val running = status is DownloadStatus.Running
         val paused = status.failure == Failure.Paused

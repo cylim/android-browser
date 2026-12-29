@@ -275,6 +275,13 @@ fun TabList(
     }
 
     /**
+     * The Pinned Tab on screen while [folder] is collapsed, from it or a Folder inside it: it stays
+     * listed under the Folder, as an open Tab there does.
+     */
+    fun shownPin(folder: Folder): Bookmark? =
+        if (!folder.collapsed) null else tabs.selected.bookmarkId?.let { id -> folder.allBookmarks.firstOrNull { it.id == id } }
+
+    /**
      * A Folder that holds open Tabs and no Pinned Tab or Folder. It is listed at the top of the
      * Tabs, under their label, not under "Pinned" (SPEC, "Tabs in Folders").
      */
@@ -314,6 +321,7 @@ fun TabList(
                 is PinnedItem.Group -> {
                     add("folder-${entry.folder.id}")
                     if (!entry.folder.collapsed) entry.folder.items.forEach(::addEntry)
+                    shownPin(entry.folder)?.let { add("pin-${it.id}") }
                     val inIt = listedIn(entry.folder)
                     inIt.forEach { add(tabKey(it)) }
                     if (!entry.folder.collapsed && entry.folder.items.isEmpty() && inIt.isEmpty()) add("folder-empty-${entry.folder.id}")
@@ -692,6 +700,9 @@ fun TabList(
                             is PinnedItem.Group -> folderItems(inner, innerUp, innerDown, reorderable = true, level = level + 1)
                         }
                     }
+                }
+                shownPin(folder)?.let { shown ->
+                    item(key = pinKey(shown)) { Pinned(shown, inFolder = pins.items.folderOf(shown.folderId) ?: folder, level = level + 1, onMoveUp = null, onMoveDown = null) }
                 }
                 val inIt = listedIn(folder).let { listed -> groupedOrder(folder.id).filter { tab -> listed.any { it.id == tab.id } } }
                 itemsIndexed(inIt, key = { _, tab -> tabKey(tab) }) { place, tab ->

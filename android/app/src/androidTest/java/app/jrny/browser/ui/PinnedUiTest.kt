@@ -781,6 +781,27 @@ class PinnedUiTest {
     }
 
     @Test
+    fun theShownPinnedTabStaysListedUnderItsCollapsedFolderInTheSidebar() {
+        // Article, in the collapsed Reading Folder, is open and on screen.
+        val article = TestTabs.tab(17, "Article", "https://a.example.org/", selected = true, bookmarkId = 4)
+        show(TABLET_LANDSCAPE, all = listOf(docsTab, news.copy(selected = false), boardTab, empty, article))
+        pin(later[0]).assertExists().assertIsSelected()
+        assertTrue(top("folder-row-6") < top("pinned-row-4"))
+        // The Folder's other Pinned Tab stays hidden.
+        compose.onNodeWithTag("pinned-row-7").assertDoesNotExist()
+    }
+
+    @Test
+    fun theShownPinnedTabStaysListedUnderItsCollapsedFolderInTheTabOverview() {
+        val article = TestTabs.tab(17, "Article", "https://a.example.org/", selected = true, bookmarkId = 4)
+        show(PHONE_PORTRAIT, all = listOf(docsTab, news.copy(selected = false), boardTab, empty, article))
+        compose.onNodeWithTag("tab-count").performClick()
+        pin(later[0]).assertExists().assertIsSelected()
+        assertTrue(top("folder-row-6") < top("pinned-row-4"))
+        compose.onNodeWithTag("pinned-row-7").assertDoesNotExist()
+    }
+
+    @Test
     fun aTabGoesIntoAFolderAndOutOfItFromItsRow() {
         show(TABLET_LANDSCAPE, all = withGrouped)
         compose.onNodeWithTag("tab-row-11").performTouchInput { longClick() }

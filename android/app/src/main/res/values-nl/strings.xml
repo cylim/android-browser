@@ -104,6 +104,7 @@
     <string name="move_to_profile">Naar profiel verplaatsen…</string>
     <string name="open_in_profile">Openen in profiel…</string>
     <string name="menu_needs_second_profile">Vereist een tweede profiel</string>
+    <string name="menu_not_in_private_tab">Niet vanuit een privétabblad</string>
     <string name="move_to_profile_title">Naar profiel verplaatsen</string>
     <string name="move_to_profile_body">Dit tabblad sluit hier, en de pagina laadt opnieuw in het profiel dat je kiest. Niet-verzonden formulierinvoer gaat verloren.</string>
     <string name="open_in_profile_title">Openen in profiel</string>
@@ -216,6 +217,8 @@
     <string name="open_as_site">Openen als website</string>
     <string name="downloads">Downloads</string>
     <string name="downloads_empty">Bestanden die je in dit profiel downloadt, verschijnen hier.</string>
+    <string name="search_downloads">Downloads doorzoeken</string>
+    <string name="downloads_no_match">Geen download in dit profiel komt overeen.</string>
     <string name="download_title">%1$s downloaden?</string>
     <string name="download_from">Van %1$s</string>
     <string name="download_from_with_size">Van %1$s · %2$s</string>
@@ -796,6 +799,7 @@
     <string name="icon_heart">Hart</string>
     <string name="icon_face">Gezicht</string>
     <string name="close_all_tabs">Alle tabbladen sluiten</string>
+    <string name="close_private_tabs">Privétabbladen sluiten</string>
     <plurals name="close_all_tabs_title">
         <item quantity="one">%1$d tabblad sluiten?</item>
         <item quantity="other">Alle %1$d tabbladen sluiten?</item>

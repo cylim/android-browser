@@ -101,6 +101,7 @@
     <string name="move_to_profile">移至設定檔…</string>
     <string name="open_in_profile">在設定檔中開啟…</string>
     <string name="menu_needs_second_profile">需要第二個設定檔</string>
+    <string name="menu_not_in_private_tab">無法從私密分頁</string>
     <string name="move_to_profile_title">移至設定檔</string>
     <string name="move_to_profile_body">這個分頁會在這裡關閉，頁面會在你選擇的設定檔中重新載入。尚未送出的表單內容會遺失。</string>
     <string name="open_in_profile_title">在設定檔中開啟</string>
@@ -211,6 +212,8 @@
     <string name="open_as_site">以網站開啟</string>
     <string name="downloads">下載</string>
     <string name="downloads_empty">你在這個設定檔中下載的檔案會顯示在這裡。</string>
+    <string name="search_downloads">搜尋下載</string>
+    <string name="downloads_no_match">這個設定檔中沒有相符的下載。</string>
     <string name="download_title">要下載 %1$s 嗎？</string>
     <string name="download_from">來自 %1$s</string>
     <string name="download_from_with_size">來自 %1$s · %2$s</string>
@@ -776,6 +779,7 @@
     <string name="icon_heart">愛心</string>
     <string name="icon_face">臉</string>
     <string name="close_all_tabs">關閉所有分頁</string>
+    <string name="close_private_tabs">關閉私密分頁</string>
     <plurals name="close_all_tabs_title">
         <item quantity="other">要關閉全部 %1$d 個分頁嗎？</item>
     </plurals>
