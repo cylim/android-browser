@@ -59,5 +59,7 @@ class PasswordManagerRowTest {
         compose.onNodeWithTag("setting-password-manager").assertExists()
         compose.onNodeWithText("Test password manager").assertExists()
         compose.onNodeWithText("None").assertDoesNotExist()
+        // It says where people would look for it: addresses and cards are filled, never saved.
+        compose.onNodeWithText("It fills addresses and cards too, but Okapi doesn't hand it what is typed in them, so it can't save them.", substring = true).assertExists()
     }
 }

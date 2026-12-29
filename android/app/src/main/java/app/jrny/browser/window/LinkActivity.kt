@@ -3,13 +3,15 @@ package app.jrny.browser.window
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.provider.Browser
 import app.jrny.browser.MainActivity
 import app.jrny.browser.address.WebAddress
 
 /**
  * Where other apps' web links arrive (SPEC, "Incoming Links", "Custom Tabs"). It shows nothing.
  * A link that asks for a Custom Tab opens one over the app it came from, in that app's task; any
- * other link goes on to the browser window with its address alone, as an Incoming Link.
+ * other link goes on to the browser window as an Incoming Link, with its address and only the
+ * app's name for itself and its ask for a new Tab.
  */
 class LinkActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,7 +31,18 @@ class LinkActivity : Activity() {
                         .setFlags(0),
                 )
             } else {
-                startActivity(Intent(Intent.ACTION_VIEW, address).setClass(this, MainActivity.windowClass(this)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                // Of the caller's extras only two typed values go on: the name the app gives
+                // itself, so that its next link can take the same Tab, and whether it asks for a
+                // new Tab (SPEC, "Incoming Links"). A malformed extra reads as none.
+                val app = runCatching { link.getStringExtra(Browser.EXTRA_APPLICATION_ID) }.getOrNull()?.takeIf { it.length <= 256 }
+                val newTab = runCatching { link.getBooleanExtra(Browser.EXTRA_CREATE_NEW_TAB, false) }.getOrDefault(false)
+                startActivity(
+                    Intent(Intent.ACTION_VIEW, address).setClass(this, MainActivity.windowClass(this)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        .apply {
+                            if (app != null) putExtra(Browser.EXTRA_APPLICATION_ID, app)
+                            if (newTab) putExtra(Browser.EXTRA_CREATE_NEW_TAB, true)
+                        },
+                )
             }
         }
         finish()

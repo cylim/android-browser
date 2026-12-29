@@ -72,6 +72,7 @@
     <string name="switch_profile">Profil değiştir</string>
     <string name="active_profile">Etkin profil</string>
     <string name="new_profile">Yeni profil</string>
+    <string name="new_profile_linkable">Profiller çerezleri, site verilerini ve geçmişi ayrı tutar. İki profilde açtığınız bir site yine de ikisinin aynı cihazda ve aynı ağda olduğunu görebilir.</string>
     <string name="edit_profile">Profili düzenle</string>
     <string name="edit_profile_named">Düzenle: %1$s</string>
     <string name="profile_name">Ad</string>
@@ -365,7 +366,8 @@
     <string name="site_setting_protected_content">Korumalı içerik (DRM)</string>
     <string name="site_setting_persistent_storage">Kalıcı depolama</string>
     <string name="permission_ask_protected_content">%1$s, bir yayın sitesindeki filmler gibi korumalı içerikleri (DRM) oynatabilsin mi?</string>
-    <string name="permission_ask_persistent_storage">%1$s verilerini bu cihazda tutsun mu? Okapi yer azaldığında onları silmez. Site verilerini temizlemek yine de siler.</string>
+    <string name="permission_ask_persistent_storage">%1$s verilerini bu cihazda tutsun mu?</string>
+    <string name="permission_ask_persistent_storage_body">Okapi yer azaldığında onları silmez. Site verilerini temizlemek yine de siler.</string>
     <string name="web_notification_channel">Site bildirimleri</string>
     <string name="web_notification_public">Bir site bildirim gönderdi</string>
     <string name="web_notification_locked">Kilitli bir profildeki bir sitenin bildirimi var</string>
@@ -702,7 +704,7 @@
     <string name="lock_private_tabs">Çıkışta gizli sekmeleri kilitle</string>
     <string name="lock_private_tabs_explanation">Gizli sekmeler ancak parmak iziniz, yüzünüz veya ekran kilidinizden sonra yeniden görünür</string>
     <string name="password_manager">Şifre yöneticisi</string>
-    <string name="password_manager_explanation">Okapi hiçbir şifre saklamaz. Bu uygulama şifreleri Android Otomatik Doldurma ile kaydeder ve doldurur.</string>
+    <string name="password_manager_explanation">Okapi hiçbir şifre saklamaz. Bu uygulama şifreleri Android Otomatik Doldurma ile kaydeder ve doldurur. Adresleri ve kartları da doldurur, ancak Okapi bunlara yazılanları ona vermez, bu yüzden onları kaydedemez.</string>
     <string name="password_manager_none_explanation">Hiçbiri seçilmedi, bu yüzden girişler kaydedilmiyor. Okapi hiçbir şifre saklamaz. Android ayarlarında bir tane seçmek için dokunun.</string>
     <string name="password_manager_none">Yok</string>
     <string name="private_password_fill">Gizli sekmelerde şifre yöneticisi</string>
@@ -1040,6 +1042,8 @@
     <string name="password_not_secure">Şifreler için güvenli değil</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Çerezleri ve site verilerini temizle</string>
+    <string name="site_data_sites">Burada çerez veya site verisi tutan siteler</string>
+    <string name="clear_site_data_of">%1$s için çerezleri ve site verilerini temizle</string>
     <string name="site_data_cleared">Çerezler ve site verileri temizlendi</string>
     <string name="capture_lost">Kamera açıkken sayfanın dosya alanı kapandı, bu yüzden Okapi fotoğrafı veya videoyu sildi. Dosyayı sayfada yeniden seçin.</string>
     <string name="clear_site_data_title">%1$s için çerezler ve site verileri temizlensin mi?</string>

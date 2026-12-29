@@ -226,7 +226,7 @@ private fun CrashedPage(tab: Tab, onClose: (() -> Unit)?, @androidx.annotation.S
             val host = tab.displayHost
             if (host.isNotEmpty()) {
                 Text(
-                    host,
+                    labelsInOrder(host),
                     style = MaterialTheme.typography.titleMedium.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(bottom = 8.dp).testTag("page-crashed-site"),

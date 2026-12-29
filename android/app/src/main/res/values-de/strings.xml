@@ -72,6 +72,7 @@
     <string name="switch_profile">Profil wechseln</string>
     <string name="active_profile">Aktives Profil</string>
     <string name="new_profile">Neues Profil</string>
+    <string name="new_profile_linkable">Profile halten Cookies, Website-Daten und Verlauf getrennt. Eine Website, die du in zwei Profilen öffnest, kann trotzdem sehen, dass beide auf einem Gerät und in einem Netzwerk sind.</string>
     <string name="edit_profile">Profil bearbeiten</string>
     <string name="edit_profile_named">%1$s bearbeiten</string>
     <string name="profile_name">Name</string>
@@ -365,7 +366,8 @@
     <string name="site_setting_protected_content">Geschützte Inhalte (DRM)</string>
     <string name="site_setting_persistent_storage">Dauerhafter Speicher</string>
     <string name="permission_ask_protected_content">Darf %1$s geschützte Inhalte (DRM) abspielen, etwa Filme auf einer Streaming-Website?</string>
-    <string name="permission_ask_persistent_storage">Darf %1$s seine Daten auf diesem Gerät behalten? Okapi entfernt sie dann nicht, wenn der Speicher knapp wird. Das Löschen der Website-Daten entfernt sie weiterhin.</string>
+    <string name="permission_ask_persistent_storage">Darf %1$s seine Daten auf diesem Gerät behalten?</string>
+    <string name="permission_ask_persistent_storage_body">Okapi entfernt sie dann nicht, wenn der Speicher knapp wird. Das Löschen der Website-Daten entfernt sie weiterhin.</string>
     <string name="web_notification_channel">Benachrichtigungen von Websites</string>
     <string name="web_notification_public">Eine Website hat eine Benachrichtigung gesendet</string>
     <string name="web_notification_locked">Eine Website in einem gesperrten Profil hat eine Benachrichtigung</string>
@@ -702,7 +704,7 @@
     <string name="lock_private_tabs">Private Tabs beim Verlassen sperren</string>
     <string name="lock_private_tabs_explanation">Private Tabs erscheinen erst wieder nach deinem Fingerabdruck, deinem Gesicht oder deiner Displaysperre</string>
     <string name="password_manager">Passwortmanager</string>
-    <string name="password_manager_explanation">Okapi speichert keine Passwörter. Diese App speichert und füllt sie über Android Autofill aus.</string>
+    <string name="password_manager_explanation">Okapi speichert keine Passwörter. Diese App speichert und füllt sie über Android Autofill aus. Sie füllt auch Adressen und Karten aus, aber Okapi gibt ihr nicht, was darin eingegeben wird, daher kann sie sie nicht speichern.</string>
     <string name="password_manager_none_explanation">Keiner ist ausgewählt, daher werden Anmeldungen nicht gespeichert. Okapi speichert keine Passwörter. Tippe, um einen in den Android-Einstellungen auszuwählen.</string>
     <string name="password_manager_none">Keiner</string>
     <string name="private_password_fill">Passwortmanager in privaten Tabs</string>
@@ -1040,6 +1042,8 @@
     <string name="password_not_secure">Nicht sicher für Passwörter</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cookies und Website-Daten löschen</string>
+    <string name="site_data_sites">Websites, die hier Cookies oder Website-Daten speichern</string>
+    <string name="clear_site_data_of">Cookies und Website-Daten von %1$s löschen</string>
     <string name="site_data_cleared">Cookies und Website-Daten gelöscht</string>
     <string name="capture_lost">Das Dateifeld der Seite wurde geschlossen, während die Kamera offen war, deshalb hat Okapi das Foto oder Video gelöscht. Wähle die Datei auf der Seite noch einmal aus.</string>
     <string name="clear_site_data_title">Cookies und Website-Daten von %1$s löschen?</string>

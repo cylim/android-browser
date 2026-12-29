@@ -74,6 +74,7 @@
     <string name="switch_profile">Changer de profil</string>
     <string name="active_profile">Profil actif</string>
     <string name="new_profile">Nouveau profil</string>
+    <string name="new_profile_linkable">Les profils séparent les cookies, les données de site et l\'historique. Un site que vous ouvrez dans deux profils peut quand même voir qu\'ils sont sur un même appareil et un même réseau.</string>
     <string name="edit_profile">Modifier le profil</string>
     <string name="edit_profile_named">Modifier %1$s</string>
     <string name="profile_name">Nom</string>
@@ -374,7 +375,8 @@
     <string name="site_setting_protected_content">Contenu protégé (DRM)</string>
     <string name="site_setting_persistent_storage">Stockage persistant</string>
     <string name="permission_ask_protected_content">Autoriser %1$s à lire du contenu protégé (DRM), comme des films sur un site de streaming ?</string>
-    <string name="permission_ask_persistent_storage">Autoriser %1$s à conserver ses données sur cet appareil ? Okapi ne les supprime alors pas quand l\'espace manque. Effacer les données du site les supprime toujours.</string>
+    <string name="permission_ask_persistent_storage">Autoriser %1$s à conserver ses données sur cet appareil ?</string>
+    <string name="permission_ask_persistent_storage_body">Okapi ne les supprime alors pas quand l\'espace manque. Effacer les données du site les supprime toujours.</string>
     <string name="web_notification_channel">Notifications des sites</string>
     <string name="web_notification_public">Un site a envoyé une notification</string>
     <string name="web_notification_locked">Un site d\'un profil verrouillé a une notification</string>
@@ -721,7 +723,7 @@
     <string name="lock_private_tabs">Verrouiller les onglets privés en partant</string>
     <string name="lock_private_tabs_explanation">Les onglets privés ne s\'affichent à nouveau qu\'après votre empreinte, votre visage ou le verrouillage de l\'écran</string>
     <string name="password_manager">Gestionnaire de mots de passe</string>
-    <string name="password_manager_explanation">Okapi ne garde aucun mot de passe. Cette app les enregistre et les remplit via la saisie automatique d\'Android.</string>
+    <string name="password_manager_explanation">Okapi ne garde aucun mot de passe. Cette app les enregistre et les remplit via la saisie automatique d\'Android. Elle remplit aussi les adresses et les cartes, mais Okapi ne lui transmet pas ce qui y est saisi, elle ne peut donc pas les enregistrer.</string>
     <string name="password_manager_none_explanation">Aucun n\'est choisi, donc les identifiants ne sont pas enregistrés. Okapi ne garde aucun mot de passe. Appuyez pour en choisir un dans les paramètres d\'Android.</string>
     <string name="password_manager_none">Aucun</string>
     <string name="private_password_fill">Gestionnaire de mots de passe dans les onglets privés</string>
@@ -1063,6 +1065,8 @@
     <string name="password_not_secure">Non sécurisé pour les mots de passe</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Effacer les cookies et les données du site</string>
+    <string name="site_data_sites">Sites qui gardent ici des cookies ou des données de site</string>
+    <string name="clear_site_data_of">Effacer les cookies et les données du site pour %1$s</string>
     <string name="site_data_cleared">Cookies et données du site effacés</string>
     <string name="capture_lost">Le champ de fichier de la page s\'est fermé pendant que l\'appareil photo était ouvert, donc Okapi a supprimé la photo ou la vidéo. Choisissez de nouveau le fichier sur la page.</string>
     <string name="clear_site_data_title">Effacer les cookies et les données du site %1$s ?</string>

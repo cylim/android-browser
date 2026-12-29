@@ -72,6 +72,7 @@
     <string name="switch_profile">प्रोफ़ाइल बदलें</string>
     <string name="active_profile">चालू प्रोफ़ाइल</string>
     <string name="new_profile">नई प्रोफ़ाइल</string>
+    <string name="new_profile_linkable">प्रोफ़ाइल कुकी, साइट डेटा और इतिहास को अलग रखती हैं। फिर भी जिस साइट को आप दो प्रोफ़ाइल में खोलते हैं, वह देख सकती है कि दोनों एक ही डिवाइस और एक ही नेटवर्क पर हैं।</string>
     <string name="edit_profile">प्रोफ़ाइल बदलें</string>
     <string name="edit_profile_named">%1$s में बदलाव करें</string>
     <string name="profile_name">नाम</string>
@@ -365,7 +366,8 @@
     <string name="site_setting_protected_content">सुरक्षित सामग्री (DRM)</string>
     <string name="site_setting_persistent_storage">स्थायी स्टोरेज</string>
     <string name="permission_ask_protected_content">क्या %1$s को सुरक्षित सामग्री (DRM), जैसे स्ट्रीमिंग साइट की फ़िल्में, चलाने दें?</string>
-    <string name="permission_ask_persistent_storage">क्या %1$s को अपना डेटा इस डिवाइस पर रखने दें? तब जगह कम होने पर Okapi उसे नहीं हटाता। साइट का डेटा साफ़ करने से वह फिर भी हट जाता है।</string>
+    <string name="permission_ask_persistent_storage">क्या %1$s को अपना डेटा इस डिवाइस पर रखने दें?</string>
+    <string name="permission_ask_persistent_storage_body">तब जगह कम होने पर Okapi उसे नहीं हटाता। साइट का डेटा साफ़ करने से वह फिर भी हट जाता है।</string>
     <string name="web_notification_channel">साइट सूचनाएं</string>
     <string name="web_notification_public">एक साइट ने सूचना भेजी</string>
     <string name="web_notification_locked">लॉक की गई प्रोफ़ाइल की एक साइट की सूचना है</string>
@@ -702,7 +704,7 @@
     <string name="lock_private_tabs">बाहर निकलने पर निजी टैब लॉक करें</string>
     <string name="lock_private_tabs_explanation">निजी टैब केवल आपके फ़िंगरप्रिंट, चेहरे या स्क्रीन लॉक के बाद फिर से दिखते हैं</string>
     <string name="password_manager">पासवर्ड मैनेजर</string>
-    <string name="password_manager_explanation">Okapi कोई पासवर्ड नहीं रखता। यह ऐप Android ऑटोफ़िल से उन्हें सेव करता और भरता है।</string>
+    <string name="password_manager_explanation">Okapi कोई पासवर्ड नहीं रखता। यह ऐप Android ऑटोफ़िल से उन्हें सेव करता और भरता है। यह पते और कार्ड भी भरता है, पर Okapi उनमें लिखा गया उसे नहीं देता, इसलिए वह उन्हें सेव नहीं कर सकता।</string>
     <string name="password_manager_none_explanation">कोई नहीं चुना गया है, इसलिए साइन-इन सेव नहीं होते। Okapi कोई पासवर्ड नहीं रखता। Android की सेटिंग में एक चुनने के लिए टैप करें।</string>
     <string name="password_manager_none">कोई नहीं</string>
     <string name="private_password_fill">निजी टैब में पासवर्ड मैनेजर</string>
@@ -1040,6 +1042,8 @@
     <string name="password_not_secure">पासवर्ड के लिए असुरक्षित</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">कुकी और साइट डेटा साफ़ करें</string>
+    <string name="site_data_sites">साइटें जो यहाँ कुकी या साइट डेटा रखती हैं</string>
+    <string name="clear_site_data_of">%1$s की कुकी और साइट डेटा साफ़ करें</string>
     <string name="site_data_cleared">कुकी और साइट डेटा साफ़ किया गया</string>
     <string name="capture_lost">कैमरा खुला रहते हुए पेज का फ़ाइल फ़ील्ड बंद हो गया, इसलिए Okapi ने फ़ोटो या वीडियो मिटा दिया। पेज पर फ़ाइल फिर से चुनें।</string>
     <string name="clear_site_data_title">%1$s की कुकी और साइट डेटा साफ़ करें?</string>

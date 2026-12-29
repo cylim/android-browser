@@ -983,6 +983,18 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - A page that stopped working names its site and offers Close Tab besides Reload. In a Custom Tab or a page's own window, Close closes that window.
 - After you clear the history, a page opened next no longer shows a link in the visited color because another page of the site, in the background, behind Back or in the other window, still showed it. The Profile's open pages end and load again, as they do when you clear cookies.
+- A Replace marks in red a backup that makes a search engine of its own the default, turns Global Privacy Control off, search suggestions or new versions on, or stops refusing a permission without asking. One table says for every setting whether its change weakens a protection, and a test fails for a setting it leaves out. A Replace also lists "Install new versions".
+- An app's next link loads in the Tab its last link opened again: Okapi passed other apps' links on without the name the app gives itself, so each opened a new Tab.
+- The privacy policy says that the engine carries Mozilla's key for Google Safe Browsing, and CI fails a release build whose engine has none.
+- A new Profile says under its name that Profiles keep cookies, site data and history apart, but that a site you open in two of them can still see they are on one device and one network.
+- A site whose name is written in Hebrew or Arabic shows its labels in their order in the address field, `דוגמה.co.il` rather than `co.il.` and then the label.
+- Site settings lists the sites that keep cookies or site data in the Profile, and clears one there without opening it.
+- A site that asks to keep its data asks it in a one-line title, with what keeping means under it.
+- With "Darken pages without a dark theme" on, a page that shows dark through a full-height wrapper over a white body is no longer turned light: Okapi reads the background drawn at the middle of the view first.
+- Backing out of Android's "Update this app?" leaves the "ready to install" bar there, and "Okapi was updated" goes by itself after a few seconds.
+- A phone, mail, map or chat link that no app on the device opens says so at once, without first offering Open.
+- At large text the shortened part of a host ends at the site's name, without a gap after its dot.
+- Settings → Password manager says that it fills addresses and cards but can't save them, as Okapi doesn't hand it what is typed there.
 
 ### Known limits
 

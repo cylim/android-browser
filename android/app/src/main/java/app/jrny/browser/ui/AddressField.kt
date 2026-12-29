@@ -350,26 +350,46 @@ internal fun SiteWithWarning(host: String, notSecure: Boolean, label: Int = R.st
  * A web page's [host] as the field shows it while not typing, always on one line. Its registrable
  * domain (who owns the site, from the Public Suffix List) shows in full; only the part before it
  * is cut, from the start, so `accounts.google.com.signin-verify.com` shows `…signin-verify.com`.
- * A host is written left to right, whatever the layout's direction. The screen reader reads the
- * address itself, so this is hidden from it.
+ * A host is written left to right, whatever the layout's direction and whatever script its
+ * labels are in: a Hebrew or Arabic label keeps its place, so `דוגמה.co.il` never reads as
+ * `co.il.` and then the label. The screen reader reads the address itself, so this is hidden from it.
  */
 @Composable
 internal fun SiteName(host: String, prefixColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     val (beforeSite, site) = WebAddress.splitAtRegistrableDomain(host)
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Ltr,
+        LocalTextStyle provides LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+    ) {
         Row(Modifier.fillMaxWidth().semantics { hideFromAccessibility() }.testTag("address-site")) {
             if (beforeSite.isNotEmpty()) {
                 Text(
-                    beforeSite,
+                    labelsInOrder(beforeSite),
                     color = prefixColor,
                     maxLines = 1,
                     overflow = TextOverflow.StartEllipsis,
+                    // Cut, the text is narrower than its room: the spare room goes before the
+                    // ellipsis, never between the dot and the owner.
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
                     modifier = Modifier.weight(1f, fill = false).testTag("address-site-prefix"),
                 )
             }
-            SiteOwner(site)
+            SiteOwner(labelsInOrder(site))
         }
     }
+}
+
+/**
+ * [host] with a left-to-right mark after each dot when a label of it is written right to left,
+ * so two such labels in a row, as `דוגמה.קום`, keep their order and don't read as one run.
+ * Any other host is as it is.
+ */
+internal fun labelsInOrder(host: String): String {
+    val rtl = host.any {
+        val direction = Character.getDirectionality(it)
+        direction == Character.DIRECTIONALITY_RIGHT_TO_LEFT || direction == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
+    }
+    return if (rtl) host.replace(".", ".\u200E") else host
 }
 
 /**

@@ -21,7 +21,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -29,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -60,13 +63,19 @@ class SiteSettingsUi(
     val hideCookieNotices: Boolean = true,
     /** Settings → "Darken pages without a dark theme", which a site without its own choice follows. */
     val darkenPages: Boolean = false,
+    /** Asks the engine for the sites that keep cookies or site data in the Profile; null when it can't say. */
+    val sitesWithData: ((List<String>?) -> Unit) -> Unit = { it(null) },
+    /** Clears one of them in the Profile only; the answer says whether the engine did. */
+    val clearSiteData: (String, (Boolean) -> Unit) -> Unit = { _, then -> then(false) },
 )
 
 /**
  * The Active Profile's Site settings, in the page's place (SPEC, "Site permissions and Site
  * settings"): each site under its name, with each permission it was given or refused and its
  * Desktop site choice. Tapping one offers to allow it, block it, or reset it so the site asks
- * again. "Reset all" resets every site of the Profile, after a confirmation.
+ * again. "Reset all" resets every site of the Profile, after a confirmation. Below them, the
+ * sites that keep cookies or site data in the Profile, each of which Clear empties after a
+ * confirmation, without opening it.
  */
 @Composable
 fun SiteSettingsPanel(
@@ -80,6 +89,12 @@ fun SiteSettingsPanel(
     at: SiteOrigin? = null,
 ) {
     var confirmReset by remember { mutableStateOf(false) }
+    // Read again after each clear.
+    var withData by remember { mutableStateOf<List<String>>(emptyList()) }
+    var reads by remember { mutableIntStateOf(0) }
+    LaunchedEffect(reads) { ui.sitesWithData { withData = it.orEmpty() } }
+    var clearing by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
     PanelFrame(
         tag = "panel-SiteSettings",
         title = stringResource(R.string.site_settings),
@@ -93,40 +108,55 @@ fun SiteSettingsPanel(
             }
         },
     ) {
-        if (ui.sites.isEmpty() && at == null) {
-            Text(
-                stringResource(R.string.site_settings_empty, profileName),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 12.dp).testTag("site-settings-empty"),
-            )
-        } else {
-            LazyColumn(contentPadding = contentPadding) {
-                // The site the person came from, first and with every setting, set or not, so a
-                // site with none yet can get one (SPEC, "Connection security").
-                if (at != null) {
-                    item(key = "at:${at.text}") {
-                        SiteHeading(at)
-                        SiteSettingsForSite(at, ui)
-                    }
-                }
-                items(ui.sites.filter { it.origin != at }, key = { it.origin.text }) { site ->
-                    SiteHeading(site.origin)
-                    SiteSetting.entries.forEach { setting ->
-                        site.settings[setting]?.let { enabled ->
-                            SettingRow(
-                                site.origin,
-                                setting,
-                                enabled,
-                                onSet = { ui.set(site.origin, setting, it) },
-                                onReset = { ui.reset(site.origin, setting) },
-                            )
-                        }
-                    }
-                    site.zoom?.let { ZoomRow(site.origin, it) { ui.resetZoom(site.origin) } }
+        LazyColumn(contentPadding = contentPadding) {
+            if (ui.sites.isEmpty() && at == null) {
+                item(key = "empty") {
+                    Text(
+                        stringResource(R.string.site_settings_empty, profileName),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 12.dp).testTag("site-settings-empty"),
+                    )
                 }
             }
+            // The site the person came from, first and with every setting, set or not, so a
+            // site with none yet can get one (SPEC, "Connection security").
+            if (at != null) {
+                item(key = "at:${at.text}") {
+                    SiteHeading(at)
+                    SiteSettingsForSite(at, ui)
+                }
+            }
+            items(ui.sites.filter { it.origin != at }, key = { it.origin.text }) { site ->
+                SiteHeading(site.origin)
+                SiteSetting.entries.forEach { setting ->
+                    site.settings[setting]?.let { enabled ->
+                        SettingRow(
+                            site.origin,
+                            setting,
+                            enabled,
+                            onSet = { ui.set(site.origin, setting, it) },
+                            onReset = { ui.reset(site.origin, setting) },
+                        )
+                    }
+                }
+                site.zoom?.let { ZoomRow(site.origin, it) { ui.resetZoom(site.origin) } }
+            }
+            siteDataItems(withData) { clearing = it }
         }
+    }
+    clearing?.let { site ->
+        ClearSiteDataDialog(
+            site,
+            onConfirm = {
+                clearing = null
+                ui.clearSiteData(site) { cleared ->
+                    if (cleared) android.widget.Toast.makeText(context, R.string.site_data_cleared, android.widget.Toast.LENGTH_SHORT).show()
+                    reads++
+                }
+            },
+            onDismiss = { clearing = null },
+        )
     }
     if (confirmReset) {
         AlertDialog(

@@ -56,6 +56,7 @@ import app.jrny.browser.backup.BackupStep
 import app.jrny.browser.backup.BackupSummary
 import app.jrny.browser.backup.BookmarkSummary
 import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.backup.WeakeningChanges
 import app.jrny.browser.settings.DnsProvider
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.ThemeChoice
@@ -542,74 +543,61 @@ private class Change(val text: String, val weakens: Boolean = false)
 
 /**
  * Each app setting that [incoming] sets otherwise than [here], with the value it gets: "Safe
- * Browsing: Off". A change weakens a protection when it turns Safe Browsing or Only secure
- * connections off, turns Secure DNS off or sends lookups to a resolver the backup names, trusts
- * the certificates installed on the device, lets the password manager fill in Private Tabs, or
- * adds a search engine of its own that is asked for suggestions as the person types.
+ * Browsing: Off". [WeakeningChanges] says which of them weaken a protection.
  */
 @Composable
 private fun changedSettings(here: Settings, incoming: Settings): List<Change> {
     val on = stringResource(R.string.setting_on)
     val off = stringResource(R.string.setting_off)
     fun Boolean.word() = if (this) on else off
-    val weakening = buildSet {
-        if (here.safeBrowsing && !incoming.safeBrowsing) add(R.string.safe_browsing)
-        if (here.httpsOnly && !incoming.httpsOnly) add(R.string.https_only)
-        if (incoming.secureDns != here.secureDns &&
-            (incoming.secureDns.provider == DnsProvider.Custom || (incoming.secureDns.provider == DnsProvider.Off && here.secureDns.provider != DnsProvider.Off))
-        ) {
-            add(R.string.secure_dns)
-        }
-        if (incoming.trustDeviceCertificates && !here.trustDeviceCertificates) add(R.string.trust_device_certificates)
-        if (incoming.privatePasswordFill && !here.privatePasswordFill) add(R.string.private_password_fill)
-        if (incoming.customSearches.any { it.suggestTemplate != null && it !in here.customSearches }) add(R.string.custom_search_title)
-    }
-    val lines = mutableListOf<Pair<Int, String>>()
-    // Each line is kept with the setting it names, so the weakening ones can be told apart.
-    fun add(setting: Int, line: String) = lines.add(setting to line)
+    val weakening = WeakeningChanges.of(here, incoming)
+    val lines = mutableListOf<Pair<String, String>>()
+    // Each line is kept with the property of the setting it names, so the weakening ones can be told apart.
+    fun add(setting: String, line: String) = lines.add(setting to line)
     run {
-        if (incoming.safeBrowsing != here.safeBrowsing) add(R.string.safe_browsing, stringResource(R.string.setting_change, stringResource(R.string.safe_browsing), incoming.safeBrowsing.word()))
-        if (incoming.httpsOnly != here.httpsOnly) add(R.string.https_only, stringResource(R.string.setting_change, stringResource(R.string.https_only), incoming.httpsOnly.word()))
+        if (incoming.safeBrowsing != here.safeBrowsing) add("safeBrowsing", stringResource(R.string.setting_change, stringResource(R.string.safe_browsing), incoming.safeBrowsing.word()))
+        if (incoming.httpsOnly != here.httpsOnly) add("httpsOnly", stringResource(R.string.setting_change, stringResource(R.string.https_only), incoming.httpsOnly.word()))
         if (incoming.secureDns != here.secureDns) {
             val label = secureDnsLabel(incoming.secureDns)
             val value = if (incoming.secureDns.strict && incoming.secureDns.provider != DnsProvider.Off) stringResource(R.string.with_note, label, stringResource(R.string.secure_dns_strict)) else label
-            add(R.string.secure_dns, stringResource(R.string.setting_change, stringResource(R.string.secure_dns), value))
+            add("secureDns", stringResource(R.string.setting_change, stringResource(R.string.secure_dns), value))
         }
-        if (incoming.trustDeviceCertificates != here.trustDeviceCertificates) add(R.string.trust_device_certificates, stringResource(R.string.setting_change, stringResource(R.string.trust_device_certificates), incoming.trustDeviceCertificates.word()))
-        if (incoming.globalPrivacyControl != here.globalPrivacyControl) add(R.string.global_privacy_control, stringResource(R.string.setting_change, stringResource(R.string.global_privacy_control), incoming.globalPrivacyControl.word()))
-        if (incoming.hideCookieNotices != here.hideCookieNotices) add(R.string.hide_cookie_notices, stringResource(R.string.setting_change, stringResource(R.string.hide_cookie_notices), incoming.hideCookieNotices.word()))
-        if (incoming.privatePasswordFill != here.privatePasswordFill) add(R.string.private_password_fill, stringResource(R.string.setting_change, stringResource(R.string.private_password_fill), incoming.privatePasswordFill.word()))
-        if (incoming.searchEngine != here.searchEngine) add(R.string.search_engine, stringResource(R.string.setting_change, stringResource(R.string.search_engine), incoming.searchEngine.label))
+        if (incoming.trustDeviceCertificates != here.trustDeviceCertificates) add("trustDeviceCertificates", stringResource(R.string.setting_change, stringResource(R.string.trust_device_certificates), incoming.trustDeviceCertificates.word()))
+        if (incoming.globalPrivacyControl != here.globalPrivacyControl) add("globalPrivacyControl", stringResource(R.string.setting_change, stringResource(R.string.global_privacy_control), incoming.globalPrivacyControl.word()))
+        if (incoming.hideCookieNotices != here.hideCookieNotices) add("hideCookieNotices", stringResource(R.string.setting_change, stringResource(R.string.hide_cookie_notices), incoming.hideCookieNotices.word()))
+        if (incoming.privatePasswordFill != here.privatePasswordFill) add("privatePasswordFill", stringResource(R.string.setting_change, stringResource(R.string.private_password_fill), incoming.privatePasswordFill.word()))
+        if (incoming.searchEngine != here.searchEngine) add("searchEngine", stringResource(R.string.setting_change, stringResource(R.string.search_engine), incoming.searchEngine.label))
         // An engine of the person's own may be asked for suggestions as they type.
         if (incoming.customSearches != here.customSearches) {
-            add(R.string.custom_search_title, stringResource(R.string.setting_change, stringResource(R.string.custom_search_title), incoming.customSearches.joinToString { it.label }.ifEmpty { off }))
+            add("customSearches", stringResource(R.string.setting_change, stringResource(R.string.custom_search_title), incoming.customSearches.joinToString { it.label }.ifEmpty { off }))
         }
-        if (incoming.checkForUpdates != here.checkForUpdates) add(R.string.check_for_new_versions, stringResource(R.string.setting_change, stringResource(R.string.check_for_new_versions), incoming.checkForUpdates.word()))
-        if (incoming.suggestions != here.suggestions) add(R.string.search_suggestions, stringResource(R.string.setting_change, stringResource(R.string.search_suggestions), incoming.suggestions.word()))
+        if (incoming.checkForUpdates != here.checkForUpdates) add("checkForUpdates", stringResource(R.string.setting_change, stringResource(R.string.check_for_new_versions), incoming.checkForUpdates.word()))
+        if (incoming.installUpdates != here.installUpdates) add("installUpdates", stringResource(R.string.setting_change, stringResource(R.string.install_updates), incoming.installUpdates.word()))
+        if (incoming.suggestions != here.suggestions) add("suggestions", stringResource(R.string.setting_change, stringResource(R.string.search_suggestions), incoming.suggestions.word()))
         if (incoming.theme != here.theme) {
             val theme = when (incoming.theme) {
                 ThemeChoice.System -> R.string.theme_system
                 ThemeChoice.Light -> R.string.theme_light
                 ThemeChoice.Dark -> R.string.theme_dark
             }
-            add(R.string.theme, stringResource(R.string.setting_change, stringResource(R.string.theme), stringResource(theme)))
+            add("theme", stringResource(R.string.setting_change, stringResource(R.string.theme), stringResource(theme)))
         }
-        if (incoming.textFollowsDevice != here.textFollowsDevice) add(R.string.text_follows_device, stringResource(R.string.setting_change, stringResource(R.string.text_follows_device), incoming.textFollowsDevice.word()))
-        if (incoming.textZoom != here.textZoom) add(R.string.text_size, stringResource(R.string.setting_change, stringResource(R.string.text_size), stringResource(R.string.percent, incoming.textZoom)))
-        if (incoming.darkenPages != here.darkenPages) add(R.string.darken_pages, stringResource(R.string.setting_change, stringResource(R.string.darken_pages), incoming.darkenPages.word()))
-        if (incoming.pullToRefresh != here.pullToRefresh) add(R.string.pull_to_refresh, stringResource(R.string.setting_change, stringResource(R.string.pull_to_refresh), incoming.pullToRefresh.word()))
-        if (incoming.desktopEverywhere != here.desktopEverywhere) add(R.string.desktop_everywhere, stringResource(R.string.setting_change, stringResource(R.string.desktop_everywhere), incoming.desktopEverywhere.word()))
-        if (incoming.autoplay != here.autoplay) add(R.string.autoplay, stringResource(R.string.setting_change, stringResource(R.string.autoplay), autoplayLabel(incoming.autoplay)))
+        if (incoming.textFollowsDevice != here.textFollowsDevice) add("textFollowsDevice", stringResource(R.string.setting_change, stringResource(R.string.text_follows_device), incoming.textFollowsDevice.word()))
+        if (incoming.textZoom != here.textZoom) add("textZoom", stringResource(R.string.setting_change, stringResource(R.string.text_size), stringResource(R.string.percent, incoming.textZoom)))
+        if (incoming.darkenPages != here.darkenPages) add("darkenPages", stringResource(R.string.setting_change, stringResource(R.string.darken_pages), incoming.darkenPages.word()))
+        if (incoming.pullToRefresh != here.pullToRefresh) add("pullToRefresh", stringResource(R.string.setting_change, stringResource(R.string.pull_to_refresh), incoming.pullToRefresh.word()))
+        if (incoming.desktopEverywhere != here.desktopEverywhere) add("desktopEverywhere", stringResource(R.string.setting_change, stringResource(R.string.desktop_everywhere), incoming.desktopEverywhere.word()))
+        if (incoming.autoplay != here.autoplay) add("autoplay", stringResource(R.string.setting_change, stringResource(R.string.autoplay), autoplayLabel(incoming.autoplay)))
         if (incoming.blockedPermissions != here.blockedPermissions) {
-            add(R.string.site_permissions, stringResource(R.string.setting_change, stringResource(R.string.site_permissions), sitePermissionsSummary(incoming.blockedPermissions)))
+            add("blockedPermissions", stringResource(R.string.setting_change, stringResource(R.string.site_permissions), sitePermissionsSummary(incoming.blockedPermissions)))
         }
-        if (incoming.compactTabs != here.compactTabs) add(R.string.compact_tabs, stringResource(R.string.setting_change, stringResource(R.string.compact_tabs), incoming.compactTabs.word()))
+        if (incoming.compactTabs != here.compactTabs) add("compactTabs", stringResource(R.string.setting_change, stringResource(R.string.compact_tabs), incoming.compactTabs.word()))
         // Each language always translated downloads its models when its first page loads.
         if (incoming.alwaysTranslate != here.alwaysTranslate) {
-            add(R.string.translations_always, stringResource(R.string.setting_change, stringResource(R.string.translations_always), incoming.alwaysTranslate.map(::languageName).sorted().joinToString().ifEmpty { off }))
+            add("alwaysTranslate", stringResource(R.string.setting_change, stringResource(R.string.translations_always), incoming.alwaysTranslate.map(::languageName).sorted().joinToString().ifEmpty { off }))
         }
         if (incoming.websiteLanguages != here.websiteLanguages) {
-            add(R.string.website_languages, stringResource(R.string.setting_change, stringResource(R.string.website_languages), websiteLanguagesLabel(incoming.websiteLanguages)))
+            add("websiteLanguages", stringResource(R.string.setting_change, stringResource(R.string.website_languages), websiteLanguagesLabel(incoming.websiteLanguages)))
         }
         if (incoming.reader != here.reader) {
             val reader = incoming.reader
@@ -622,11 +610,11 @@ private fun changedSettings(here: Settings, incoming: Settings): List<Change> {
                     app.jrny.browser.settings.ReaderBackground.Dark -> R.string.theme_dark
                 },
             )
-            add(R.string.reader_options, stringResource(R.string.setting_change, stringResource(R.string.reader_options), listOf(font, stringResource(R.string.percent, reader.size), background).joinToString()))
+            add("reader", stringResource(R.string.setting_change, stringResource(R.string.reader_options), listOf(font, stringResource(R.string.percent, reader.size), background).joinToString()))
         }
-        if (incoming.addressBarTop != here.addressBarTop) add(R.string.address_bar_top, stringResource(R.string.setting_change, stringResource(R.string.address_bar_top), incoming.addressBarTop.word()))
-        if (incoming.homepage != here.homepage) add(R.string.homepage, stringResource(R.string.setting_change, stringResource(R.string.homepage), incoming.homepage ?: off))
-        if (incoming.tabGrid != here.tabGrid) add(R.string.tab_grid, stringResource(R.string.setting_change, stringResource(R.string.tab_grid), incoming.tabGrid.word()))
+        if (incoming.addressBarTop != here.addressBarTop) add("addressBarTop", stringResource(R.string.setting_change, stringResource(R.string.address_bar_top), incoming.addressBarTop.word()))
+        if (incoming.homepage != here.homepage) add("homepage", stringResource(R.string.setting_change, stringResource(R.string.homepage), incoming.homepage ?: off))
+        if (incoming.tabGrid != here.tabGrid) add("tabGrid", stringResource(R.string.setting_change, stringResource(R.string.tab_grid), incoming.tabGrid.word()))
     }
     return lines.map { (setting, line) -> Change(line, weakens = setting in weakening) }
 }

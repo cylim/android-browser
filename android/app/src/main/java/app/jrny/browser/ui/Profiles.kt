@@ -304,6 +304,15 @@ fun ProfileEditorDialog(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("profile-name-field"),
                     )
+                    // What a second Profile keeps apart, and what it can't (SPEC, "Profiles").
+                    if (profile == null) {
+                        Text(
+                            stringResource(R.string.new_profile_linkable),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 8.dp).testTag("new-profile-linkable"),
+                        )
+                    }
                     Heading(R.string.profile_color)
                     ChoiceGrid(ProfileColor.entries) { option ->
                         Choice(

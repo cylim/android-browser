@@ -55,14 +55,22 @@ class FullscreenTouchTest {
     }
 
     /**
-     * A page that one button fills. A tap on it asks for fullscreen, and the page names itself by
-     * the answer. It also notes when its window loses or gets the focus, for a failure to tell.
+     * A page that [target], one element filling it, makes fullscreen on a tap: `b` a box, the
+     * whole page or `v` a playing video. The page names itself by the answer, and notes each
+     * click, focus, blur and fullscreen error, so a failure says what it saw.
      */
-    private val page =
-        "<title>ready</title><body style='margin:0'><button id=b style='position:fixed;inset:0;font-size:40px'>Fullscreen</button>" +
+    private fun page(target: String) =
+        "<title>ready</title><body style='margin:0'>" +
+            "<canvas id=c width=160 height=90></canvas>" +
+            "<video id=v muted autoplay playsinline style='position:fixed;inset:0;width:100%;height:100%'></video>" +
+            "<button id=b style='position:fixed;inset:0;font-size:40px;opacity:.8'>Fullscreen</button>" +
             "<script>function note(what){document.body.dataset.seen=(document.body.dataset.seen||'')+what+' '}" +
             "for (const type of ['blur','focus']) addEventListener(type, e => { if (e.target === window) note(type) });" +
-            "b.onclick=function(){note('click');b.requestFullscreen().then(function(){document.title='in'},function(e){note(e.message);document.title='denied'})}</script>"
+            "document.addEventListener('fullscreenerror', () => note('fullscreenerror'));" +
+            "var c=document.getElementById('c');(function draw(){c.getContext('2d').fillRect(0,0,160,90);requestAnimationFrame(draw)})();" +
+            "v.srcObject=c.captureStream();" +
+            "b.onclick=function(){note('click');var t=$target;if(t===v)b.style.display='none';" +
+            "t.requestFullscreen().then(function(){document.title='in'},function(e){note('denied '+e.message);document.title='denied'})}</script>"
 
     /** Puts a finger down in the middle of [tab]'s page and lifts it, through Android's input. */
     private fun tapOnScreen(tab: Tab) {
@@ -81,25 +89,35 @@ class FullscreenTouchTest {
         }
     }
 
-    @Test
-    fun aTapOnThePageMakesItFullscreen() {
+    /**
+     * One tap, as a person gives, makes [target] fullscreen at once: no second tap, no refusal and
+     * no blur. Only a tap that never reached the page, which notes no click, is given again.
+     */
+    private fun oneTapMakesFullscreen(target: String) {
         val tab = shownTab()
-        val started = TestServer(mapOf("/fullscreen" to page)).also { server = it }
+        val started = TestServer(mapOf("/fullscreen" to page(target))).also { server = it }
         compose.runOnUiThread { tab.load(started.url("/fullscreen")) }
         compose.waitUntil(15_000) { !tab.isLoading && tab.title == "ready" }
-        // A page that has only just loaded may not take touches yet: a person would tap again.
+        fun seen() = TestPages.runInPage(tab, "document.body.dataset.seen || ''").orEmpty()
         repeat(5) {
-            if (tab.title == "ready") {
+            if (!seen().contains("click")) {
                 TestPages.settle(compose, 300)
                 tapOnScreen(tab)
-                runCatching { compose.waitUntil(3_000) { tab.title != "ready" } }
+                runCatching { compose.waitUntil(3_000) { seen().contains("click") } }
             }
         }
-        val seen = TestPages.runInPage(tab, "document.body.dataset.seen || ''").orEmpty()
-        assertEquals("the page saw: $seen", "in", tab.title)
+        assertEquals("the page never heard the tap", 1, Regex("click").findAll(seen()).count())
+        runCatching { compose.waitUntil(3_000) { tab.title != "ready" } }
+        val saw = seen()
+        assertEquals("the page saw: $saw", "in", tab.title)
+        assertFalse("the page saw: $saw", saw.contains("denied") || saw.contains("fullscreenerror"))
         // The page never hears that it lost the focus: a player may pause on blur.
-        assertFalse("the page saw: $seen", seen.contains("blur"))
+        assertFalse("the page saw: $saw", saw.contains("blur"))
         compose.waitUntil(5_000) { tab.fullscreen != null }
+        // It stays fullscreen: the engine doesn't end it once the window has moved the page.
+        TestPages.settle(compose, 1_000)
+        assertTrue(TestPages.onMain { tab.fullscreen != null })
+        assertEquals("true", TestPages.runInPage(tab, "document.fullscreenElement !== null")?.trim('"'))
         // The fullscreen view has the page's focus, so keys still reach the page.
         assertTrue(TestPages.onMain { SessionViews.viewOf(tab.session)?.hasFocus() == true })
         compose.runOnUiThread { tab.exitFullscreen() }
@@ -107,4 +125,13 @@ class FullscreenTouchTest {
         // Back in its Tab, the page keeps the focus.
         compose.waitUntil(5_000) { TestPages.onMain { SessionViews.viewOf(tab.session)?.hasFocus() == true } }
     }
+
+    @Test
+    fun aTapMakesABoxFullscreen() = oneTapMakesFullscreen("b")
+
+    @Test
+    fun aTapMakesTheWholePageFullscreen() = oneTapMakesFullscreen("document.documentElement")
+
+    @Test
+    fun aTapMakesAVideoFullscreen() = oneTapMakesFullscreen("v")
 }

@@ -2,12 +2,17 @@ package app.jrny.browser.ui
 
 import android.os.Build
 import android.os.SystemClock
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -145,6 +150,41 @@ class AddressSiteUiTest {
     }
 
     /**
+     * A host whose labels are written right to left reads left to right, label by label, in a
+     * right-to-left layout too: `דוגמה.co.il` never shows as `co.il.` before its label, and two
+     * Hebrew labels in a row keep their order. A label's own letters still run right to left.
+     */
+    @Test
+    fun aRightToLeftHostReadsLeftToRightLabelByLabel() {
+        var shown by mutableStateOf("")
+        compose.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
+                JrnyTheme { Box(Modifier.width(320.dp)) { SiteName(shown) } }
+            }
+        }
+        for (host in listOf("דוגמה.co.il", "דוגמה.קום", "mail.דוגמה.בדיקה.co.il")) {
+            shown = host
+            compose.waitForIdle()
+            val (before, site) = WebAddress.splitAtRegistrableDomain(host)
+            for ((tag, part) in listOf("address-site-prefix" to before, "address-site-owner" to site)) {
+                if (part.isEmpty()) continue
+                compose.onNodeWithTag(tag, useUnmergedTree = true).textLayout().run {
+                    val text = layoutInput.text.text
+                    assertEquals("$host: $tag", androidx.compose.ui.text.style.ResolvedTextDirection.Ltr, getParagraphDirection(0))
+                    // Where each label lies, its marks left out: each lies right of the one before.
+                    var at = 0
+                    val spans = text.split('.').map { label ->
+                        val range = at until at + label.length
+                        at += label.length + 1
+                        range.filter { text[it] != '\u200E' }
+                    }.filter { it.isNotEmpty() }.map { range -> range.minOf { getBoundingBox(it).left } to range.maxOf { getBoundingBox(it).right } }
+                    spans.zipWithNext().forEach { (a, b) -> assertTrue("$host: $tag is out of order: $spans", a.second <= b.first + 0.5f) }
+                }
+            }
+        }
+    }
+
+    /**
      * At 200% font scale in a phone's field, the site stays on one line: the part before the
      * owner goes first, then the owner's text gets smaller, down to 12dp whatever the font scale.
      */
@@ -160,6 +200,33 @@ class AddressSiteUiTest {
             assertEquals("wikipedia.org".length, getLineEnd(0))
             assertFalse(isLineEllipsized(0))
         }
+    }
+
+    /**
+     * At double text the cut part before the owner ends at the owner: no gap after its dot, as
+     * "…eb. proofpoint.com" had, where the cut text's spare room fell after it.
+     */
+    @Test
+    fun atDoubleTextTheCutPartEndsWhereTheOwnerStarts() {
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                JrnyTheme { Box(Modifier.width(240.dp).background(Color.White)) { SiteName("urldefense.us.web.proofpoint.com", prefixColor = Color.Black) } }
+            }
+        }
+        val prefix = compose.onNodeWithTag("address-site-prefix", useUnmergedTree = true)
+        assertTrue(prefix.textLayout().isCutOnOneLine())
+        // The ink of the row's two texts: no more room between the cut part's dot and the owner
+        // than a dot and a letter take, under an eighth of the text's height. The cut text's spare
+        // room fell after its dot, 31 px at this width on a Pixel 7, against 12 px uncut.
+        val row = compose.onNodeWithTag("address-site", useUnmergedTree = true)
+        val left = row.fetchSemanticsNode().boundsInRoot.left
+        val boundary = (prefix.fetchSemanticsNode().boundsInRoot.right - left).toInt()
+        val image = row.captureToImage().toPixelMap()
+        fun inked(x: Int) = (0 until image.height).any { y -> image[x, y].luminance() < 0.5f }
+        val lastInk = (boundary - 1 downTo 0).first(::inked)
+        val firstInk = (boundary until image.width).first(::inked)
+        val gap = firstInk - lastInk - 1
+        assertTrue("a gap of $gap px after the cut part, at a text ${image.height} px high", gap < image.height / 8)
     }
 
     /** An owner too long for the field even at its smallest stays on one line, cut from its start, so its end shows. */

@@ -46,6 +46,7 @@ import app.jrny.browser.download.saveFromPage
 import app.jrny.browser.download.FetchedImage
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.EngineAge
+import app.jrny.browser.engine.InsecureSites
 import app.jrny.browser.engine.UpdateNotice
 import app.jrny.browser.engine.ExtensionGate
 import app.jrny.browser.engine.GatedPages
@@ -678,7 +679,8 @@ class BrowserState(
     private fun updateNotice(settings: Settings, known: app.jrny.browser.engine.KnownRelease?, state: app.jrny.browser.update.UpdateState) =
         UpdateNotice.of(
             settings.checkForUpdates, known, app.jrny.browser.engine.AppVersion.parse(BuildConfig.VERSION_NAME), EngineAge.builtAt, Instant.now(),
-            ready = (state as? app.jrny.browser.update.UpdateState.Ready)?.version,
+            // Waiting on Android's "Update this app?" is still ready: backing out of it leaves the bar to install.
+            ready = (state as? app.jrny.browser.update.UpdateState.Ready)?.version ?: (state as? app.jrny.browser.update.UpdateState.Confirming)?.version,
             installed = (state as? app.jrny.browser.update.UpdateState.Installed)?.version,
         )
 
@@ -1310,13 +1312,31 @@ class BrowserState(
      * other live Tabs of the same store that show the site load again, so none keeps its page,
      * signed in, from before.
      */
-    private fun siteDataCleared(cleared: SavedTab, host: String) {
+    private fun siteDataCleared(cleared: SavedTab, host: String) =
+        reloadSite(cleared.profileId, cleared.isPrivate, host) { it.id != cleared.id }
+
+    /** Loads again the live Tabs of [profile]'s store, private or not, that show [host]'s site and that [which] picks. */
+    private fun reloadSite(profile: ProfileId, private: Boolean, host: String, which: (SavedTab) -> Boolean = { true }) {
         val site = WebAddress.splitAtRegistrableDomain(host).second
-        live.values.filter { it.saved.id != cleared.id && it.saved.profileId == cleared.profileId && it.saved.isPrivate == cleared.isPrivate }.forEach { other ->
+        live.values.filter { which(it.saved) && it.saved.profileId == profile && it.saved.isPrivate == private }.forEach { other ->
             val url = other.tab.url?.takeIf(WebAddress::isWebAddress) ?: return@forEach
             if (WebAddress.splitAtRegistrableDomain(WebAddress.hostOf(url)).second == site) other.tab.reload()
         }
     }
+
+    /** The sites that keep cookies or site data in [profile]'s store, for Site settings; null when the engine can't say. */
+    fun sitesWithData(profile: Profile, then: (List<String>?) -> Unit) = InsecureSites.sitesWithData(WebProfile.of(profile.id), then)
+
+    /**
+     * Clears [site]'s cookies and site data in [profile]'s store only, from Site settings, and
+     * loads its open pages there again, so none keeps its sign-in (SPEC, "Site permissions and
+     * Site settings"). [then] gets whether the engine cleared them.
+     */
+    fun clearSiteData(profile: Profile, site: String, then: (Boolean) -> Unit) =
+        InsecureSites.clearSiteData(site, WebProfile.of(profile.id)) { cleared ->
+            if (cleared) reloadSite(profile.id, private = false, site)
+            then(cleared)
+        }
 
     /**
      * A page of [opener] opens a new window at [uri] (SPEC, "New windows"): it becomes a Tab of

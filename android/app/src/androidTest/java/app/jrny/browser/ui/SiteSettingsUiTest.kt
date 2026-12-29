@@ -6,6 +6,10 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -32,6 +36,10 @@ class SiteSettingsUiTest {
     private val changes = mutableListOf<Triple<SiteOrigin, SiteSetting, Boolean?>>()
     private var resetAll = 0
 
+    /** The sites the engine says keep data, and the sites cleared. */
+    private var withData = mutableListOf<String>()
+    private val cleared = mutableListOf<String>()
+
     private fun show(sites: List<SiteSettingsEntry>, at: SiteOrigin? = null) = compose.setContent {
         JrnyTheme {
             SiteSettingsPanel(
@@ -40,6 +48,12 @@ class SiteSettingsUiTest {
                     set = { origin, setting, enabled -> changes += Triple(origin, setting, enabled) },
                     reset = { origin, setting -> changes += Triple(origin, setting, null) },
                     resetAll = { resetAll++ },
+                    sitesWithData = { then -> then(withData.toList()) },
+                    clearSiteData = { site, then ->
+                        cleared += site
+                        withData.remove(site)
+                        then(true)
+                    },
                 ),
                 profileName = "Work",
                 onBack = {},
@@ -128,6 +142,25 @@ class SiteSettingsUiTest {
         // further down than the list has composed, so scroll there first.
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("site-setting-127.0.0.1-popups"))
         compose.onNodeWithTag("site-setting-127.0.0.1-popups").assertExists()
+    }
+
+    @Test
+    fun theSitesThatKeepDataShowAndClearAsksFirst() {
+        withData = mutableListOf("example.org", "shop.example")
+        // With no setting, a site with data still shows, under the empty list's line.
+        show(emptyList())
+        compose.onNodeWithTag("site-settings-empty").assertExists()
+        compose.onNodeWithText("Sites that keep cookies or site data here").assertExists()
+        compose.onNodeWithTag("site-data-example.org").assertExists()
+        compose.onNodeWithTag("clear-site-data-shop.example").assertContentDescriptionEquals("Clear cookies and site data for shop.example")
+            .assertHeightIsAtLeast(48.dp).performClick()
+        compose.onNodeWithText("Clear cookies and site data for shop.example?").assertExists()
+        assertEquals(emptyList<String>(), cleared)
+        compose.onNodeWithTag("confirm-clear-site-data").performClick()
+        assertEquals(listOf("shop.example"), cleared)
+        // The list is read again, without it.
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("site-data-shop.example").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithTag("site-data-example.org").assertExists()
     }
 
     @Test

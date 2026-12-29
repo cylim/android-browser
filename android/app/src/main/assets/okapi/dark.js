@@ -24,7 +24,8 @@ var okapiDark = (() => {
   function pageIsDark() {
     const root = document.documentElement;
     if (!root) return true;
-    let light = document.body ? luminance(getComputedStyle(document.body).backgroundColor) : null;
+    let light = drawnBackground();
+    if (light === null) light = document.body ? luminance(getComputedStyle(document.body).backgroundColor) : null;
     if (light === null) light = luminance(getComputedStyle(root).backgroundColor);
     if (light === null) light = shownBackground();
     if (light === null) {
@@ -33,6 +34,25 @@ var okapiDark = (() => {
       return /dark/.test(scheme) && matchMedia("(prefers-color-scheme: dark)").matches;
     }
     return light < 0.5;
+  }
+
+  // The background drawn at the middle of the view, as the person sees it: the topmost element
+  // there with a background of its own that covers at least half the view, above <body>. A white
+  // body under a full-height dark wrapper shows dark. Null on a page not laid out yet, as a Tab
+  // opened behind is, or when only <body> or <html> paint there; the order below decides then.
+  function drawnBackground() {
+    const width = innerWidth;
+    const height = innerHeight;
+    if (!(width > 0 && height > 0) || !document.elementsFromPoint) return null;
+    for (const element of document.elementsFromPoint(width / 2, height / 2)) {
+      if (element === document.body || element === document.documentElement) return null;
+      const light = luminance(getComputedStyle(element).backgroundColor);
+      if (light === null) continue;
+      const box = element.getBoundingClientRect();
+      const shown = Math.max(0, Math.min(box.right, width) - Math.max(box.left, 0)) * Math.max(0, Math.min(box.bottom, height) - Math.max(box.top, 0));
+      if (shown * 2 >= width * height) return light;
+    }
+    return null;
   }
 
   // With no background on <html> or <body>, the background of a wrapper element, as a web app's

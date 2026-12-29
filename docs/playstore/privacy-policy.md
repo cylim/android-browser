@@ -194,7 +194,7 @@ We hold no data about you, so there is nothing for us to give you or delete. You
 - A download is fetched by the engine as a page is, so each site on the way, redirects included, receives only its own cookies.
 - A Profile or Private Tabs you lock open only after Android's own fingerprint, face or screen-lock prompt. Android checks it; Okapi never sees your fingerprint, face or PIN.
 - Release builds don't write addresses, page titles or cookies to the device log.
-- The app contains no API keys or other secrets.
+- Okapi adds no API keys or other secrets. The engine, as Mozilla builds it, carries Mozilla's own key for Google Safe Browsing, which is how it uses Mozilla's access to that service. The check of each release build fails when that key is missing.
 
 ## What Okapi doesn't do
 

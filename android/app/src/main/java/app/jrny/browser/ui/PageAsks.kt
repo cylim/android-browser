@@ -282,14 +282,14 @@ private fun PermissionDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("permission-dialog"),
         text = {
-            ScrollingAsk(
-                stringResource(title, site),
-                when {
-                    notifications -> stringResource(R.string.permission_ask_notifications_profile, profileName)
-                    private -> stringResource(R.string.permission_ask_private)
-                    else -> stringResource(R.string.permission_ask_profile, profileName)
-                },
-            )
+            val where = when {
+                notifications -> stringResource(R.string.permission_ask_notifications_profile, profileName)
+                private -> stringResource(R.string.permission_ask_private)
+                else -> stringResource(R.string.permission_ask_profile, profileName)
+            }
+            // The keep-data question is one line; what keeping means is said under it.
+            val keeps = if (title == R.string.permission_ask_persistent_storage) stringResource(R.string.permission_ask_persistent_storage_body) + " " else ""
+            ScrollingAsk(stringResource(title, site), keeps + where)
         },
         // Two answers sit side by side where they fit, as any dialog's do. Three don't, so they
         // stand one above the other, the safe one last.

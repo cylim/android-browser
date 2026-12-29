@@ -36,12 +36,17 @@ class IncomingLinkTest {
         return browser().active.value!!.tabs
     }
 
-    /** Sends [address] to the running app the way another app's link does, named [app] if it names itself. */
+    /**
+     * Sends [address] to the running app the way another app's link does, named [app] if it
+     * names itself. A web link goes as Android sends it, to whichever of Okapi's activities takes
+     * it (LinkActivity); any other goes to the browser window itself, which must refuse it too.
+     */
     private fun view(address: String, app: String? = null, newTab: Boolean = false) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val uri = Uri.parse(address)
         context.startActivity(
-            Intent(Intent.ACTION_VIEW, Uri.parse(address))
-                .setClass(context, MainActivity::class.java)
+            Intent(Intent.ACTION_VIEW, uri)
+                .apply { if (uri.scheme == "http" || uri.scheme == "https") setPackage(context.packageName) else setClass(context, MainActivity::class.java) }
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .apply {
                     if (app != null) putExtra(android.provider.Browser.EXTRA_APPLICATION_ID, app)

@@ -76,6 +76,7 @@
     <string name="switch_profile">Сменить профиль</string>
     <string name="active_profile">Текущий профиль</string>
     <string name="new_profile">Новый профиль</string>
+    <string name="new_profile_linkable">Профили хранят файлы cookie, данные сайтов и историю раздельно. Сайт, открытый в двух профилях, всё равно может увидеть, что оба на одном устройстве и в одной сети.</string>
     <string name="edit_profile">Изменить профиль</string>
     <string name="edit_profile_named">Изменить %1$s</string>
     <string name="profile_name">Название</string>
@@ -383,7 +384,8 @@
     <string name="site_setting_protected_content">Защищённый контент (DRM)</string>
     <string name="site_setting_persistent_storage">Постоянное хранилище</string>
     <string name="permission_ask_protected_content">Разрешить %1$s воспроизводить защищённый контент (DRM), например фильмы на стриминговом сайте?</string>
-    <string name="permission_ask_persistent_storage">Разрешить %1$s хранить данные на этом устройстве? Тогда Okapi не удалит их, когда места станет мало. Очистка данных сайта по-прежнему их удаляет.</string>
+    <string name="permission_ask_persistent_storage">Разрешить %1$s хранить данные на этом устройстве?</string>
+    <string name="permission_ask_persistent_storage_body">Тогда Okapi не удалит их, когда места станет мало. Очистка данных сайта по-прежнему их удаляет.</string>
     <string name="web_notification_channel">Уведомления сайтов</string>
     <string name="web_notification_public">Сайт отправил уведомление</string>
     <string name="web_notification_locked">У сайта в заблокированном профиле есть уведомление</string>
@@ -740,7 +742,7 @@
     <string name="lock_private_tabs">Блокировать приватные вкладки при выходе</string>
     <string name="lock_private_tabs_explanation">Приватные вкладки снова показываются только после отпечатка пальца, лица или блокировки экрана</string>
     <string name="password_manager">Менеджер паролей</string>
-    <string name="password_manager_explanation">Okapi не хранит пароли. Это приложение сохраняет и вводит их через автозаполнение Android.</string>
+    <string name="password_manager_explanation">Okapi не хранит пароли. Это приложение сохраняет и вводит их через автозаполнение Android. Оно заполняет и адреса с картами, но Okapi не передаёт ему то, что в них вводится, поэтому сохранить их оно не может.</string>
     <string name="password_manager_none_explanation">Менеджер не выбран, поэтому данные для входа не сохраняются. Okapi не хранит пароли. Нажмите, чтобы выбрать его в настройках Android.</string>
     <string name="password_manager_none">Нет</string>
     <string name="private_password_fill">Менеджер паролей в приватных вкладках</string>
@@ -1086,6 +1088,8 @@
     <string name="password_not_secure">Небезопасно для паролей</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Удалить куки и данные сайта</string>
+    <string name="site_data_sites">Сайты, которые хранят здесь куки или данные сайта</string>
+    <string name="clear_site_data_of">Удалить куки и данные сайта %1$s</string>
     <string name="site_data_cleared">Куки и данные сайта удалены</string>
     <string name="capture_lost">Поле выбора файла на странице закрылось, пока была открыта камера, поэтому Okapi удалил фото или видео. Выберите файл на странице снова.</string>
     <string name="clear_site_data_title">Удалить куки и данные сайта %1$s?</string>

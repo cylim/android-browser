@@ -70,6 +70,7 @@
     <string name="switch_profile">切換設定檔</string>
     <string name="active_profile">目前的設定檔</string>
     <string name="new_profile">新增設定檔</string>
+    <string name="new_profile_linkable">設定檔會分開保存 Cookie、網站資料和歷史紀錄。但你在兩個設定檔中開啟的網站仍能看出它們在同一裝置和同一網路上。</string>
     <string name="edit_profile">編輯設定檔</string>
     <string name="edit_profile_named">編輯 %1$s</string>
     <string name="profile_name">名稱</string>
@@ -356,7 +357,8 @@
     <string name="site_setting_protected_content">受保護的內容 (DRM)</string>
     <string name="site_setting_persistent_storage">永久儲存空間</string>
     <string name="permission_ask_protected_content">允許 %1$s 播放受保護的內容 (DRM),例如串流網站上的影片?</string>
-    <string name="permission_ask_persistent_storage">允許 %1$s 在此裝置上保留其資料嗎？空間不足時 Okapi 不會刪除這些資料。清除網站資料仍會刪除。</string>
+    <string name="permission_ask_persistent_storage">允許 %1$s 在此裝置上保留其資料嗎？</string>
+    <string name="permission_ask_persistent_storage_body">空間不足時 Okapi 不會刪除這些資料。清除網站資料仍會刪除。</string>
     <string name="web_notification_channel">網站通知</string>
     <string name="web_notification_public">有網站傳送了通知</string>
     <string name="web_notification_locked">已鎖定設定檔中的網站有一則通知</string>
@@ -683,7 +685,7 @@
     <string name="lock_private_tabs">結束時鎖定私密分頁</string>
     <string name="lock_private_tabs_explanation">只有在驗證指紋、臉孔或螢幕鎖定後，私密分頁才會再次顯示</string>
     <string name="password_manager">密碼管理工具</string>
-    <string name="password_manager_explanation">Okapi 不會保存任何密碼。這個應用程式會透過 Android 自動填入功能儲存及填入密碼。</string>
+    <string name="password_manager_explanation">Okapi 不會保存任何密碼。這個應用程式會透過 Android 自動填入功能儲存及填入密碼。它也會填入地址和卡片，但 Okapi 不會把其中輸入的內容交給它，所以它無法儲存這些資料。</string>
     <string name="password_manager_none_explanation">尚未選擇密碼管理工具，因此不會儲存登入資訊。Okapi 不會保存任何密碼。輕觸即可在 Android 設定中選擇一個。</string>
     <string name="password_manager_none">無</string>
     <string name="private_password_fill">私密分頁中的密碼管理工具</string>
@@ -1017,6 +1019,8 @@
     <string name="password_not_secure">對密碼不安全</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">清除 Cookie 與網站資料</string>
+    <string name="site_data_sites">在此保存 Cookie 或網站資料的網站</string>
+    <string name="clear_site_data_of">清除 %1$s 的 Cookie 與網站資料</string>
     <string name="site_data_cleared">已清除 Cookie 與網站資料</string>
     <string name="capture_lost">相機開啟期間頁面的檔案欄位已關閉,因此 Okapi 刪除了這張照片或這段影片。請在頁面上重新選擇檔案。</string>
     <string name="clear_site_data_title">要清除 %1$s 的 Cookie 與網站資料嗎？</string>

@@ -89,7 +89,9 @@ class PersistentStorageTest {
     fun theSiteAsksAndTheAnswerIsKeptInSiteSettings() {
         val first = open()
         runCatching { compose.waitUntil(20_000) { asking() } }.onFailure { throw AssertionError("no ask: title=" + onMain { first.title }, it) }
-        compose.onNodeWithText("Let $site keep its data on this device? Okapi then doesn't remove it when space runs low. Clearing the site's data still does.").assertExists()
+        // The question is the title, a line of its own, and what keeping means is under it.
+        compose.onNodeWithText("Let $site keep its data on this device?").assertExists()
+        compose.onNodeWithText("Okapi then doesn't remove it when space runs low. Clearing the site's data still does.", substring = true).assertExists()
         // Kept for good by nature, so there is no "Allow once".
         compose.onNodeWithTag("permission-allow-once").assertDoesNotExist()
         compose.mainClock.advanceTimeBy(1_000)

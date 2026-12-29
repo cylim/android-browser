@@ -348,6 +348,40 @@ this.okapiEngine = class extends ExtensionAPI {
           }
           return started.backgroundState === "running";
         },
+        // The sites, as their registrable domains, that keep cookies or storage (local storage,
+        // IndexedDB, caches, service workers) in one session context, for its Site settings.
+        async sitesWithData(contextId, privateMode) {
+          const privateBrowsingId = privateMode ? 1 : 0;
+          const sites = new Set();
+          const add = host => {
+            const bare = host.replace(/^\./, "");
+            if (!bare) return;
+            try {
+              sites.add(Services.eTLD.getSchemelessSiteFromHost(bare));
+            } catch (e) {
+              sites.add(bare);
+            }
+          };
+          const pattern = { geckoViewSessionContextId: contextId, privateBrowsingId };
+          for (const cookie of Services.cookies.getCookiesWithOriginAttributes(JSON.stringify(pattern))) add(cookie.host);
+          const usage = await new Promise((resolve, reject) => {
+            const request = Services.qms.getUsage(done => (done.resultCode === Cr.NS_OK ? resolve(done.result) : reject(new Error("quota"))));
+            if (!request) reject(new Error("quota"));
+          });
+          for (const each of usage) {
+            if (!each.usage && !each.persisted) continue;
+            let principal;
+            try {
+              principal = Services.scriptSecurityManager.createContentPrincipalFromOrigin(each.origin);
+            } catch (e) {
+              continue;
+            }
+            const attributes = principal.originAttributes;
+            if (attributes.geckoViewSessionContextId !== contextId || attributes.privateBrowsingId !== privateBrowsingId) continue;
+            if (principal.schemeIs("http") || principal.schemeIs("https")) add(principal.host);
+          }
+          return [...sites].sort();
+        },
         async cookieCount(contextId, privateMode) {
           const pattern = { geckoViewSessionContextId: contextId, privateBrowsingId: privateMode ? 1 : 0 };
           return Services.cookies.getCookiesWithOriginAttributes(JSON.stringify(pattern)).length;

@@ -97,6 +97,8 @@ engine.onMessage.addListener(async message => {
       result = await browser.okapiEngine.backgroundStarted(message.extension);
     } else if (message.type === "webAccessible") {
       result = await browser.okapiEngine.webAccessible(message.url, message.source);
+    } else if (message.type === "sitesWithData") {
+      result = await browser.okapiEngine.sitesWithData(message.contextId, message.private);
     } else if (message.type === "cookieCount") {
       result = await browser.okapiEngine.cookieCount(message.contextId, message.private);
     } else if (message.type === "clearContext") {
