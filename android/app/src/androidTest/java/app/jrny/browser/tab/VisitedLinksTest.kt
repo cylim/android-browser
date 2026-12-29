@@ -51,6 +51,8 @@ class VisitedLinksTest {
     fun setUp() {
         compose.activityRule.scenario.onActivity { browser = it.browser!! }
         await("the Active Profile") { browser.activeProfile.value != null }
+        // Its Tabs come from the database a moment later, right after the app starts.
+        await("the Active Profile's Tabs") { browser.active.value != null }
         personal = onMain { browser.activeProfile.value!! }
     }
 
