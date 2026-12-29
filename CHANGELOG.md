@@ -1075,6 +1075,16 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - While its page is held for a clear, a Tab keeps the state its old page described last. The empty page that stands in for it no longer replaces that state, so the page comes back with its typed text and scroll every time, not only most times.
 
+### Review of round 11, 2026-12-30
+
+- Clearing a Profile's history from one browser window also empties the Back and Forward pages of its Tabs in the other window, and drops the ones still on their way to disk.
+- A page made fullscreen turns the phone only for a video that covers at least half of it. A small clip in the page no longer turns it to landscape.
+- On the Start Page, a Folder that is closed in the Tab list shows one row of tiles and "Show all", which opens it. A large import no longer pushes "Recent" out of reach.
+- An address such as `file:/sdcard/a.pdf`, with one slash, is neither loaded nor searched for. The note about such an address shows in full in a bar over the page, not in a toast that Android cut short. A bar with nothing to do, such as "No app on this device can open this link.", goes by itself.
+- An import into a new Folder names the Folder when it is done. A Profile that already keeps 1,000 Folders isn't offered a new one.
+- The list Tab Overview also takes a picture of the shown page, so turning the grid on there shows it.
+- Titles in Tab, history and bookmark lists take the direction of their own first letter.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

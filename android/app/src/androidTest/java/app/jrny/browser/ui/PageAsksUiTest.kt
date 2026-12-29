@@ -667,6 +667,13 @@ class PageAsksUiTest {
         )
         tapUntilFullscreen()
         letItMeasure()
+        // The answer can take seconds on a slow emulator: a turn would come within them.
+        repeat(16) {
+            if (activity?.requestedOrientation == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+                compose.mainClock.advanceTimeBy(500)
+                Thread.sleep(250)
+            }
+        }
         assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, activity?.requestedOrientation)
         compose.runOnUiThread { tab.exitFullscreen() }
     }
