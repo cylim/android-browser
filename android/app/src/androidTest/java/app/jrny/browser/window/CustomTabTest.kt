@@ -215,6 +215,8 @@ class CustomTabTest {
             TestCustomTabClient.start(context, server.url("/a"), true)
             val window = shown(server.url("/a"))
             assertEquals(personal.id, window.profile.id)
+            // The load ends before the person acts, so its "finished" is told before the result.
+            await("the page loaded") { !window.tab.isLoading && window.tab.title == "A" }
             compose.onNodeWithTag("window-menu").performClick()
             compose.onNodeWithTag("window-item-0").performClick()
             await("the caller's item opens") { items.isNotEmpty() }
