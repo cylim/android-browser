@@ -810,7 +810,7 @@
     <string name="unpinned">%1$s losgelöst</string>
     <string name="bookmark_removed">Lesezeichen %1$s entfernt</string>
     <string name="folder_deleted">Ordner %1$s gelöscht</string>
-    <string name="listen_articles_only">Nur für eine Seite mit einem Artikel, den die Leseansicht zeigen kann</string>
+    <string name="listen_articles_only">Nur für Artikel</string>
     <string name="switch_to_tab">Zum Tab wechseln</string>
     <string name="search_tabs">Tabs durchsuchen</string>
     <string name="no_matching_tabs">Kein Tab passt</string>

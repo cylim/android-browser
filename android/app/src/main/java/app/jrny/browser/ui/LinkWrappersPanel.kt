@@ -189,7 +189,10 @@ private fun LinkWrapperEditorDialog(wrapper: LinkWrapper?, others: List<LinkWrap
         // As the Site Rule editor: laid out in the whole window, clear of the system bars and the keyboard.
         properties = DialogProperties(decorFitsSystemWindows = false),
         modifier = Modifier.safeDrawingPadding().padding(vertical = 8.dp).testTag("link-wrapper-editor"),
-        title = { Text(stringResource(if (wrapper == null) R.string.new_link_wrapper else R.string.edit_link_wrapper)) },
+        title = {
+            DialogHidesStatusBar()
+            Text(stringResource(if (wrapper == null) R.string.new_link_wrapper else R.string.edit_link_wrapper))
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(

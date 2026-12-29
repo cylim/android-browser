@@ -831,7 +831,7 @@
     <string name="unpinned">%1$s désépinglé</string>
     <string name="bookmark_removed">Marque-page %1$s retiré</string>
     <string name="folder_deleted">Dossier %1$s supprimé</string>
-    <string name="listen_articles_only">Seulement pour une page avec un article que le mode lecture peut afficher</string>
+    <string name="listen_articles_only">Seulement pour les articles</string>
     <string name="switch_to_tab">Aller à l\'onglet</string>
     <string name="search_tabs">Rechercher dans les onglets</string>
     <string name="no_matching_tabs">Aucun onglet ne correspond</string>

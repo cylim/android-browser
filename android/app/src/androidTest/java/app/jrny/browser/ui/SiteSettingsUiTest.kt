@@ -1,5 +1,7 @@
 package app.jrny.browser.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
@@ -14,6 +16,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.site.SiteOrigin
@@ -171,5 +174,44 @@ class SiteSettingsUiTest {
         assertEquals(0, resetAll)
         compose.onNodeWithTag("confirm-reset-all-sites").performClick()
         assertEquals(1, resetAll)
+    }
+
+    /**
+     * The sites with data are those of the Profile shown: switching Profile with the panel open,
+     * as the Sidebar's switcher does, lists the new Profile's, never the last one's.
+     */
+    @Test
+    fun theSitesWithDataFollowTheProfileShown() {
+        lateinit var tab: app.jrny.browser.tab.Tab
+        compose.runOnUiThread {
+            tab = app.jrny.browser.tab.Tab(
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext,
+                app.jrny.browser.profile.WebProfile.of(app.jrny.browser.profile.ProfileId("test-site-data")),
+            )
+        }
+        val data = mapOf(TestProfiles.work.id to listOf("bank.example"), TestProfiles.personal.id to listOf("news.example"))
+        var active by androidx.compose.runtime.mutableStateOf(TestProfiles.work)
+        try {
+            compose.setContent {
+                JrnyTheme {
+                    val shown = active
+                    BrowserWindow(
+                        tab,
+                        TestTabs.ui(),
+                        TestProfiles.ui(active = shown),
+                        siteSettings = SiteSettingsUi(sitesWithData = { then -> then(data[shown.id]) }),
+                    )
+                }
+            }
+            compose.onNodeWithTag("page-menu").performClick()
+            compose.onNodeWithTag("menu-settings").performClick()
+            compose.onNodeWithTag("setting-site-settings").performScrollTo().performClick()
+            compose.waitUntil(5_000) { compose.onAllNodesWithTag("site-data-bank.example").fetchSemanticsNodes().isNotEmpty() }
+            active = TestProfiles.personal
+            compose.waitUntil(5_000) { compose.onAllNodesWithTag("site-data-news.example").fetchSemanticsNodes().isNotEmpty() }
+            compose.onAllNodesWithTag("site-data-bank.example").assertCountEquals(0)
+        } finally {
+            compose.runOnUiThread { tab.destroy() }
+        }
     }
 }

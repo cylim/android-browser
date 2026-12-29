@@ -789,7 +789,7 @@
     <string name="unpinned">已取消固定 %1$s</string>
     <string name="bookmark_removed">已刪除書籤 %1$s</string>
     <string name="folder_deleted">已刪除資料夾 %1$s</string>
-    <string name="listen_articles_only">僅適用於有可在閱讀檢視中顯示之文章的頁面</string>
+    <string name="listen_articles_only">僅適用於文章</string>
     <string name="switch_to_tab">切換到分頁</string>
     <string name="search_tabs">搜尋分頁</string>
     <string name="no_matching_tabs">沒有相符的分頁</string>

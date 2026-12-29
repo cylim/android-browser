@@ -119,6 +119,9 @@ fun SiteRulesPanel(
     var checked by rememberSaveable { mutableStateOf("") }
     // The rule just deleted, while its "Undo" shows. A rebuilt window offers it again.
     var deleted by rememberSaveable(stateSaver = DeletedRuleSaver) { mutableStateOf<SiteRule?>(null) }
+    // When its "Undo" ends, on Android's clock since boot, so a rebuilt window shows it only for the time left.
+    var deletedUntil by rememberSaveable { androidx.compose.runtime.mutableLongStateOf(0L) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val byId = profiles.all.associateBy { it.id }
     // A rule whose Profile was just deleted goes with it; until the list catches up, it isn't shown.
     val all = ui.rules.filter { it.profileId in byId }
@@ -162,6 +165,7 @@ fun SiteRulesPanel(
                         onDelete = {
                             ui.delete(rule)
                             deleted = rule
+                            deletedUntil = android.os.SystemClock.elapsedRealtime() + undoTime(context)
                         },
                     )
                 }
@@ -173,7 +177,7 @@ fun SiteRulesPanel(
     }
 
     deleted?.takeIf { it.profileId in byId && it.profileId !in ui.locked }?.let { rule ->
-        DeletedRuleUndo(rule, onUndo = {
+        DeletedRuleUndo(rule, deletedUntil, onUndo = {
             ui.restore(rule)
             deleted = null
         }, onEnd = { deleted = null })
@@ -210,17 +214,17 @@ private val DeletedRuleSaver = androidx.compose.runtime.saveable.Saver<SiteRule?
     restore = { saved -> saved.takeIf { it.size == 3 }?.let { (id, pattern, profile) -> SitePattern.parse(pattern)?.let { SiteRule(id.toLong(), it, ProfileId(profile)) } } },
 )
 
-/**
- * "Deleted the rule for <site>" with "Undo", over the foot of the list, for as long as a closed
- * Tab's "Undo" lasts, longer when the person asked Android for more time to act.
- */
+/** As long as a closed Tab's "Undo" lasts, longer when the person asked Android for more time to act. */
+private fun undoTime(context: android.content.Context): Long =
+    context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+        .getRecommendedTimeoutMillis(app.jrny.browser.BrowserState.UNDO_MS, android.view.accessibility.AccessibilityManager.FLAG_CONTENT_TEXT or android.view.accessibility.AccessibilityManager.FLAG_CONTENT_CONTROLS)
+        .toLong()
+
+/** "Deleted the rule for <site>" with "Undo", over the foot of the list, until [until] on Android's clock since boot. */
 @Composable
-private fun DeletedRuleUndo(rule: SiteRule, onUndo: () -> Unit, onEnd: () -> Unit) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(rule) {
-        val wait = context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
-            .getRecommendedTimeoutMillis(RULE_UNDO_MS, android.view.accessibility.AccessibilityManager.FLAG_CONTENT_TEXT or android.view.accessibility.AccessibilityManager.FLAG_CONTENT_CONTROLS)
-        kotlinx.coroutines.delay(wait.toLong())
+private fun DeletedRuleUndo(rule: SiteRule, until: Long, onUndo: () -> Unit, onEnd: () -> Unit) {
+    LaunchedEffect(rule, until) {
+        kotlinx.coroutines.delay((until - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0))
         onEnd()
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
@@ -234,9 +238,6 @@ private fun DeletedRuleUndo(rule: SiteRule, onUndo: () -> Unit, onEnd: () -> Uni
         )
     }
 }
-
-/** As long as "Undo" for a closed Tab shows (BrowserState). */
-private const val RULE_UNDO_MS = 6_000
 
 /** The way to the Link Wrappers: what they do, and whether the list is the default one. */
 @Composable
@@ -427,7 +428,10 @@ fun SiteRuleEditorDialog(
         // keyboard, with the choices scrolling in what is left.
         properties = DialogProperties(decorFitsSystemWindows = false),
         modifier = Modifier.safeDrawingPadding().padding(vertical = 8.dp).testTag("site-rule-editor"),
-        title = { Text(stringResource(if (rule == null) R.string.new_site_rule else R.string.edit_site_rule)) },
+        title = {
+            DialogHidesStatusBar()
+            Text(stringResource(if (rule == null) R.string.new_site_rule else R.string.edit_site_rule))
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(

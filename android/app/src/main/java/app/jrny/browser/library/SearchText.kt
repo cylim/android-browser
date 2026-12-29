@@ -28,9 +28,13 @@ object SearchText {
 
     /**
      * The words of a search, folded, each of which a match holds somewhere, in any order:
-     * `okapi github` finds a page titled "Okapi" on github.com. Empty for blank text.
+     * `okapi github` finds a page titled "Okapi" on github.com. Empty for blank text. A word
+     * comes once, and only the first [MAX_WORDS] count: each is one argument of a query, and
+     * Android's SQLite before Android 11 takes at most 999.
      */
-    fun words(query: String): List<String> = fold(query).split(SPACES).filter { it.isNotEmpty() }
+    fun words(query: String): List<String> = fold(query).split(SPACES).filter { it.isNotEmpty() }.distinct().take(MAX_WORDS)
+
+    const val MAX_WORDS = 32
 
     private val SPACES = Regex("\\s+")
 }

@@ -616,7 +616,10 @@ internal fun NameDialog(title: Int, label: Int, initial: String, confirm: Int, m
         onDismissRequest = onDismiss,
         properties = DialogProperties(decorFitsSystemWindows = false),
         modifier = Modifier.safeDrawingPadding().padding(vertical = 8.dp).testTag("name-dialog"),
-        title = { Text(stringResource(title)) },
+        title = {
+            DialogHidesStatusBar()
+            Text(stringResource(title))
+        },
         text = {
             OutlinedTextField(
                 value = name,

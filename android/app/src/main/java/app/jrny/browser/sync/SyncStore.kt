@@ -160,11 +160,13 @@ class SyncStore(private val prefs: SharedPreferences, private val folder: File, 
         val left: Set<String> = emptySet(),
         val clock: Long = 0,
         val forgotten: Long = 0,
+        /** The kinds the last sync included, each by its letter. */
+        val kinds: String? = null,
     ) {
-        fun toLedger() = Ledger(seen.mapNotNull { (key, it) -> SyncKey.parse(key)?.let { parsed -> parsed to it } }.toMap(), aliases, left, clock, forgotten)
+        fun toLedger() = Ledger(seen.mapNotNull { (key, it) -> SyncKey.parse(key)?.let { parsed -> parsed to it } }.toMap(), aliases, left, clock, forgotten, kinds?.toSet())
 
         companion object {
-            fun of(ledger: Ledger) = StoredLedger(ledger.seen.mapKeys { it.key.toString() }, ledger.aliases, ledger.left, ledger.clock, ledger.forgotten)
+            fun of(ledger: Ledger) = StoredLedger(ledger.seen.mapKeys { it.key.toString() }, ledger.aliases, ledger.left, ledger.clock, ledger.forgotten, ledger.kinds?.sorted()?.joinToString(""))
         }
     }
 

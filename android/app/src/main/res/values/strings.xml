@@ -837,7 +837,7 @@
     <string name="unpinned">Unpinned %1$s</string>
     <string name="bookmark_removed">Removed bookmark %1$s</string>
     <string name="folder_deleted">Deleted Folder %1$s</string>
-    <string name="listen_articles_only">Only for a page with an article, which Reader view can show</string>
+    <string name="listen_articles_only">Only for articles</string>
     <string name="switch_to_tab">Switch to Tab</string>
     <string name="search_tabs">Search Tabs</string>
     <string name="no_matching_tabs">No Tab matches</string>

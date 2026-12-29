@@ -646,8 +646,12 @@ class SettingsUiTest {
         assertEquals("https://kagi.com/search?q=red+pandas", tab.url)
         assertEquals(SearchEngine.DuckDuckGo, settings.searchEngine)
 
-        // An address isn't a search, and a keyword names its engine already.
+        // A name Go searches for, as it ends in no known domain, may go to another engine too.
         compose.onNodeWithTag("address").performClick()
+        compose.onNodeWithTag("address").performTextReplacement("notes.txt")
+        compose.onNodeWithTag("search-engines").assertExists()
+
+        // An address isn't a search, and a keyword names its engine already.
         compose.onNodeWithTag("address").performTextReplacement("example.com")
         compose.onNodeWithTag("search-engines").assertDoesNotExist()
         compose.onNodeWithTag("address").performTextReplacement("@bing cats")

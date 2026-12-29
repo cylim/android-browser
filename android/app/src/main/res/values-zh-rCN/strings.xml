@@ -789,7 +789,7 @@
     <string name="unpinned">已取消固定 %1$s</string>
     <string name="bookmark_removed">已删除书签 %1$s</string>
     <string name="folder_deleted">已删除文件夹 %1$s</string>
-    <string name="listen_articles_only">仅适用于有可在阅读视图中显示的文章的页面</string>
+    <string name="listen_articles_only">仅适用于文章</string>
     <string name="switch_to_tab">切换到标签页</string>
     <string name="search_tabs">搜索标签页</string>
     <string name="no_matching_tabs">没有匹配的标签页</string>

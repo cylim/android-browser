@@ -7,7 +7,7 @@ Profiles
 - Lock a Profile, or your Private Tabs, behind your fingerprint, face or screen lock when you leave.
 
 Links from other apps
-- Make Okapi your default browser, and a link from another app opens in the Profile you used last. "Move to Profile…" is one tap away.
+- Make Okapi your default browser, and a link from another app opens in the Profile you used last.
 - Site Rules send links for a site, or for part of a site, to the Profile you chose.
 
 Tabs
@@ -33,7 +33,7 @@ Settings
 - Sync through an encrypted file in a folder that an app such as Syncthing carries.
 
 Privacy
-Okapi has no ads of its own, no telemetry, no crash-reporting SDK and no Google Play Services libraries. It has no accounts of its own and no server. Its engine, Mozilla's GeckoView, has telemetry and crash reports off. History, bookmarks, downloads, cookies, site data and site icons stay on your device, in their Profile, and Android backup leaves them out. Sync, when on, writes bookmarks, Tabs and, if you choose, history, encrypted, to your folder.
+Okapi has no ads of its own, no telemetry, no crash-reporting SDK and no Google Play Services libraries. It has no accounts of its own and no server. Its engine, Mozilla's GeckoView, has telemetry and crash reports off. History, bookmarks, downloads, cookies, site data and site icons stay on your device, in their Profile, and Android backup leaves them out. Sync, when on, writes bookmarks, Tabs and, if you choose, history, Site settings and Site Rules, encrypted, to your folder.
 
 Besides the pages you open, these requests leave your device:
 - Search suggestions: while you type, the text goes to your search engine without cookies. You can turn them off.

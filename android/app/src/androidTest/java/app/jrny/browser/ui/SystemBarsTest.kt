@@ -106,6 +106,24 @@ class SystemBarsTest {
         }
     }
 
+    /** A dialog laid out in the whole window, such as the New Profile editor, keeps the status bar hidden too. */
+    @Test
+    fun aWholeWindowDialogKeepsTheStatusBarHidden() {
+        compose.runOnUiThread { browser.openIncomingLink(server.url("/light")) }
+        await("the page") { browser.active.value?.selected?.url == server.url("/light") }
+        Espresso.closeSoftKeyboard()
+        val switcher = if (compose.onAllNodesWithTag("profile-switcher").fetchSemanticsNodes().isNotEmpty()) "profile-switcher" else "profile-avatar"
+        compose.onNodeWithTag(switcher).performClick()
+        compose.onNodeWithTag("new-profile").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("profile-editor").fetchSemanticsNodes().isNotEmpty() }
+        Espresso.closeSoftKeyboard()
+        Thread.sleep(1_000)
+        val cutout = topCutout()
+        runCatching { await("the status bar shows only under a top cutout", 5_000) { statusBar().second == cutout } }
+        assertEquals("with the dialog, the status bar shows only under a top cutout", cutout, statusBar().second)
+        Espresso.pressBack()
+    }
+
     /**
      * The window's own color, which shows behind the status bar of a window in split screen,
      * follows Okapi's theme, whatever Android's dark mode was when the window was made.

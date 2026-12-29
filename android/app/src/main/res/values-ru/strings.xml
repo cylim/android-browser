@@ -852,7 +852,7 @@
     <string name="unpinned">%1$s откреплена</string>
     <string name="bookmark_removed">Закладка %1$s удалена</string>
     <string name="folder_deleted">Папка %1$s удалена</string>
-    <string name="listen_articles_only">Только для страницы со статьёй, которую может показать режим чтения</string>
+    <string name="listen_articles_only">Только для статей</string>
     <string name="switch_to_tab">Перейти на вкладку</string>
     <string name="search_tabs">Поиск вкладок</string>
     <string name="no_matching_tabs">Подходящих вкладок нет</string>

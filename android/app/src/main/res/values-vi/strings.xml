@@ -789,7 +789,7 @@
     <string name="unpinned">Đã bỏ ghim %1$s</string>
     <string name="bookmark_removed">Đã xóa dấu trang %1$s</string>
     <string name="folder_deleted">Đã xóa thư mục %1$s</string>
-    <string name="listen_articles_only">Chỉ dùng cho trang có bài viết mà chế độ đọc hiện được</string>
+    <string name="listen_articles_only">Chỉ dùng cho bài viết</string>
     <string name="switch_to_tab">Chuyển đến thẻ</string>
     <string name="search_tabs">Tìm thẻ</string>
     <string name="no_matching_tabs">Không có thẻ nào khớp</string>

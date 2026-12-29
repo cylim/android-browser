@@ -831,7 +831,7 @@
     <string name="unpinned">%1$s desafixada</string>
     <string name="bookmark_removed">Favorito %1$s removido</string>
     <string name="folder_deleted">Pasta %1$s excluída</string>
-    <string name="listen_articles_only">Só para uma página com um artigo que o modo de leitura possa mostrar</string>
+    <string name="listen_articles_only">Só para artigos</string>
     <string name="switch_to_tab">Mudar para a aba</string>
     <string name="search_tabs">Pesquisar abas</string>
     <string name="no_matching_tabs">Nenhuma aba corresponde</string>

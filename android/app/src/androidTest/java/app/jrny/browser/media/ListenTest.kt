@@ -270,7 +270,7 @@ class ListenTest {
         compose.waitForIdle()
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-listen").performScrollTo().assertIsNotEnabled()
-        compose.onNodeWithText("Only for a page with an article, which Reader view can show").assertIsDisplayed()
+        compose.onNodeWithText("Only for articles").assertIsDisplayed()
     }
 
     @Test

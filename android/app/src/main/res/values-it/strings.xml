@@ -831,7 +831,7 @@
     <string name="unpinned">%1$s non è più fissata</string>
     <string name="bookmark_removed">Segnalibro %1$s rimosso</string>
     <string name="folder_deleted">Cartella %1$s eliminata</string>
-    <string name="listen_articles_only">Solo per una pagina con un articolo che la modalità lettura può mostrare</string>
+    <string name="listen_articles_only">Solo per gli articoli</string>
     <string name="switch_to_tab">Passa alla scheda</string>
     <string name="search_tabs">Cerca nelle schede</string>
     <string name="no_matching_tabs">Nessuna scheda corrisponde</string>

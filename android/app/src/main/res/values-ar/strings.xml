@@ -894,7 +894,7 @@
     <string name="unpinned">أُلغي تثبيت %1$s</string>
     <string name="bookmark_removed">أُزيلت الإشارة المرجعية %1$s</string>
     <string name="folder_deleted">حُذف المجلد %1$s</string>
-    <string name="listen_articles_only">فقط لصفحة فيها مقال يستطيع وضع القراءة عرضه</string>
+    <string name="listen_articles_only">فقط للمقالات</string>
     <string name="switch_to_tab">التبديل إلى علامة التبويب</string>
     <string name="search_tabs">البحث في علامات التبويب</string>
     <string name="no_matching_tabs">لا تطابق أي علامة تبويب</string>

@@ -3478,21 +3478,20 @@ class BrowserState(
 
     private suspend fun retry(profile: Profile, download: Download, byTap: Boolean) {
         val file = download.fileUri?.takeIf { download.webFile }
-        val offset = file?.let { withContext(Dispatchers.IO) { downloader.written(it) } } ?: 0
         // Fetched only while the Profile is shown, so no extension that doesn't work in it sees the request (SPEC, "Extensions").
         if (file != null) extensionGate.awaitServing(profile.id)
         val release = holdFile(profile.id)
         try {
-            retryFetch(profile, download, file, offset, byTap)
+            retryFetch(profile, download, file, byTap)
         } finally {
             release()
         }
     }
 
-    private suspend fun retryFetch(profile: Profile, download: Download, file: String?, offset: Long, byTap: Boolean) {
-        val refetch = file?.let { goOn(context, downloader, profile.id, download, it, offset, isLocked(profile.id)) }
-        // A Tab would show only the engine's error page, or open with no tap.
-        if (refetch is Refetch.Got || refetch == Refetch.Unreached || !byTap) return
+    private suspend fun retryFetch(profile: Profile, download: Download, file: String?, byTap: Boolean) {
+        val refetch = file?.let { goOn(context, downloader, profile.id, download, it, isLocked(profile.id)) }
+        // A Tab would show only the engine's error page, or open with no tap; another fetch has the file.
+        if (refetch is Refetch.Got || refetch == Refetch.Unreached || refetch == Refetch.Taken || !byTap) return
         val id = tabRepository.openBehind(listFor(profile.id), download.url) ?: return
         openedBehind = SavedTab(id, profile.id, download.url, "", 0, selected = false)
     }
@@ -3706,7 +3705,7 @@ class BrowserState(
         private const val PDF = "application/pdf"
 
         /** How long "Undo" for a closed Tab is offered. */
-        private const val UNDO_MS = 6_000
+        internal const val UNDO_MS = 6_000
         private const val UNDO_SEVERAL_MS = 10_000
         private const val KEY_UNDO_CLOSED = "undo-closed"
         private const val KEY_UNDO_SHOWN = "undo-shown"

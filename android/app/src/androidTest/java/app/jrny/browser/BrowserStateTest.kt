@@ -2735,6 +2735,46 @@ class BrowserStateTest {
         }
     }
 
+    /**
+     * A file the app's services fetch again in the background is fetched once: Retry on its
+     * notification or row while that runs, or once it is written, appends nothing a second time.
+     */
+    @Test
+    fun aFileFetchedInTheBackgroundIsNotFetchedAgainByRetry() {
+        TestServer(mapOf("/work.txt" to "ranged:work.txt:0123456789")).use { server ->
+            val (personal, work) = personalAndWork()
+            val browser = newBrowser()
+            await("Personal shown") { browser.active.value?.profile?.id == personal.id }
+            val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons)
+            val file = "content://test/work.txt"
+            runBlocking { repositories.downloads.addSaved(work.id, file, DownloadRequest(server.url("/work.txt"), "work.txt", "text/plain", 10, validator = "\"v1\"")) }
+            downloader.status[file] = DownloadStatus.Failed(Failure.Network)
+            downloader.partial[file] = 4
+            // The background's fetch is still writing when Retry comes.
+            downloader.resumedStatus = DownloadStatus.Running(6, 10)
+            try {
+                onMain { services.goOnWaiting(setOf(file)) }
+                await("went on in the background", 20_000) { downloader.resumed.isNotEmpty() }
+                onMain { browser.retrySaved(file) }
+                await("Work shown") { browser.active.value?.profile?.id == work.id }
+                Thread.sleep(3_000)
+                assertEquals(1, downloader.resumed.size)
+                // Written whole: a Retry that comes late fetches nothing either.
+                downloader.resumedStatus = null
+                downloader.status[file] = DownloadStatus.Done(10)
+                Thread.sleep(1_000)
+                val shown = active(browser).profile
+                onMain { browser.retryDownload(shown, browser.downloads.value.single()) }
+                Thread.sleep(3_000)
+                assertEquals(1, downloader.resumed.size)
+                assertNull(onMain { browser.openedBehind })
+            } finally {
+                downloader.resumedStatus = null
+                DownloadWaits.forget(context, file)
+            }
+        }
+    }
+
     @Test
     fun retryOnTheNotificationTriesTheListedFileAgainInItsProfile() {
         TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789")).use { server ->

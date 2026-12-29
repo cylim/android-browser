@@ -23,6 +23,9 @@ sealed interface Refetch {
 
     /** The site answered with a page, or with nothing, instead of the file. */
     data object NoFile : Refetch
+
+    /** Another fetch of the same file runs, or wrote it meanwhile: nothing was asked. */
+    data object Taken : Refetch
 }
 
 /**

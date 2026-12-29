@@ -59,7 +59,10 @@ internal fun BookmarkAddressDialog(bookmark: Bookmark, setAddress: suspend (Book
         onDismissRequest = onDone,
         properties = DialogProperties(decorFitsSystemWindows = false),
         modifier = Modifier.safeDrawingPadding().padding(vertical = 8.dp).testTag("address-dialog"),
-        title = { Text(stringResource(R.string.edit_address_title)) },
+        title = {
+            DialogHidesStatusBar()
+            Text(stringResource(R.string.edit_address_title))
+        },
         text = {
             OutlinedTextField(
                 value = address,

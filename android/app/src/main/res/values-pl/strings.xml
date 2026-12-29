@@ -852,7 +852,7 @@
     <string name="unpinned">Odpięto %1$s</string>
     <string name="bookmark_removed">Usunięto zakładkę %1$s</string>
     <string name="folder_deleted">Usunięto folder %1$s</string>
-    <string name="listen_articles_only">Tylko dla strony z artykułem, który może pokazać widok do czytania</string>
+    <string name="listen_articles_only">Tylko dla artykułów</string>
     <string name="switch_to_tab">Przełącz na kartę</string>
     <string name="search_tabs">Szukaj kart</string>
     <string name="no_matching_tabs">Żadna karta nie pasuje</string>

@@ -289,7 +289,10 @@ fun ProfileEditorDialog(
         properties = DialogProperties(decorFitsSystemWindows = false, usePlatformDefaultWidth = false),
         modifier = Modifier.safeDrawingPadding().padding(horizontal = 8.dp, vertical = 8.dp).testTag("profile-editor"),
         icon = { ProfileBadge(look.color, look.icon, 56.dp, look.emoji) },
-        title = { Text(stringResource(if (profile == null) R.string.new_profile else R.string.edit_profile)) },
+        title = {
+            DialogHidesStatusBar()
+            Text(stringResource(if (profile == null) R.string.new_profile else R.string.edit_profile))
+        },
         text = {
             // A line shows at each edge the choices scroll past, as in Material's scrolling dialogs,
             // so the emoji row and the switches below the fold are seen to be there.

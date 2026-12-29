@@ -831,7 +831,7 @@
     <string name="unpinned">Se desfijó %1$s</string>
     <string name="bookmark_removed">Se quitó el marcador %1$s</string>
     <string name="folder_deleted">Se eliminó la carpeta %1$s</string>
-    <string name="listen_articles_only">Solo para una página con un artículo que la vista de lectura pueda mostrar</string>
+    <string name="listen_articles_only">Solo para artículos</string>
     <string name="switch_to_tab">Cambiar a la pestaña</string>
     <string name="search_tabs">Buscar pestañas</string>
     <string name="no_matching_tabs">Ninguna pestaña coincide</string>

@@ -55,7 +55,7 @@ object DownloadWaits {
     /** Each waiting file's address, with when it began to wait, by [SystemClock.elapsedRealtime]. */
     private val waiting = ConcurrentHashMap<String, Long>()
 
-    /** The waiting files being fetched again now, which no one else may take. */
+    /** The files being fetched again now, which no one else may take. */
     private val goingOn = ConcurrentHashMap.newKeySet<String>()
     private val listeners = CopyOnWriteArraySet<(Set<String>) -> Set<String>>()
     private val main = Handler(Looper.getMainLooper())
@@ -110,11 +110,15 @@ object DownloadWaits {
         return !online || now - onlineSince < GRACE_MS
     }
 
-    /** Runs [fetch] for the waiting file at [address] unless it is fetched already, and holds the process meanwhile. */
-    suspend fun goOn(address: String, fetch: suspend () -> Unit) {
-        if (!goingOn.add(address)) return
+    /**
+     * Runs [fetch] for the file at [address] unless it is fetched already, and holds the process
+     * meanwhile. Null when another fetch has it. Every fetch of a file again takes it here, so two
+     * never append the rest to one file.
+     */
+    suspend fun <T> goOn(address: String, fetch: suspend () -> T): T? {
+        if (!goingOn.add(address)) return null
         try {
-            fetch()
+            return fetch()
         } finally {
             goingOn.remove(address)
         }

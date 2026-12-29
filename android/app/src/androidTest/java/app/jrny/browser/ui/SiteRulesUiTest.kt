@@ -95,7 +95,11 @@ class SiteRulesUiTest {
         server.close()
     }
 
-    private fun show(size: DpSize, all: List<Profile> = listOf(TestProfiles.personal, TestProfiles.work)) = compose.setContent {
+    private fun show(
+        size: DpSize,
+        all: List<Profile> = listOf(TestProfiles.personal, TestProfiles.work),
+        restoration: androidx.compose.ui.test.junit4.StateRestorationTester? = null,
+    ) = (restoration?.let { it::setContent } ?: compose::setContent) {
         DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
             JrnyTheme {
                 BrowserWindow(
@@ -282,6 +286,26 @@ class SiteRulesUiTest {
         compose.onNode(hasText("Deleted the rule for *.example.org/docs") and hasAnyAncestor(hasTestTag("rule-deleted-prompt"))).assertIsDisplayed()
         compose.onNodeWithTag("rule-deleted-action").performClick()
         assertEquals(listOf(second), restored)
+        compose.onNodeWithTag("rule-deleted-prompt").assertDoesNotExist()
+    }
+
+    /** A rebuilt window shows the deleted rule's "Undo" again, only for the time it had left. */
+    @Test
+    fun aRebuiltWindowShowsTheRuleUndoForTheTimeLeft() {
+        val doomed = rule(2, "*.example.org/docs", TestProfiles.personal)
+        rules = listOf(doomed)
+        val restoration = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        show(PHONE_PORTRAIT, restoration = restoration)
+        openSiteRules()
+        compose.onNodeWithContentDescription("Delete the rule for *.example.org/docs").performClick()
+        rules = emptyList()
+        compose.onNodeWithTag("rule-deleted-prompt").assertIsDisplayed()
+        Thread.sleep(4_000)
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("rule-deleted-prompt").assertIsDisplayed()
+        // About two of the six seconds are left, not six again.
+        compose.mainClock.advanceTimeBy(3_000)
+        compose.waitForIdle()
         compose.onNodeWithTag("rule-deleted-prompt").assertDoesNotExist()
     }
 

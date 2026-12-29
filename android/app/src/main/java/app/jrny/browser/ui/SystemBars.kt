@@ -170,3 +170,23 @@ fun floatingBottomSpace(gap: Dp): Dp {
     val handle = with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }.coerceAtMost(GESTURE_HANDLE_SPACE)
     return maxOf(gap, handle + gap / 2)
 }
+
+/**
+ * Keeps the status bar hidden while this dialog shows, as [HideStatusBar] does for the window. A
+ * dialog laid out in the whole window takes over the system bars from Android 11, and the status
+ * bar it shows would push the window under it down by its height. Call it inside the dialog.
+ */
+@Composable
+fun DialogHidesStatusBar() {
+    val window = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window ?: return
+    // As the browser window has it: the dialog's own window isn't laid out under the cutout.
+    val topCutout = (LocalActivity.current?.window?.decorView?.rootWindowInsets?.displayCutout?.safeInsetTop ?: 0) > 0
+    DisposableEffect(window, topCutout) {
+        if (!topCutout) {
+            val controller = WindowCompat.getInsetsController(window, window.decorView)
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.statusBars())
+        }
+        onDispose {}
+    }
+}

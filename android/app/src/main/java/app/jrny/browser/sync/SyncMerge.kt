@@ -45,7 +45,8 @@ data class Seen(val hash: String?, val stamp: Stamp)
  * Profile, after two Profiles of the same name met. [left] are the Profiles deleted on this device,
  * which it no longer syncs. [clock] is the newest stamp's time it has made or read. [forgotten] is
  * the newest stamp's time of the tombstones it no longer keeps: a thing it hasn't seen that is no
- * newer than that was deleted, so an old file can't bring it back.
+ * newer than that was deleted, so an old file can't bring it back. [kinds] are the kinds the last
+ * sync included, or null for a ledger from before they were kept.
  */
 data class Ledger(
     val seen: Map<SyncKey, Seen> = emptyMap(),
@@ -53,6 +54,7 @@ data class Ledger(
     val left: Set<String> = emptySet(),
     val clock: Long = 0,
     val forgotten: Long = 0,
+    val kinds: Set<Char>? = null,
 )
 
 /**
@@ -117,6 +119,8 @@ object SyncMerge {
         history: Boolean,
         sites: Boolean = false,
         rules: Boolean = false,
+        /** The newest stamp's time of what was read but held back for the person ([SyncOffers]). */
+        heldBack: Long = 0,
     ): SyncOutcome {
         // A kind the person left out, or one of a later version, is neither written nor taken.
         fun included(kind: Char) =
@@ -146,12 +150,16 @@ object SyncMerge {
                 remote.names.mapKeys { aliases[it.key] ?: it.key },
             )
         }
-        val newest = maxOf(ledger.clock, read.maxOfOrNull { remote -> (remote.items.values.map { it.second.time } + remote.deleted.values.map { it.time }).maxOrNull() ?: 0 } ?: 0)
+        val newest = maxOf(ledger.clock, heldBack, read.maxOfOrNull { remote -> (remote.items.values.map { it.second.time } + remote.deleted.values.map { it.time }).maxOrNull() ?: 0 } ?: 0)
         // Later than every stamp read: a change made after reading another wins over it, whatever the clocks say.
         val stamp = Stamp(maxOf(now, newest + 1), device)
         // At a device's first sync, what it had before that another device's file also has counts
         // as older than that file's, so joining a folder adds what is missing and changes nothing elsewhere.
-        val elsewhere = if (ledger.clock == 0L) read.flatMapTo(mutableSetOf()) { it.items.keys + it.deleted.keys } else emptySet()
+        // So does a kind the person includes now that the last sync left out: its things were
+        // neither written nor followed meanwhile, and the other devices' values for them stand.
+        val kinds = SyncItems.KINDS.filterTo(HashSet(), ::included)
+        val newKinds = if (ledger.clock == 0L) kinds else kinds - (ledger.kinds ?: kinds)
+        val elsewhere = read.flatMapTo(mutableSetOf()) { remote -> (remote.items.keys + remote.deleted.keys).filter { it.kind in newKinds } }
 
         // This device's own changes since its last sync.
         for (key in items.keys + seen.keys) {
@@ -194,7 +202,7 @@ object SyncMerge {
 
         val after = (items + changes).filter { (key, value) -> value != null && syncs(key) }
         return SyncOutcome(
-            ledger = Ledger(seen, aliases, left, clock = maxOf(newest, stamp.time), forgotten = forgotten),
+            ledger = Ledger(seen, aliases, left, clock = maxOf(newest, stamp.time), forgotten = forgotten, kinds = kinds),
             changes = changes,
             renames = renames,
             items = after.mapValues { (key, value) -> checkNotNull(value) to (seen[key]?.stamp ?: stamp) },

@@ -367,8 +367,10 @@ class Sync(
             clearing = clearing,
             kept = profiles.filter { it.id in clearing }.flatMap { SyncItems.of(it, config.history).keys }.filterTo(HashSet()) { it.kind == SyncMerge.VISIT },
         )
-        val (states, offers) = held(files.map { it.state }, local, ledger, config, config.device)
-        val merged = SyncMerge.merge(local, ledger, states, config.device, now(), config.history, config.sites, config.rules)
+        // One pattern has one rule, and a Profile that takes no part keeps its own.
+        val stuck = profiles.filter { it.id in locked }.flatMapTo(HashSet()) { profile -> profile.siteRules.map { it.pattern } }
+        val (states, offers, heldBack) = SyncOffers.hold(files.map { it.state }, local, ledger, config.device, config.sites, config.rules, store.declined(), stuck)
+        val merged = SyncMerge.merge(local, ledger, states, config.device, now(), config.history, config.sites, config.rules, heldBack)
         val before = local.items.mapKeys { it.key.mapped(merged.renames) }
         val changes = merged.changes.mapNotNull { (key, value) -> SyncItems.change(key, value, before[key]) }
         dao.apply(merged.renames, changes, now(), HistoryRepository.bound(now()))
@@ -400,41 +402,6 @@ class Sync(
         }.filter { it.second.tabs.isNotEmpty() }.groupBy({ it.first }, { it.second }).mapValues { (_, list) -> list.sortedByDescending { it.writtenAt } }
         _status.update { it.copy(unreadable = read.values.count { it.second == null }, devices = others.size, visitsLeftOut = visitsLeftOut) }
         return null
-    }
-
-    /**
-     * [remotes] without what waits for the person, and what waits ([SyncOffer]): a Site Rule that
-     * is new here or sends links elsewhere, and a site allowed more, newer than what this device
-     * last saw of it, unless the person declined it before. A delete that would take a site's
-     * block away is left out too, so the block stays here. Nothing comes for a Profile that takes
-     * no part, as the merge takes nothing for it.
-     */
-    private fun held(remotes: List<RemoteState>, local: LocalState, ledger: Ledger, config: SyncConfig, device: String): Pair<List<RemoteState>, List<SyncOffer>> {
-        val declined = store.declined()
-        val offered = mutableMapOf<SyncKey, Triple<String, Stamp, String>>()
-        fun included(kind: Char) = (config.sites && kind == SyncItems.SITE) || (config.rules && kind == SyncItems.RULE)
-        // Each thing by the id its Profile has once the merge has joined Profiles of one name.
-        val joined = SyncMerge.join(local, ledger, remotes.filter { it.device != device })
-        val items = local.items.mapKeys { it.key.mapped(joined.renames) }
-        val seen = ledger.seen.mapKeys { it.key.mapped(joined.renames) }
-        val names = local.names.mapKeys { joined.renames[it.key] ?: it.key }
-        val held = local.held.keys.mapTo(HashSet()) { joined.renames[it] ?: it }
-        val kept = remotes.map { remote ->
-            remote.copy(
-                items = remote.items.filter { (key, value) ->
-                    val here = key.mapped(joined.aliases)
-                    val waits = included(key.kind) && here.profile !in held && SyncItems.loosens(key, value.first, items[here]) &&
-                        seen[here]?.let { value.second > it.stamp } != false
-                    if (waits && offered[here]?.second?.let { it >= value.second } != true) {
-                        offered[here] = Triple(value.first, value.second, names[here.profile] ?: remote.names[key.profile].orEmpty())
-                    }
-                    !waits
-                },
-                deleted = remote.deleted.filterNot { (key, _) -> SyncItems.unblocks(key, items[key.mapped(joined.aliases)]) },
-            )
-        }
-        val offers = offered.map { (key, it) -> SyncOffer(key, it.first, it.third) }.filter { it.id !in declined }
-        return kept to offers.sortedWith(compareBy({ it.profile }, { it.key.kind }, { it.pattern ?: it.setting?.origin }))
     }
 
     /**

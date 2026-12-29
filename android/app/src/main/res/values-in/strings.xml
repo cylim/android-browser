@@ -789,7 +789,7 @@
     <string name="unpinned">Sematan %1$s dilepas</string>
     <string name="bookmark_removed">Bookmark %1$s dihapus</string>
     <string name="folder_deleted">Folder %1$s dihapus</string>
-    <string name="listen_articles_only">Hanya untuk halaman dengan artikel yang bisa ditampilkan tampilan baca</string>
+    <string name="listen_articles_only">Hanya untuk artikel</string>
     <string name="switch_to_tab">Beralih ke tab</string>
     <string name="search_tabs">Cari tab</string>
     <string name="no_matching_tabs">Tidak ada tab yang cocok</string>

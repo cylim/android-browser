@@ -485,6 +485,37 @@ class SyncMergeTest {
         assertFalse(rule in b.items)
     }
 
+    /**
+     * A device that includes Site settings again, or for the first time long after it began to
+     * sync, takes the other devices' values for the sites both hold, and changes none of theirs.
+     */
+    @Test
+    fun aKindIncludedAgainTakesTheOtherDevicesValues() {
+        val a = Device("a")
+        val b = Device("b")
+        val c = Device("c").apply { sites = false }
+        listOf(a, b, c).forEach { it.profile("p", "Work") }
+        val zoom = SyncKey("p", "s" + SyncItems.hash("https://news.example\nzoom"))
+        val at120 = """{"origin":"https://news.example","setting":"zoom","enabled":true,"level":1.2}"""
+        val at150 = """{"origin":"https://news.example","setting":"zoom","enabled":true,"level":1.5}"""
+        a.items[zoom] = at120
+        b.items[zoom] = at120
+        c.items[zoom] = at120
+        all(a, b, c)
+        b.sites = false
+        b.sync(a, c)
+        a.items[zoom] = at150
+        a.sync(b, c)
+        b.sites = true
+        c.sites = true
+        b.sync(a, c)
+        c.sync(a, b)
+        assertEquals(at150, b.items[zoom])
+        assertEquals(at150, c.items[zoom])
+        all(a, b, c)
+        assertEquals(at150, a.items[zoom])
+    }
+
     /** A thing of a kind a later version brings is neither taken nor deleted here, so an older device never wipes it. */
     @Test
     fun aKindFromALaterVersionIsLeftAlone() {

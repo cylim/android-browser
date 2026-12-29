@@ -810,7 +810,7 @@
     <string name="unpinned">%1$s artık sabitlenmiş değil</string>
     <string name="bookmark_removed">%1$s yer imi kaldırıldı</string>
     <string name="folder_deleted">%1$s klasörü silindi</string>
-    <string name="listen_articles_only">Yalnızca okuyucu görünümünün gösterebileceği bir makalesi olan sayfalar için</string>
+    <string name="listen_articles_only">Yalnızca makaleler için</string>
     <string name="switch_to_tab">Sekmeye geç</string>
     <string name="search_tabs">Sekmelerde ara</string>
     <string name="no_matching_tabs">Eşleşen sekme yok</string>

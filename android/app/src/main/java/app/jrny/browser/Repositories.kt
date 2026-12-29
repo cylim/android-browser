@@ -269,16 +269,13 @@ class BrowserServices(
         val profile = liveProfile(id)
         val failure = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { downloader.savedStatus(file).failure }
         if (profile == null || profile.locked || !download.webFile || failure != app.jrny.browser.download.Failure.Network) return DownloadWaits.forget(context, file)
-        DownloadWaits.goOn(file) {
-            openFiles.update { it + (id to (it[id] ?: 0) + 1) }
-            try {
-                kotlinx.coroutines.suspendCancellableCoroutine<Unit> { gone -> extensionGate.beforeOpening(id) { gone.resumeWith(Result.success(Unit)) } }
-                val offset = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { downloader.written(file) }
-                // A site that isn't reached keeps it waiting for the next time the network comes back.
-                if (app.jrny.browser.download.goOn(context, downloader, id, download, file, offset, locked = false) == app.jrny.browser.download.Refetch.NoFile) DownloadWaits.forget(context, file)
-            } finally {
-                openFiles.update { files -> (files[id] ?: 1).let { if (it <= 1) files - id else files + (id to it - 1) } }
-            }
+        openFiles.update { it + (id to (it[id] ?: 0) + 1) }
+        try {
+            kotlinx.coroutines.suspendCancellableCoroutine<Unit> { gone -> extensionGate.beforeOpening(id) { gone.resumeWith(Result.success(Unit)) } }
+            // A site that isn't reached keeps it waiting for the next time the network comes back.
+            if (app.jrny.browser.download.goOn(context, downloader, id, download, file, locked = false) == app.jrny.browser.download.Refetch.NoFile) DownloadWaits.forget(context, file)
+        } finally {
+            openFiles.update { files -> (files[id] ?: 1).let { if (it <= 1) files - id else files + (id to it - 1) } }
         }
     }
 

@@ -810,7 +810,7 @@
     <string name="unpinned">%1$s losgemaakt</string>
     <string name="bookmark_removed">Bladwijzer %1$s verwijderd</string>
     <string name="folder_deleted">Map %1$s verwijderd</string>
-    <string name="listen_articles_only">Alleen voor een pagina met een artikel dat leesweergave kan tonen</string>
+    <string name="listen_articles_only">Alleen voor artikelen</string>
     <string name="switch_to_tab">Naar tabblad gaan</string>
     <string name="search_tabs">Tabbladen doorzoeken</string>
     <string name="no_matching_tabs">Geen tabblad komt overeen</string>

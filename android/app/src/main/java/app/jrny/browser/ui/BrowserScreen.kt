@@ -765,8 +765,9 @@ fun BrowserWindow(
             suggestions = suggestions - suggestion
         }
     }
+    EndSignInNoticeOnNextPage(tab, links.signInNotice && !private, links.dismissSignInNotice)
     // While a search is typed with no keyword, the other engines are offered for it, this once.
-    val searchedFor = typed?.trim()?.takeIf { it.isNotEmpty() && it != tab.url && searches.keyworded(it) == null && AddressInput.isSearch(it) }
+    val searchedFor = typed?.trim()?.takeIf { it.isNotEmpty() && it != tab.url && searches.keyworded(it) == null && (AddressInput.isSearch(it) || AddressInput.searchedSite(it) != null) }
     val otherEngines = if (searchedFor != null) searches.all.filter { it.key != searches.chosen.key } else emptyList()
     // Leaving the Start Page gives up an address being typed, and the keyboard closes.
     val leaveStartPage = {
@@ -1240,14 +1241,17 @@ fun BrowserWindow(
                                 contentPadding = padding,
                             )
                         } else if (open == Panel.SiteSettings) {
-                            SiteSettingsPanel(
-                                siteSettings,
-                                profileName = profiles.active.name,
-                                at = siteSettingsAt,
-                                onBack = { panel = Panel.Settings },
-                                onClose = { panel = null },
-                                contentPadding = padding,
-                            )
+                            // What the panel read, such as the sites with data, is the Profile's it was read for.
+                            androidx.compose.runtime.key(profiles.active.id) {
+                                SiteSettingsPanel(
+                                    siteSettings,
+                                    profileName = profiles.active.name,
+                                    at = siteSettingsAt,
+                                    onBack = { panel = Panel.Settings },
+                                    onClose = { panel = null },
+                                    contentPadding = padding,
+                                )
+                            }
                         } else if (open == Panel.SiteRules) {
                             SiteRulesPanel(
                                 siteRules,

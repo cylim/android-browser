@@ -789,7 +789,7 @@
     <string name="unpinned">%1$s 고정 해제됨</string>
     <string name="bookmark_removed">북마크 %1$s 삭제됨</string>
     <string name="folder_deleted">폴더 %1$s 삭제됨</string>
-    <string name="listen_articles_only">읽기 모드로 볼 수 있는 기사가 있는 페이지에서만 사용할 수 있습니다</string>
+    <string name="listen_articles_only">기사에서만 사용할 수 있습니다</string>
     <string name="switch_to_tab">탭으로 전환</string>
     <string name="search_tabs">탭 검색</string>
     <string name="no_matching_tabs">일치하는 탭 없음</string>

@@ -20,6 +20,7 @@ import app.jrny.browser.ui.SessionViews
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -122,6 +123,19 @@ class SignInNoticeTest {
     }
 
     private fun noticeShown() = compose.onAllNodesWithTag("sign-in-notice-prompt").fetchSemanticsNodes().isNotEmpty()
+
+    /** The bar is about the sign-in just sent: it ends once the person goes on from the page the form led to. */
+    @Test
+    fun theBarEndsOnTheNextPage() {
+        val tab = open(signIn(), private = false)
+        signInOn(tab)
+        compose.waitUntil(10_000) { noticeShown() }
+        TestPages.await("the sent form's page") { tab.url?.contains("/done") == true && !tab.isLoading }
+        Thread.sleep(1_000)
+        assertTrue("ended on the form's own page", noticeShown())
+        compose.runOnUiThread { tab.load(server!!.url("/sign-in")) }
+        compose.waitUntil(10_000) { !noticeShown() }
+    }
 
     @Test
     fun aSignInNothingSavesIsSaidOnceWithTheWayToAPasswordManager() {

@@ -789,7 +789,7 @@
     <string name="unpinned">%1$s の固定を解除しました</string>
     <string name="bookmark_removed">ブックマーク %1$s を削除しました</string>
     <string name="folder_deleted">フォルダー %1$s を削除しました</string>
-    <string name="listen_articles_only">リーダー表示で見られる記事があるページでのみ使えます</string>
+    <string name="listen_articles_only">記事でのみ使えます</string>
     <string name="switch_to_tab">タブに切り替え</string>
     <string name="search_tabs">タブを検索</string>
     <string name="no_matching_tabs">一致するタブはありません</string>
