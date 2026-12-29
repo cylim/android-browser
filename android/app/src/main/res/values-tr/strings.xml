@@ -210,6 +210,7 @@
     <string name="theme_profile_colors">Profil rengi, emojisi ve renk yoğunluğu profil düzenlenirken ayarlanır.</string>
     <string name="version">Sürüm %1$s</string>
     <string name="search_for">Ara: %1$s</string>
+    <string name="open_as_site">Site olarak aç</string>
     <string name="downloads">İndirmeler</string>
     <string name="downloads_empty">Bu profilde indirdiğiniz dosyalar burada görünür.</string>
     <string name="download_title">%1$s indirilsin mi?</string>
@@ -804,6 +805,7 @@
     <string name="shortcut_address">Adres alanına git</string>
     <string name="unpinned">%1$s artık sabitlenmiş değil</string>
     <string name="bookmark_removed">%1$s yer imi kaldırıldı</string>
+    <string name="folder_deleted">%1$s klasörü silindi</string>
     <string name="listen_articles_only">Yalnızca okuyucu görünümünün gösterebileceği bir makalesi olan sayfalar için</string>
     <string name="switch_to_tab">Sekmeye geç</string>
     <string name="search_tabs">Sekmelerde ara</string>

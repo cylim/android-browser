@@ -95,6 +95,9 @@ class LinksUi(
     val unpinnedAsPin: Boolean = false,
     val undoUnpin: () -> Unit = {},
     val dismissJustUnpinned: () -> Unit = {},
+    /** The name of the Folder just deleted, while "Undo" is offered, or null. [dismissJustUnpinned] ends its offer too. */
+    val justDeletedFolder: String? = null,
+    val undoDeleteFolder: () -> Unit = {},
     /** How many Tabs a Move just took to the shown Profile, and its name, while "Undo" is offered, or null. */
     val justMoved: Pair<Int, String>? = null,
     val undoMove: () -> Unit = {},

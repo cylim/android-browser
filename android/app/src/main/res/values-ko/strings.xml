@@ -205,6 +205,7 @@
     <string name="theme_profile_colors">프로필의 색상, 이모티콘, 색상 강도는 프로필을 편집할 때 설정합니다.</string>
     <string name="version">버전 %1$s</string>
     <string name="search_for">%1$s 검색</string>
+    <string name="open_as_site">사이트로 열기</string>
     <string name="downloads">다운로드</string>
     <string name="downloads_empty">이 프로필에서 다운로드한 파일이 여기에 표시됩니다.</string>
     <string name="download_title">%1$s을(를) 다운로드할까요?</string>
@@ -783,6 +784,7 @@
     <string name="shortcut_address">주소창으로 이동</string>
     <string name="unpinned">%1$s 고정 해제됨</string>
     <string name="bookmark_removed">북마크 %1$s 삭제됨</string>
+    <string name="folder_deleted">폴더 %1$s 삭제됨</string>
     <string name="listen_articles_only">읽기 모드로 볼 수 있는 기사가 있는 페이지에서만 사용할 수 있습니다</string>
     <string name="switch_to_tab">탭으로 전환</string>
     <string name="search_tabs">탭 검색</string>

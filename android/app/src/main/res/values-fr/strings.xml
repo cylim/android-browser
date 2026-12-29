@@ -215,6 +215,7 @@
     <string name="theme_profile_colors">La couleur, l\'emoji et l\'intensité de la couleur d\'un profil se règlent en modifiant le profil.</string>
     <string name="version">Version %1$s</string>
     <string name="search_for">Rechercher %1$s</string>
+    <string name="open_as_site">Ouvrir comme site</string>
     <string name="downloads">Téléchargements</string>
     <string name="downloads_empty">Les fichiers que vous téléchargez dans ce profil s\'affichent ici.</string>
     <string name="download_title">Télécharger %1$s ?</string>
@@ -825,6 +826,7 @@
     <string name="shortcut_address">Aller au champ d\'adresse</string>
     <string name="unpinned">%1$s désépinglé</string>
     <string name="bookmark_removed">Marque-page %1$s retiré</string>
+    <string name="folder_deleted">Dossier %1$s supprimé</string>
     <string name="listen_articles_only">Seulement pour une page avec un article que le mode lecture peut afficher</string>
     <string name="switch_to_tab">Aller à l\'onglet</string>
     <string name="search_tabs">Rechercher dans les onglets</string>

@@ -16,6 +16,7 @@ import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.TabRepository
 import kotlinx.coroutines.flow.first
 import app.jrny.browser.data.RemovedBookmark
+import app.jrny.browser.data.RemovedFolder
 import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -417,6 +418,57 @@ class PinnedRepositoryTest {
         assertEquals(listOf("Work[]", "Acme"), shape())
     }
 
+    @Test
+    fun aDeletedFolderComesBackInItsPlaceWithItsLookAndWhatItHeld() = runBlocking {
+        val travel = bookmarks.addFolder(personal, "Travel")!!
+        val japan = bookmarks.addFolder(personal, "Japan", folder(travel))!!
+        val kyoto = bookmarks.addFolder(personal, "Kyoto", folder(japan))!!
+        bookmarks.add(personal, "https://tokyo.example/", "Tokyo")
+        bookmarks.move(bookmark("https://tokyo.example/"), folder(japan))
+        bookmarks.add(personal, "https://temple.example/", "Temple")
+        bookmarks.move(bookmark("https://temple.example/"), folder(kyoto))
+        bookmarks.add(personal, "https://rome.example/", "Rome")
+        bookmarks.move(bookmark("https://rome.example/"), folder(travel))
+        bookmarks.setFolderColor(folder(japan), ProfileColor.Teal)
+        bookmarks.setCollapsed(folder(japan), true)
+        val trains = tabs.open(firstWindow(personal), "https://trains.example/")
+        tabs.setFolder(trains, japan)
+        val before = shape()
+        assertEquals(listOf("Travel[Japan[Kyoto[Temple], Tokyo], Rome]"), before)
+
+        val removed = bookmarks.deleteFolder(folder(japan))!!
+        assertEquals(listOf("Travel[Kyoto[Temple], Tokyo, Rome]"), shape())
+        assertEquals(travel, open().single { it.id == trains }.folderId)
+        assertTrue(bookmarks.restoreFolder(removed))
+        assertEquals(before, shape())
+        val back = folder(japan)
+        assertEquals(ProfileColor.Teal, back.color)
+        assertTrue(back.collapsed)
+        assertEquals(travel, back.parentId)
+        assertEquals(japan, open().single { it.id == trains }.folderId)
+        // Only once.
+        assertFalse(bookmarks.restoreFolder(removed))
+
+        // What the person moved meanwhile stays where they put it.
+        val again = bookmarks.deleteFolder(folder(japan))!!
+        bookmarks.move(bookmark("https://tokyo.example/"), null)
+        assertTrue(bookmarks.restoreFolder(again))
+        assertEquals(listOf("Travel[Japan[Kyoto[Temple]], Rome]", "Tokyo"), shape())
+
+        // Its parent gone meanwhile, it comes back at the top level, with what is still where the delete put it.
+        val third = bookmarks.deleteFolder(folder(japan))!!
+        bookmarks.deleteFolder(folder(travel))
+        assertTrue(bookmarks.restoreFolder(third))
+        assertEquals(listOf("Japan[]", "Kyoto[Temple]", "Rome", "Tokyo"), shape().sorted())
+
+        // Kept on disk while its Undo is offered, it reads back the same.
+        val kept = bookmarks.deleteFolder(folder(kyoto))!!
+        val row = bookmarks.keepRemovedFolder(kept)
+        assertEquals(kept, bookmarks.removedFolder(row))
+        bookmarks.forgetRemovedFolder(row)
+        assertNull(bookmarks.removedFolder(row))
+    }
+
     /**
      * Hundreds of random adds, moves, deletes and Undos against the database: every Folder stays
      * listed once, in a parent of its own Profile that is there, never within itself and never
@@ -429,15 +481,19 @@ class PinnedRepositoryTest {
         bookmarks.addFolder(work, "Theirs")
         var url = 0
         val removed = ArrayList<RemovedBookmark>()
-        repeat(400) {
+        val removedFolders = ArrayList<RemovedFolder>()
+        repeat(600) {
             val tree = bookmarks.pinned(personal).first()
             val folders = tree.allFolders()
             val marks = marked()
             val someFolder = folders.randomOrNull(random)?.takeIf { random.nextInt(4) > 0 }
-            when (random.nextInt(7)) {
+            when (random.nextInt(9)) {
                 0 -> bookmarks.addFolder(personal, "F$it", someFolder)
                 1 -> folders.randomOrNull(random)?.let { bookmarks.moveFolder(it, someFolder) }
-                2 -> folders.randomOrNull(random)?.let { bookmarks.deleteFolder(it) }
+                2 -> folders.randomOrNull(random)?.let { bookmarks.deleteFolder(it) }?.let(removedFolders::add)
+                7 -> removedFolders.removeLastOrNull()?.let { bookmarks.restoreFolder(it) }
+                // An older delete's Undo, after other changes: whatever it finds, the tree holds.
+                8 -> removedFolders.removeFirstOrNull()?.let { bookmarks.restoreFolder(it) }
                 3 -> {
                     bookmarks.add(personal, "https://site${url++}.example/", "S$url")
                     bookmarks.move(bookmark("https://site${url - 1}.example/"), someFolder)

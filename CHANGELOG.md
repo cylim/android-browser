@@ -979,6 +979,11 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - The error page of a site that keeps to HTTPS only (HSTS) and shows a certificate the engine refuses has "Details" again. Once the engine knew the site from HSTS, it gave that error a code of its own, and the page had no "Details" to say what was wrong.
 
+### Address field, Folders and Bookmarks, round 10
+
+- A name such as `node.js` or `notes.txt` is searched for, as in Firefox, since no registry hands out its last part. A real domain (`readme.md` is Moldova's), a name on your network (`printer.local`, `router.lan`, `nas.home.arpa`) and anything with a path, a port or a scheme still loads. The suggestions offer such a name as a site too, and once you have visited it, Go opens it.
+- Deleting a Folder offers Undo, which puts it back in its place with its name, color and what it held, also after Android rebuilt the window.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

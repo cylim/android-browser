@@ -141,6 +141,9 @@ abstract class ProfileDao {
     @Query("DELETE FROM removed_bookmarks WHERE profileId = :id")
     protected abstract suspend fun deleteRemovedBookmarks(id: Long)
 
+    @Query("DELETE FROM removed_folders WHERE profileId = :id")
+    protected abstract suspend fun deleteRemovedFolders(id: Long)
+
     @Query("DELETE FROM reading_list WHERE profileId = :id")
     protected abstract suspend fun deleteReadingList(id: Long)
 
@@ -183,6 +186,7 @@ abstract class ProfileDao {
         deleteClosedTabs(id)
         deleteShortcuts(id)
         deleteRemovedBookmarks(id)
+        deleteRemovedFolders(id)
         return true
     }
 }
@@ -1020,6 +1024,39 @@ data class RemovedBookmarkEntity(
     val pinnedTab: Long?,
 )
 
+/**
+ * A Folder as it was when it was deleted, with what it handed to its parent: the ids of its
+ * bookmarks, Folders and open Tabs. What "Undo" puts back (SPEC, "Tabs in Folders").
+ */
+data class RemovedFolder(val row: FolderEntity, val bookmarks: List<Long>, val folders: List<Long>, val tabs: List<Long>)
+
+/**
+ * A Folder just deleted, kept only while its "Undo" is on offer, as [RemovedBookmarkEntity] keeps a
+ * bookmark, so the offer outlives a window Android rebuilds. The ids of what it held are kept as
+ * text, separated by commas.
+ */
+@Entity(
+    tableName = "removed_folders",
+    foreignKeys = [
+        ForeignKey(entity = ProfileEntity::class, parentColumns = ["id"], childColumns = ["profileId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index(value = ["profileId"])],
+)
+data class RemovedFolderEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val folderId: Long,
+    val profileId: Long,
+    val name: String,
+    val position: Long,
+    val collapsed: Boolean,
+    val createdAt: Long,
+    val color: String?,
+    val parentId: Long?,
+    val bookmarks: String,
+    val folders: String,
+    val tabs: String,
+)
+
 @Dao
 abstract class BookmarkDao {
     /** A Profile's bookmarks, in their order. */
@@ -1256,18 +1293,96 @@ abstract class BookmarkDao {
         return true
     }
 
+    @Query("SELECT id FROM bookmarks WHERE folderId = :folderId")
+    protected abstract suspend fun bookmarksIn(folderId: Long): List<Long>
+
+    @Query("SELECT id FROM tabs WHERE folderId = :folderId")
+    protected abstract suspend fun tabsIn(folderId: Long): List<Long>
+
+    @Query("SELECT id FROM folders WHERE parentId = :folderId")
+    protected abstract suspend fun foldersIn(folderId: Long): List<Long>
+
     /**
      * Deletes the Folder. What it holds, its bookmarks, open Tabs and Folders, goes to its own
-     * parent, or to the top level, and keeps its place in the order.
+     * parent, or to the top level, and keeps its place in the order. Returns what was deleted and
+     * what it held, for [restoreFolder], or null when it was gone already.
      */
     @Transaction
-    open suspend fun deleteFolder(id: Long) {
-        val to = folder(id)?.parentId
+    open suspend fun deleteFolder(id: Long): RemovedFolder? {
+        val row = folder(id) ?: return null
+        val removed = RemovedFolder(row, bookmarksIn(id), foldersIn(id), tabsIn(id))
+        val to = row.parentId
         moveBookmarksOut(id, to)
         moveTabsOut(id, to)
         moveFoldersOut(id, to)
         deleteFolderRow(id)
+        return removed
     }
+
+    @Insert
+    protected abstract suspend fun insertFolderRow(folder: FolderEntity): Long
+
+    @Query("UPDATE bookmarks SET folderId = :folderId WHERE id IN (:ids) AND profileId = :profileId AND folderId IS :was")
+    protected abstract suspend fun moveBookmarksBack(profileId: Long, ids: List<Long>, was: Long?, folderId: Long)
+
+    @Query("UPDATE tabs SET folderId = :folderId WHERE id IN (:ids) AND profileId = :profileId AND folderId IS :was")
+    protected abstract suspend fun moveTabsBack(profileId: Long, ids: List<Long>, was: Long?, folderId: Long)
+
+    @Query("UPDATE folders SET parentId = :parentId WHERE id = :id")
+    protected abstract suspend fun setParent(id: Long, parentId: Long)
+
+    /**
+     * Puts back a Folder that [deleteFolder] deleted, in one step: its id, name, color, place and
+     * whether it was collapsed, in its parent, or at the top level when that parent is gone or
+     * now too deep. Of what it held, only what is still where the delete put it comes back into
+     * it; what the person moved since stays. A Folder comes back only where [FolderTree.canMove]
+     * allows. Nothing comes back when its Profile is gone or the Folder is there already.
+     * Returns whether it came back.
+     */
+    @Transaction
+    open suspend fun restoreFolder(removed: RemovedFolder): Boolean {
+        val row = removed.row
+        if (!profileIsLive(row.profileId) || folder(row.id) != null) return false
+        val tree = treeOf(row.profileId)
+        val parent = row.parentId?.takeIf { folder(it)?.profileId == row.profileId && FolderTree.depth(tree, it) < FolderTree.MAX_DEPTH }
+        insertFolderRow(row.copy(parentId = parent))
+        removed.bookmarks.chunked(500).forEach { moveBookmarksBack(row.profileId, it, row.parentId, row.id) }
+        removed.tabs.chunked(500).forEach { moveTabsBack(row.profileId, it, row.parentId, row.id) }
+        val now = treeOf(row.profileId)
+        removed.folders.filter { now.containsKey(it) && now[it] == row.parentId && FolderTree.canMove(now, it, row.id) }.forEach { setParent(it, row.id) }
+        return true
+    }
+
+    @Insert
+    protected abstract suspend fun insertRemovedFolder(row: RemovedFolderEntity): Long
+
+    @Query("SELECT * FROM removed_folders WHERE id = :id")
+    protected abstract suspend fun removedFolderRow(id: Long): RemovedFolderEntity?
+
+    /** Keeps [removed] while its "Undo" is on offer. Returns the row's id. */
+    open suspend fun keepRemovedFolder(removed: RemovedFolder): Long = removed.row.let { row ->
+        insertRemovedFolder(
+            RemovedFolderEntity(
+                0, row.id, row.profileId, row.name, row.position, row.collapsed, row.createdAt, row.color, row.parentId,
+                removed.bookmarks.joinToString(","), removed.folders.joinToString(","), removed.tabs.joinToString(","),
+            ),
+        )
+    }
+
+    /** The Folder [keepRemovedFolder] kept as [id], or null once it is forgotten. */
+    open suspend fun removedFolder(id: Long): RemovedFolder? = removedFolderRow(id)?.let {
+        fun ids(text: String) = text.split(',').mapNotNull(String::toLongOrNull)
+        RemovedFolder(
+            FolderEntity(it.folderId, it.profileId, it.name, it.position, it.collapsed, it.createdAt, it.color, it.parentId),
+            ids(it.bookmarks), ids(it.folders), ids(it.tabs),
+        )
+    }
+
+    @Query("DELETE FROM removed_folders WHERE id = :id")
+    abstract suspend fun forgetRemovedFolder(id: Long)
+
+    @Query("DELETE FROM removed_folders")
+    abstract suspend fun forgetAllRemovedFolders()
 
     @Query("SELECT url FROM bookmarks WHERE profileId = :profileId")
     protected abstract suspend fun urls(profileId: Long): List<String>
@@ -1663,9 +1778,9 @@ abstract class ShortcutDao {
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
         app.jrny.browser.library.ReadingEntity::class, LimitedExtensionEntity::class, ExtensionProfileEntity::class,
         PushSubscriptionEntity::class, app.jrny.browser.library.ReadingCopyEntity::class, TabPagesEntity::class,
-        RemovedBookmarkEntity::class, HistoryPageEntity::class,
+        RemovedBookmarkEntity::class, HistoryPageEntity::class, RemovedFolderEntity::class,
     ],
-    version = 31,
+    version = 32,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1698,6 +1813,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 28, to = 29, spec = HistoryPages.Fill::class),
         AutoMigration(from = 29, to = 30),
         AutoMigration(from = 30, to = 31),
+        AutoMigration(from = 31, to = 32),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

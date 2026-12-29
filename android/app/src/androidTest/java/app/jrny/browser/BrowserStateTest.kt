@@ -2795,6 +2795,32 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aNameGoSearchesForIsOfferedAsASiteAndOpensOnceVisited() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        val tab = active(browser).selected
+        val search = Suggestion("wiki.acme", null, Suggestion.Kind.Search)
+        val site = Suggestion("wiki.acme", "http://wiki.acme", Suggestion.Kind.Site)
+
+        // Unknown: the search first, the site after it, and the name goes to no search engine.
+        assertEquals(listOf(search, site), runBlocking { browser.suggest(tab, "wiki.acme") })
+        assertTrue(asked.isEmpty())
+        assertFalse(runBlocking { browser.visitedSite(tab, "http://wiki.acme") })
+
+        // Visited over https: the site comes first, and Go opens it.
+        runBlocking { repositories.history.record(personal.id, "https://wiki.acme/start") }
+        await("visited") { browser.visits.value.size == 1 }
+        assertEquals(site, runBlocking { browser.suggest(tab, "wiki.acme") }.first())
+        assertTrue(runBlocking { browser.visitedSite(tab, "http://wiki.acme") })
+        // A site that only starts the same is not the one visited.
+        assertFalse(runBlocking { browser.visitedSite(tab, "http://wiki.acm") })
+
+        // A Private Tab draws on no history.
+        openPrivate(browser)
+        assertFalse(runBlocking { browser.visitedSite(active(browser).selected, "http://wiki.acme") })
+    }
+
+    @Test
     fun pagesAreShownBeforeTheSearchEngineAnswers() {
         val browser = newBrowser()
         val personal = active(browser).profile

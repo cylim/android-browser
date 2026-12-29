@@ -11,6 +11,7 @@ import app.jrny.browser.data.ImportedBookmarks
 import app.jrny.browser.data.Placed
 import app.jrny.browser.data.RecordedVisit
 import app.jrny.browser.data.RemovedBookmark
+import app.jrny.browser.data.RemovedFolder
 import app.jrny.browser.data.VisitKey
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileId
@@ -233,6 +234,10 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
             .map { PageCandidate(it.url, it.title, it.visits, it.lastVisited, bookmarked = false) }
     }
 
+    /** Whether [profile] has visited a page of [host], such as `wiki.acme`, over https or http. */
+    suspend fun visitedHost(profile: ProfileId, host: String): Boolean =
+        listOf("https://", "http://").any { dao.visited(profile.toLong(), it + host.lowercase()) }
+
     /** Which of [urls] [profile] has in its history, for the color of visited links. */
     suspend fun visitedOf(profile: ProfileId, urls: List<String>): Set<String> =
         urls.distinct().chunked(500).flatMapTo(HashSet()) { dao.visitedOf(profile.toLong(), it) }
@@ -373,7 +378,10 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
     suspend fun forgetRemoved(id: Long) = dao.forgetRemoved(id)
 
     /** Forgets every removed bookmark, at Okapi's start: no "Undo" outlives the app. */
-    suspend fun forgetAllRemoved() = dao.forgetAllRemoved()
+    suspend fun forgetAllRemoved() {
+        dao.forgetAllRemoved()
+        dao.forgetAllRemovedFolders()
+    }
 
     /**
      * Gives [bookmark] the address [typed], as the address field would read it: `example.com/new`
@@ -418,7 +426,18 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
     suspend fun setFolderColor(folder: Folder, color: ProfileColor?) = dao.setFolderColor(folder.id, color?.name)
 
     /** Deletes [folder]. What it holds goes to its parent, or to the top level. */
-    suspend fun deleteFolder(folder: Folder) = dao.deleteFolder(folder.id)
+    suspend fun deleteFolder(folder: Folder): RemovedFolder? = dao.deleteFolder(folder.id)
+
+    /** Puts back a Folder [deleteFolder] deleted, with what it held. Returns whether it came back. */
+    suspend fun restoreFolder(removed: RemovedFolder): Boolean = dao.restoreFolder(removed)
+
+    /** Keeps [removed] on disk while its "Undo" is on offer, so a rebuilt window offers it again. */
+    suspend fun keepRemovedFolder(removed: RemovedFolder): Long = dao.keepRemovedFolder(removed)
+
+    /** The Folder [keepRemovedFolder] kept as [id], or null once it is forgotten. */
+    suspend fun removedFolder(id: Long): RemovedFolder? = dao.removedFolder(id)
+
+    suspend fun forgetRemovedFolder(id: Long) = dao.forgetRemovedFolder(id)
 
     /** Puts one of [profile]'s lists, its top level or what one Folder holds, in the order of [items]. */
     suspend fun reorder(profile: ProfileId, items: List<PinnedItem>) = dao.reorder(

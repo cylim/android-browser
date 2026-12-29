@@ -220,6 +220,7 @@
     <string name="theme_profile_colors">Kolor, emoji i intensywność koloru profilu ustawia się przy edycji profilu.</string>
     <string name="version">Wersja %1$s</string>
     <string name="search_for">Szukaj: %1$s</string>
+    <string name="open_as_site">Otwórz jako witrynę</string>
     <string name="downloads">Pobrane</string>
     <string name="downloads_empty">Tu pojawią się pliki pobrane w tym profilu.</string>
     <string name="download_title">Pobrać %1$s?</string>
@@ -846,6 +847,7 @@
     <string name="shortcut_address">Przejdź do pola adresu</string>
     <string name="unpinned">Odpięto %1$s</string>
     <string name="bookmark_removed">Usunięto zakładkę %1$s</string>
+    <string name="folder_deleted">Usunięto folder %1$s</string>
     <string name="listen_articles_only">Tylko dla strony z artykułem, który może pokazać widok do czytania</string>
     <string name="switch_to_tab">Przełącz na kartę</string>
     <string name="search_tabs">Szukaj kart</string>

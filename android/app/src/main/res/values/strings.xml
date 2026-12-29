@@ -209,6 +209,7 @@
     <string name="theme_profile_colors">A Profile\'s color, emoji and color strength are set where you edit the Profile.</string>
     <string name="version">Version %1$s</string>
     <string name="search_for">Search for %1$s</string>
+    <string name="open_as_site">Open as a site</string>
     <string name="downloads">Downloads</string>
     <string name="downloads_empty">Files you download in this Profile show here.</string>
     <string name="download_title">Download %1$s?</string>
@@ -831,6 +832,7 @@
     <string name="shortcut_address">Go to the address field</string>
     <string name="unpinned">Unpinned %1$s</string>
     <string name="bookmark_removed">Removed bookmark %1$s</string>
+    <string name="folder_deleted">Deleted Folder %1$s</string>
     <string name="listen_articles_only">Only for a page with an article, which Reader view can show</string>
     <string name="switch_to_tab">Switch to Tab</string>
     <string name="search_tabs">Search Tabs</string>

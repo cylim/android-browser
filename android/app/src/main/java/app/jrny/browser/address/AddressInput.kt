@@ -1,5 +1,6 @@
 package app.jrny.browser.address
 
+import com.google.common.net.InternetDomainName
 import java.net.URLEncoder
 
 /**
@@ -34,7 +35,26 @@ object AddressInput {
      * would make what follows the colon a password.
      */
     fun isSearch(input: String): Boolean =
-        !couldBecomeCredentials(input.trim()) && toAddress(input, SEARCH_MARKER)?.startsWith(SEARCH_MARKER) == true
+        !couldBecomeCredentials(input.trim()) && searchedSite(input) == null &&
+            toAddress(input, SEARCH_MARKER)?.startsWith(SEARCH_MARKER) == true
+
+    /**
+     * The address of the site [input] names when Go searches for it instead, because the name
+     * ends in no top-level domain that the Public Suffix List or [LOCAL_SUFFIXES] knows, such
+     * as `node.js` or `notes.txt`: `http://node.js`. Null for anything else.
+     *
+     * The address field offers it as a site to open, and loads it on Go once the Profile has
+     * visited it, so a top-level domain newer than Guava's copy of the list still opens. Such
+     * text is not sent to the search engine for suggestions while it is typed, as an address
+     * isn't: it may name a machine on the person's own network.
+     */
+    fun searchedSite(input: String): String? {
+        val text = input.trim()
+        if (WebAddress.schemeOf(text) != null || text.any(Char::isWhitespace) || text.contains('@')) return null
+        val host = WebAddress.authorityHost(text)
+        if (host != text || !DOMAIN.matches(host) || isPublicHost(host)) return null
+        return "http://$text"
+    }
 
     /** True when appending `@host` to [text] would make it `name:secret@host`. */
     private fun couldBecomeCredentials(text: String): Boolean {
@@ -90,20 +110,40 @@ object AddressInput {
         if (text.substringBefore('/').contains('@')) return null
         val host = WebAddress.authorityHost(text)
         if (isPublicHost(host)) return "http://$text"
-        // A single-label host, such as a router or NAS, counts as an address when a port or a
-        // slash makes it clear: "nas:8080", "nas/". A bare word is a search.
-        if (SINGLE_LABEL.matches(host) && text.length > host.length) return "http://$text"
+        // A single-label host, such as a router or NAS, or a name whose last part is no known
+        // top-level domain, counts as an address when a port or a slash makes it clear:
+        // "nas:8080", "nas/", "node.js/". A bare word or "node.js" alone is a search.
+        if ((SINGLE_LABEL.matches(host) || DOMAIN.matches(host)) && text.length > host.length) return "http://$text"
         return null
     }
 
-    /** A host typed without a scheme: a domain with a top-level domain, localhost, or an IP. */
+    /**
+     * A host typed without a scheme: localhost, an IP, or a domain whose top-level domain the
+     * Public Suffix List or [LOCAL_SUFFIXES] knows. A name written with a dot at its end, such
+     * as `node.js.`, is a full name too, as in Firefox.
+     */
     private fun isPublicHost(host: String): Boolean = when {
         host.isEmpty() -> false
         host.equals("localhost", ignoreCase = true) -> true
         host.startsWith("[") -> IPV6.matches(host)
         IPV4.matches(host) -> host.split('.').all { it.toInt() <= 255 }
-        else -> DOMAIN.matches(host)
+        else -> DOMAIN.matches(host) && (host.endsWith('.') || hasKnownSuffix(host))
     }
+
+    /** True when [host] ends in a suffix of the Public Suffix List, such as `de` or `co.uk`, or in one of [LOCAL_SUFFIXES]. */
+    private fun hasKnownSuffix(host: String): Boolean {
+        val name = host.trimEnd('.').lowercase()
+        if (name.substringAfterLast('.') in LOCAL_SUFFIXES) return true
+        return runCatching { InternetDomainName.from(name).hasPublicSuffix() }.getOrDefault(false)
+    }
+
+    /**
+     * Top-level names that are on no registry's list but name machines: those Firefox knows
+     * (`browser.fixup.domainsuffixwhitelist`: test, example, invalid, localhost, internal, local),
+     * and those home routers and company networks give out, which ICANN won't delegate (lan,
+     * home, corp, localdomain). The list itself holds `home.arpa` and `onion`.
+     */
+    private val LOCAL_SUFFIXES = setOf("test", "example", "invalid", "localhost", "internal", "local", "lan", "home", "corp", "localdomain")
 
     /** With an explicit `http(s)://`, any well-formed host is accepted: intranet names, underscores. */
     private fun isAnyHost(host: String): Boolean = when {

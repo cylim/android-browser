@@ -16,5 +16,7 @@ class BookmarkAddressTest {
         assertEquals(null, BookmarkAddress.parse("javascript:alert(1)"))
         assertEquals(null, BookmarkAddress.parse("https://user:secret@example.com/"))
         assertEquals(null, BookmarkAddress.parse("user:secret@example.com"))
+        // A name the address field would search for is meant as an address in a bookmark.
+        assertEquals("http://wiki.acme", BookmarkAddress.parse("wiki.acme"))
     }
 }

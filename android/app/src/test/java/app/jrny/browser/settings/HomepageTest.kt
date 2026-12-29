@@ -10,6 +10,7 @@ class HomepageTest {
         assertEquals("http://example.com", Settings.homepage(" example.com "))
         assertEquals("https://intranet/start", Settings.homepage("https://intranet/start"))
         assertEquals("http://nas:8080", Settings.homepage("nas:8080"))
+        assertEquals("http://wiki.acme", Settings.homepage("wiki.acme"))
     }
 
     @Test

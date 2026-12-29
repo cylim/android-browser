@@ -230,6 +230,7 @@
     <string name="theme_profile_colors">يُضبط لون الملف الشخصي ورمزه التعبيري وشدة لونه عند تعديل الملف الشخصي.</string>
     <string name="version">الإصدار %1$s</string>
     <string name="search_for">البحث عن %1$s</string>
+    <string name="open_as_site">فتح كموقع</string>
     <string name="downloads">التنزيلات</string>
     <string name="downloads_empty">تظهر هنا الملفات التي تنزّلها في هذا الملف الشخصي.</string>
     <string name="download_title">هل تريد تنزيل %1$s؟</string>
@@ -888,6 +889,7 @@
     <string name="shortcut_address">الانتقال إلى حقل العنوان</string>
     <string name="unpinned">أُلغي تثبيت %1$s</string>
     <string name="bookmark_removed">أُزيلت الإشارة المرجعية %1$s</string>
+    <string name="folder_deleted">حُذف المجلد %1$s</string>
     <string name="listen_articles_only">فقط لصفحة فيها مقال يستطيع وضع القراءة عرضه</string>
     <string name="switch_to_tab">التبديل إلى علامة التبويب</string>
     <string name="search_tabs">البحث في علامات التبويب</string>

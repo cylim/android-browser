@@ -320,7 +320,8 @@ data class Settings(
          * host, or one longer than [MAX_HOMEPAGE].
          */
         fun homepage(input: String): String? =
-            app.jrny.browser.address.AddressInput.toAddress(input, "search:%s")?.takeIf { address ->
+            // A name the address field would search for, such as "wiki.acme", is meant as an address here.
+            (app.jrny.browser.address.AddressInput.searchedSite(input) ?: app.jrny.browser.address.AddressInput.toAddress(input, "search:%s"))?.takeIf { address ->
                 address.length <= MAX_HOMEPAGE && WebAddress.isWebAddress(address) &&
                     '@' !in address.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')
             }

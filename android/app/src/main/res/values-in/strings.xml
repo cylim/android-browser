@@ -205,6 +205,7 @@
     <string name="theme_profile_colors">Warna, emoji, dan kekuatan warna profil diatur saat Anda mengedit profil.</string>
     <string name="version">Versi %1$s</string>
     <string name="search_for">Cari %1$s</string>
+    <string name="open_as_site">Buka sebagai situs</string>
     <string name="downloads">Unduhan</string>
     <string name="downloads_empty">File yang Anda unduh di profil ini muncul di sini.</string>
     <string name="download_title">Unduh %1$s?</string>
@@ -783,6 +784,7 @@
     <string name="shortcut_address">Ke kolom alamat</string>
     <string name="unpinned">Sematan %1$s dilepas</string>
     <string name="bookmark_removed">Bookmark %1$s dihapus</string>
+    <string name="folder_deleted">Folder %1$s dihapus</string>
     <string name="listen_articles_only">Hanya untuk halaman dengan artikel yang bisa ditampilkan tampilan baca</string>
     <string name="switch_to_tab">Beralih ke tab</string>
     <string name="search_tabs">Cari tab</string>

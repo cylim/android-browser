@@ -205,6 +205,7 @@
     <string name="theme_profile_colors">Màu, emoji và độ đậm màu của hồ sơ được đặt khi bạn sửa hồ sơ.</string>
     <string name="version">Phiên bản %1$s</string>
     <string name="search_for">Tìm %1$s</string>
+    <string name="open_as_site">Mở dưới dạng trang</string>
     <string name="downloads">Tệp tải xuống</string>
     <string name="downloads_empty">Các tệp bạn tải xuống trong hồ sơ này hiện ở đây.</string>
     <string name="download_title">Tải xuống %1$s?</string>
@@ -783,6 +784,7 @@
     <string name="shortcut_address">Đến ô địa chỉ</string>
     <string name="unpinned">Đã bỏ ghim %1$s</string>
     <string name="bookmark_removed">Đã xóa dấu trang %1$s</string>
+    <string name="folder_deleted">Đã xóa thư mục %1$s</string>
     <string name="listen_articles_only">Chỉ dùng cho trang có bài viết mà chế độ đọc hiện được</string>
     <string name="switch_to_tab">Chuyển đến thẻ</string>
     <string name="search_tabs">Tìm thẻ</string>

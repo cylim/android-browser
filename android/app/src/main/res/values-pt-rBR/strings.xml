@@ -215,6 +215,7 @@
     <string name="theme_profile_colors">A cor, o emoji e a intensidade da cor de um perfil são definidos ao editar o perfil.</string>
     <string name="version">Versão %1$s</string>
     <string name="search_for">Pesquisar %1$s</string>
+    <string name="open_as_site">Abrir como site</string>
     <string name="downloads">Downloads</string>
     <string name="downloads_empty">Os arquivos que você baixa neste perfil aparecem aqui.</string>
     <string name="download_title">Baixar %1$s?</string>
@@ -825,6 +826,7 @@
     <string name="shortcut_address">Ir para o campo de endereço</string>
     <string name="unpinned">%1$s desafixada</string>
     <string name="bookmark_removed">Favorito %1$s removido</string>
+    <string name="folder_deleted">Pasta %1$s excluída</string>
     <string name="listen_articles_only">Só para uma página com um artigo que o modo de leitura possa mostrar</string>
     <string name="switch_to_tab">Mudar para a aba</string>
     <string name="search_tabs">Pesquisar abas</string>

@@ -14,7 +14,8 @@ object BookmarkAddress {
      * would search for, an address of another scheme, or one that carries a password.
      */
     fun parse(typed: String): String? {
-        val url = AddressInput.toAddress(typed, "$NOT_AN_ADDRESS%s") ?: return null
+        // A name the address field would search for, such as "wiki.acme", is still meant as an address here.
+        val url = AddressInput.toAddress(typed, "$NOT_AN_ADDRESS%s")?.let { if (it.startsWith(NOT_AN_ADDRESS)) AddressInput.searchedSite(typed) ?: it else it } ?: return null
         if (url.startsWith(NOT_AN_ADDRESS) || !WebAddress.isWebAddress(url)) return null
         if (WebAddress.hasCredentials(url.substringAfter("://"))) return null
         return url

@@ -220,6 +220,7 @@
     <string name="theme_profile_colors">Цвет, эмодзи и насыщенность цвета профиля задаются при изменении профиля.</string>
     <string name="version">Версия %1$s</string>
     <string name="search_for">Искать %1$s</string>
+    <string name="open_as_site">Открыть как сайт</string>
     <string name="downloads">Загрузки</string>
     <string name="downloads_empty">Здесь появятся файлы, которые вы скачиваете в этом профиле.</string>
     <string name="download_title">Скачать %1$s?</string>
@@ -846,6 +847,7 @@
     <string name="shortcut_address">Перейти в адресную строку</string>
     <string name="unpinned">%1$s откреплена</string>
     <string name="bookmark_removed">Закладка %1$s удалена</string>
+    <string name="folder_deleted">Папка %1$s удалена</string>
     <string name="listen_articles_only">Только для страницы со статьёй, которую может показать режим чтения</string>
     <string name="switch_to_tab">Перейти на вкладку</string>
     <string name="search_tabs">Поиск вкладок</string>

@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.jrny.browser.data.RemovedBookmark
+import app.jrny.browser.data.RemovedFolder
 import app.jrny.browser.data.UndoHolds
 import app.jrny.browser.data.ImportedBookmarks
 import app.jrny.browser.download.Download
@@ -408,12 +409,61 @@ class BrowserState(
 
     fun dismissJustUnpinned() = endJustUnpinned()
 
-    /** Ends the "Undo" offer for an unpin, and forgets the bookmark it would have put back. */
+    /**
+     * Ends the "Undo" offer for an unpin, and forgets the bookmark it would have put back. Ends a
+     * deleted Folder's offer too, which shares its place in the window.
+     */
     private fun endJustUnpinned() {
         val row = justUnpinnedRow
         justUnpinned = null
         justUnpinnedRow = null
         row?.let { scope.launch { bookmarkRepository.forgetRemoved(it) } }
+        val folderRow = justDeletedFolderRow
+        justDeletedFolder = null
+        justDeletedFolderRow = null
+        folderRow?.let { scope.launch { bookmarkRepository.forgetRemovedFolder(it) } }
+    }
+
+    /** The Folder just deleted, while the window offers "Undo" for it (SPEC, "Tabs in Folders"). */
+    var justDeletedFolder: RemovedFolder? by mutableStateOf(null)
+        private set
+
+    /** The row that keeps [justDeletedFolder] on disk while its "Undo" is on offer, so a rebuilt window offers it again. */
+    private var justDeletedFolderRow: Long? = null
+
+    /** Whether an unpin's or a deleted Folder's "Undo" is on offer. */
+    private val removedOffered get() = justUnpinned != null || justDeletedFolder != null
+
+    private fun offerUndo(deleted: RemovedFolder, row: Long) {
+        endJustClosed()
+        endJustMoved()
+        endJustUnpinned()
+        justDeletedFolder = deleted
+        justDeletedFolderRow = row
+        endUndoLater { if (justDeletedFolder === deleted) endJustUnpinned() }
+    }
+
+    /** Undo: puts the Folder just deleted back in its place, with what it held and where the delete put it. */
+    fun undoDeleteFolder() {
+        val deleted = justDeletedFolder ?: return
+        val row = justDeletedFolderRow
+        justDeletedFolder = null
+        justDeletedFolderRow = null
+        scope.launch {
+            bookmarkRepository.restoreFolder(deleted)
+            row?.let { bookmarkRepository.forgetRemovedFolder(it) }
+        }
+    }
+
+    /** A deleted Folder's "Undo", from the row [saveUndo] named; that row goes once the offer is over. */
+    private fun restoreDeletedFolder(row: Long, left: Long) {
+        scope.launch {
+            val deleted = bookmarkRepository.removedFolder(row) ?: return@launch
+            if (left <= 0 || justClosed.isNotEmpty() || justMoved != null || removedOffered) return@launch bookmarkRepository.forgetRemovedFolder(row)
+            justDeletedFolder = deleted
+            justDeletedFolderRow = row
+            endUndoLater(left, seen = true) { if (justDeletedFolder === deleted) endJustUnpinned() }
+        }
     }
 
     /** The Tabs a Move just took to another Profile, while the window offers "Undo" for it (SPEC, "Tabs"). */
@@ -496,7 +546,7 @@ class BrowserState(
      */
     fun undoShown() {
         val end = undoEnd ?: return
-        if (undoSeen || (justClosed.isEmpty() && justMoved == null && justUnpinned == null)) return
+        if (undoSeen || (justClosed.isEmpty() && justMoved == null && !removedOffered)) return
         undoSeen = true
         endUndoLater(seen = true, end = end)
     }
@@ -549,6 +599,7 @@ class BrowserState(
                 out.putLong(KEY_UNPINNED, justUnpinnedRow!!)
                 out.putBoolean(KEY_UNPINNED_AS_PIN, justUnpinnedAsPin)
             }
+            justDeletedFolderRow != null -> out.putLong(KEY_DELETED_FOLDER, justDeletedFolderRow!!)
             else -> return
         }
         out.putLong(KEY_UNDO_UNTIL, undoUntil)
@@ -560,13 +611,14 @@ class BrowserState(
         val shown = saved.getLong(KEY_UNDO_SHOWN, 0L).takeIf { saved.containsKey(KEY_UNDO_SHOWN) }?.let(::TabId)
         saved.getLongArray(KEY_MOVED_TABS)?.let { return restoreMove(saved, it, left, shown) }
         if (saved.containsKey(KEY_UNPINNED)) return restoreUnpin(saved.getLong(KEY_UNPINNED), saved.getBoolean(KEY_UNPINNED_AS_PIN), left)
+        if (saved.containsKey(KEY_DELETED_FOLDER)) return restoreDeletedFolder(saved.getLong(KEY_DELETED_FOLDER), left)
         val ids = saved.getLongArray(KEY_UNDO_CLOSED)?.toList() ?: return
         scope.launch {
             val closed = closedTabRepository.find(ids)
             val profile = closed.firstOrNull()?.profileId ?: return@launch
             // Ran out while the window was rebuilt: the list keeps its latest 10 again, as the offer's end does.
             if (left <= 0) return@launch closedTabRepository.trim(profile)
-            if (justClosed.isNotEmpty() || justMoved != null || justUnpinned != null) return@launch
+            if (justClosed.isNotEmpty() || justMoved != null || removedOffered) return@launch
             justClosed = closed
             justClosedShown = shown
             endUndoLater(left, seen = true) { if (justClosed === closed) endJustClosed() }
@@ -577,7 +629,7 @@ class BrowserState(
     private fun restoreUnpin(row: Long, asPin: Boolean, left: Long) {
         scope.launch {
             val removed = bookmarkRepository.removed(row) ?: return@launch
-            if (left <= 0 || justClosed.isNotEmpty() || justMoved != null || justUnpinned != null) return@launch bookmarkRepository.forgetRemoved(row)
+            if (left <= 0 || justClosed.isNotEmpty() || justMoved != null || removedOffered) return@launch bookmarkRepository.forgetRemoved(row)
             justUnpinnedAsPin = asPin
             justUnpinned = removed
             justUnpinnedRow = row
@@ -597,7 +649,7 @@ class BrowserState(
             val undoable = tabs.indices.map { at -> Moved(TabId(tabs[at]), closed[closedIds[at]], bookmarks[at].takeIf { it != NO_ROW }) }.filter { it.undoable }
             if (left <= 0) return@launch closedTabRepository.trim(from)
             val target = profileRepository.profiles.first().firstOrNull { it.id == to } ?: return@launch
-            if (undoable.isEmpty() || justClosed.isNotEmpty() || justMoved != null || justUnpinned != null) return@launch
+            if (undoable.isEmpty() || justClosed.isNotEmpty() || justMoved != null || removedOffered) return@launch
             val moved = MovedTabs(from, target, count, undoable, shown)
             justMoved = moved
             endUndoLater(left, seen = true) { if (justMoved === moved) endJustMoved() }
@@ -2815,11 +2867,25 @@ class BrowserState(
             // One page can be on record under more than one address. It is offered once.
             .distinctBy { it.text to WebAddress.hostOf(it.url) }
             .take(MAX_TAB_SUGGESTIONS + MAX_PAGE_SUGGESTIONS)
+        // A name Go searches for, such as "node.js", is offered as a site too, and first once the
+        // Profile has been there, as Go then opens it (SPEC, "Browsing features").
+        AddressInput.searchedSite(query)?.let { site ->
+            val search = Suggestion(query, null, Suggestion.Kind.Search)
+            val asSite = Suggestion(query, site, Suggestion.Kind.Site)
+            return if (visitedSite(tab, site)) listOf(asSite) + pages + search else listOf(search, asSite) + pages
+        }
         // An engine of the person's own is asked only when they gave its suggestions address.
         if (!current.suggestions || current.searchEngine.suggestTemplate == null || !AddressInput.isSearch(query)) return pages
         shown(pages)
         return pages + searchSuggestions.fetch(current.searchEngine, query).take(MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search) }
     }
+
+    /**
+     * Whether [tab]'s Profile has visited [site], an address [AddressInput.searchedSite] gave, so
+     * Go opens it instead of searching. Never in a Private Tab, which draws on no history.
+     */
+    suspend fun visitedSite(tab: SavedTab, site: String): Boolean =
+        !tab.isPrivate && history.visitedHost(tab.profileId, WebAddress.hostOf(site))
 
     /** The Active Profile's reading list (SPEC, "Reading list"). */
     val readingList: StateFlow<List<ReadingItem>> = activeProfile
@@ -3053,9 +3119,9 @@ class BrowserState(
         scope.launch { bookmarkRepository.setFolderColor(folder, color) }
     }
 
-    /** Deletes [folder]. What it holds goes to its parent, or to the top level. */
+    /** Deletes [folder]. What it holds goes to its parent, or to the top level. "Undo" is offered for a while. */
     fun deleteFolder(folder: Folder) {
-        scope.launch { bookmarkRepository.deleteFolder(folder) }
+        scope.launch { bookmarkRepository.deleteFolder(folder)?.let { offerUndo(it, bookmarkRepository.keepRemovedFolder(it)) } }
     }
 
     /** Puts one of [profile]'s lists of bookmarks and Folders, its top level or one Folder's, in the order of [items]. */
@@ -3542,6 +3608,7 @@ class BrowserState(
         private const val KEY_UNDO_SHOWN = "undo-shown"
         private const val KEY_UNDO_UNTIL = "undo-until"
         private const val KEY_UNPINNED = "undo-unpinned"
+        private const val KEY_DELETED_FOLDER = "undo-deleted-folder"
         private const val KEY_UNPINNED_AS_PIN = "undo-unpinned-as-pin"
         private const val KEY_MOVED_FROM = "undo-moved-from"
         private const val KEY_MOVED_TO = "undo-moved-to"

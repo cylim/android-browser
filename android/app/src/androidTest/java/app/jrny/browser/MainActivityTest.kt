@@ -21,6 +21,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.titled
+import app.jrny.browser.library.allFolders
 import app.jrny.browser.profile.Lock
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.tab.PrivateTabs
@@ -314,6 +315,71 @@ class MainActivityTest {
             kotlinx.coroutines.runBlocking {
                 repositories.bookmarks.remove(profile, url)
                 repositories.bookmarks.deleteFolder(app.jrny.browser.library.Folder(folder, "Trip"))
+            }
+            compose.activityRule.scenario.onActivity { it.browser!!.endUndo() }
+        }
+    }
+
+    /**
+     * The "Undo" for a deleted Folder outlives a rebuilt window, and puts the Folder back in its
+     * parent with its color and the Folder and bookmark it held, as its bar says.
+     */
+    @Test
+    fun theUndoForADeletedFolderOutlivesARebuiltWindow() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val repositories = (context.applicationContext as JrnyApplication).repositories
+        fun browser(): BrowserState? {
+            var found: BrowserState? = null
+            compose.activityRule.scenario.onActivity { found = it.browser }
+            return found
+        }
+        compose.waitUntil(15_000) { browser()?.active?.value != null }
+        val profile = TestPages.onMain { browser()!!.active.value!!.profile.id }
+        val url = "https://folder-undo.example.com/"
+        val bookmarks = repositories.bookmarks
+        var travel = 0L
+        var japan = 0L
+        var kyoto = 0L
+        fun folders() = kotlinx.coroutines.runBlocking { bookmarks.pinned(profile).first().allFolders() }
+        kotlinx.coroutines.runBlocking {
+            travel = bookmarks.addFolder(profile, "Travel")!!
+            japan = bookmarks.addFolder(profile, "Japan", app.jrny.browser.library.Folder(travel, "Travel"))!!
+            kyoto = bookmarks.addFolder(profile, "Kyoto", app.jrny.browser.library.Folder(japan, "Japan"))!!
+            bookmarks.setFolderColor(app.jrny.browser.library.Folder(japan, "Japan"), app.jrny.browser.profile.ProfileColor.Teal)
+            bookmarks.add(profile, url, "Temple")
+            val added = bookmarks.bookmarks(profile).first { all -> all.any { it.url == url } }.first { it.url == url }
+            bookmarks.move(added, app.jrny.browser.library.Folder(japan, "Japan"))
+        }
+        fun kept(): Int = context.getDatabasePath("jrny.db").let { file ->
+            android.database.sqlite.SQLiteDatabase.openDatabase(file.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY).use { db ->
+                db.rawQuery("SELECT COUNT(*) FROM removed_folders", null).use { it.moveToFirst(); it.getInt(0) }
+            }
+        }
+        try {
+            val shown = folders().single { it.id == japan }
+            compose.activityRule.scenario.onActivity { it.browser!!.deleteFolder(shown) }
+            compose.waitUntil(10_000) { browser()?.justDeletedFolder?.row?.id == japan }
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("folder-deleted-prompt").fetchSemanticsNodes().isNotEmpty() }
+            assertEquals("kept while the Undo is on offer", 1, kept())
+            assertEquals(travel, folders().single { it.id == kyoto }.parentId)
+
+            compose.activityRule.scenario.recreate()
+
+            compose.waitUntil(10_000) { browser()?.justDeletedFolder?.row?.id == japan }
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("folder-deleted-prompt").fetchSemanticsNodes().isNotEmpty() }
+            compose.activityRule.scenario.onActivity { it.browser!!.undoDeleteFolder() }
+            compose.waitUntil(10_000) { folders().any { it.id == japan } }
+            val back = folders().single { it.id == japan }
+            assertEquals("Japan", back.name)
+            assertEquals(app.jrny.browser.profile.ProfileColor.Teal, back.color)
+            assertEquals(travel, back.parentId)
+            assertEquals(japan, folders().single { it.id == kyoto }.parentId)
+            assertEquals(japan, kotlinx.coroutines.runBlocking { bookmarks.bookmarks(profile).first().single { it.url == url }.folderId })
+            compose.waitUntil(10_000) { kept() == 0 }
+        } finally {
+            kotlinx.coroutines.runBlocking {
+                bookmarks.remove(profile, url)
+                listOf(kyoto, japan, travel).forEach { id -> folders().firstOrNull { it.id == id }?.let { bookmarks.deleteFolder(it) } }
             }
             compose.activityRule.scenario.onActivity { it.browser!!.endUndo() }
         }
