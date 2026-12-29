@@ -9,6 +9,11 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -306,6 +311,57 @@ class LibraryUiTest {
         compose.onNodeWithTag("folder-move").performClick()
         compose.onNodeWithTag("move-to-folder-10").performClick()
         assertEquals(listOf<Pair<Folder, Folder?>>(later to clients), moved)
+    }
+
+    /** Held, a bookmark starts a selection; the picked ones move to a Folder or go together, and the picks outlive a rebuilt window. */
+    @Test
+    fun severalBookmarksArePickedThenMovedOrDeletedTogether() {
+        val inbox = Bookmark(6, server.url("/mail"), "Inbox")
+        val manual = Bookmark(7, "https://docs.example/manual", "Manual")
+        val all = listOf(Bookmark(5, server.url("/news"), "News"), inbox, manual)
+        val deleted = mutableListOf<List<Bookmark>>()
+        val moved = mutableListOf<Pair<Bookmark, Folder?>>()
+        val morning = Folder(9, "Every morning")
+        val restoration = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        restoration.setContent {
+            JrnyTheme {
+                LibraryPanel(
+                    panel = Panel.Bookmarks,
+                    library = LibraryUi(bookmarks = all, deleteBookmarks = { deleted += it }),
+                    profileName = "Personal",
+                    onOpen = {},
+                    onClose = {},
+                    pins = PinsUi(items = listOf(PinnedItem.Group(morning)), move = { b, f -> moved += b to f }),
+                )
+            }
+        }
+        fun row(title: String) = compose.onNode(hasTestTag("panel-row") and hasText(title))
+        val on = SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On)
+        val off = SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Off)
+        row("Inbox").performTouchInput { longClick() }
+        compose.onNodeWithTag("row-select-bookmarks").performClick()
+        row("Inbox").assert(on)
+        row("Manual").performClick()
+        compose.onNodeWithTag("bookmarks-selected").assertTextEquals("Bookmarks selected: 2")
+
+        restoration.emulateSavedInstanceStateRestore()
+        row("Inbox").assert(on)
+        row("Manual").assert(on)
+        row("News").assert(off)
+
+        compose.onNodeWithTag("move-selected-bookmarks").performClick()
+        compose.onNodeWithTag("move-to-folder-9").performClick()
+        assertEquals(listOf(inbox to morning, manual to morning), moved)
+        // Moving ends the selection.
+        compose.onNodeWithTag("bookmark-selection-bar").assertDoesNotExist()
+
+        row("News").performTouchInput { longClick() }
+        compose.onNodeWithTag("row-select-bookmarks").performClick()
+        compose.onNodeWithTag("select-all-bookmarks").performClick()
+        compose.onNodeWithTag("bookmarks-selected").assertTextEquals("Bookmarks selected: 3")
+        compose.onNodeWithTag("delete-selected-bookmarks").performClick()
+        assertEquals(listOf(all), deleted)
+        compose.onNodeWithTag("bookmark-selection-bar").assertDoesNotExist()
     }
 
     @Test

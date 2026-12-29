@@ -1251,6 +1251,14 @@ abstract class BookmarkDao {
     @Query("DELETE FROM removed_bookmarks")
     abstract suspend fun forgetAllRemoved()
 
+    /** Removes each bookmark of [ids] in one step, and returns what [restoreAll] needs for those still there. */
+    @Transaction
+    open suspend fun deleteAll(ids: List<Long>): List<RemovedBookmark> = ids.mapNotNull { delete(it) }
+
+    /** Puts back each of [removed] in one step, as [restore] does one. Returns how many came back. */
+    @Transaction
+    open suspend fun restoreAll(removed: List<RemovedBookmark>): Int = removed.count { restore(it) }
+
     /** Removes the Profile's bookmark of [url], and returns what [restore] needs, or null when it had none. */
     @Transaction
     open suspend fun remove(profileId: Long, url: String): RemovedBookmark? = find(profileId, url)?.let { delete(it.id) }

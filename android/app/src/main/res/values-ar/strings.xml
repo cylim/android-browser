@@ -1207,6 +1207,9 @@
         <item quantity="other">تم تحديد %1$d زيارة</item>
     </plurals>
     <string name="select_all">تحديد الكل</string>
+    <string name="select_bookmarks">تحديد إشارات مرجعية</string>
+    <string name="bookmarks_selected_count">الإشارات المرجعية المحددة: %1$d</string>
+    <string name="bookmarks_removed_count">الإشارات المرجعية المُزالة: %1$d</string>
     <string name="remove_selected">إزالة</string>
     <plurals name="remove_visits_question">
         <item quantity="zero">إزالة %1$d زيارة من السجل؟</item>

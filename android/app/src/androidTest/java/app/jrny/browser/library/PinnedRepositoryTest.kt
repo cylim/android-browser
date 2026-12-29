@@ -418,6 +418,33 @@ class PinnedRepositoryTest {
         assertEquals(listOf("Work[]", "Acme"), shape())
     }
 
+    /** Bookmarks deleted together come back together, each in its Folder and place, with its Pinned Tab. */
+    @Test
+    fun bookmarksDeletedTogetherComeBackInTheirPlaces() = runBlocking {
+        val travel = bookmarks.addFolder(personal, "Travel")!!
+        bookmarks.add(personal, "https://a.example/", "A")
+        bookmarks.add(personal, "https://b.example/", "B")
+        bookmarks.move(bookmark("https://b.example/"), folder(travel))
+        bookmarks.add(personal, "https://c.example/", "C")
+        bookmarks.move(bookmark("https://c.example/"), folder(travel))
+        val pinned = tabs.open(firstWindow(personal), "https://d.example/")
+        bookmarks.pin(pinned, "https://d.example/", "D")
+        val before = shape()
+        assertEquals(listOf("Travel[B, C]", "A", "D"), before)
+
+        val removed = bookmarks.deleteAll(listOf(bookmark("https://b.example/"), bookmark("https://a.example/"), bookmark("https://d.example/")))
+        assertEquals(3, removed.size)
+        assertEquals(listOf("Travel[C]"), shape())
+        assertEquals(null, open().single { it.id == pinned }.bookmarkId)
+
+        assertEquals(3, bookmarks.restoreAll(removed))
+        assertEquals(before, shape())
+        assertEquals(bookmark("https://d.example/").id, open().single { it.id == pinned }.bookmarkId)
+        // Only once: what is back isn't added again.
+        assertEquals(0, bookmarks.restoreAll(removed))
+        assertEquals(before, shape())
+    }
+
     @Test
     fun aDeletedFolderComesBackInItsPlaceWithItsLookAndWhatItHeld() = runBlocking {
         val travel = bookmarks.addFolder(personal, "Travel")!!

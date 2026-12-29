@@ -1155,6 +1155,9 @@
         <item quantity="other">Zaznaczono %1$d wizyty</item>
     </plurals>
     <string name="select_all">Zaznacz wszystko</string>
+    <string name="select_bookmarks">Zaznacz zakładki</string>
+    <string name="bookmarks_selected_count">Zaznaczone zakładki: %1$d</string>
+    <string name="bookmarks_removed_count">Usunięte zakładki: %1$d</string>
     <string name="remove_selected">Usuń</string>
     <plurals name="remove_visits_question">
         <item quantity="one">Usunąć %1$d wizytę z historii?</item>

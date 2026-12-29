@@ -422,6 +422,59 @@ class BrowserState(
         justDeletedFolder = null
         justDeletedFolderRow = null
         folderRow?.let { scope.launch { bookmarkRepository.forgetRemovedFolder(it) } }
+        val severalRows = justDeletedBookmarkRows
+        justDeletedBookmarks = emptyList()
+        justDeletedBookmarkRows = emptyList()
+        if (severalRows.isNotEmpty()) scope.launch { severalRows.forEach { bookmarkRepository.forgetRemoved(it) } }
+    }
+
+    /** Bookmarks deleted together in the Bookmarks panel, while the window offers "Undo" for them (SPEC, "Pinned Tabs"). */
+    var justDeletedBookmarks: List<RemovedBookmark> by mutableStateOf(emptyList())
+        private set
+
+    /** The rows that keep [justDeletedBookmarks] on disk while their "Undo" is on offer, so a rebuilt window offers it again. */
+    private var justDeletedBookmarkRows: List<Long> = emptyList()
+
+    /** Deletes [bookmarks], picked together, in one step, and offers one "Undo" for them all. */
+    fun deleteBookmarks(bookmarks: List<Bookmark>) {
+        scope.launch {
+            val removed = bookmarkRepository.deleteAll(bookmarks).takeIf { it.isNotEmpty() } ?: return@launch
+            offerUndo(removed, removed.map { bookmarkRepository.keepRemoved(it) })
+        }
+    }
+
+    private fun offerUndo(deleted: List<RemovedBookmark>, rows: List<Long>) {
+        endJustClosed()
+        endJustMoved()
+        endJustUnpinned()
+        justDeletedBookmarks = deleted
+        justDeletedBookmarkRows = rows
+        endUndoLater { if (justDeletedBookmarks === deleted) endJustUnpinned() }
+    }
+
+    /** Undo: puts the bookmarks just deleted together back, each in its place, with its Pinned Tab. */
+    fun undoDeleteBookmarks() {
+        val deleted = justDeletedBookmarks.takeIf { it.isNotEmpty() } ?: return
+        val rows = justDeletedBookmarkRows
+        justDeletedBookmarks = emptyList()
+        justDeletedBookmarkRows = emptyList()
+        scope.launch {
+            bookmarkRepository.restoreAll(deleted)
+            rows.forEach { bookmarkRepository.forgetRemoved(it) }
+        }
+    }
+
+    /** The "Undo" of bookmarks deleted together, from the rows [saveUndo] named; those rows go once the offer is over. */
+    private fun restoreDeletedBookmarks(rows: LongArray, left: Long) {
+        scope.launch {
+            val deleted = rows.toList().mapNotNull { bookmarkRepository.removed(it) }
+            if (deleted.isEmpty() || left <= 0 || justClosed.isNotEmpty() || justMoved != null || removedOffered) {
+                return@launch rows.forEach { bookmarkRepository.forgetRemoved(it) }
+            }
+            justDeletedBookmarks = deleted
+            justDeletedBookmarkRows = rows.toList()
+            endUndoLater(left, seen = true) { if (justDeletedBookmarks === deleted) endJustUnpinned() }
+        }
     }
 
     /** The Folder just deleted, while the window offers "Undo" for it (SPEC, "Tabs in Folders"). */
@@ -432,7 +485,7 @@ class BrowserState(
     private var justDeletedFolderRow: Long? = null
 
     /** Whether an unpin's or a deleted Folder's "Undo" is on offer. */
-    private val removedOffered get() = justUnpinned != null || justDeletedFolder != null
+    private val removedOffered get() = justUnpinned != null || justDeletedFolder != null || justDeletedBookmarks.isNotEmpty()
 
     private fun offerUndo(deleted: RemovedFolder, row: Long) {
         endJustClosed()
@@ -529,9 +582,9 @@ class BrowserState(
         endUndoLater { if (justUnpinned === unpinned) endJustUnpinned() }
     }
 
-    /** How long "Undo" is offered: longer for several Tabs one action closed or moved, which take longer to take in. */
+    /** How long "Undo" is offered: longer for several Tabs or bookmarks one action closed, moved or deleted, which take longer to take in. */
     private fun undoTime(): Long {
-        val several = justClosed.size > 1 || (justMoved?.count ?: 0) > 1
+        val several = justClosed.size > 1 || (justMoved?.count ?: 0) > 1 || justDeletedBookmarks.size > 1
         return context.getSystemService(AccessibilityManager::class.java)
             .getRecommendedTimeoutMillis(if (several) UNDO_SEVERAL_MS else UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong()
     }
@@ -600,6 +653,7 @@ class BrowserState(
                 out.putBoolean(KEY_UNPINNED_AS_PIN, justUnpinnedAsPin)
             }
             justDeletedFolderRow != null -> out.putLong(KEY_DELETED_FOLDER, justDeletedFolderRow!!)
+            justDeletedBookmarkRows.isNotEmpty() -> out.putLongArray(KEY_DELETED_BOOKMARKS, justDeletedBookmarkRows.toLongArray())
             else -> return
         }
         out.putLong(KEY_UNDO_UNTIL, undoUntil)
@@ -612,6 +666,7 @@ class BrowserState(
         saved.getLongArray(KEY_MOVED_TABS)?.let { return restoreMove(saved, it, left, shown) }
         if (saved.containsKey(KEY_UNPINNED)) return restoreUnpin(saved.getLong(KEY_UNPINNED), saved.getBoolean(KEY_UNPINNED_AS_PIN), left)
         if (saved.containsKey(KEY_DELETED_FOLDER)) return restoreDeletedFolder(saved.getLong(KEY_DELETED_FOLDER), left)
+        saved.getLongArray(KEY_DELETED_BOOKMARKS)?.let { return restoreDeletedBookmarks(it, left) }
         val ids = saved.getLongArray(KEY_UNDO_CLOSED)?.toList() ?: return
         scope.launch {
             val closed = closedTabRepository.find(ids)
@@ -3614,6 +3669,7 @@ class BrowserState(
         private const val KEY_UNDO_UNTIL = "undo-until"
         private const val KEY_UNPINNED = "undo-unpinned"
         private const val KEY_DELETED_FOLDER = "undo-deleted-folder"
+        private const val KEY_DELETED_BOOKMARKS = "undo-deleted-bookmarks"
         private const val KEY_UNPINNED_AS_PIN = "undo-unpinned-as-pin"
         private const val KEY_MOVED_FROM = "undo-moved-from"
         private const val KEY_MOVED_TO = "undo-moved-to"

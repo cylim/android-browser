@@ -1129,6 +1129,9 @@
         <item quantity="other">%1$d visitas selecionadas</item>
     </plurals>
     <string name="select_all">Selecionar tudo</string>
+    <string name="select_bookmarks">Selecionar favoritos</string>
+    <string name="bookmarks_selected_count">Favoritos selecionados: %1$d</string>
+    <string name="bookmarks_removed_count">Favoritos removidos: %1$d</string>
     <string name="remove_selected">Remover</string>
     <plurals name="remove_visits_question">
         <item quantity="one">Remover %1$d visita do histórico?</item>

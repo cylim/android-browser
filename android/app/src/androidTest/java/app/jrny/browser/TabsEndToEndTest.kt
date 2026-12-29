@@ -277,4 +277,27 @@ class TabsEndToEndTest {
         compose.waitUntil(10_000) { browser().justDeletedFolder != null }
         compose.runOnUiThread { browser().dismissJustUnpinned() }
     }
+
+    /** Bookmarks deleted together get one bar, whose "Undo" puts them all back. */
+    @Test
+    fun bookmarksDeletedTogetherOfferOneUndo() = TestServer(mapOf("/one" to "<title>one page</title>", "/two" to "<title>two page</title>")).use { server ->
+        val urls = listOf(server.url("/one"), server.url("/two"))
+        compose.runOnUiThread { urls.forEach { browser().toggleBookmark(selected(), it, it.substringAfterLast('/')) } }
+        compose.waitUntil(10_000) { browser().bookmarks.value.map { it.url }.containsAll(urls) }
+        val marked = browser().bookmarks.value.filter { it.url in urls }
+
+        compose.runOnUiThread { browser().deleteBookmarks(marked) }
+        compose.waitUntil(10_000) { browser().bookmarks.value.none { it.url in urls } }
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("bookmarks-deleted-prompt").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasText("Removed bookmarks: 2") and hasAnyAncestor(hasTestTag("bookmarks-deleted-prompt"))).assertIsDisplayed()
+
+        compose.onNodeWithTag("bookmarks-deleted-action").performClick()
+        compose.waitUntil(10_000) { browser().bookmarks.value.map { it.url }.containsAll(urls) }
+        compose.onNodeWithTag("bookmarks-deleted-prompt").assertDoesNotExist()
+
+        // The app's data as it was.
+        compose.runOnUiThread { browser().deleteBookmarks(browser().bookmarks.value.filter { it.url in urls }) }
+        compose.waitUntil(10_000) { browser().justDeletedBookmarks.isNotEmpty() }
+        compose.runOnUiThread { browser().dismissJustUnpinned() }
+    }
 }

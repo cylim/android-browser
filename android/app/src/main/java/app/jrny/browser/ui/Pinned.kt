@@ -145,6 +145,9 @@ sealed interface PinDialog {
     data class EditAddress(val bookmark: Bookmark) : PinDialog
     data class Move(val bookmark: Bookmark) : PinDialog
 
+    /** Where [bookmarks], picked together in the Bookmarks panel, go. [moved] runs once they went, not on Cancel. */
+    data class MoveBookmarks(val bookmarks: List<Bookmark>, val moved: () -> Unit = {}) : PinDialog
+
     /** A new Folder, which [first] moves into right away, inside [parent] or at the top level. */
     data class NewFolder(val first: Bookmark?, val parent: Folder? = null) : PinDialog
     data class RenameFolder(val folder: Folder) : PinDialog
@@ -567,6 +570,18 @@ fun PinDialogs(dialog: PinDialog, pins: PinsUi, onDialog: (PinDialog) -> Unit, o
                 onDone()
             },
             onNewFolder = { onDialog(PinDialog.NewFolder(dialog.bookmark)) },
+            onDismiss = onDone,
+        )
+        is PinDialog.MoveBookmarks -> MoveToFolderDialog(
+            current = dialog.bookmarks.map { it.folderId }.distinct().singleOrNull(),
+            items = pins.items,
+            onMove = { folder ->
+                dialog.bookmarks.forEach { pins.move(it, folder) }
+                dialog.moved()
+                onDone()
+            },
+            onNewFolder = null,
+            offerOut = dialog.bookmarks.any { it.folderId != null },
             onDismiss = onDone,
         )
         is PinDialog.MoveFolder -> {

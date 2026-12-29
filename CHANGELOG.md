@@ -989,6 +989,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - The Settings search keeps each section's heading above the rows it finds there, and a section's name finds its rows: "Safety" lists every row of Safety.
 - Holding Back or Forward lists each page with its site under its title, so two pages of one title differ.
 - On Android 10 to 12, a list of alternatives such as a Link Wrapper's parameters uses the language's own comma.
+- The Bookmarks panel can pick several bookmarks, from a row's held menu, to move them to a Folder or delete them with one Undo.
 - The Profile editor lists the icons and emoji right under the name, so a phone shows the emoji without scrolling.
 - The Tabs you picked and an open Inactive section stay as they were after Android rebuilt the window. Move to Folder shows the Folder a Tab is in, dimmed, instead of leaving a gap.
 

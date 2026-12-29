@@ -366,6 +366,12 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
      */
     suspend fun delete(bookmark: Bookmark): RemovedBookmark? = dao.delete(bookmark.id)
 
+    /** Removes [bookmarks] in one step, as picked together in the Bookmarks panel. Returns what [restoreAll] needs. */
+    suspend fun deleteAll(bookmarks: List<Bookmark>): List<RemovedBookmark> = dao.deleteAll(bookmarks.map { it.id })
+
+    /** Puts back bookmarks [deleteAll] removed, each in its place, in one step. */
+    suspend fun restoreAll(removed: List<RemovedBookmark>): Int = dao.restoreAll(removed)
+
     /** Puts back a bookmark [delete] removed, in its place, with its Pinned Tab (SPEC, "Pinned Tabs"). */
     suspend fun restore(removed: RemovedBookmark): Boolean = dao.restore(removed)
 

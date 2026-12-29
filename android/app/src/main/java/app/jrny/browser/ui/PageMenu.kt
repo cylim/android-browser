@@ -563,6 +563,19 @@ fun FolderDeletedPrompt(name: String, onUndo: () -> Unit, onDismiss: () -> Unit,
     )
 }
 
+/** Shown once several bookmarks picked together were deleted, [count] of them, with "Undo". */
+@Composable
+fun BookmarksDeletedPrompt(count: Int, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    PagePrompt(
+        text = stringResource(R.string.bookmarks_removed_count, count),
+        action = stringResource(R.string.undo),
+        onAction = onUndo,
+        onDismiss = onDismiss,
+        tag = "bookmarks-deleted",
+        modifier = modifier,
+    )
+}
+
 /** Shown once "Open in new Tab" opened a link behind the shown Tab, with a way to it. */
 @Composable
 fun OpenedBehindPrompt(onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {

@@ -1077,6 +1077,9 @@
         <item quantity="other">Đã chọn %1$d lượt truy cập</item>
     </plurals>
     <string name="select_all">Chọn tất cả</string>
+    <string name="select_bookmarks">Chọn dấu trang</string>
+    <string name="bookmarks_selected_count">Dấu trang đã chọn: %1$d</string>
+    <string name="bookmarks_removed_count">Dấu trang đã xóa: %1$d</string>
     <string name="remove_selected">Xóa</string>
     <plurals name="remove_visits_question">
         <item quantity="other">Xóa %1$d lượt truy cập khỏi lịch sử?</item>

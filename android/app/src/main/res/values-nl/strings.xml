@@ -1103,6 +1103,9 @@
         <item quantity="other">%1$d bezoeken geselecteerd</item>
     </plurals>
     <string name="select_all">Alles selecteren</string>
+    <string name="select_bookmarks">Bladwijzers selecteren</string>
+    <string name="bookmarks_selected_count">Geselecteerde bladwijzers: %1$d</string>
+    <string name="bookmarks_removed_count">Verwijderde bladwijzers: %1$d</string>
     <string name="remove_selected">Verwijderen</string>
     <plurals name="remove_visits_question">
         <item quantity="one">%1$d bezoek uit de geschiedenis verwijderen?</item>

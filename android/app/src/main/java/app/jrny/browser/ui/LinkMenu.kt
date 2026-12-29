@@ -98,6 +98,9 @@ class LinksUi(
     /** The name of the Folder just deleted, while "Undo" is offered, or null. [dismissJustUnpinned] ends its offer too. */
     val justDeletedFolder: String? = null,
     val undoDeleteFolder: () -> Unit = {},
+    /** How many bookmarks were just deleted together in the Bookmarks panel, while "Undo" is offered, or 0. [dismissJustUnpinned] ends its offer too. */
+    val justDeletedBookmarks: Int = 0,
+    val undoDeleteBookmarks: () -> Unit = {},
     /** How many Tabs a Move just took to the shown Profile, and its name, while "Undo" is offered, or null. */
     val justMoved: Pair<Int, String>? = null,
     val undoMove: () -> Unit = {},

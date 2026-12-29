@@ -1453,6 +1453,37 @@ class BrowserStateTest {
         }
     }
 
+    /** Bookmarks deleted together get one "Undo", which a rebuilt window offers again from row ids alone. */
+    @Test
+    fun bookmarksDeletedTogetherHaveOneUndoThatOutlivesARebuiltWindow() {
+        val (personal, _) = personalAndWork()
+        runBlocking {
+            repositories.bookmarks.add(personal.id, "https://a.example/", "Alpha")
+            repositories.bookmarks.add(personal.id, "https://b.example/", "Beta")
+            repositories.bookmarks.add(personal.id, "https://c.example/", "Gamma")
+        }
+        val browser = newBrowser()
+        await("bookmarks") { browser.bookmarks.value.size == 3 }
+        val two = onMain { browser.bookmarks.value.filter { it.title != "Gamma" } }
+
+        onMain { browser.deleteBookmarks(two) }
+
+        await("undo offered") { browser.justDeletedBookmarks.size == 2 }
+        await("both gone") { browser.bookmarks.value.map { it.title } == listOf("Gamma") }
+        val saved = android.os.Bundle().also { onMain { browser.saveUndo(it) } }
+        assertTrue(saved.keySet().none { key -> saved.get(key).toString().let { it.contains("example") || it.contains("Alpha") } })
+        onMain { browser.destroy() }
+        browsers -= browser
+        val rebuilt = newBrowser()
+        onMain { rebuilt.restoreUndo(saved) }
+        await("undo offered again") { rebuilt.justDeletedBookmarks.size == 2 }
+
+        onMain { rebuilt.undoDeleteBookmarks() }
+
+        await("both back") { rebuilt.bookmarks.value.map { it.title }.sorted() == listOf("Alpha", "Beta", "Gamma") }
+        assertEquals(emptyList<Any>(), onMain { rebuilt.justDeletedBookmarks })
+    }
+
     @Test
     fun aSitesIconIsKeptForItsProfileAndGoesWithTheHistoryUnlessItIsBookmarked() {
         // A page that names its own icon, a red square, so nothing is fetched from the network.

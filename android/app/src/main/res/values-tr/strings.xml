@@ -1103,6 +1103,9 @@
         <item quantity="other">%1$d ziyaret seçildi</item>
     </plurals>
     <string name="select_all">Tümünü seç</string>
+    <string name="select_bookmarks">Yer imlerini seç</string>
+    <string name="bookmarks_selected_count">Seçilen yer imleri: %1$d</string>
+    <string name="bookmarks_removed_count">Kaldırılan yer imleri: %1$d</string>
     <string name="remove_selected">Kaldır</string>
     <plurals name="remove_visits_question">
         <item quantity="one">%1$d ziyaret geçmişten kaldırılsın mı?</item>

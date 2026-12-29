@@ -1155,6 +1155,9 @@
         <item quantity="other">Выбрано %1$d посещения</item>
     </plurals>
     <string name="select_all">Выбрать все</string>
+    <string name="select_bookmarks">Выбрать закладки</string>
+    <string name="bookmarks_selected_count">Выбрано закладок: %1$d</string>
+    <string name="bookmarks_removed_count">Удалено закладок: %1$d</string>
     <string name="remove_selected">Удалить</string>
     <plurals name="remove_visits_question">
         <item quantity="one">Удалить %1$d посещение из истории?</item>

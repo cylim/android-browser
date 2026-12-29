@@ -1103,6 +1103,9 @@
         <item quantity="other">%1$d Besuche ausgewählt</item>
     </plurals>
     <string name="select_all">Alle auswählen</string>
+    <string name="select_bookmarks">Lesezeichen auswählen</string>
+    <string name="bookmarks_selected_count">Ausgewählte Lesezeichen: %1$d</string>
+    <string name="bookmarks_removed_count">Entfernte Lesezeichen: %1$d</string>
     <string name="remove_selected">Entfernen</string>
     <plurals name="remove_visits_question">
         <item quantity="one">%1$d Besuch aus dem Verlauf entfernen?</item>

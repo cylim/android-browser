@@ -98,6 +98,8 @@ class LibraryUi(
     /** Bookmarks the address with that title, or removes its bookmark. */
     val toggleBookmark: (url: String, title: String) -> Unit = { _, _ -> },
     val deleteBookmark: (Bookmark) -> Unit = {},
+    /** Deletes bookmarks picked together, with one "Undo". */
+    val deleteBookmarks: (List<Bookmark>) -> Unit = {},
     /** Removes the visits from history, one or several picked together. */
     val deleteVisits: (List<Visit>) -> Unit = {},
     /** Deletes every visit to the visit's page. */
@@ -220,7 +222,7 @@ fun LibraryPanel(
                         actions = library.pageActions,
                         onShown = onClose,
                     )
-                    Panel.Bookmarks -> BookmarkList(library.bookmarks, pins, onOpenBookmark, library.deleteBookmark, contentPadding, library.pageActions, onShown = onClose)
+                    Panel.Bookmarks -> BookmarkList(library.bookmarks, pins, onOpenBookmark, library.deleteBookmark, contentPadding, library.pageActions, onShown = onClose, onDeleteSeveral = library.deleteBookmarks)
                     Panel.Downloads -> DownloadList(library, contentPadding)
                     // These have their own panels (SettingsPanel, SiteRulesPanel, LinkWrappersPanel).
                     Panel.Settings, Panel.SiteRules, Panel.LinkWrappers, Panel.SiteSettings, Panel.Extensions, Panel.Extension, Panel.ReadingList, Panel.Translations -> Unit

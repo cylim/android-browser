@@ -1103,6 +1103,9 @@
         <item quantity="other">%1$d विज़िट चुनी गईं</item>
     </plurals>
     <string name="select_all">सभी चुनें</string>
+    <string name="select_bookmarks">बुकमार्क चुनें</string>
+    <string name="bookmarks_selected_count">चुने गए बुकमार्क: %1$d</string>
+    <string name="bookmarks_removed_count">हटाए गए बुकमार्क: %1$d</string>
     <string name="remove_selected">हटाएँ</string>
     <plurals name="remove_visits_question">
         <item quantity="one">इतिहास से %1$d विज़िट हटाएँ?</item>
