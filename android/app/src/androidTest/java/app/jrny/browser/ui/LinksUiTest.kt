@@ -326,10 +326,11 @@ class LinksUiTest {
     fun aLinkForAnotherAppIsOfferedUnderThePage() {
         // Loaded before the window shows: an empty Tab puts the focus in the address field, where
         // "Paste and go" for a copied text would take the prompt's place.
-        compose.runOnUiThread { tab.load(page("<title>start</title><script>setTimeout(function(){location.href='zoomus://join?confno=1'},0)</script>")) }
+        // The test APK's TestLinkApp opens zoommtg: links. A link no app opens says so instead.
+        compose.runOnUiThread { tab.load(page("<title>start</title><script>setTimeout(function(){location.href='zoommtg://zoom.us/join?confno=1'},0)</script>")) }
         show()
         compose.waitUntil(15_000) { exists("handoff-prompt") }
-        compose.onNodeWithText("This page wants to open another app.").assertExists()
+        compose.onNodeWithText("This page wants to open Test link app.").assertExists()
         compose.onNodeWithTag("handoff-action").assertExists()
     }
 

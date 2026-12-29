@@ -70,7 +70,14 @@ class MouseLinksTest {
     private fun serve(pages: Map<String, String>) = TestServer(pages).also { servers += it }
 
     private fun load(tab: Tab, url: String, title: String) {
-        compose.runOnUiThread { tab.load(url) }
+        // The shown Tab may still be reloading the last test's page, whose server is closed. That
+        // load's error page can land after this one starts and take its place: a person who saw
+        // it would load the page again.
+        repeat(2) {
+            compose.runOnUiThread { tab.load(url) }
+            compose.waitUntil(15_000) { !tab.isLoading && (tab.title == title || tab.loadError != null) }
+            if (tab.title == title) return
+        }
         compose.waitUntil(15_000) { !tab.isLoading && tab.title == title }
     }
 
