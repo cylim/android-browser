@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isRoot
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.printToString
 import androidx.lifecycle.Lifecycle
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages
@@ -81,7 +83,10 @@ class MainActivityTest {
         compose.onNodeWithTag("profile-avatar", useUnmergedTree = true).performClick()
         compose.onNodeWithTag("new-profile").performClick()
         compose.onNodeWithTag("profile-name-field").performTextInput("Trip")
-        compose.onNodeWithTag("color-Purple").performClick()
+        // The colors sit below the icons and emoji, under the keyboard: a person closes it and scrolls.
+        Espresso.closeSoftKeyboard()
+        compose.onNodeWithTag("color-Purple").performScrollTo().performClick()
+        compose.onNodeWithTag("color-Purple").assertIsSelected()
 
         compose.activityRule.scenario.recreate()
 
