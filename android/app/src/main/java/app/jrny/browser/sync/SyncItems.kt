@@ -211,12 +211,13 @@ object SyncItems {
 
     /**
      * Whether [value] for [key], another device's, lets a site do more here than [here], what this
-     * device holds: a Site Rule that is new or sends its links elsewhere, or a site allowed a
+     * device holds: a Site Rule this device doesn't have in that Profile, or a site allowed a
      * permission, pop-ups, sound that plays by itself or its scripts. Such a change waits for the
-     * person, as an import names it (SPEC, "Sync").
+     * person, as an import names it (SPEC, "Sync"). The same rule made at another time is no
+     * change: its key holds the Profile and the pattern.
      */
     fun loosens(key: SyncKey, value: String, here: String?): Boolean = when (key.kind) {
-        RULE -> value != here
+        RULE -> here == null
         SITE -> value != here && siteSetting(value)?.let { row -> row.enabled && SiteSetting.fromKey(row.setting)?.let { it.isPermission || it in LOOSE } == true } == true
         else -> false
     }

@@ -518,6 +518,8 @@ class SyncMergeTest {
         assertFalse(SyncItems.loosens(site, desktop, null))
         assertTrue(SyncItems.loosens(rule, """{"pattern":"mail.example"}""", null))
         assertFalse(SyncItems.loosens(rule, """{"pattern":"mail.example"}""", """{"pattern":"mail.example"}"""))
+        // The same rule, made at another time on each device, is nothing to offer.
+        assertFalse(SyncItems.loosens(rule, """{"pattern":"mail.example","createdAt":2}""", """{"pattern":"mail.example","createdAt":1}"""))
         assertTrue(SyncItems.unblocks(site, block))
         assertFalse(SyncItems.unblocks(site, allow))
     }
