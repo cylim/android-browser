@@ -91,6 +91,7 @@ class StartPageUiTest {
     private val unpinned = mutableListOf<Bookmark>()
     private val renamed = mutableListOf<Pair<Bookmark, String>>()
     private val removed = mutableListOf<Visit>()
+    private val collapsed = mutableListOf<Pair<Folder, Boolean>>()
 
     @Before
     fun createTab() {
@@ -135,6 +136,7 @@ class StartPageUiTest {
                                 openHere = { openedHere += it },
                                 unpin = { unpinned += it },
                                 rename = { bookmark, name -> renamed += bookmark to name },
+                                setCollapsed = { folder, hidden -> collapsed += folder to hidden },
                             ),
                         ),
                         TestProfiles.ui(all = profiles),
@@ -213,6 +215,22 @@ class StartPageUiTest {
         // Each tile has its site's mark: the letter, until the Profile keeps the site's icon.
         val tile = SemanticsMatcher("a tile") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("start-tile-") == true }
         assertEquals(3, compose.onAllNodes(hasTestTag("site-icon") and hasAnyAncestor(tile), useUnmergedTree = true).fetchSemanticsNodes().size)
+    }
+
+    /** A closed Folder of 300 imported bookmarks shows one row, so "Recent" stays in view; "Show all" opens it. */
+    @Test
+    fun aClosedFolderShowsOneRowAndShowAllOpensIt() {
+        val imported = Folder(50, "Imported bookmarks", collapsed = true, items = (100L until 400L).map { PinnedItem.Page(Bookmark(it, "https://site$it.example.com/", "Site $it", folderId = 50)) })
+        pinned = listOf(PinnedItem.Page(docs), PinnedItem.Group(imported))
+        visits = listOf(visit(1, "https://a.example/", "A"))
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("start-page-folder-50").assert(contains("Imported bookmarks"))
+        val tile = SemanticsMatcher("a tile of the Folder") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.let { tag -> tag.startsWith("start-tile-") && tag.removePrefix("start-tile-").toLong() >= 100 } == true }
+        val shownTiles = compose.onAllNodes(tile).fetchSemanticsNodes().size
+        assertTrue("one row: $shownTiles", shownTiles in 2..8)
+        compose.onNodeWithTag("start-page-recent").assertIsDisplayed()
+        compose.onNodeWithTag("start-page-open-folder-50").assertIsDisplayed().performClick()
+        assertEquals(listOf(imported to false), collapsed)
     }
 
     @Test

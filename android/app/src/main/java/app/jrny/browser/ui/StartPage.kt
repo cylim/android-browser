@@ -76,9 +76,10 @@ sealed interface StartPageContent {
 /**
  * Pinned Tabs that the Start Page shows together: a run of top-level bookmarks, with no [folder],
  * or the bookmarks of one Folder, under its [name]: a Folder inside another is named by its path,
- * "Work / Clients" (ADR 0021).
+ * "Work / Clients" (ADR 0021). A [closed] Folder, as the Tab list hides what it holds, stands
+ * for everything in it, the Folders in it too: the page shows one row of it and "Show all".
  */
-data class PinnedGroup(val folder: Folder?, val bookmarks: List<Bookmark>, val name: String? = folder?.name)
+data class PinnedGroup(val folder: Folder?, val bookmarks: List<Bookmark>, val name: String? = folder?.name, val closed: Boolean = false)
 
 /**
  * What decides the Start Page: whether a Tab shows it, and what is on it. The rules live here,
@@ -127,8 +128,9 @@ object StartPage {
 
     /**
      * [items] in the Tab list's order: each run of top-level bookmarks is one group, and each
-     * Folder's own bookmarks another, even a collapsed one's, followed by the Folders in it. A
-     * Folder without bookmarks of its own is left out.
+     * Folder's own bookmarks another, followed by the Folders in it. A Folder without bookmarks of
+     * its own is left out. A collapsed Folder is one closed group of every bookmark in it, so a
+     * Folder of 300 imported bookmarks doesn't push "Recent" down the page.
      */
     fun pinnedGroups(items: List<PinnedItem>): List<PinnedGroup> {
         val groups = mutableListOf<PinnedGroup>()
@@ -143,6 +145,10 @@ object StartPage {
                 is PinnedItem.Group -> {
                     endRun()
                     fun add(folder: Folder, path: List<String>) {
+                        if (folder.collapsed) {
+                            if (folder.allBookmarks.isNotEmpty()) groups += PinnedGroup(folder, folder.allBookmarks, path.joinToString(" / "), closed = true)
+                            return
+                        }
                         if (folder.bookmarks.isNotEmpty()) groups += PinnedGroup(folder, folder.bookmarks, path.joinToString(" / "))
                         folder.items.filterIsInstance<PinnedItem.Group>().forEach { add(it.folder, path + it.folder.name) }
                     }
@@ -325,21 +331,31 @@ private fun LazyListScope.pinnedSection(
         val folder = group.folder
         if (folder != null) {
             item(key = "folder-${folder.id}") {
-                Text(
-                    group.name ?: folder.name,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = column
-                        .padding(start = START_PAGE_TEXT_INSET, end = START_PAGE_TEXT_INSET, top = if (index > 0) 16.dp else 0.dp, bottom = 8.dp)
-                        .testTag("start-page-folder-${folder.id}")
-                        // A heading, as "Pinned" and "Recent" are, so TalkBack's headings reach each group.
-                        .semantics { heading() },
-                )
+                // A closed Folder shows one row; "Show all" opens it, here and in the Tab list.
+                val hidden = group.closed && group.bookmarks.size > columns
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = column.padding(top = if (index > 0) 16.dp else 0.dp, bottom = if (hidden) 0.dp else 8.dp)) {
+                    Text(
+                        group.name ?: folder.name,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = START_PAGE_TEXT_INSET)
+                            .testTag("start-page-folder-${folder.id}")
+                            // A heading, as "Pinned" and "Recent" are, so TalkBack's headings reach each group.
+                            .semantics { heading() },
+                    )
+                    if (hidden) {
+                        TextButton(onClick = { pins.setCollapsed(folder, false) }, modifier = Modifier.testTag("start-page-open-folder-${folder.id}")) {
+                            Text(stringResource(R.string.start_page_show_all))
+                        }
+                    }
+                }
             }
         }
-        group.bookmarks.chunked(columns).forEachIndexed { rowIndex, row ->
+        (if (group.closed) group.bookmarks.take(columns) else group.bookmarks).chunked(columns).forEachIndexed { rowIndex, row ->
             // A run of top-level bookmarks after a Folder keeps a gap from its last row.
             val gap = rowIndex > 0 || (folder == null && index > 0)
             item(key = "tiles-${row.first().id}") {
@@ -379,7 +395,7 @@ private fun PinnedTile(bookmark: Bookmark, cardColor: Color, onClick: () -> Unit
                 SiteIcon(bookmark.url, size = TILE_ICON_SIZE)
                 Text(
                     bookmarkLabel(bookmark),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.titleDirection(),
                     textAlign = TextAlign.Center,
                     minLines = 2,
                     maxLines = 2,
@@ -436,7 +452,7 @@ private fun RecentRow(visit: Visit, onClick: () -> Unit, onRemove: () -> Unit) {
         ) {
             SiteIcon(visit.url)
             Column(Modifier.weight(1f).padding(start = LIST_ICON_GAP)) {
-                Text(name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(name, style = MaterialTheme.typography.bodyMedium.titleDirection(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (host.isNotEmpty() && host != name) {
                     Text(
                         host,

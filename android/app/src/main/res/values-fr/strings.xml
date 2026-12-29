@@ -1224,6 +1224,7 @@
     <string name="bookmarks_import_folder_name">Marque-pages importés</string>
     <string name="bookmarks_imported">Marque-pages importés</string>
     <string name="bookmarks_imported_body">Les nouveaux marque-pages et dossiers sont à la fin des marque-pages de %1$s. Annuler les retire.</string>
+    <string name="bookmarks_imported_into_body">Les nouveaux marque-pages sont dans le dossier %2$s, à la fin des marque-pages de %1$s. Annuler les retire.</string>
     <string name="bookmarks_import_undone">L\'importation est annulée : les marque-pages et dossiers qu\'elle a ajoutés ont disparu.</string>
     <string name="bookmarks_cant_write">Les marque-pages n\'ont pas pu être enregistrés à cet endroit.</string>
     <string name="bookmarks_none">Ce fichier ne contient aucun marque-page. Choisissez le fichier HTML qu\'exporte un autre navigateur.</string>

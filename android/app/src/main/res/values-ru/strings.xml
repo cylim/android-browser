@@ -1253,6 +1253,7 @@
     <string name="bookmarks_import_folder_name">Импортированные закладки</string>
     <string name="bookmarks_imported">Закладки импортированы</string>
     <string name="bookmarks_imported_body">Новые закладки и папки находятся в конце закладок профиля %1$s. Кнопка «Отменить» уберёт их.</string>
+    <string name="bookmarks_imported_into_body">Новые закладки находятся в папке %2$s, в конце закладок профиля %1$s. Кнопка «Отменить» уберёт их.</string>
     <string name="bookmarks_import_undone">Импорт отменён: добавленные им закладки и папки удалены.</string>
     <string name="bookmarks_cant_write">Не удалось сохранить закладки в это место.</string>
     <string name="bookmarks_none">В этом файле нет закладок. Выберите HTML-файл, который экспортирует другой браузер.</string>

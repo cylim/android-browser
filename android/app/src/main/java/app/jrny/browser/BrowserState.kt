@@ -2613,7 +2613,7 @@ class BrowserState(
             }
             openedBookmarks = null
             importedBookmarks = imported?.let { profile to it }
-            backupStep = if (imported == null) BackupStep.Failed(BackupFailure.CantImportBookmarks) else BackupStep.BookmarksImported(profile.name)
+            backupStep = if (imported == null) BackupStep.Failed(BackupFailure.CantImportBookmarks) else BackupStep.BookmarksImported(profile.name, imported.plan.into)
         }
     }
 
@@ -3272,7 +3272,11 @@ class BrowserState(
      * memory. A Private Tab keeps its own: it has no history to clear.
      */
     private suspend fun forgetBackForward(profile: ProfileId) {
-        live.values.filter { it.saved.profileId == profile && !it.saved.isPrivate }.forEach { it.tab.purgeHistory() }
+        // Both windows may show the Profile, each with live Tabs of its own and pages on their way to disk.
+        windows.all.forEach { window ->
+            window.liveNormalTabs(profile).forEach(Tab::purgeHistory)
+            window.backForward.drop(profile)
+        }
         // A Custom Tab or web app window of the Profile visited too.
         OpenWindows.tabsOf(profile).forEach(Tab::purgeHistory)
         unloadedStates.entries.filter { (id, state) -> state.first == profile && !id.isPrivate }.forEach { entry ->

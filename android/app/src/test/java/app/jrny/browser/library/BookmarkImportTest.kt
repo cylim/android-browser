@@ -142,6 +142,16 @@ class BookmarkImportTest {
     }
 
     @Test
+    fun aProfileWithTheMostFoldersGetsNoNewFolderAndTheQuestionOffersNone() {
+        val folders = (1..BookmarkImport.MAX_FOLDERS).map { "f$it" }.toSet()
+        val file = BookmarkFile(listOf(bookmark("https://a.example/"), bookmark("https://b.example/")))
+        val plan = BookmarkImport.plan(file, emptySet(), folders, into = "Imported bookmarks")
+        // No switch for a Folder that can't come: the bookmarks keep the file's places, as without it.
+        assertEquals(null, plan.into)
+        assertEquals(BookmarkImport.plan(file, emptySet(), folders), plan)
+    }
+
+    @Test
     fun theNewFoldersNameIsOneTheTopLevelDoesntHaveAndFitsAName() {
         assertEquals("Imported bookmarks", BookmarkImport.freeName("Imported bookmarks", setOf("imported bookmarks\nwork")))
         assertEquals("Imported bookmarks 2", BookmarkImport.freeName("Imported bookmarks", setOf("imported bookmarks")))

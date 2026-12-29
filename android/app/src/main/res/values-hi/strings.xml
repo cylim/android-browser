@@ -1195,6 +1195,7 @@
     <string name="bookmarks_import_folder_name">आयात किए गए बुकमार्क</string>
     <string name="bookmarks_imported">बुकमार्क इंपोर्ट हो गए</string>
     <string name="bookmarks_imported_body">नए बुकमार्क और फ़ोल्डर %1$s के बुकमार्क के आख़िर में हैं। \"वापस लें\" उन्हें फिर से हटा देता है।</string>
+    <string name="bookmarks_imported_into_body">नए बुकमार्क फ़ोल्डर %2$s में हैं, %1$s के बुकमार्क के आख़िर में। \"वापस लें\" उन्हें फिर से हटा देता है।</string>
     <string name="bookmarks_import_undone">इंपोर्ट वापस ले लिया गया: उसके जोड़े बुकमार्क और फ़ोल्डर हट गए।</string>
     <string name="bookmarks_cant_write">बुकमार्क वहां सहेजे नहीं जा सके।</string>
     <string name="bookmarks_none">इस फ़ाइल में कोई बुकमार्क नहीं है। वह HTML फ़ाइल चुनें जिसे कोई दूसरा ब्राउज़र एक्सपोर्ट करता है।</string>

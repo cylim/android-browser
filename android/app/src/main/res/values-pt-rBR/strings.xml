@@ -1224,6 +1224,7 @@
     <string name="bookmarks_import_folder_name">Favoritos importados</string>
     <string name="bookmarks_imported">Favoritos importados</string>
     <string name="bookmarks_imported_body">Os favoritos e pastas novos estão no fim dos favoritos de %1$s. Desfazer os tira de novo.</string>
+    <string name="bookmarks_imported_into_body">Os favoritos novos estão na pasta %2$s, no fim dos favoritos de %1$s. Desfazer os tira de novo.</string>
     <string name="bookmarks_import_undone">A importação foi desfeita: os favoritos e pastas que ela adicionou não estão mais aqui.</string>
     <string name="bookmarks_cant_write">Não foi possível salvar os favoritos aí.</string>
     <string name="bookmarks_none">Este arquivo não tem favoritos. Escolha o arquivo HTML que outro navegador exporta.</string>

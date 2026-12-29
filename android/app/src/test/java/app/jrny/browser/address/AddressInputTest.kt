@@ -136,6 +136,7 @@ class AddressInputTest {
         for (typed in listOf(
             "file:///sdcard/Download/tax-return.pdf", "content://media/external/file/12", "moz-extension://3f1c-uuid/options.html",
             "intent://example.com", "ftp://example.com", "about:support", "about:crashcontent", "ABOUT:config", "about:blank", "about:license#mpl",
+            "file:/sdcard/Download/medical-report.pdf", "FILE:/storage/emulated/0/a.txt", "content:/media/external/file/12",
         )) {
             assertNull(typed, address(typed))
             assertFalse(typed, AddressInput.isSearch(typed))

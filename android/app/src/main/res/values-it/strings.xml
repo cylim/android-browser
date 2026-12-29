@@ -1224,6 +1224,7 @@
     <string name="bookmarks_import_folder_name">Segnalibri importati</string>
     <string name="bookmarks_imported">Segnalibri importati</string>
     <string name="bookmarks_imported_body">I nuovi segnalibri e le nuove cartelle sono in fondo ai segnalibri di %1$s. Annulla li toglie di nuovo.</string>
+    <string name="bookmarks_imported_into_body">I nuovi segnalibri sono nella cartella %2$s, in fondo ai segnalibri di %1$s. Annulla li toglie di nuovo.</string>
     <string name="bookmarks_import_undone">L\'importazione è annullata: i segnalibri e le cartelle che ha aggiunto non ci sono più.</string>
     <string name="bookmarks_cant_write">Impossibile salvare i segnalibri lì.</string>
     <string name="bookmarks_none">Questo file non contiene segnalibri. Scegli il file HTML che esporta un altro browser.</string>

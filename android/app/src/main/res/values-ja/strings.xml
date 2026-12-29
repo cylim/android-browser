@@ -1166,6 +1166,7 @@
     <string name="bookmarks_import_folder_name">インポートしたブックマーク</string>
     <string name="bookmarks_imported">ブックマークをインポートしました</string>
     <string name="bookmarks_imported_body">新しいブックマークとフォルダーは %1$s のブックマークの最後にあります。元に戻すと再び取り除かれます。</string>
+    <string name="bookmarks_imported_into_body">新しいブックマークは、%1$s のブックマークの最後にあるフォルダー %2$s に入っています。元に戻すと再び取り除かれます。</string>
     <string name="bookmarks_import_undone">インポートを元に戻しました。追加されたブックマークとフォルダーは削除されました。</string>
     <string name="bookmarks_cant_write">そこにブックマークを保存できませんでした。</string>
     <string name="bookmarks_none">このファイルにはブックマークがありません。ほかのブラウザーがエクスポートした HTML ファイルを選んでください。</string>

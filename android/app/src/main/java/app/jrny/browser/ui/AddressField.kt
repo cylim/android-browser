@@ -1,6 +1,5 @@
 package app.jrny.browser.ui
 
-import android.widget.Toast
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -102,6 +101,8 @@ fun AddressField(
     onSiteSettings: (() -> Unit)? = null,
     /** Whether the Profile has visited a site such as `http://node.js`, which Go then opens instead of searching for. */
     visitedSite: suspend (String) -> Boolean = { false },
+    /** Tells over the page that typed text was an address that isn't a web page's, which opened nothing. */
+    onNotWebAddress: () -> Unit = {},
 ) {
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
@@ -129,7 +130,7 @@ fun AddressField(
     fun submit(text: String = editing?.text.orEmpty()) {
         val address = searches.toAddress(text) ?: run {
             // "file:///…" or "about:support": nothing opens, and the person is told why.
-            if (AddressInput.isOtherAddress(text)) Toast.makeText(context, R.string.not_a_web_address, Toast.LENGTH_LONG).show()
+            if (AddressInput.isOtherAddress(text)) onNotWebAddress()
             return
         }
         // "node.js" searches, unless the Profile has been to that site (SPEC, "Browsing features").

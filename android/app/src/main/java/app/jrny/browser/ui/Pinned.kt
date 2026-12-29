@@ -276,7 +276,7 @@ fun PinnedRow(
                 SiteIcon(bookmark.url, Modifier.padding(start = LIST_TEXT_INSET + indent), size = listIconSize(), dimmed = openTab == null)
                 Text(
                     label,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.titleDirection(),
                     color = if (openTab == null) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

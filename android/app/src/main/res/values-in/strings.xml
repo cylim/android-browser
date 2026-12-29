@@ -1166,6 +1166,7 @@
     <string name="bookmarks_import_folder_name">Bookmark yang diimpor</string>
     <string name="bookmarks_imported">Bookmark diimpor</string>
     <string name="bookmarks_imported_body">Bookmark dan folder baru ada di akhir bookmark %1$s. Urungkan akan mengeluarkannya lagi.</string>
+    <string name="bookmarks_imported_into_body">Bookmark baru ada di folder %2$s, di akhir bookmark %1$s. Urungkan akan mengeluarkannya lagi.</string>
     <string name="bookmarks_import_undone">Impor diurungkan: bookmark dan folder yang ditambahkannya sudah hilang.</string>
     <string name="bookmarks_cant_write">Bookmark tidak dapat disimpan di sana.</string>
     <string name="bookmarks_none">File ini tidak berisi bookmark. Pilih file HTML yang diekspor browser lain.</string>

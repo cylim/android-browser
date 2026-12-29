@@ -1311,6 +1311,7 @@
     <string name="bookmarks_import_folder_name">إشارات مرجعية مستوردة</string>
     <string name="bookmarks_imported">استُوردت الإشارات المرجعية</string>
     <string name="bookmarks_imported_body">الإشارات المرجعية والمجلدات الجديدة في آخر الإشارات المرجعية في %1$s. التراجع يزيلها مرة أخرى.</string>
+    <string name="bookmarks_imported_into_body">الإشارات المرجعية الجديدة في المجلد %2$s، في آخر الإشارات المرجعية في %1$s. التراجع يزيلها مرة أخرى.</string>
     <string name="bookmarks_import_undone">تم التراجع عن الاستيراد: أُزيلت الإشارات المرجعية والمجلدات التي أضافها.</string>
     <string name="bookmarks_cant_write">تعذّر حفظ الإشارات المرجعية هناك.</string>
     <string name="bookmarks_none">لا يحتوي هذا الملف على إشارات مرجعية. اختر ملف HTML الذي يصدّره متصفح آخر.</string>

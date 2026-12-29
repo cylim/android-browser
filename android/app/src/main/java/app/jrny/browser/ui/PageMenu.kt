@@ -490,6 +490,14 @@ fun HandoffPrompt(
     onFindApp: () -> Unit = {},
 ) {
     val inStore = !canOpen && (link as? app.jrny.browser.handoff.AppLink)?.inStore == true
+    // With nothing to do, it is a note, and goes by itself, longer when the person asked Android for more time.
+    if (!canOpen && !inStore) {
+        val accessibility = androidx.compose.ui.platform.LocalAccessibilityManager.current
+        LaunchedEffect(link) {
+            kotlinx.coroutines.delay(accessibility?.calculateRecommendedTimeoutMillis(HANDOFF_NOTE_MS, containsIcons = true, containsText = true, containsControls = true) ?: HANDOFF_NOTE_MS)
+            onDismiss()
+        }
+    }
     PagePrompt(
         text = when {
             !canOpen -> stringResource(R.string.handoff_none)
@@ -508,6 +516,9 @@ fun HandoffPrompt(
         modifier = modifier,
     )
 }
+
+/** How long "No app on this device can open this link." shows, at least. */
+private const val HANDOFF_NOTE_MS = 8_000L
 
 /** Shown once a Tab, or Tabs closed together, closed, with "Undo" to open them again in their places (SPEC, "Reopen closed Tab"). */
 @Composable

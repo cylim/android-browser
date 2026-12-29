@@ -1195,6 +1195,7 @@
     <string name="bookmarks_import_folder_name">İçe aktarılan yer imleri</string>
     <string name="bookmarks_imported">Yer imleri içe aktarıldı</string>
     <string name="bookmarks_imported_body">Yeni yer imleri ve klasörler, %1$s profilinin yer imlerinin sonunda. Geri al onları yeniden kaldırır.</string>
+    <string name="bookmarks_imported_into_body">Yeni yer imleri, %1$s profilinin yer imlerinin sonundaki %2$s klasöründe. Geri al onları yeniden kaldırır.</string>
     <string name="bookmarks_import_undone">İçe aktarma geri alındı: eklediği yer imleri ve klasörler kaldırıldı.</string>
     <string name="bookmarks_cant_write">Yer imleri oraya kaydedilemedi.</string>
     <string name="bookmarks_none">Bu dosyada yer imi yok. Başka bir tarayıcının dışa aktardığı HTML dosyasını seçin.</string>

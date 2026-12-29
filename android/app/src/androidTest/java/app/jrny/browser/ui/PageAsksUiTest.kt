@@ -648,6 +648,29 @@ class PageAsksUiTest {
         compose.runOnUiThread { tab.exitFullscreen() }
     }
 
+    /**
+     * The whole page fullscreen, with a small wide clip somewhere in it: the page is what shows,
+     * so the screen keeps its orientation (SPEC, "Fullscreen"). Named "video" once the clip knows its size.
+     */
+    @Test
+    fun aPageFullscreenWithASmallVideoInItKeepsTheOrientation() {
+        show()
+        load(
+            serve(
+                "<title>loading</title><canvas id=c width=320 height=180></canvas>" +
+                    "<div id=g style='position:fixed;inset:0;background:#363'><video id=v muted autoplay playsinline style='width:160px;height:90px'></video></div>" +
+                    "<script>var c=document.getElementById('c');(function draw(){c.getContext('2d').fillRect(0,0,320,180);requestAnimationFrame(draw)})();" +
+                    "var v=document.getElementById('v');v.srcObject=c.captureStream();" +
+                    "v.onloadedmetadata=v.onresize=function(){if(v.videoWidth>0)document.title='video'};" +
+                    "document.getElementById('g').onclick=function(){document.documentElement.requestFullscreen()}</script>",
+            ),
+        )
+        tapUntilFullscreen()
+        letItMeasure()
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, activity?.requestedOrientation)
+        compose.runOnUiThread { tab.exitFullscreen() }
+    }
+
     @Test
     fun aFullscreenPageLocksTheOrientationUntilFullscreenEnds() {
         show()

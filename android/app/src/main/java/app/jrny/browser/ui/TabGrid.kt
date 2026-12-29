@@ -280,7 +280,7 @@ private fun TabCard(
                     }
                     Text(
                         label,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.titleDirection(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).padding(start = 8.dp).semantics { contentDescription = spoken },

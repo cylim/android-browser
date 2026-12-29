@@ -270,6 +270,28 @@ class VisitedLinksTest {
         assertEquals("\"\"", runInPage(form, "document.getElementById('secret').value"))
     }
 
+    /**
+     * With cookies cleared too, the page comes from the site again, signed out, so the engine's
+     * cache can't show what it showed signed in. Text typed into it still comes back, as the
+     * dialog says: the engine fills the form in from the Tab's description on that load too.
+     */
+    @Test
+    fun aClearWithCookiesLoadsTheFormFromTheSiteWithWhatWasTyped() {
+        val form = open("/form6")
+        Thread.sleep(500)
+        runInPage(form, "const field = document.getElementById('note'); field.value = 'typed before the clear'; field.dispatchEvent(new Event('input', {bubbles: true})); true")
+        val asked = server.requests.count { it.first == "/form6" }
+        val session = onMain { form.session }
+        onMain { browser.clearBrowsingData(personal, setOf(app.jrny.browser.BrowsingData.History, app.jrny.browser.BrowsingData.Cookies)) }
+        await("the page ended", 20_000) { !session.isOpen }
+        await("the page asked of the site again", 20_000) { server.requests.count { it.first == "/form6" } > asked }
+        loaded(form, "/form6")
+        inPage(form, "the typed text back", "document.getElementById('note').value") { it == "\"typed before the clear\"" }
+        // It stays: no later load takes it.
+        Thread.sleep(2_000)
+        assertEquals("\"typed before the clear\"", runInPage(form, "document.getElementById('note').value"))
+    }
+
     /** Waits up to 15 seconds for [script]'s result in [tab]'s page to pass [check]. */
     private fun inPage(tab: Tab, what: String, script: String, check: (String?) -> Boolean) {
         val end = System.currentTimeMillis() + 15_000

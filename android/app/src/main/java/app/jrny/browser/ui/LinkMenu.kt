@@ -109,6 +109,8 @@ class LinksUi(
     val undoShown: () -> Unit = {},
     /** What an action of the page menu just did, while it is told over the page, or null. */
     val note: PageNote? = null,
+    /** Tells [note] over the page, in place of the one told before. */
+    val showNote: (PageNote) -> Unit = {},
     val dismissNote: () -> Unit = {},
     val undoBookmark: (PageNote.Bookmarked) -> Unit = {},
 )

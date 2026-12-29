@@ -1166,6 +1166,7 @@
     <string name="bookmarks_import_folder_name">匯入的書籤</string>
     <string name="bookmarks_imported">書籤已匯入</string>
     <string name="bookmarks_imported_body">新的書籤和資料夾在 %1$s 書籤的末尾。復原會再次移除它們。</string>
+    <string name="bookmarks_imported_into_body">新的書籤在 %1$s 書籤末尾的資料夾 %2$s 中。復原會再次移除它們。</string>
     <string name="bookmarks_import_undone">已復原匯入：它新增的書籤和資料夾已移除。</string>
     <string name="bookmarks_cant_write">無法將書籤儲存到那裡。</string>
     <string name="bookmarks_none">這個檔案中沒有書籤。請選擇其他瀏覽器匯出的 HTML 檔案。</string>

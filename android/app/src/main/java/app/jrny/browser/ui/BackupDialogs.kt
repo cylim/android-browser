@@ -231,7 +231,12 @@ fun BackupStepDialog(ui: BackupUi) {
         BackupStep.ImportingBookmarks -> Working(R.string.bookmarks_importing)
         BackupStep.BookmarksExported -> Done(R.string.bookmarks_exported, stringResource(R.string.bookmarks_exported_body), ui.dismiss)
         is BackupStep.BookmarksReady -> ImportBookmarksDialog(step.summary, ui)
-        is BackupStep.BookmarksImported -> Done(R.string.bookmarks_imported, stringResource(R.string.bookmarks_imported_body, step.profile), ui.dismiss, undo = ui.undoBookmarks)
+        is BackupStep.BookmarksImported -> Done(
+            R.string.bookmarks_imported,
+            if (step.folder != null) stringResource(R.string.bookmarks_imported_into_body, step.profile, step.folder) else stringResource(R.string.bookmarks_imported_body, step.profile),
+            ui.dismiss,
+            undo = ui.undoBookmarks,
+        )
         BackupStep.BookmarksUndone -> Done(R.string.import_bookmarks, stringResource(R.string.bookmarks_import_undone), ui.dismiss)
     }
 }

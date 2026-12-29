@@ -157,8 +157,9 @@ fun BottomBarLayout(
         BarAndPage(
             tab, tabs, profiles, slots, showForward, editingAddress, onTop,
             onProfiles = { sheet = true },
-            // The grid shows the page as it is now: its picture is taken before the page goes.
-            onTabs = { if (tabs.grid) capturePreview(tab, tabs.selected, tabs.keepPreview) { overview = true } else overview = true },
+            // The grid shows the page as it is now: its picture is taken before the page goes, for
+            // the list too, as the grid can be turned on in it. The page can't be captured once gone.
+            onTabs = { capturePreview(tab, tabs.selected, tabs.keepPreview) { overview = true } },
         )
     }
     if (sheet) ProfileSheet(profiles, onDismiss = { sheet = false })

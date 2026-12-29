@@ -1166,6 +1166,7 @@
     <string name="bookmarks_import_folder_name">Dấu trang đã nhập</string>
     <string name="bookmarks_imported">Đã nhập dấu trang</string>
     <string name="bookmarks_imported_body">Các dấu trang và thư mục mới ở cuối dấu trang của %1$s. Hoàn tác sẽ gỡ chúng ra.</string>
+    <string name="bookmarks_imported_into_body">Các dấu trang mới nằm trong thư mục %2$s, ở cuối dấu trang của %1$s. Hoàn tác sẽ gỡ chúng ra.</string>
     <string name="bookmarks_import_undone">Đã hoàn tác việc nhập: các dấu trang và thư mục nó thêm đã bị gỡ.</string>
     <string name="bookmarks_cant_write">Không thể lưu dấu trang vào đó.</string>
     <string name="bookmarks_none">Tệp này không có dấu trang nào. Hãy chọn tệp HTML mà trình duyệt khác xuất.</string>

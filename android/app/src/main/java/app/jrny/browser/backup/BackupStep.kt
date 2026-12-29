@@ -37,8 +37,8 @@ sealed interface BackupStep {
 
     data object ImportingBookmarks : BackupStep
 
-    /** The file's bookmarks are in the Profile [profile] names, and "Undo" can take them out again. */
-    data class BookmarksImported(val profile: String) : BackupStep
+    /** The file's bookmarks are in the Profile [profile] names, in the new Folder [folder] or in the file's places, and "Undo" can take them out again. */
+    data class BookmarksImported(val profile: String, val folder: String? = null) : BackupStep
 
     /** "Undo" took out what the import added. */
     data object BookmarksUndone : BackupStep

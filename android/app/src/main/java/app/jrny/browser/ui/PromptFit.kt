@@ -35,7 +35,12 @@ internal fun promptFit(text: String, action: String?, maxWidth: Int): PromptFit 
             val longestWord = measurer.measure(text, whole, density = density, layoutDirection = direction).multiParagraph.intrinsics.minIntrinsicWidth
             fun fitting(room: Int) = whole.copy(hyphens = if (longestWord > room) Hyphens.Auto else Hyphens.None)
             val stackedRoom = maxWidth - (BAR_PADDING + STACKED_END).roundToPx()
-            if (action == null) return@remember PromptFit(stacked = false, fitting(maxWidth - (BAR_PADDING + CLOSE).roundToPx()))
+            if (action == null) {
+                // A message too long for two lines beside the close button gets the bar's width over it.
+                val beside = maxWidth - (BAR_PADDING + CLOSE).roundToPx()
+                val lines = measurer.measure(text, fitting(beside), constraints = Constraints(maxWidth = maxOf(beside, 1)), density = density, layoutDirection = direction).lineCount
+                return@remember if (lines > 2) PromptFit(stacked = true, fitting(stackedRoom)) else PromptFit(stacked = false, fitting(beside))
+            }
             val button = maxOf(
                 measurer.measure(action, label, maxLines = 1, density = density, layoutDirection = direction).size.width + BUTTON_PADDING.roundToPx(),
                 ButtonDefaults.MinWidth.roundToPx(),

@@ -409,7 +409,7 @@ internal fun PanelRow(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.weight(1f).padding(start = PANEL_TEXT_INSET, top = 8.dp, bottom = 8.dp),
         ) {
-            Text(name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, style = MaterialTheme.typography.bodyMedium.titleDirection(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             val second = details(host.takeIf { it != name }, detail)
             if (second.isNotEmpty()) {
                 Text(

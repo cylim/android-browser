@@ -1195,6 +1195,7 @@
     <string name="bookmarks_import_folder_name">Importierte Lesezeichen</string>
     <string name="bookmarks_imported">Lesezeichen importiert</string>
     <string name="bookmarks_imported_body">Die neuen Lesezeichen und Ordner stehen am Ende der Lesezeichen von %1$s. Rückgängig nimmt sie wieder heraus.</string>
+    <string name="bookmarks_imported_into_body">Die neuen Lesezeichen sind im Ordner %2$s, am Ende der Lesezeichen von %1$s. Rückgängig nimmt sie wieder heraus.</string>
     <string name="bookmarks_import_undone">Der Import ist rückgängig gemacht: Die Lesezeichen und Ordner, die er hinzugefügt hat, sind weg.</string>
     <string name="bookmarks_cant_write">Die Lesezeichen konnten dort nicht gespeichert werden.</string>
     <string name="bookmarks_none">Diese Datei enthält keine Lesezeichen. Wähle die HTML-Datei, die ein anderer Browser exportiert.</string>

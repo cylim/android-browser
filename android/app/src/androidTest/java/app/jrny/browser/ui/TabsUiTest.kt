@@ -756,6 +756,34 @@ class TabsUiTest {
         }
     }
 
+    /** The list, too, takes the shown page's picture as it opens, so the grid turned on in it pictures that Tab. */
+    @Test
+    fun theListTakesTheShownPagesPictureForTheGridTurnedOnInIt() {
+        TestServer(mapOf("/red" to "<title>Red</title><body style=\"margin:0;background:#ff0000;height:3000px\">")).use { server ->
+            val url = server.url("/red")
+            compose.runOnUiThread { tab.load(url) }
+            compose.waitUntil(15_000) { !tab.isLoading && tab.title == "Red" }
+            val red = mail.copy(url = url, title = "Red")
+            val taken = mutableListOf<Pair<TabId, String>>()
+            compose.setContent {
+                DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                    JrnyTheme {
+                        BrowserWindow(tab, TestTabs.ui(listOf(news, red), grid = false, keepPreview = { saved, address, _ -> taken += saved.id to address }), TestProfiles.ui())
+                    }
+                }
+            }
+            // With the list chosen no picture is taken after a load.
+            compose.mainClock.advanceTimeBy(1_500)
+            compose.waitForIdle()
+            assertEquals(emptyList<Pair<TabId, String>>(), taken)
+            // The engine draws the page's first frame a moment after it loads: a picture needs one.
+            Thread.sleep(2_000)
+            compose.onNodeWithTag("tab-count").performClick()
+            compose.waitUntil(5_000) { taken.isNotEmpty() }
+            assertEquals(listOf(red.id to url), taken)
+        }
+    }
+
     /** Shows the Bottom Bar with the Tab Overview's grid chosen, in [direction]. */
     private fun showGrid(ui: TabsUi, direction: LayoutDirection = LayoutDirection.Ltr) = compose.setContent {
         DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT) then DeviceConfigurationOverride.LayoutDirection(direction)) {

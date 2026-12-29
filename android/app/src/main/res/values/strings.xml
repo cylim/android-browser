@@ -1238,6 +1238,7 @@
     <string name="bookmarks_import_folder_name">Imported bookmarks</string>
     <string name="bookmarks_imported">Bookmarks imported</string>
     <string name="bookmarks_imported_body">The new bookmarks and Folders are at the end of %1$s\'s bookmarks. Undo takes them out again.</string>
+    <string name="bookmarks_imported_into_body">The new bookmarks are in the Folder %2$s, at the end of %1$s\'s bookmarks. Undo takes them out again.</string>
     <string name="bookmarks_import_undone">The import is undone: the bookmarks and Folders it added are gone.</string>
     <string name="bookmarks_cant_write">The bookmarks couldn\'t be saved there.</string>
     <string name="bookmarks_none">This file holds no bookmarks. Choose the HTML file another browser exports.</string>

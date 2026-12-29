@@ -57,6 +57,31 @@ class PageNoteUiTest {
         assertEquals("Saved on the reading list, as it is shown, to read offline", bar[androidx.compose.ui.semantics.SemanticsProperties.PaneTitle])
     }
 
+    /** A bar with nothing to do but read goes by itself; one that asks stays until answered. */
+    @Test
+    fun aBarWithNothingToDoGoesByItself() {
+        var noApp = true
+        var asked = true
+        var note: PageNote? by androidx.compose.runtime.mutableStateOf(PageNote.NotWebAddress)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            JrnyTheme {
+                androidx.compose.foundation.layout.Column {
+                    if (noApp) HandoffPrompt(link = "nothing:open", appName = null, canOpen = false, onOpen = {}, onDismiss = { noApp = false })
+                    if (asked) HandoffPrompt(link = "maps:here", appName = "Maps", canOpen = true, onOpen = {}, onDismiss = { asked = false })
+                    note?.let { PageNotePrompt(it, onReadingList = {}, onUndoBookmark = {}, onDismiss = { note = null }) }
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithText("No app on this device can open this link.").assertIsDisplayed()
+        compose.onNodeWithText("Okapi opens only web pages. This address wasn't sent to the search engine.").assertIsDisplayed()
+        compose.mainClock.advanceTimeBy(30_000)
+        assertEquals(false, noApp)
+        assertEquals(null, note)
+        assertEquals(true, asked)
+    }
+
     @Test
     fun atLargeTextTheActionGoesUnderTheMessage() {
         compose.setContent {

@@ -312,6 +312,28 @@ class TwoWindowsTest {
     }
 
     @Test
+    fun clearingAProfilesHistoryInOneWindowTakesTheBackPagesOfItsTabsInTheOther() = TestServer(
+        mapOf("/a" to "<title>a</title>", "/b" to "<title>b</title>", "/c" to "<title>c</title>"),
+    ).use { server ->
+        val first = window(personal)
+        shown(first)
+        // Both windows show Personal, each with a live Tab of its own (ADR 0018).
+        val second = window(personal)
+        val (id, page) = shown(second)
+        load(page, server.url("/a")) { it == "a" }
+        load(page, server.url("/b")) { it == "b" }
+        load(page, server.url("/c")) { it == "c" }
+        await("Back to b") { page.canGoBack }
+        await("its Back pages kept") { runBlocking { repositories.tabPages.pages(id.value) }?.contains(server.url("/b")) == true }
+        onMain { first.clearHistory(personal) }
+        await("it shows c again") { !page.isLoading && page.url == server.url("/c") && page.title == "c" }
+        Thread.sleep(1_500)
+        assertFalse("Back still goes to b", onMain { page.canGoBack })
+        val kept = runBlocking { repositories.tabPages.pages(id.value) }.orEmpty()
+        assertFalse(kept, kept.contains(server.url("/b")) || kept.contains(server.url("/a")))
+    }
+
+    @Test
     fun deletingAProfileInOneWindowClosesItsTabsAndItsWindowInTheOther() {
         val first = window(personal)
         shown(first)

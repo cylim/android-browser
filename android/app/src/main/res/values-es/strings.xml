@@ -1224,6 +1224,7 @@
     <string name="bookmarks_import_folder_name">Marcadores importados</string>
     <string name="bookmarks_imported">Marcadores importados</string>
     <string name="bookmarks_imported_body">Los marcadores y carpetas nuevos están al final de los marcadores de %1$s. Deshacer los quita de nuevo.</string>
+    <string name="bookmarks_imported_into_body">Los marcadores nuevos están en la carpeta %2$s, al final de los marcadores de %1$s. Deshacer los quita de nuevo.</string>
     <string name="bookmarks_import_undone">La importación se deshizo: los marcadores y carpetas que añadió ya no están.</string>
     <string name="bookmarks_cant_write">No se pudieron guardar los marcadores ahí.</string>
     <string name="bookmarks_none">Este archivo no tiene marcadores. Elige el archivo HTML que exporta otro navegador.</string>

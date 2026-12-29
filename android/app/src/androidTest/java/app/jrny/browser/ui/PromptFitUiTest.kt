@@ -68,6 +68,9 @@ class PromptFitUiTest {
                         HandoffPrompt(link = "maps", appName = "Maps", canOpen = true, onOpen = {}, onDismiss = {})
                         PageNotePrompt(PageNote.PageSaved, onReadingList = {}, onUndoBookmark = {}, onDismiss = {})
                         PageNotePrompt(PageNote.Bookmarked("https://example.com/", "Example"), onReadingList = {}, onUndoBookmark = {}, onDismiss = {})
+                        // Notes with no action, the longest of them.
+                        PageNotePrompt(PageNote.NotWebAddress, onReadingList = {}, onUndoBookmark = {}, onDismiss = {})
+                        HandoffPrompt(link = "maps", appName = null, canOpen = false, onOpen = {}, onDismiss = {})
                     }
                 }
             }

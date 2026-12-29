@@ -75,7 +75,7 @@ data class BookmarkImport(
          * As [plan], with every bookmark of [file] in a new top-level Folder named after [base]
          * ([freeName]), which comes collapsed, and the file's Folders inside it. A Folder the
          * file nests [FolderTree.MAX_DEPTH] deep is left out then, and its bookmarks go to the
-         * Folder it is in.
+         * Folder it is in. A Profile that keeps no more Folders gets the plain [plan], with no [into].
          */
         fun plan(file: BookmarkFile, have: Set<String>, haveFolders: Set<String>, into: String?): BookmarkImport {
             if (into == null) return plan(file, have, haveFolders)
@@ -88,6 +88,8 @@ data class BookmarkImport(
             }
             val plan = plan(file.copy(entries = listOf(FileEntry.Folder(listOf(name))) + inside), have, haveFolders)
             val key = FolderTree.key(listOf(name))
+            // A Profile with the most Folders it keeps gets no new one: the file's places then stand, as the question says.
+            if (plan.steps.none { it is Step.NewFolder && it.key == key }) return plan(file, have, haveFolders)
             return plan.copy(
                 steps = plan.steps.map { if (it is Step.NewFolder && it.key == key) it.copy(collapsed = true) else it },
                 into = name,

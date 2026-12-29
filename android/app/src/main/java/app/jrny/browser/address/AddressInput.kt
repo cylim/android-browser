@@ -68,13 +68,13 @@ object AddressInput {
 
     /**
      * True when [input] is an address that isn't a web page's, which Okapi neither loads nor
-     * searches for: one with another scheme and `//`, such as `file:///sdcard/a.pdf`, or an
-     * engine page such as `about:support`.
+     * searches for: one with another scheme and `//`, such as `file:///sdcard/a.pdf`, a local
+     * one with a single slash, such as `file:/sdcard/a.pdf`, or an engine page such as `about:support`.
      */
     fun isOtherAddress(input: String): Boolean {
         val text = input.trim()
         val scheme = WebAddress.schemeOf(text)
-        return if (scheme != null) !WebAddress.isWebScheme(scheme) else ABOUT_PAGE.matches(text)
+        return if (scheme != null) !WebAddress.isWebScheme(scheme) else ABOUT_PAGE.matches(text) || LOCAL_PATH.containsMatchIn(text)
     }
 
     /** Returns the address to load, or null when there is nothing to load. */
@@ -167,6 +167,9 @@ object AddressInput {
         "about", "bitcoin", "blob", "chrome", "content", "data", "file", "geo", "intent", "javascript",
         "magnet", "mailto", "market", "mms", "news", "sms", "smsto", "tel", "urn", "webcal",
     )
+
+    /** A file or other local resource written with one slash, such as `file:/sdcard/a.pdf`, which names a path on the device. */
+    private val LOCAL_PATH = Regex("^(?:file|content|resource|chrome|jar|moz-extension):/", RegexOption.IGNORE_CASE)
 
     /** An engine page as typed: `about:` and its name, perhaps with a query or a fragment. */
     private val ABOUT_PAGE = Regex("^about:[a-zA-Z0-9-]*(?:[?#]\\S*)?$", RegexOption.IGNORE_CASE)

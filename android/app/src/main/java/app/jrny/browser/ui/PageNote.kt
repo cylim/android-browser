@@ -14,6 +14,8 @@ import kotlinx.coroutines.delay
 sealed interface PageNote {
     data object PageSaved : PageNote
     data object PageNotSaved : PageNote
+    /** Typed text was an address that isn't a web page's: nothing opened, and nothing was searched for. */
+    data object NotWebAddress : PageNote
     /** The page at [url] is bookmarked, and its Tab pinned: "Undo" takes both back. */
     data class Bookmarked(val url: String, val title: String) : PageNote
 }
@@ -38,6 +40,7 @@ fun PageNotePrompt(note: PageNote, onReadingList: () -> Unit, onUndoBookmark: (P
             tag = "page-saved",
         )
         PageNote.PageNotSaved -> PagePrompt(stringResource(R.string.save_page_failed), action = null, onAction = {}, onDismiss = onDismiss, tag = "page-not-saved")
+        PageNote.NotWebAddress -> PagePrompt(stringResource(R.string.not_a_web_address), action = null, onAction = {}, onDismiss = onDismiss, tag = "not-web-address")
         is PageNote.Bookmarked -> PagePrompt(
             stringResource(R.string.bookmarked_and_pinned),
             action = stringResource(R.string.undo),

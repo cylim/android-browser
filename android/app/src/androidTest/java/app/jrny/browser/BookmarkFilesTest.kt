@@ -179,7 +179,7 @@ class BookmarkFilesTest {
         onMain { browser.openBookmarks(personal, source) }
         await("read again") { browser.backupStep is BackupStep.BookmarksReady }
         assertEquals(
-            BookmarkSummary("Personal", bookmarks = 0, folders = 0, already = 4, notWeb = 1, overLimit = 0, newFolder = "Imported bookmarks", foldersInIt = 0),
+            BookmarkSummary("Personal", bookmarks = 0, folders = 0, already = 4, notWeb = 1, overLimit = 0, newFolder = null, foldersInIt = 0),
             (onMain { browser.backupStep } as BackupStep.BookmarksReady).summary,
         )
         onMain { browser.dismissBackup() }
@@ -237,7 +237,7 @@ class BookmarkFilesTest {
 
         val started = System.nanoTime()
         onMain { browser.importBookmarks(inFolder = summary.inFolder) }
-        await("imported") { browser.backupStep == BackupStep.BookmarksImported("Personal") }
+        await("imported") { browser.backupStep == BackupStep.BookmarksImported("Personal", "Imported bookmarks 2") }
         android.util.Log.i("BookmarkFilesTest", "2000 bookmarks imported into a Folder in ${(System.nanoTime() - started) / 1_000_000} ms")
         // The top level gains one closed Folder, and the 2,000 are in it.
         val top = pinned()

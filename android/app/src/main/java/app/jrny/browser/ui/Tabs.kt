@@ -897,7 +897,7 @@ private fun TabRow(
                     verticalArrangement = Arrangement.Center,
                     modifier = Modifier.weight(1f).padding(start = listIconGap()).padding(vertical = if (compact) 0.dp else 8.dp),
                 ) {
-                    Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(label, style = MaterialTheme.typography.bodyMedium.titleDirection(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (!compact && named && tab.pageTitle != null && tab.displayHost.isNotEmpty()) {
                         Text(
                             tab.displayHost,

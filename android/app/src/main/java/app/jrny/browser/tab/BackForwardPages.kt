@@ -44,9 +44,14 @@ class BackForwardPages(private val dao: TabPagesDao, private val scope: Coroutin
 
     /** Forgets the pages of every Tab of [profile], with its history. Changes still on their way are dropped. */
     suspend fun clear(profile: ProfileId) {
+        drop(profile)
+        dao.clear(profile.toLong())
+    }
+
+    /** Drops the changes of [profile]'s Tabs still on their way to disk. */
+    fun drop(profile: ProfileId) {
         pending.entries.filter { it.value.first == profile }.forEach { it.value.second.cancel() }
         pending.entries.removeAll { it.value.first == profile }
-        dao.clear(profile.toLong())
     }
 
     private suspend fun write(id: TabId, state: GeckoSession.SessionState) {

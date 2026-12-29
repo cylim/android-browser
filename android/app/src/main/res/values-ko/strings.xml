@@ -1166,6 +1166,7 @@
     <string name="bookmarks_import_folder_name">가져온 북마크</string>
     <string name="bookmarks_imported">북마크를 가져왔습니다</string>
     <string name="bookmarks_imported_body">새 북마크와 폴더는 %1$s 북마크의 끝에 있습니다. 실행취소를 누르면 다시 빠집니다.</string>
+    <string name="bookmarks_imported_into_body">새 북마크는 %1$s 북마크의 끝에 있는 %2$s 폴더에 있습니다. 실행취소를 누르면 다시 빠집니다.</string>
     <string name="bookmarks_import_undone">가져오기를 취소했습니다. 추가된 북마크와 폴더가 삭제되었습니다.</string>
     <string name="bookmarks_cant_write">그곳에 북마크를 저장할 수 없습니다.</string>
     <string name="bookmarks_none">이 파일에는 북마크가 없습니다. 다른 브라우저가 내보낸 HTML 파일을 선택하세요.</string>

@@ -116,6 +116,13 @@ class BookmarkFilesUiTest {
         compose.onNodeWithTag("backup-undo").assertDoesNotExist()
     }
 
+    /** Put in a new Folder, the import says which, so the bookmarks aren't looked for in the Tab list. */
+    @Test
+    fun anImportIntoANewFolderNamesTheFolder() {
+        show(BackupStep.BookmarksImported("Personal", "Imported bookmarks"))
+        compose.onNodeWithText("The new bookmarks are in the Folder Imported bookmarks, at the end of Personal's bookmarks. Undo takes them out again.").assertExists()
+    }
+
     @Test
     fun aFileThatIsntABookmarkFileOrIsTooLargeIsNamedSo() {
         show(BackupStep.Failed(BackupFailure.NoBookmarks))

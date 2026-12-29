@@ -98,9 +98,15 @@ class StartPageTest {
     }
 
     @Test
-    fun aCollapsedFolderStillShowsItsBookmarks() {
-        val hidden = work.copy(collapsed = true)
-        assertEquals(listOf(PinnedGroup(hidden, listOf(board))), StartPage.pinnedGroups(listOf(PinnedItem.Group(hidden))))
+    fun aCollapsedFolderIsOneClosedGroupOfEverythingInIt() {
+        val alpha = Bookmark(7, "https://alpha.example.com/", "Alpha", folderId = 8)
+        val clients = Folder(8, "Clients", items = listOf(PinnedItem.Page(alpha)), parentId = 5)
+        val hidden = work.copy(collapsed = true, items = listOf(PinnedItem.Page(board), PinnedItem.Group(clients)))
+        // The Folders in it don't follow as groups of their own: the Tab list hides them too.
+        assertEquals(listOf(PinnedGroup(hidden, listOf(board, alpha), "Work", closed = true)), StartPage.pinnedGroups(listOf(PinnedItem.Group(hidden))))
+        // A closed Folder with bookmarks only in the Folders in it still shows.
+        val outer = Folder(9, "Outer", collapsed = true, items = listOf(PinnedItem.Group(clients.copy(parentId = 9))))
+        assertEquals(listOf(listOf(alpha)), StartPage.pinnedGroups(listOf(PinnedItem.Group(outer))).map { it.bookmarks })
     }
 
     @Test

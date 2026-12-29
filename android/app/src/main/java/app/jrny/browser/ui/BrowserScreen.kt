@@ -408,6 +408,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         dismissJustMoved = browser::dismissJustMoved,
         undoShown = browser::undoShown,
         note = note,
+        showNote = { note = it },
         dismissNote = { note = null },
         undoBookmark = { browser.undoBookmarked(current.selected, it.url) },
     )
@@ -685,6 +686,8 @@ fun BrowserWindow(
                     panel = Panel.SiteSettings
                 }),
                 visitedSite = visitedSite,
+                // A bar, not a toast, which Android cuts to two lines.
+                onNotWebAddress = { links.showNote(PageNote.NotWebAddress) },
             )
         }
     }

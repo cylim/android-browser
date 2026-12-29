@@ -162,9 +162,9 @@ class PinnedUiTest {
     }
 
     /** Types a new Folder's name for the Tab News, then lets Android rebuild the window. */
-    private fun typeANewFoldersNameAndRebuild(active: app.jrny.browser.profile.Profile) {
+    private fun typeANewFoldersNameAndRebuild(active: app.jrny.browser.profile.Profile, all: List<SavedTab> = listOf(docsTab, news, boardTab, empty)) {
         val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
-        restore.setContent { content(TABLET_LANDSCAPE, active = active) }
+        restore.setContent { content(TABLET_LANDSCAPE, all, active = active) }
         compose.onNodeWithTag("tab-row-11").performTouchInput { longClick() }
         compose.onNodeWithTag("tab-folder").performClick()
         compose.onNodeWithTag("move-to-new-folder").performClick()
@@ -184,6 +184,15 @@ class PinnedUiTest {
     fun aLockedProfilesFolderNameIsntKeptWhenTheWindowIsRebuilt() {
         typeANewFoldersNameAndRebuild(TestProfiles.personal.copy(locked = true))
         // Android would hold it outside the app, so the dialog goes with the window.
+        compose.onNodeWithTag("name-dialog").assertDoesNotExist()
+        assertEquals(emptyList<Pair<String, TabId>>(), foldersWithTab)
+    }
+
+    @Test
+    fun aFolderNameTypedWhileAPrivateTabShowsIsntKeptWhenTheWindowIsRebuilt() {
+        val private = SavedTab(TabId(-5), TestProfiles.personal.id, "https://private.example.com/", "Private", scrollY = 0, selected = true, isPrivate = true)
+        typeANewFoldersNameAndRebuild(TestProfiles.personal, listOf(docsTab, news.copy(selected = false), boardTab, empty, private))
+        // The dialog's ids follow the same rule as its text (DialogDraftsUiTest): neither is kept.
         compose.onNodeWithTag("name-dialog").assertDoesNotExist()
         assertEquals(emptyList<Pair<String, TabId>>(), foldersWithTab)
     }
