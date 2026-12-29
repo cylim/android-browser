@@ -49,4 +49,18 @@ class InlineCompletionTest {
         val address = TextFieldValue("https://example.com/", TextRange(0, 20))
         assertEquals(typed("g"), InlineCompletion.keep(address, typed("g")))
     }
+
+    /**
+     * After text that didn't come from the keyboard, such as a paste, the keyboard marks the word
+     * at the cursor as being composed. When that lands just after the completion, it was made on
+     * the text from before the completion. It keeps the completion and takes only the mark.
+     */
+    @Test
+    fun theKeyboardMarkingTheTypedWordAfterTheCompletionKeepsIt() {
+        val shown = completed("github.com", 3)
+        val marked = TextFieldValue("git", TextRange(3), composition = TextRange(0, 3))
+        assertEquals(TextFieldValue("github.com", TextRange(3, 10), composition = TextRange(0, 3)), InlineCompletion.keep(shown, marked))
+        // Backspace, which marks nothing, still takes the completion away.
+        assertEquals(typed("git"), InlineCompletion.keep(shown, typed("git")))
+    }
 }

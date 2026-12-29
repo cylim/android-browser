@@ -971,6 +971,10 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - The history panel no longer drops a page it has just read when you scroll fast. A check of the older pages that started before that page came compared it with visits it had not read, took the page away, and the list stopped growing.
 
+### Fixes from the Android 12 run, 2026-12-29
+
+- The address field keeps the site it completed after a paste. The keyboard then marks the pasted word, and when that came just after the completion, it was made on the text before it and took the completion away.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

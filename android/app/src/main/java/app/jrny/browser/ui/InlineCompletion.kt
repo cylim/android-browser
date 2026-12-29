@@ -37,11 +37,16 @@ object InlineCompletion {
     /**
      * The field's [next] value after a key while [previous] showed a completion: a letter that is
      * the completion's next keeps the rest of it, so it doesn't flicker away until the next
-     * suggestions come. Anything else is [next] as it is.
+     * suggestions come. The keyboard marking what was typed as being composed keeps it too: after
+     * text that didn't come from the keyboard, such as a paste, the keyboard marks the word at the
+     * cursor, and when that lands just after the completion it was made on the text before it.
+     * Anything else is [next] as it is.
      */
     fun keep(previous: TextFieldValue, next: TextFieldValue): TextFieldValue {
         if (!hasCompletion(previous) || next.selection != TextRange(next.text.length)) return next
         val typedBefore = typed(previous)
+        val composition = next.composition
+        if (composition != null && previous.composition == null && next.text == typedBefore) return previous.copy(composition = composition)
         val grewByTyping = next.text.length > typedBefore.length && next.text.startsWith(typedBefore)
         if (!grewByTyping || next.text.length >= previous.text.length || !previous.text.startsWith(next.text, ignoreCase = true)) return next
         return TextFieldValue(next.text + previous.text.substring(next.text.length), TextRange(next.text.length, previous.text.length))
