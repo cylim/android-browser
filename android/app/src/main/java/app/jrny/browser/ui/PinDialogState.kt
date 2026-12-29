@@ -12,10 +12,11 @@ import app.jrny.browser.tab.SavedTab
 
 /**
  * Whether what the person types into the window's dialogs may outlive a window Android rebuilds.
- * False while the Active Profile has its lock on: Android would hold it outside the app, as for
- * the Profile editor (SPEC, "Profiles").
+ * The browser window says true unless the Active Profile has its lock on or a Private Tab shows:
+ * Android would hold it outside the app, as for the Profile editor (SPEC, "Profiles"). Elsewhere
+ * nothing says which Profile it is, so nothing is kept.
  */
-val LocalKeepDrafts = staticCompositionLocalOf { true }
+val LocalKeepDrafts = staticCompositionLocalOf { false }
 
 /**
  * The [PinDialog] open in a list, which outlives a window Android rebuilds as its kind and the ids
