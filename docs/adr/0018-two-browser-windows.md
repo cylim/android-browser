@@ -26,7 +26,7 @@ Read from the GeckoView 162 AAR with `javap` (`org.mozilla.geckoview.WebExtensio
 - The locks close once neither window is on screen. Moving between the two windows keeps them open.
 - The extension gate counts the live Tabs of both windows. A window that isn't on screen may unload its shown Tab, so a limited extension can start in the other window.
 - "Clear when Okapi closes" and the end of Private Tabs wait for the last window to close.
-- The window's state that Android saves holds only the Profile id.
+- The window's state that Android saves holds the Profile id and, while an Undo is offered, the row numbers of what it would bring back, but no address, title or page (amended 2026-12-29).
 - The second window is offered only where the live-Tab limit is 3 or more, so each window keeps its shown Tab live and one more.
 
 ## Considered options

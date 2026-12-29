@@ -45,7 +45,7 @@
   <main id="main">
     <section class="hero wrap" aria-labelledby="pp-title">
       <div class="hero-text">
-        <p class="eyebrow">Effective date: <time datetime="2026-12-28">28 December 2026</time></p>
+        <p class="eyebrow">Effective date: <time datetime="2026-12-29">29 December 2026</time></p>
         <h1 id="pp-title">Privacy policy</h1>
         <p class="lede">This policy covers Okapi by JRNY, the Android app with the application ID <code>app.jrny.browser</code>. It says what the app keeps on your device, what it sends off your device and who receives it, and how you delete it.</p>
         <p class="lede">In short: Okapi has no server, no accounts, no ads and no analytics. Okapi keeps your history, bookmarks, cookies and site data on your device. An extension you add can read the pages its permissions allow and send what it reads to its developer. What leaves your device goes to the sites you open, to your search engine while you type in the address field, to Google's Safe Browsing service through the app's web engine, to Mozilla's servers for the engine's security lists, to the servers of the filter lists that block ads and trackers, to addons.mozilla.org when you add extensions, to each extension's update server when Okapi checks for updates: addons.mozilla.org, or a server that an extension installed from a file names, and, only if you turn on push, to the push server of the distributor app you choose, which learns which sites notify you but not what they say.</p>
@@ -109,7 +109,7 @@
           </ul>
         </div>
       </div>
-      <p class="note">With two browser windows open, Android keeps each window's state while the app is in the background, so the windows come back after Android ends the app. That state holds only the id of the Profile the window shows: no address, title or page.</p>
+      <p class="note">With two browser windows open, Android keeps each window's state while the app is in the background, so the windows come back after Android ends the app. That state holds the id of the Profile the window shows and, while an Undo is offered, the row numbers of what it would bring back. It holds no address, title or page.</p>
       <p class="note">The Tab Overview's grid shows a small picture of each Tab's page. Okapi keeps these pictures in memory only, never on disk, keeps none for a locked Profile, and drops each one with its Tab.</p>
       <p class="note">One Profile can't see another Profile's data. Okapi sends none of this to us or to anyone else. Extensions you add are the exception: see <a href="#l-extensions">Extensions</a>.</p>
       <h3>Backup files you make</h3>
@@ -235,7 +235,7 @@
           <h3 id="l-downloads">Downloads</h3>
         </div>
         <div class="feature-body">
-          <p>A page can only offer a file. Nothing is saved until you agree. The engine asks the site for the file as the page would, with the Profile's cookies for that site, and the site receives what is listed under "Sites you open". Once you agree, Okapi saves the file to your device's Downloads folder. Okapi writes the file in its own process, and shows its progress in a notification while it is written, with another when it ends. These notifications stay on your device; a file from a Private Tab or a locked Profile is never named in them, and none names a file on the lock screen. Retry fetches a failed file again from the same site, with the Profile's cookies, asking only for the part that is missing when the site allows it. A file a dropped connection stopped is fetched again the same way once the network is back, from Android 14 also after Android closed Okapi, unless its Profile has a lock. Until then Okapi keeps the file's address in Downloads, which names no Profile and no page, for up to an hour.</p>
+          <p>A page can only offer a file. Nothing is saved until you agree. The engine asks the site for the file as the page would, with the Profile's cookies for that site, and the site receives what is listed under "Sites you open". Once you agree, Okapi saves the file to your device's Downloads folder. Okapi writes the file in its own process, and shows its progress in a notification while it is written, with another when it ends. These notifications stay on your device; a file from a Private Tab or a locked Profile is never named in them, and none names a file on the lock screen. Retry fetches a failed file again from the same site, with the Profile's cookies, asking only for the part that is missing when the site allows it. A file a dropped connection stopped is fetched again the same way once the network is back, from Android 14 also after Android closed Okapi, unless its Profile has a lock. Until then Okapi keeps the file's address in a file of its own on the device, for up to an hour. That file names no Profile and no page.</p>
           <p>Downloads is a shared folder, so other apps that can read your files can read the files you download. When you open a finished file, Android gives it to the app that you choose.</p>
         </div>
       </article>
@@ -329,6 +329,7 @@
       <ul class="checks">
         <li><b>No server.</b> We have no copy of your data to lose.</li>
         <li><b>Separate Profiles.</b> Each Profile has its own web data store. A Move to another Profile carries only the page's address.</li>
+        <li><b>Custom Tabs tell their app little.</b> An app that opens a page in a Custom Tab of Okapi learns, as Chrome would tell it, only that a load started, finished or failed and that the Custom Tab showed or hid. It learns no address, title or Profile, and of a locked Profile only that its Custom Tab shows.</li>
         <li><b>Separate page processes.</b> Each site of each Profile loads in page processes of its own, which Android keeps apart from the app's files and permissions. A page that breaks the engine's renderer reaches only its own site's data in its own Profile.</li>
         <li><b>Private storage.</b> App data stays in the app's private storage, and Android's cloud backups and device transfers leave it out.</li>
         <li><b>Encrypted backups.</b> A backup file you export is encrypted with your password unless you choose otherwise.</li>

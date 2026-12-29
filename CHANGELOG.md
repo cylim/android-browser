@@ -1041,6 +1041,12 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - The status bar test reads what Android shows on Android 10, where a dialog with the focus hides the bar by its own flag and the window's flag is cleared. The app was right: the Profile editor keeps the status bar hidden there too.
 
+### Final checks, round 10
+
+- The privacy policy says what an app learns from a Custom Tab it opens: only that a load started, finished or failed and that the Custom Tab showed or hid.
+- The privacy policy says that a download a dropped connection stopped keeps its address on the device, in a file that names no Profile and no page, for up to an hour.
+- The privacy policy and SPEC say that a window's saved state holds, beside the Profile id, the row numbers an offered Undo needs, and still no address, title or page.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

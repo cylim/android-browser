@@ -1,6 +1,6 @@
 # Okapi privacy policy
 
-Effective date: 28 December 2026
+Effective date: 29 December 2026
 
 <!--
 This is the canonical text. website/public/privacy.html publishes the same policy. Change both
@@ -43,6 +43,8 @@ Each Profile keeps its own:
 - photos and videos you take with "Take photo" or "Record video" for a page's file field, and a copy of each file you choose for one, kept in the app's cache until the app next starts, so the page can read them. This is the same in a Private Tab.
 - site icons: the icon of each site the Profile has shown, as the site sent it while its page loaded
 - name, color and avatar
+
+With two browser windows open, Android keeps each window's state while the app is in the background, so the windows come back after Android ends the app. That state holds the id of the Profile the window shows and, while an Undo is offered, the row numbers of what it would bring back. It holds no address, title or page.
 
 The Tab Overview's grid shows a small picture of each Tab's page. Okapi keeps these pictures in memory only, never on disk, keeps none for a locked Profile, and drops each one with its Tab.
 
@@ -152,7 +154,7 @@ Okapi sets up no telemetry and no crash reporting in the engine, so the engine s
 
 ### Downloads
 
-A page can only offer a file. Nothing is saved until you agree. The engine asks the site for the file as the page would, with the Profile's cookies for that site, and the site receives what is listed under "Sites you open". Once you agree, Okapi saves the file to your device's Downloads folder. Okapi writes the file in its own process, and shows its progress in a notification while it is written, with another when it ends. These notifications stay on your device; a file from a Private Tab or a locked Profile is never named in them, and none names a file on the lock screen. Retry fetches a failed file again from the same site, with the Profile's cookies, asking only for the part that is missing when the site allows it. Downloads is a shared folder, so other apps that can read your files can read the files you download. When you open a finished file, Android gives it to the app that you choose.
+A page can only offer a file. Nothing is saved until you agree. The engine asks the site for the file as the page would, with the Profile's cookies for that site, and the site receives what is listed under "Sites you open". Once you agree, Okapi saves the file to your device's Downloads folder. Okapi writes the file in its own process, and shows its progress in a notification while it is written, with another when it ends. These notifications stay on your device; a file from a Private Tab or a locked Profile is never named in them, and none names a file on the lock screen. Retry fetches a failed file again from the same site, with the Profile's cookies, asking only for the part that is missing when the site allows it. A file a dropped connection stopped is fetched again the same way once the network is back, from Android 14 also after Android closed Okapi, unless its Profile has a lock. Until then Okapi keeps the file's address in a file of its own on the device, for up to an hour. That file names no Profile and no page. Downloads is a shared folder, so other apps that can read your files can read the files you download. When you open a finished file, Android gives it to the app that you choose.
 
 ### Protected video (DRM)
 
@@ -187,6 +189,7 @@ We hold no data about you, so there is nothing for us to give you or delete. You
 
 - The app has no server, so we have no copy of your data to lose.
 - Each Profile has its own web data store. A Move to another Profile carries only the page's address.
+- An app that opens a page in a Custom Tab of Okapi learns, as Chrome would tell it, only that a load started, finished or failed and that the Custom Tab showed or hid. It learns no address, title or Profile, and of a locked Profile only that its Custom Tab shows.
 - Each site of each Profile loads in page processes of its own, which Android keeps apart from the app's files and permissions. A page that breaks the engine's renderer reaches only its own site's data in its own Profile.
 - App data stays in the app's private storage, and Android's cloud backups and device transfers leave it out.
 - A backup file you export is encrypted with your password unless you choose otherwise.
