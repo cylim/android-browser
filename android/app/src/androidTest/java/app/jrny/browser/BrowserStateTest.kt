@@ -850,8 +850,10 @@ class BrowserStateTest {
             val site = SitePattern.forSiteOf(server.url("/"))!!.text
             onMain { browser.saveSiteRule(null, SitePattern.parse("$site/work")!!, work) }
             await("rule saved") { browser.siteRules.value.size == 1 }
+            // An empty Personal gets a blank Tab of its own first; the opened Tab is the one after it.
+            val first = active(browser).selected.id
             onMain { browser.openTab(personal) }
-            await("a Tab in Personal") { browser.active.value?.let { it.profile.id == personal.id && it.selected.url == null } == true }
+            await("a new Tab in Personal") { browser.active.value?.let { it.profile.id == personal.id && it.selected.id != first && it.selected.url == null } == true }
             val typedIn = active(browser).selected
             show(browser, typedIn.id)
 
