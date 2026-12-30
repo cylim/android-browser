@@ -127,8 +127,12 @@ class BrowserStateTest {
     }
 
     /** A BrowserState, as the activity makes one, on the shared database. */
-    private fun newBrowser(liveTabLimit: Int = LiveTabLimit.MOST, releaseList: String = app.jrny.browser.engine.ReleaseList.ADDRESS): BrowserState {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private fun newBrowser(
+        liveTabLimit: Int = LiveTabLimit.MOST,
+        releaseList: String = app.jrny.browser.engine.ReleaseList.ADDRESS,
+        dispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Main.immediate,
+    ): BrowserState {
+        val scope = CoroutineScope(SupervisorJob() + dispatcher)
         scopes += scope
         val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons, liveTabLimit, releaseList, scope = servicesScope)
         return onMain { BrowserState(context, services, scope) }.also { browsers += it }
@@ -1989,6 +1993,40 @@ class BrowserStateTest {
             onMain { mine.load(server.url("/echo")) }
             await("the cookies page") { !mine.isLoading && mine.title.startsWith("cookies:") }
             assertEquals("cookies:", onMain { mine.title.trim() })
+        }
+    }
+
+    /**
+     * A page's new window has one Tab, whoever asks for it first. On a busy device the screen can
+     * show the saved Tab before the engine has its session: here everything the browser waits for
+     * comes 300 ms late, and the list of Tabs doesn't.
+     */
+    @Test
+    fun aWindowTheScreenShowsBeforeTheEngineHasItIsTheEnginesOwn() {
+        val late = object : kotlinx.coroutines.CoroutineDispatcher() {
+            private val main = android.os.Handler(android.os.Looper.getMainLooper())
+            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
+                main.postDelayed(block, 300)
+            }
+        }
+        val browser = newBrowser(dispatcher = late)
+        val opener = active(browser).selected
+        val profile = active(browser).profile
+        val tab = show(browser, opener.id)
+        val address = "https://window.example/sign-in"
+        var shown: app.jrny.browser.tab.Tab? = null
+        val screen = CoroutineScope(Dispatchers.Main.immediate).launch {
+            tabs.tabs(firstWindow(profile.id)).collect { list -> list.firstOrNull { it.url == address }?.let { if (shown == null) shown = browser.tabFor(it) } }
+        }
+        try {
+            var given: org.mozilla.geckoview.GeckoSession? = null
+            onMain { tab.session.navigationDelegate!!.onNewSession(tab.session, address)!!.accept { given = it } }
+            await("the engine got its session") { given != null }
+            await("the screen shows the window") { shown != null }
+            assertTrue("the screen shows another Tab than the engine's", onMain { shown!!.session === given })
+            assertTrue(onMain { shown!!.isWindow })
+        } finally {
+            screen.cancel()
         }
     }
 

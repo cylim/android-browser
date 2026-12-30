@@ -104,7 +104,8 @@ class TabRepository(private val dao: TabDao) {
      * Opens [url], or nothing, as a new Tab right after [opener], whose page opened it as a new
      * window, and selects it. Null when the opener or its Profile is gone.
      */
-    suspend fun openNextTo(opener: TabId, url: String?): TabId? = dao.openNextTo(opener.value, url)?.let(::TabId)
+    suspend fun openNextTo(opener: TabId, url: String?, opened: (TabId) -> Unit = {}): TabId? =
+        dao.openNextTo(opener.value, url) { opened(TabId(it)) }?.let(::TabId)
 
     /**
      * Opens [url] as a new Tab at the end of [list], or of [opener]'s Folder in the opener's
@@ -115,9 +116,10 @@ class TabRepository(private val dao: TabDao) {
 
     /**
      * Open in Profile: opens [url] as a new Tab in [list] and makes its Profile the Active Profile.
-     * Returns null when the Profile is gone.
+     * Returns null when the Profile is gone. [opened] gets the Tab before anyone can see it.
      */
-    suspend fun openIn(list: TabList, url: String): TabId? = dao.openAndActivate(list.profile.toLong(), url, list.slot.column)?.let(::TabId)
+    suspend fun openIn(list: TabList, url: String, opened: (TabId) -> Unit = {}): TabId? =
+        dao.openAndActivate(list.profile.toLong(), url, list.slot.column) { opened(TabId(it)) }?.let(::TabId)
 
     /**
      * Move: closes each of [tabs] and opens its address as a new Tab in [to], whose Profile

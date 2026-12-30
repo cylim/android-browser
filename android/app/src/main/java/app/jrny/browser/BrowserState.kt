@@ -1289,7 +1289,18 @@ class BrowserState(
      * The live Tab for [saved], loading it with its saved address and scroll position if it was
      * unloaded. Call [shown] once it's on screen.
      */
-    fun tabFor(saved: SavedTab): Tab = live[saved.id]?.tab ?: liveTab(saved)
+    fun tabFor(saved: SavedTab): Tab =
+        live[saved.id]?.tab ?: arrivingWindows[saved.id].let { window -> liveTab(saved, window?.uri, window?.opener) }
+
+    /** A window the engine is about to open at [uri], for [opener]'s page or for a service worker. */
+    private class ArrivingWindow(val uri: String, val opener: TabId?)
+
+    /**
+     * The windows whose Tabs are saved and whose sessions the engine doesn't have yet, by Tab. Each
+     * is here before its Tab is on any list: the screen can ask for a listed Tab before the engine
+     * gets its session, and must get the window, not a Tab of its own that loads the address again.
+     */
+    private val arrivingWindows = java.util.concurrent.ConcurrentHashMap<TabId, ArrivingWindow>()
 
     /**
      * The search engine of [saved]'s page, which Settings offers to add (SPEC, "Browsing
@@ -1464,10 +1475,11 @@ class BrowserState(
         val choice = ++tabChoices
         val session = GeckoResult<GeckoSession>()
         scope.launch {
-            val id = tabRepository.openNextTo(opener.id, address) ?: return@launch session.complete(null)
+            val id = tabRepository.openNextTo(opener.id, address) { arrivingWindows[it] = ArrivingWindow(uri, opener.id) } ?: return@launch session.complete(null)
             if (choice == tabChoices) privateTabs.select(listFor(opener.profileId), null)
             val saved = SavedTab(id, opener.profileId, address, "", 0, selected = true)
-            session.complete(liveTab(saved, window = uri, opener = opener.id).session)
+            session.complete(tabFor(saved).session)
+            arrivingWindows.remove(id)
         }
         return session
     }
@@ -1810,9 +1822,10 @@ class BrowserState(
         val session = GeckoResult<GeckoSession>()
         scope.launch {
             tap?.join()
-            val id = tabRepository.openIn(listFor(source.profile), address) ?: return@launch session.complete(null)
+            val id = tabRepository.openIn(listFor(source.profile), address) { arrivingWindows[it] = ArrivingWindow(url, opener = null) } ?: return@launch session.complete(null)
             privateTabs.select(listFor(source.profile), null)
-            session.complete(liveTab(SavedTab(id, source.profile, address, "", 0, selected = true), window = url).session)
+            session.complete(tabFor(SavedTab(id, source.profile, address, "", 0, selected = true)).session)
+            arrivingWindows.remove(id)
         }
         return session
     }

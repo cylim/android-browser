@@ -601,10 +601,10 @@ abstract class TabDao {
     /**
      * Opens [url], or nothing, as a new Tab right after [openerId] in its Profile's list and in
      * its Folder, and selects it: the window [openerId]'s page opened. Returns its id, or null
-     * when the opener or its Profile is gone.
+     * when the opener or its Profile is gone. [opened] gets the id before anyone can see the Tab.
      */
     @Transaction
-    open suspend fun openNextTo(openerId: Long, url: String?): Long? {
+    open suspend fun openNextTo(openerId: Long, url: String?, opened: (Long) -> Unit = {}): Long? {
         val opener = get(openerId) ?: return null
         if (!profileIsLive(opener.profileId)) return null
         val folderId = folderOf(opener)
@@ -612,6 +612,7 @@ abstract class TabDao {
         val ids = orderedIds(opener.profileId) - id
         val after = ids.indexOf(openerId) + 1
         reorder(opener.profileId, ids.take(after) + id + ids.drop(after))
+        opened(id)
         return id
     }
 
@@ -640,12 +641,12 @@ abstract class TabDao {
     /**
      * Opens [url] as a new Tab in [profileId] and makes that Profile the Active Profile, in one
      * step, so the window never shows one without the other. Returns the Tab's id, or null when
-     * the Profile is gone.
+     * the Profile is gone. [opened] gets the id before anyone can see the Tab.
      */
     @Transaction
-    open suspend fun openAndActivate(profileId: Long, url: String, slot: Int): Long? {
+    open suspend fun openAndActivate(profileId: Long, url: String, slot: Int, opened: (Long) -> Unit = {}): Long? {
         if (activateProfile(profileId) == 0) return null
-        return open(profileId, url, slot)
+        return open(profileId, url, slot).also(opened)
     }
 
     /**
