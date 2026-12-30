@@ -1,7 +1,6 @@
 package app.jrny.browser
 
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -35,7 +34,7 @@ import org.mozilla.geckoview.GeckoPreferenceController
 class NewWindowTest {
 
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = patientActivityRule<MainActivity>()
 
     @get:Rule(order = 1)
     val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }

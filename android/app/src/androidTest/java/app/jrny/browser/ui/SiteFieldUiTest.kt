@@ -2,7 +2,7 @@ package app.jrny.browser.ui
 
 import android.widget.EditText
 import androidx.compose.foundation.layout.Column
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.Assert.assertEquals
@@ -14,7 +14,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SiteFieldUiTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     @Test
     fun thePasswordsPlaceholderIsInTheSameFaceAsTheUsernames() {

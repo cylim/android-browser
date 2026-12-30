@@ -4,7 +4,6 @@ import android.os.SystemClock
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
@@ -25,7 +24,7 @@ import org.junit.runner.RunWith
 class MouseLinksTest {
 
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = patientActivityRule<MainActivity>()
 
     @get:Rule(order = 1)
     val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }

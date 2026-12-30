@@ -6,7 +6,7 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PageNoteUiTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     @Test
     fun aBookmarkIsToldWithUndoAndASavedPageWithTheWayToTheReadingList() {

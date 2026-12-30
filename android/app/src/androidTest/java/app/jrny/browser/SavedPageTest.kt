@@ -1,6 +1,5 @@
 package app.jrny.browser
 
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.library.SavedPage
 import app.jrny.browser.library.SavedPages
@@ -25,7 +24,7 @@ import org.junit.runner.RunWith
 class SavedPageTest {
 
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = patientActivityRule<MainActivity>()
 
     @get:Rule(order = 1)
     val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
@@ -109,8 +108,8 @@ class SavedPageTest {
         val tab = shownTab()
         load(tab, url, "timetable")
         assertTrue(save())
-        val item = browser().readingList.value.single { it.url == url }
         compose.waitUntil(5_000) { browser().readingList.value.singleOrNull { it.url == url }?.savedPage == true }
+        val item = browser().readingList.value.single { it.url == url }
         assertEquals("timetable", item.title)
 
         val page = runBlocking { browser().savedPage(selected().profileId, url) }!!

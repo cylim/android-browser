@@ -3,7 +3,7 @@ package app.jrny.browser.tab
 import app.jrny.browser.LeavesTabsAsFound
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import app.jrny.browser.patientActivityRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -39,7 +39,7 @@ import java.util.concurrent.TimeUnit
 @RunWith(AndroidJUnit4::class)
 class TranslateTest {
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = patientActivityRule<MainActivity>()
 
     @get:Rule(order = 1)
     val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }

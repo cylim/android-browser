@@ -21,7 +21,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -83,7 +83,7 @@ import org.junit.runner.RunWith
 class SettingsUiTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private lateinit var tab: Tab
     private var settings by mutableStateOf(Settings())

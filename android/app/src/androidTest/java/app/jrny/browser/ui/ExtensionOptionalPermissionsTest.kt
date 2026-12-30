@@ -2,7 +2,7 @@ package app.jrny.browser.ui
 
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit
 class ExtensionOptionalPermissionsTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 

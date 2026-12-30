@@ -1,6 +1,6 @@
 package app.jrny.browser.library
 
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -39,7 +39,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ReadingListTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private val database = JrnyDatabase.inMemory(InstrumentationRegistry.getInstrumentation().targetContext)
     private val profiles = ProfileRepository(database.profiles())

@@ -2,7 +2,7 @@ package app.jrny.browser.download
 
 import android.app.NotificationManager
 import android.net.Uri
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import app.jrny.browser.patientActivityRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.JrnyApplication
@@ -31,7 +31,7 @@ import java.io.InputStream
 @RunWith(AndroidJUnit4::class)
 class DownloadNotificationActionsTest {
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = patientActivityRule<MainActivity>()
 
     @get:Rule(order = 1)
     val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }

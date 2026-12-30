@@ -1,7 +1,7 @@
 package app.jrny.browser.ui
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import app.jrny.browser.patientActivityRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
@@ -29,7 +29,7 @@ import org.junit.runner.RunWith
 class DarkWrapperUiTest {
 
     @get:Rule
-    val compose = createAndroidComposeRule<ComponentActivity>()
+    val compose = patientActivityRule<ComponentActivity>()
 
     private var tab: Tab? = null
 

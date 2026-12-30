@@ -1,6 +1,5 @@
 package app.jrny.browser
 
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.profile.ProfileId
@@ -23,7 +22,7 @@ import org.junit.runner.RunWith
 class SiteJavaScriptTest {
 
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = patientActivityRule<MainActivity>()
 
     @get:Rule(order = 1)
     val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }

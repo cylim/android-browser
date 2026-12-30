@@ -1,7 +1,7 @@
 package app.jrny.browser.tab
 
 import app.jrny.browser.LeavesTabsAsFound
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import app.jrny.browser.patientActivityRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -31,7 +31,7 @@ import org.mozilla.geckoview.GeckoPreferenceController
 @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
 class FingerprintersClearUiTest {
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = patientActivityRule<MainActivity>()
 
     @get:Rule(order = 1)
     val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }

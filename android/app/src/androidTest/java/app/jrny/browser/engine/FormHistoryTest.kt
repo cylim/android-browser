@@ -1,7 +1,7 @@
 package app.jrny.browser.engine
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import app.jrny.browser.patientActivityRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.await
@@ -33,7 +33,7 @@ import java.io.File
 class FormHistoryTest {
 
     @get:Rule
-    val compose = createAndroidComposeRule<ComponentActivity>()
+    val compose = patientActivityRule<ComponentActivity>()
 
     private var tab: Tab? = null
     private val engineFiles get() = File(compose.activity.filesDir, "mozilla")

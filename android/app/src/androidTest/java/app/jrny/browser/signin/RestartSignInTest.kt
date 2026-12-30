@@ -1,7 +1,7 @@
 package app.jrny.browser.signin
 
 import android.os.Process
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import app.jrny.browser.patientActivityRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.MainActivity
@@ -30,7 +30,7 @@ import org.junit.runner.RunWith
 class RestartSignInTest {
 
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = patientActivityRule<MainActivity>()
 
     private val folder = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "signin-restart")
     private val siteFile = File(folder, "site.txt")

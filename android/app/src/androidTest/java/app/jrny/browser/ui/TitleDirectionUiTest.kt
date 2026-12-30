@@ -11,7 +11,7 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -31,7 +31,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class TitleDirectionUiTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private fun direction(text: String): ResolvedTextDirection {
         val node = compose.onNode(hasText(text), useUnmergedTree = true).fetchSemanticsNode()

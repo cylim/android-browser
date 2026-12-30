@@ -5,7 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import app.jrny.browser.patientEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
@@ -44,7 +44,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ScreenLockUnlockTest {
     @get:Rule
-    val compose = createEmptyComposeRule()
+    val compose = patientEmptyComposeRule()
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext

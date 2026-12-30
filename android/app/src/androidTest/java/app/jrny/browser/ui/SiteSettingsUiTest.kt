@@ -7,7 +7,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -33,7 +33,7 @@ import org.junit.runner.RunWith
 class SiteSettingsUiTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private val meet = SiteOrigin.of("https://meet.example.com")!!
     private val changes = mutableListOf<Triple<SiteOrigin, SiteSetting, Boolean?>>()

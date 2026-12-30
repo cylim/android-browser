@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.view.WindowManager
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import app.jrny.browser.patientEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -40,7 +40,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class LocalFileTest {
     @get:Rule
-    val compose = createEmptyComposeRule()
+    val compose = patientEmptyComposeRule()
 
     // A tapped link opens a Private Tab in the browser window, which keeps no Tab; no window of this class is left when the rule runs.
     @get:Rule(order = 1)

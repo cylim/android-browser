@@ -3,7 +3,7 @@ package app.jrny.browser.ui
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.then
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,7 +23,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PasskeyNoticeUiTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     @Test
     fun itNamesTheSiteSaysWhatWorksAndGoesWhenDismissed() {

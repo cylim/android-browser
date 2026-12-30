@@ -17,9 +17,17 @@ class DeviceTestsCleanUpTest {
 
     @Test
     fun everyClassThatOpensTheWindowLeavesTheTabsAsItFoundThem() {
-        val windows = tests.walk().filter { it.extension == "kt" && it.readText().contains("createAndroidComposeRule<MainActivity>()") }.toList()
+        val windows = tests.walk().filter { it.extension == "kt" && it.readText().contains("patientActivityRule<MainActivity>()") }.toList()
         assertTrue("no device test opens the window: is $tests the right folder?", windows.size > 10)
         val forgot = windows.filter { it.name !in leavesStateOnPurpose && !it.readText().contains("LeavesTabsAsFound { compose.activityRule.scenario }") }.map { it.name }
         assertEquals("classes that open the window without LeavesTabsAsFound", emptyList<String>(), forgot)
+    }
+
+    /** Compose's own rules look for a node once, which on a slow machine can be before the window is laid out. */
+    @Test
+    fun everyComposeTestWaitsForItsNodesToShow() {
+        val own = Regex("create(Android|Empty|)ComposeRule\\b")
+        val impatient = tests.walk().filter { it.extension == "kt" && it.name != "PatientComposeRule.kt" && own.containsMatchIn(it.readText()) }.map { it.name }.toList()
+        assertEquals("tests that use Compose's own rule instead of PatientComposeRule.kt's", emptyList<String>(), impatient)
     }
 }

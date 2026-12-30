@@ -14,7 +14,7 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.assert
@@ -59,7 +59,7 @@ import org.junit.runner.RunWith
 class LibraryUiTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private lateinit var tab: Tab
     private val server = TestServer(mapOf("/start" to "<title>Start</title>", "/news" to "<title>News</title>", "/mail" to "<title>Mail</title>"))

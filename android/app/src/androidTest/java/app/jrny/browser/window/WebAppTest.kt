@@ -2,7 +2,7 @@ package app.jrny.browser.window
 
 import app.jrny.browser.TestPages.settle
 import android.content.Intent
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import app.jrny.browser.patientEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -42,7 +42,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class WebAppTest {
     @get:Rule
-    val compose = createEmptyComposeRule()
+    val compose = patientEmptyComposeRule()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val app = context.applicationContext as JrnyApplication

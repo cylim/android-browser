@@ -4,7 +4,7 @@ import app.jrny.browser.TestPages.settle
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -70,7 +70,7 @@ import java.util.concurrent.TimeUnit
 class LocksUiTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val database = JrnyDatabase.inMemory(context)
@@ -519,7 +519,14 @@ class LocksUiTest {
 
         // Once the last Private Tab closes, nothing private is open.
         onMain { browser.closeTab(hidden) }
-        val after = tabsAnExtensionLists(server)
+        var after = tabsAnExtensionLists(server)
+        // The engine ends the closed Tabs' sessions in its own time.
+        repeat(20) {
+            if (lines(after).size > 1) {
+                Thread.sleep(250)
+                after = tabsAnExtensionLists(server)
+            }
+        }
         assertEquals("the extension listed more than the asking page: $after", listOf(server.url("/ask")), lines(after).map { it.substringBefore(' ') })
     }
 

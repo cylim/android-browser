@@ -3,7 +3,6 @@ package app.jrny.browser
 import android.content.Intent
 import android.net.Uri
 import android.view.KeyEvent
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.tab.SavedTab
@@ -20,7 +19,7 @@ import org.junit.runner.RunWith
 class IncomingLinkTest {
 
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = patientActivityRule<MainActivity>()
 
     @get:Rule(order = 1)
     val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }

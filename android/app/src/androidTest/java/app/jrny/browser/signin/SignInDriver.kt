@@ -1,12 +1,11 @@
 package app.jrny.browser.signin
 
-import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import app.jrny.browser.PatientActivityRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso
-import androidx.test.ext.junit.rules.ActivityScenarioRule
 import app.jrny.browser.BrowserState
 import app.jrny.browser.MainActivity
 import app.jrny.browser.TestPages
@@ -31,7 +30,7 @@ data class Place(val profile: Profile, val private: TabId? = null) {
  * reads the status page, which says which Account each kind of storage holds.
  */
 class SignInDriver(
-    private val compose: AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>,
+    private val compose: PatientActivityRule<MainActivity>,
     val site: SignInSite,
 ) {
     private val nonce = System.nanoTime().toString().takeLast(6)

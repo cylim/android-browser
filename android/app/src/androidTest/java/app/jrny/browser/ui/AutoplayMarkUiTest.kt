@@ -3,7 +3,7 @@ package app.jrny.browser.ui
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertContentDescriptionEquals
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.DpSize
@@ -28,7 +28,7 @@ import org.junit.runner.RunWith
 class AutoplayMarkUiTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private val server = TestServer(mapOf("/page" to tonePage("<audio id=a loop autoplay></audio>", onTap = "a.play()")))
     private lateinit var tab: Tab

@@ -11,7 +11,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import app.jrny.browser.patientEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -60,7 +60,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 @RunWith(AndroidJUnit4::class)
 class CustomTabTest {
     @get:Rule
-    val compose = createEmptyComposeRule()
+    val compose = patientEmptyComposeRule()
 
     // "Open in Okapi" moves the page to a Tab of the browser, which the next class would find.
     // No window of this class is left when the rule runs, so it closes those Tabs in the database.

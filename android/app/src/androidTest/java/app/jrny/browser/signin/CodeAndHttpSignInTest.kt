@@ -1,7 +1,7 @@
 package app.jrny.browser.signin
 
 import app.jrny.browser.LeavesTabsAsFound
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import app.jrny.browser.patientActivityRule
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.MainActivity
@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 class CodeAndHttpSignInTest {
 
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = patientActivityRule<MainActivity>()
 
     @get:Rule(order = 1)
     val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }

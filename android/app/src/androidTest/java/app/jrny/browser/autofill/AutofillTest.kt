@@ -2,7 +2,7 @@ package app.jrny.browser.autofill
 
 import app.jrny.browser.LeavesTabsAsFound
 import android.os.ParcelFileDescriptor
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import app.jrny.browser.patientActivityRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.action.ViewActions
@@ -38,7 +38,7 @@ import org.hamcrest.Matchers
 class AutofillTest {
 
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = patientActivityRule<MainActivity>()
 
     @get:Rule(order = 1)
     val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }

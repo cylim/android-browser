@@ -4,7 +4,7 @@ import android.app.Activity
 import android.app.Instrumentation
 import android.app.role.RoleManager
 import android.content.IntentFilter
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 class DefaultBrowserUiTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext

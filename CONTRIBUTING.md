@@ -95,7 +95,9 @@ Gradle checks every dependency's PGP signature against the publisher keys that `
 
 To update GeckoView or uBlock Origin, follow [docs/engine-releases.md](docs/engine-releases.md).
 
-A device test class that opens the browser window (`createAndroidComposeRule<MainActivity>()`) also has the rule `LeavesTabsAsFound`, which closes the Tabs it opened, so the next class finds the Tabs this one found. A unit test, `DeviceTestsCleanUpTest`, fails for a class without it. `RestartSignInTest` is the one exception: it leaves its Profiles for its second run, in a new process.
+A device test class that opens the browser window (`patientActivityRule<MainActivity>()`) also has the rule `LeavesTabsAsFound`, which closes the Tabs it opened, so the next class finds the Tabs this one found. A unit test, `DeviceTestsCleanUpTest`, fails for a class without it. `RestartSignInTest` is the one exception: it leaves its Profiles for its second run, in a new process.
+
+A device test that uses Compose takes its rule from `PatientComposeRule.kt`: `patientActivityRule`, `patientComposeRule` or `patientEmptyComposeRule`. Its `onNode` waits up to a second for the node, since a slow machine can show a window before it lays it out. `DeviceTestsCleanUpTest` fails for a test that uses Compose's own rule.
 
 Install the app and run the device tests on the phone, then on the tablet. CI does the same on every pull request that changes `android/`, and on Android 10 too: it builds the APKs once and runs each device's tests in 6 shards, each on an emulator of its own, with `.github/scripts/run-device-shard.sh`. The runner hands each test method to one shard by its name (`numShards`, `shardIndex`). Run them on **one** device at a time: without `ANDROID_SERIAL`, `installDebug` and `connectedDebugAndroidTest` use every connected device and emulator.
 

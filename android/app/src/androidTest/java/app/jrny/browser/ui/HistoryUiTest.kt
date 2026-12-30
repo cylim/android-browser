@@ -13,7 +13,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import app.jrny.browser.patientActivityRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
@@ -40,7 +40,7 @@ import org.junit.runner.RunWith
 class HistoryUiTest {
 
     @get:Rule
-    val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    val compose = patientActivityRule<androidx.activity.ComponentActivity>()
 
     private val hour = 60 * 60 * 1000L
     private val asked = mutableListOf<Pair<String, Int>>()

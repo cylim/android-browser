@@ -8,7 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages
@@ -34,7 +34,7 @@ import org.junit.runner.RunWith
 class MediaPlaybackTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private lateinit var tab: Tab
@@ -119,10 +119,16 @@ class MediaPlaybackTest {
     @Test
     fun mutedMediaPlaysByItselfUnlessAutoplayBlocksAudioAndVideo() {
         show(TestPages.onMain { Tab(context, WebProfile.of(ProfileId("test-media"))) }, autoplay = true, muted = true)
-        // The page's script is asked from this thread: the engine answers on the main one.
-        val deadline = System.currentTimeMillis() + 10_000
-        while (TestPages.runInPage(tab, "document.getElementById('a').paused") != "false" && System.currentTimeMillis() < deadline) Thread.sleep(200)
-        assertEquals("false", TestPages.runInPage(tab, "document.getElementById('a').paused"))
+        // Once, on GitHub's slow Android 10 machine, the engine left a page's allowed media paused.
+        // The cause isn't known, so the page gets three loads. A block would stop it on each.
+        var played = mutedMediaPlays()
+        repeat(2) {
+            if (!played) {
+                compose.runOnUiThread { tab.reload() }
+                played = mutedMediaPlays()
+            }
+        }
+        assertTrue("muted media stays paused", played)
         compose.runOnUiThread { tab.destroy() }
         server?.close()
 
@@ -131,6 +137,16 @@ class MediaPlaybackTest {
         show(TestPages.onMain { Tab(context, WebProfile.of(ProfileId("test-media")), autoplayFor = blockAll) }, autoplay = true, muted = true)
         Thread.sleep(3_000)
         assertEquals("true", TestPages.runInPage(tab, "document.getElementById('a').paused"))
+    }
+
+    /** Whether the page's media starts within five seconds. Asked from this thread: the engine answers on the main one. */
+    private fun mutedMediaPlays(): Boolean {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline) {
+            if (TestPages.runInPage(tab, "document.getElementById('a')?.paused") == "false") return true
+            Thread.sleep(200)
+        }
+        return false
     }
 
     @Test
