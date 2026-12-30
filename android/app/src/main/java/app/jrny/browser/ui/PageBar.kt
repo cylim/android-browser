@@ -39,6 +39,9 @@ enum class PageBar(val undo: Boolean = false) {
      * offers below wait for an answer, and the person asked for Listen, so its bar comes first.
      */
     Listen,
+
+    /** uBlock Origin couldn't be installed in this run: pages load unblocked. */
+    ContentBlockerFailed,
     Translation,
     Update,
     CookieOffer,

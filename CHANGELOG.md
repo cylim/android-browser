@@ -1085,6 +1085,12 @@ Everything below is new in 0.1.0, in the order it landed.
 - The list Tab Overview also takes a picture of the shown page, so turning the grid on there shows it.
 - Titles in Tab, history and bookmark lists take the direction of their own first letter.
 
+### Last round, 2026-12-30
+
+- When uBlock Origin can't be installed at the first start, a bar over the page says that pages load their ads and trackers until Okapi tries again at the next start. It shows once in that run.
+- A typed, pasted or shared `data:` or `javascript:` address, such as `data:text/html;base64,...`, is neither loaded nor sent to the search engine, and the note about addresses that aren't web pages shows. `data: what is it` is still a search.
+- uBlock Origin turns on the filter list for the language Okapi shows in. With Okapi in German it turned on EasyList Germany; SPEC and the privacy policy now name that language, not the device's.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

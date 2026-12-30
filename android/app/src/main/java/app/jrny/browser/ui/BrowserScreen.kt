@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.produceState
+import app.jrny.browser.engine.ContentBlockerStart
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.EngineAge
@@ -941,6 +942,7 @@ fun BrowserWindow(
                             if (offer == null && !private && !StartPage.shows(tab.url) && links.updateOffer != null) add(PageBar.UpdateOffer)
                         }
                         if (tab.listen != null) add(PageBar.Listen)
+                        if (ContentBlockerStart.installFailed) add(PageBar.ContentBlockerFailed)
                     }
                     when (PageBar.shown(present)) {
                         PageBar.Undo -> undoPrompt()
@@ -948,6 +950,7 @@ fun BrowserWindow(
                             PageNotePrompt(it, onReadingList = { panel = Panel.ReadingList }, onUndoBookmark = links.undoBookmark, onDismiss = links.dismissNote)
                         }
                         PageBar.ContentBlockerWait -> ContentBlockerWaitPrompt(tab)
+                        PageBar.ContentBlockerFailed -> ContentBlockerFailedPrompt()
                         PageBar.PushHint -> PushHintPrompt(
                             hinted!!,
                             onTurnOn = {

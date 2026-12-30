@@ -1072,6 +1072,7 @@
     <string name="content_blocker_off_note">Where uBlock Origin is off, or not on in a Profile, pages load their ads and trackers. Okapi still blocks fingerprinters and cryptominers, and keeps each site\'s cookies apart, so trackers can\'t follow you from site to site with them.</string>
     <string name="content_blocker_starting">uBlock Origin is still starting. The page loads once it can block ads and trackers.</string>
     <string name="content_blocker_load_now">Load without blocking</string>
+    <string name="content_blocker_install_failed">uBlock Origin couldn\'t be installed, so pages load their ads and trackers. Okapi tries again at the next start.</string>
     <string name="folder_name_fallback">Folder</string>
     <string name="default_browser">Default browser</string>
     <string name="default_browser_on">Okapi opens the links you tap in other apps</string>

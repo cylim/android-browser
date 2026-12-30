@@ -17,8 +17,9 @@ import java.net.URLEncoder
  * Only `http` and `https` addresses are ever produced. An address of another kind
  * ([isOtherAddress]), such as `file:///sdcard/a.pdf`, `content://`, `moz-extension://` or
  * `about:support`, isn't loaded and isn't searched for either: nothing happens, as its path or
- * id would tell the search engine what is on the device. Other text with a colon, such as
- * `javascript:x`, is searched for.
+ * id would tell the search engine what is on the device. Nor is a `data:` address, which holds
+ * its whole page, or a `javascript:` one, which holds a script: `data:text/html,<h1>Note`,
+ * `javascript:alert(1)`. Other text with a colon, such as `data: what is it`, is searched for.
  */
 object AddressInput {
 
@@ -69,12 +70,13 @@ object AddressInput {
     /**
      * True when [input] is an address that isn't a web page's, which Okapi neither loads nor
      * searches for: one with another scheme and `//`, such as `file:///sdcard/a.pdf`, a local
-     * one with a single slash, such as `file:/sdcard/a.pdf`, or an engine page such as `about:support`.
+     * one with a single slash, such as `file:/sdcard/a.pdf`, an engine page such as `about:support`,
+     * or a page or script written out in full ([DATA_OR_SCRIPT]).
      */
     fun isOtherAddress(input: String): Boolean {
         val text = input.trim()
         val scheme = WebAddress.schemeOf(text)
-        return if (scheme != null) !WebAddress.isWebScheme(scheme) else ABOUT_PAGE.matches(text) || LOCAL_PATH.containsMatchIn(text)
+        return if (scheme != null) !WebAddress.isWebScheme(scheme) else ABOUT_PAGE.matches(text) || LOCAL_PATH.containsMatchIn(text) || DATA_OR_SCRIPT.containsMatchIn(text)
     }
 
     /** Returns the address to load, or null when there is nothing to load. */
@@ -170,6 +172,13 @@ object AddressInput {
 
     /** A file or other local resource written with one slash, such as `file:/sdcard/a.pdf`, which names a path on the device. */
     private val LOCAL_PATH = Regex("^(?:file|content|resource|chrome|jar|moz-extension):/", RegexOption.IGNORE_CASE)
+
+    /**
+     * A `data:` address, its media type with no space in it up to the comma that starts the data,
+     * or a `javascript:` address, its script right after the colon (SPEC, "Address field"). A
+     * sentence that only starts with the word and a colon, such as `data: what is it`, is neither.
+     */
+    private val DATA_OR_SCRIPT = Regex("^(?:data:[^\\s,]*,|javascript:\\S)", RegexOption.IGNORE_CASE)
 
     /** An engine page as typed: `about:` and its name, perhaps with a query or a fragment. */
     private val ABOUT_PAGE = Regex("^about:[a-zA-Z0-9-]*(?:[?#]\\S*)?$", RegexOption.IGNORE_CASE)

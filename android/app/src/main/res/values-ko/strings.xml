@@ -1007,6 +1007,7 @@
     <string name="content_blocker_off_note">uBlock Origin이 꺼져 있거나 프로필에서 켜져 있지 않으면 페이지가 광고와 추적기를 불러옵니다. Okapi는 여전히 핑거프린터와 암호화폐 채굴기를 차단하고 사이트마다 쿠키를 분리하므로, 추적기가 쿠키로 사이트를 넘나들며 따라올 수 없습니다.</string>
     <string name="content_blocker_starting">uBlock Origin이 아직 시작 중입니다. 광고와 추적기를 차단할 수 있게 되면 페이지를 불러옵니다.</string>
     <string name="content_blocker_load_now">차단 없이 불러오기</string>
+    <string name="content_blocker_install_failed">uBlock Origin을 설치하지 못해 페이지가 광고와 추적기를 불러옵니다. Okapi는 다음에 시작할 때 다시 시도합니다.</string>
     <string name="folder_name_fallback">폴더</string>
     <string name="default_browser">기본 브라우저</string>
     <string name="default_browser_on">다른 앱에서 탭한 링크를 Okapi가 엽니다</string>

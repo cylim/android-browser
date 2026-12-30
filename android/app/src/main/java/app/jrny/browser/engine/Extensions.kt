@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.edit
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -475,9 +476,11 @@ object Extensions : ExtensionSwitch {
         })
     }
 
-    private fun addDefaults(present: List<WebExtension>) {
+    /** Adds those of [defaults] not added before. A test gives defaults whose file is missing. */
+    @VisibleForTesting
+    internal fun addDefaults(present: List<WebExtension>, defaults: List<DefaultExtension> = DEFAULTS) {
         val controller = runtime?.webExtensionController ?: return
-        for (default in DEFAULTS) {
+        for (default in defaults) {
             if (prefs?.getBoolean(OFFERED + default.id, false) == true) continue
             if (present.any { it.id == default.id }) {
                 prefs?.edit { putBoolean(OFFERED + default.id, true) }
@@ -495,9 +498,9 @@ object Extensions : ExtensionSwitch {
                 // Pages wait until it holds their requests itself.
                 if (default.id == UBLOCK_ID) InsecureSites.backgroundStarted(UBLOCK_ID) { ContentBlockerStart.release() }
             }, {
-                // Tried again at the next start.
+                // Tried again at the next start. Until then pages load unblocked, and a bar says so.
                 addingByDefault -= default.id
-                if (default.id == UBLOCK_ID) ContentBlockerStart.release()
+                if (default.id == UBLOCK_ID) ContentBlockerStart.failed()
             })
         }
     }

@@ -1030,6 +1030,7 @@
     <string name="content_blocker_off_note">Waar uBlock Origin uit staat, of niet aan staat in een profiel, laden pagina\'s hun advertenties en trackers. Okapi blokkeert nog steeds fingerprinters en cryptominers en houdt de cookies van elke site apart, zodat trackers je er niet mee van site naar site kunnen volgen.</string>
     <string name="content_blocker_starting">uBlock Origin start nog. De pagina laadt zodra het advertenties en trackers kan blokkeren.</string>
     <string name="content_blocker_load_now">Laden zonder blokkeren</string>
+    <string name="content_blocker_install_failed">uBlock Origin kon niet worden geïnstalleerd, dus pagina\'s laden hun advertenties en trackers. Okapi probeert het bij de volgende start opnieuw.</string>
     <string name="folder_name_fallback">Map</string>
     <string name="default_browser">Standaardbrowser</string>
     <string name="default_browser_on">Okapi opent de links waarop je in andere apps tikt</string>

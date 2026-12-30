@@ -1,7 +1,16 @@
 package app.jrny.browser.engine
 
 import android.content.Context
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -16,7 +25,10 @@ import app.jrny.browser.stopClockUntilShown
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Tab
+import app.jrny.browser.ui.BrowserWindow
 import app.jrny.browser.ui.ContentBlockerWaitPrompt
+import app.jrny.browser.ui.TestProfiles
+import app.jrny.browser.ui.TestTabs
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -65,6 +77,7 @@ class ContentBlockerStartTest {
     @After
     fun cleanUp() = onMain {
         ContentBlockerStart.release()
+        ContentBlockerStart.closeFailureNote()
         tabs.forEach(Tab::destroy)
     }
 
@@ -128,6 +141,48 @@ class ContentBlockerStartTest {
             onMain { ContentBlockerStart.release() }
             await("the page loads") { tab.title == "kept" }
             assertFalse(onMain { ContentBlockerStart.slow })
+        }
+    }
+
+    /**
+     * An install of uBlock Origin that fails at the first start lets the waiting page load, and a
+     * bar over it says that pages load their ads and trackers until the next start. Closed, it
+     * stays closed in this run. uBlock Origin that the person removed or turned off is never
+     * installed again, so nothing is said then. The file is pointed at one the APK doesn't have.
+     */
+    @Test
+    fun aFailedInstallLetsPagesLoadAndABarSaysTheyLoadUnblocked() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val prefs = context.getSharedPreferences("extensions", Context.MODE_PRIVATE)
+        val offered = "default-offered:uBlock0@raymondhill.net"
+        val missing = listOf(DefaultExtension("uBlock0@raymondhill.net", "resource://android/assets/extensions/missing.xpi", privateTabs = true))
+        TestServer(mapOf("/unblocked" to "<title>unblocked</title>")).use { server ->
+            val tab = newTab()
+            onMain { ContentBlockerStart.hold() }
+            onMain { tab.load(server.url("/unblocked")) }
+            compose.setContent {
+                DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 891.dp))) {
+                    JrnyTheme { BrowserWindow(tab, TestTabs.ui(), TestProfiles.ui()) }
+                }
+            }
+            await("the page waits") { tab.waitsForContentBlocker }
+            // Added once already, as after the person removed it: not tried again, nothing said.
+            onMain { Extensions.addDefaults(emptyList(), missing) }
+            assertFalse(onMain { ContentBlockerStart.installFailed })
+            assertTrue(onMain { tab.waitsForContentBlocker })
+            prefs.edit().remove(offered).commit()
+            try {
+                onMain { Extensions.addDefaults(emptyList(), missing) }
+                await("the page loads", 30_000) { tab.title == "unblocked" }
+            } finally {
+                prefs.edit().putBoolean(offered, true).commit()
+            }
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("content-blocker-failed-prompt").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText(context.getString(R.string.content_blocker_install_failed)).assertIsDisplayed()
+            assertEquals("uBlock Origin stays installed", true, onMain { Extensions.installed.any { it.id == "uBlock0@raymondhill.net" } })
+            compose.onNode(hasContentDescription(context.getString(R.string.dismiss)) and hasAnyAncestor(hasTestTag("content-blocker-failed-prompt"))).performClick()
+            compose.onNodeWithTag("content-blocker-failed-prompt").assertDoesNotExist()
+            assertFalse(onMain { ContentBlockerStart.installFailed })
         }
     }
 

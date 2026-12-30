@@ -143,10 +143,37 @@ class AddressInputTest {
             assertTrue(typed, AddressInput.isOtherAddress(typed))
         }
         // Text with a colon that names no such address is a search, as before.
-        assertEquals(search("javascript%3Aalert%281%29"), address("javascript:alert(1)"))
         assertEquals(search("about%3A+okapis"), address("about: okapis"))
         assertFalse(AddressInput.isOtherAddress("https://example.com"))
         assertFalse(AddressInput.isOtherAddress("weather"))
+    }
+
+    /** The rule for `data:` and `javascript:` (SPEC, "Address field"): a page or script in full is never searched for. */
+    @Test
+    fun `a data or javascript address is neither loaded nor searched for, a sentence that starts with the word is`() {
+        val notSearched = listOf(
+            "data:,Hello", "data:text/html,<h1>Secret note</h1>", "data:text/html;base64,PGgxPlNlY3JldCBub3RlPC9oMT4=",
+            "DATA:text/plain;charset=utf-8,two words", "  data:image/png;base64,iVBORw0KGgo=  ",
+            "javascript:alert(1)", "JavaScript:void(0)", "javascript:(function(){document.title='x'})()", "javascript:is it code?",
+        )
+        for (typed in notSearched) {
+            assertNull(typed, address(typed))
+            assertFalse(typed, AddressInput.isSearch(typed))
+            assertTrue(typed, AddressInput.isOtherAddress(typed))
+        }
+        val searched = mapOf(
+            "data: what is it" to "data%3A+what+is+it",
+            "data:" to "data%3A",
+            "data:image/png" to "data%3Aimage%2Fpng",
+            "data :,x" to "data+%3A%2Cx",
+            "javascript: what is it" to "javascript%3A+what+is+it",
+            "javascript:" to "javascript%3A",
+            "metadata:,x" to "metadata%3A%2Cx",
+        )
+        for ((typed, query) in searched) {
+            assertEquals(typed, search(query), address(typed))
+            assertFalse(typed, AddressInput.isOtherAddress(typed))
+        }
     }
 
     @Test

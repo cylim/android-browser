@@ -43,7 +43,13 @@ class NotWebAddressUiTest {
     }
 
     @Test
-    fun aDevicePathTypedOpensNothingAndTheBarSaysWhy() {
+    fun aDevicePathTypedOpensNothingAndTheBarSaysWhy() = typedOpensNothingAndTheBarSaysWhy("file:/sdcard/Download/medical-report.pdf")
+
+    /** A page written out in full, as a shared note may be, holds all of its text: it isn't searched for. */
+    @Test
+    fun aDataAddressTypedOpensNothingAndTheBarSaysWhy() = typedOpensNothingAndTheBarSaysWhy("data:text/html;base64,PGgxPlNlY3JldCBub3RlPC9oMT4=")
+
+    private fun typedOpensNothingAndTheBarSaysWhy(typed: String) {
         val page = compose.runOnUiThread { Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId("test-not-web"))).also { tab = it } }
         var note by mutableStateOf<PageNote?>(null)
         compose.setContent {
@@ -54,7 +60,7 @@ class NotWebAddressUiTest {
             }
         }
         compose.onNodeWithTag("address").performClick()
-        compose.onNodeWithTag("address").performTextReplacement("file:/sdcard/Download/medical-report.pdf")
+        compose.onNodeWithTag("address").performTextReplacement(typed)
         compose.onNodeWithTag("address").performImeAction()
         compose.waitForIdle()
         compose.onNodeWithTag("not-web-address-prompt").assertIsDisplayed()

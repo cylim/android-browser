@@ -1030,6 +1030,7 @@
     <string name="content_blocker_off_note">uBlock Origin\'in kapalı olduğu ya da bir profilde açık olmadığı yerlerde sayfalar reklamlarını ve izleyicilerini yükler. Okapi yine de parmak izi toplayıcıları ve kripto madencilerini engeller, her sitenin çerezlerini ayrı tutar, böylece izleyiciler bunlarla sizi siteden siteye takip edemez.</string>
     <string name="content_blocker_starting">uBlock Origin hâlâ başlıyor. Reklamları ve izleyicileri engelleyebildiği anda sayfa yüklenir.</string>
     <string name="content_blocker_load_now">Engellemeden yükle</string>
+    <string name="content_blocker_install_failed">uBlock Origin yüklenemedi, bu yüzden sayfalar reklamlarını ve izleyicilerini yüklüyor. Okapi bir sonraki başlangıçta yeniden dener.</string>
     <string name="folder_name_fallback">Klasör</string>
     <string name="default_browser">Varsayılan tarayıcı</string>
     <string name="default_browser_on">Diğer uygulamalarda dokunduğunuz bağlantıları Okapi açar</string>

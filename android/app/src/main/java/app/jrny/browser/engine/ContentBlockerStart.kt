@@ -34,6 +34,13 @@ object ContentBlockerStart {
     var slow by mutableStateOf(false)
         private set
 
+    /**
+     * True once uBlock Origin's install failed in this run, so pages load their ads and trackers,
+     * until the person closes the bar that says so. It isn't told again in the same run.
+     */
+    var installFailed by mutableStateOf(false)
+        private set
+
     /** Pages wait from now on, until [release]. */
     fun hold() {
         if (holding) return
@@ -50,6 +57,17 @@ object ContentBlockerStart {
         val held = waiting.toList()
         waiting.clear()
         held.forEach { it.complete(AllowOrDeny.ALLOW) }
+    }
+
+    /** uBlock Origin's install failed: pages load, and a bar says that they load unblocked. */
+    fun failed() {
+        installFailed = true
+        release()
+    }
+
+    /** The person closed the bar that says the install failed. */
+    fun closeFailureNote() {
+        installFailed = false
     }
 
     /** The person chose to load a waiting page without blocking: only that one goes on. */

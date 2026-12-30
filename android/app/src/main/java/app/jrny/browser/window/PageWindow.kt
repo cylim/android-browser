@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
 import app.jrny.browser.ui.DownloadDialog
 import app.jrny.browser.ui.FindBar
+import app.jrny.browser.ui.ContentBlockerFailedPrompt
 import app.jrny.browser.ui.ContentBlockerWaitPrompt
 import app.jrny.browser.ui.PasskeyNoticePrompt
 import app.jrny.browser.ui.FullscreenVideoHost
@@ -98,6 +99,7 @@ fun PageWindow(window: PageWindowState, bar: @Composable () -> Unit) {
                         )
                     }
                     ContentBlockerWaitPrompt(tab)
+                    ContentBlockerFailedPrompt()
                     tab.passkeyNotice?.let { PasskeyNoticePrompt(it, onDismiss = tab::dismissPasskeyNotice) }
                     if (tab.findInPage.state != null) FindBar(tab, RoundedCornerShape(24.dp))
                 }

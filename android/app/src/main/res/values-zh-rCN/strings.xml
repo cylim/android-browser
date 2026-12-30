@@ -1007,6 +1007,7 @@
     <string name="content_blocker_off_note">在 uBlock Origin 关闭或未在某个个人资料中开启的地方，页面会加载其中的广告和跟踪器。Okapi 仍会拦截指纹跟踪器和加密货币挖矿程序，并将每个网站的 Cookie 分开，因此跟踪器无法借此在网站之间跟踪你。</string>
     <string name="content_blocker_starting">uBlock Origin 仍在启动。一旦它能拦截广告和跟踪器，页面就会加载。</string>
     <string name="content_blocker_load_now">不拦截直接加载</string>
+    <string name="content_blocker_install_failed">无法安装 uBlock Origin，因此页面会加载其广告和跟踪器。Okapi 会在下次启动时重试。</string>
     <string name="folder_name_fallback">文件夹</string>
     <string name="default_browser">默认浏览器</string>
     <string name="default_browser_on">你在其他应用中点按的链接由 Okapi 打开</string>

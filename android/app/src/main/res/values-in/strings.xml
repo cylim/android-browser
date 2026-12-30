@@ -1007,6 +1007,7 @@
     <string name="content_blocker_off_note">Saat uBlock Origin nonaktif, atau tidak aktif di sebuah Profil, halaman memuat iklan dan pelacaknya. Okapi tetap memblokir pelacak sidik jari dan penambang kripto, serta memisahkan cookie setiap situs, sehingga pelacak tidak dapat mengikuti Anda dari situs ke situs dengannya.</string>
     <string name="content_blocker_starting">uBlock Origin masih dimulai. Halaman dimuat begitu ia dapat memblokir iklan dan pelacak.</string>
     <string name="content_blocker_load_now">Muat tanpa pemblokiran</string>
+    <string name="content_blocker_install_failed">uBlock Origin tidak dapat dipasang, jadi halaman memuat iklan dan pelacaknya. Okapi mencoba lagi saat dimulai berikutnya.</string>
     <string name="folder_name_fallback">Folder</string>
     <string name="default_browser">Browser default</string>
     <string name="default_browser_on">Okapi membuka link yang Anda ketuk di aplikasi lain</string>

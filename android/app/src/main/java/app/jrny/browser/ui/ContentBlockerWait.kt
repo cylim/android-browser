@@ -29,3 +29,20 @@ fun ContentBlockerWaitPrompt(tab: Tab, modifier: Modifier = Modifier) {
         modifier = modifier,
     )
 }
+
+/**
+ * Says that uBlock Origin couldn't be installed in this run, so pages load their ads and
+ * trackers, and that Okapi tries again at the next start. Once closed, it stays closed until then.
+ */
+@Composable
+fun ContentBlockerFailedPrompt(modifier: Modifier = Modifier) {
+    if (!ContentBlockerStart.installFailed) return
+    PagePrompt(
+        text = stringResource(R.string.content_blocker_install_failed),
+        action = null,
+        onAction = {},
+        onDismiss = ContentBlockerStart::closeFailureNote,
+        tag = "content-blocker-failed",
+        modifier = modifier,
+    )
+}

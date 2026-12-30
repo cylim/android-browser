@@ -1030,6 +1030,7 @@
     <string name="content_blocker_off_note">जहाँ uBlock Origin बंद है, या किसी प्रोफ़ाइल में चालू नहीं है, वहाँ पेज अपने विज्ञापन और ट्रैकर लोड करते हैं। Okapi फिर भी फ़िंगरप्रिंटर और क्रिप्टोमाइनर रोकता है, और हर साइट की कुकी अलग रखता है, ताकि ट्रैकर उनसे आपको एक साइट से दूसरी साइट तक फ़ॉलो न कर सकें।</string>
     <string name="content_blocker_starting">uBlock Origin अभी शुरू हो रहा है। जैसे ही यह विज्ञापन और ट्रैकर ब्लॉक कर सकेगा, पेज लोड होगा।</string>
     <string name="content_blocker_load_now">बिना ब्लॉक किए लोड करें</string>
+    <string name="content_blocker_install_failed">uBlock Origin इंस्टॉल नहीं हो सका, इसलिए पेज अपने विज्ञापन और ट्रैकर लोड करते हैं। Okapi अगली बार शुरू होने पर फिर कोशिश करेगा।</string>
     <string name="folder_name_fallback">फ़ोल्डर</string>
     <string name="default_browser">डिफ़ॉल्ट ब्राउज़र</string>
     <string name="default_browser_on">दूसरे ऐप में टैप किए गए लिंक Okapi खोलता है</string>
