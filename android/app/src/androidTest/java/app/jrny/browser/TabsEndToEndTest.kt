@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.TestPages.page
+import app.jrny.browser.TestPages.tapUntil
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
 import org.junit.Assert.assertEquals
@@ -79,8 +80,12 @@ class TabsEndToEndTest {
         if (compose.onAllNodesWithTag("tab-count").fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithTag("tab-count").performClick()
         }
+        awaitNode("new-tab")
         compose.onNodeWithTag("new-tab").performClick()
     }
+
+    /** Waits for the Tab Overview, and what it reads from the database, which can come after the tap that opens it. */
+    private fun awaitNode(tag: String) = compose.waitUntil(10_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun aNewTabComesBackAfterRecreationAndCanBeClosed() {
@@ -147,8 +152,7 @@ class TabsEndToEndTest {
         compose.onNodeWithTag("tab-closed-prompt").assertIsDisplayed()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
 
-        compose.onNodeWithTag("tab-closed-action").performClick()
-        compose.waitUntil(10_000) { tabs().size == before + 2 }
+        tapUntil(compose, "tab-closed-action") { tabs().size == before + 2 }
         assertEquals(closed, selected().id)
         compose.onNodeWithTag("tab-closed-prompt").assertDoesNotExist()
     }
@@ -170,8 +174,7 @@ class TabsEndToEndTest {
         compose.onNodeWithTag("tab-closed-prompt").assertIsDisplayed()
         compose.onNodeWithText("Closed 2 Tabs").assertIsDisplayed()
 
-        compose.onNodeWithTag("tab-closed-action").performClick()
-        compose.waitUntil(10_000) { tabs().map { it.id }.containsAll(closing) }
+        tapUntil(compose, "tab-closed-action") { tabs().map { it.id }.containsAll(closing) }
         compose.onNodeWithTag("tab-closed-prompt").assertDoesNotExist()
     }
 
@@ -188,6 +191,7 @@ class TabsEndToEndTest {
         if (compose.onAllNodesWithTag("tab-count").fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithTag("tab-count").performClick()
         }
+        awaitNode("pinned-row-${bookmark.id}")
         compose.onNodeWithTag("pinned-row-${bookmark.id}").performTouchInput { longClick() }
         compose.onNodeWithTag("pinned-unpin").performClick()
         compose.waitUntil(10_000) { !selected().isPinned }
@@ -195,8 +199,7 @@ class TabsEndToEndTest {
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
         compose.onNode(hasText("Unpinned pinned page") and hasAnyAncestor(hasTestTag("unpinned-prompt"))).assertIsDisplayed()
 
-        compose.onNodeWithTag("unpinned-action").performClick()
-        compose.waitUntil(10_000) { selected().isPinned }
+        tapUntil(compose, "unpinned-action") { selected().isPinned }
         assertEquals(bookmark, browser().bookmarks.value.single { it.url == url })
         compose.onNodeWithTag("unpinned-prompt").assertDoesNotExist()
 
@@ -225,8 +228,7 @@ class TabsEndToEndTest {
         compose.waitUntil(10_000) { !selected().isPinned && browser().bookmarks.value.none { it.url == url } }
         compose.onNode(hasText("Removed bookmark Payroll") and hasAnyAncestor(hasTestTag("unpinned-prompt"))).assertIsDisplayed()
 
-        compose.onNodeWithTag("unpinned-action").performClick()
-        compose.waitUntil(10_000) { selected().isPinned }
+        tapUntil(compose, "unpinned-action") { selected().isPinned }
         // The same bookmark, with its name and its Folder, pinned to the Tab again.
         assertEquals(bookmark, browser().bookmarks.value.single { it.url == url })
 
@@ -256,14 +258,14 @@ class TabsEndToEndTest {
         if (compose.onAllNodesWithTag("tab-count").fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithTag("tab-count").performClick()
         }
+        awaitNode("folder-row-$folder")
         compose.onNodeWithTag("folder-row-$folder").performTouchInput { longClick() }
         compose.onNodeWithTag("folder-delete").performClick()
         compose.waitUntil(10_000) { browser().bookmarks.value.single { it.url == url }.folderId == null }
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("folder-deleted-prompt").fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(hasText("Deleted Folder Japan") and hasAnyAncestor(hasTestTag("folder-deleted-prompt"))).assertIsDisplayed()
 
-        compose.onNodeWithTag("folder-deleted-action").performClick()
-        compose.waitUntil(10_000) { browser().bookmarks.value.single { it.url == url }.folderId == folder }
+        tapUntil(compose, "folder-deleted-action") { browser().bookmarks.value.single { it.url == url }.folderId == folder }
         compose.onNodeWithTag("folder-deleted-prompt").assertDoesNotExist()
         assertTrue(selected().isPinned)
 
@@ -291,8 +293,7 @@ class TabsEndToEndTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("bookmarks-deleted-prompt").fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(hasText("Removed bookmarks: 2") and hasAnyAncestor(hasTestTag("bookmarks-deleted-prompt"))).assertIsDisplayed()
 
-        compose.onNodeWithTag("bookmarks-deleted-action").performClick()
-        compose.waitUntil(10_000) { browser().bookmarks.value.map { it.url }.containsAll(urls) }
+        tapUntil(compose, "bookmarks-deleted-action") { browser().bookmarks.value.map { it.url }.containsAll(urls) }
         compose.onNodeWithTag("bookmarks-deleted-prompt").assertDoesNotExist()
 
         // The app's data as it was.

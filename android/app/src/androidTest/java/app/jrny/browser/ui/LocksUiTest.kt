@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assert
@@ -225,7 +226,8 @@ class LocksUiTest {
         authenticator.grants = false
         onMain { browser.create("Work", ProfileLook()) }
         await("Work active") { browser.activeProfile.value?.name == "Work" }
-        compose.onNodeWithTag("locked-screen").assertDoesNotExist()
+        // The window follows the Active Profile a moment later.
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("locked-screen").fetchSemanticsNodes().isEmpty() }
         // Only a web page moves.
         val tab = onMain { browser.tabFor(browser.active.value!!.selected) }
         onMain { tab.load(server.url("/work")) }
@@ -240,7 +242,7 @@ class LocksUiTest {
         val work = browser.profiles.value.first { it.name == "Work" }
         compose.onNodeWithTag("profile-row-${work.id.value}").performClick()
         await("Work active") { browser.activeProfile.value?.name == "Work" }
-        compose.onNodeWithTag("locked-screen").assertDoesNotExist()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("locked-screen").fetchSemanticsNodes().isEmpty() }
         onMain { browser.openLinkInProfile(personal, "https://example.com/") }
         await("Personal active") { browser.activeProfile.value?.id == personal.id }
         compose.onNodeWithTag("locked-screen").assertExists()

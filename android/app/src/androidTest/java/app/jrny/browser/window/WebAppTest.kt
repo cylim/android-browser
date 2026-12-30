@@ -93,7 +93,8 @@ class WebAppTest {
                 onMain { window.tab.load(server.url("/app/set")) }
                 await("signed in") { window.tab.title == "cookie set" }
                 onMain { window.tab.load(server.url("/app/echo")) }
-                await("the page heard its cookie") { window.tab.title == "cookies: mail=1" }
+                // Another test can leave a cookie of its own for this host in the Profile.
+                await("the page heard its cookie") { window.tab.title?.removePrefix("cookies:")?.split(';')?.map(String::trim)?.contains("mail=1") == true }
                 ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                     var browser: app.jrny.browser.BrowserState? = null
                     await("the browser") { scenario.onActivity { browser = it.browser }; browser?.active?.value != null }

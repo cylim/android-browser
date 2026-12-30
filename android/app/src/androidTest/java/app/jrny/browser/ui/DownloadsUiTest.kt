@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.TestPages.tapUntil
 import app.jrny.browser.TestServer
 import app.jrny.browser.stopClockUntilShown
 import app.jrny.browser.TestPages.runInPage
@@ -153,8 +154,7 @@ class DownloadsUiTest {
 
         // The note names the file and leads to the list.
         compose.onNodeWithText("Downloading report.pdf").assertExists()
-        compose.onNodeWithTag("download-started-action").performClick()
-        compose.onNodeWithTag("panel-Downloads").assertExists()
+        tapUntil(compose, "download-started-action") { compose.onAllNodesWithTag("panel-Downloads").fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** A second file of one name is saved as "report (1).pdf": the note names it so, and once it is done, opens it. */

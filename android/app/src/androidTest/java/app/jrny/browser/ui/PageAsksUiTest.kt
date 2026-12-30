@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.TestPages.tapUntil
 import app.jrny.browser.TestServer
 import app.jrny.browser.stopClockUntilShown
 import app.jrny.browser.profile.ProfileId
@@ -252,8 +253,7 @@ class PageAsksUiTest {
         load(serve(askForCamera))
         compose.waitUntil(15_000) { exists("permission-dialog") }
         compose.onNodeWithText("camera", substring = true).assertExists()
-        compose.onNodeWithTag("permission-allow-once").performClick()
-        awaitTitle("granted")
+        tapUntil(compose, "permission-allow-once") { tab.title == "granted" }
         assertEquals(emptyList<Any>(), remembered)
         val origin = SiteOrigin.of(tab.url)!!
         assertTrue(compose.runOnUiThread { tab.isAllowedOnce(origin, SiteSetting.Camera) })
@@ -269,8 +269,7 @@ class PageAsksUiTest {
         show()
         load(started.url("/a"))
         compose.waitUntil(15_000) { exists("permission-dialog") }
-        compose.onNodeWithTag("permission-allow-once").performClick()
-        awaitTitle("granted")
+        tapUntil(compose, "permission-allow-once") { tab.title == "granted" }
         compose.waitForIdle()
         assertEquals(1, notificationAsks)
 
@@ -278,8 +277,7 @@ class PageAsksUiTest {
         val other = started.url("/b").replace("127.0.0.1", "localhost")
         load(other)
         compose.waitUntil(15_000) { tab.url == other && exists("permission-dialog") }
-        compose.onNodeWithTag("permission-allow-once").performClick()
-        compose.waitUntil(15_000) { tab.url == other && tab.title == "granted" }
+        tapUntil(compose, "permission-allow-once") { tab.url == other && tab.title == "granted" }
         compose.waitForIdle()
         assertEquals("Android was asked for notifications again", 1, notificationAsks)
     }
@@ -289,8 +287,7 @@ class PageAsksUiTest {
         show()
         load(serve(askForCamera))
         compose.waitUntil(15_000) { exists("permission-dialog") }
-        compose.onNodeWithTag("permission-always").performClick()
-        awaitTitle("granted")
+        tapUntil(compose, "permission-always") { tab.title == "granted" }
         assertEquals(listOf(Triple(SiteOrigin.of(tab.url)!!, setOf(SiteSetting.Camera), true)), remembered)
     }
 

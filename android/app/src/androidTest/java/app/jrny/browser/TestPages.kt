@@ -1,6 +1,9 @@
 package app.jrny.browser
 
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import android.net.Uri
 import android.os.SystemClock
 import android.view.InputDevice
@@ -43,6 +46,22 @@ object TestPages {
         while (!onMain(condition)) {
             if (System.currentTimeMillis() > deadline) throw AssertionError("Timed out waiting for: $what")
             Thread.sleep(50)
+        }
+    }
+
+    /**
+     * Taps the button [tag] of a bar or a page's question until [done], as a person taps again when
+     * nothing happened. Such a button takes no tap until half a second after it shows and after its
+     * window gets the focus (ArmedButton), and on a slow device the focus comes late, so a single
+     * tap can go unheard. Each tap gets three seconds to work.
+     */
+    fun tapUntil(compose: ComposeTestRule, tag: String, timeoutMs: Long = 15_000, done: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (true) {
+            // The button goes once its tap was heard.
+            if (compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()) compose.onNodeWithTag(tag).performClick()
+            if (runCatching { compose.waitUntil(3_000, done) }.isSuccess) return
+            if (System.currentTimeMillis() > deadline) throw AssertionError("Tapping $tag did nothing")
         }
     }
 
