@@ -206,11 +206,11 @@ class AccessibilityChecksTest {
         try {
             // Only here, where the cut areas were just measured, never on a tap: the tap that
             // changes the screen would be checked against the areas of the screen before.
-            compose.enableAccessibilityChecks(AccessibilityValidator().setRunChecksFromRootView(true).setSuppressingResultMatcher(cutByScrolling))
+            compose.rule.enableAccessibilityChecks(AccessibilityValidator().setRunChecksFromRootView(true).setSuppressingResultMatcher(cutByScrolling))
             try {
                 compose.onRoot().tryPerformAccessibilityChecks()
             } finally {
-                compose.disableAccessibilityChecks()
+                compose.rule.disableAccessibilityChecks()
             }
         } catch (e: Throwable) {
             // The framework names no view for a missing label, so each view's class and place are told,

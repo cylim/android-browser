@@ -17,8 +17,10 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
  * looks for a node, but a window that just opened counts as idle before Android has laid it out,
  * and its lists have no rows until then. On GitHub's slow machines a test could look in between.
  * So `onNode` waits up to [SHOWS_MS] for its node. It doesn't while a test stops the clock.
+ *
+ * [rule] is Compose's own, for what takes no other, as its accessibility checks do.
  */
-open class PatientComposeRule<R : ComposeContentTestRule>(protected val rule: R) : ComposeContentTestRule by rule {
+open class PatientComposeRule<R : ComposeContentTestRule>(val rule: R) : ComposeContentTestRule by rule {
     override fun onNode(matcher: SemanticsMatcher, useUnmergedTree: Boolean): SemanticsNodeInteraction = rule.onNodeOnceShown(matcher, useUnmergedTree)
 }
 
@@ -46,7 +48,7 @@ class PatientActivityRule<A : ComponentActivity>(rule: AndroidComposeTestRule<Ac
 }
 
 /** [createComposeRule], [PatientComposeRule]'s way. */
-fun patientComposeRule(): ComposeContentTestRule = PatientComposeRule(createComposeRule())
+fun patientComposeRule(): PatientComposeRule<ComposeContentTestRule> = PatientComposeRule(createComposeRule())
 
 /** [createEmptyComposeRule], [PatientComposeRule]'s way. */
 fun patientEmptyComposeRule(): ComposeTestRule = PatientEmptyRule(createEmptyComposeRule())
