@@ -1,5 +1,8 @@
 package app.jrny.browser.engine
 
+import android.os.Handler
+import android.os.Looper
+import app.jrny.browser.profile.PageHold
 import app.jrny.browser.profile.WebProfile
 import org.json.JSONObject
 import org.mozilla.geckoview.WebExtension
@@ -83,10 +86,25 @@ object InsecureSites {
 
     /**
      * Clears the cookies and storage of [host]'s site, its subdomains included, in [profile]'s
-     * store only. [then] gets true once they are gone, or false when the engine couldn't be told.
+     * store only. [then] gets true once they are gone, or false when the engine couldn't be told
+     * or hasn't answered within [Engine.CLEAR_WAIT_MS]. A page asked for meanwhile waits ([PageHold]).
      */
-    fun clearSiteData(host: String, profile: WebProfile, then: (Boolean) -> Unit) =
-        ask("clearSiteData", profile, { it?.optBoolean("ok") == true }, then) { put("host", host) }
+    fun clearSiteData(host: String, profile: WebProfile, then: (Boolean) -> Unit) {
+        PageHold.hold(profile)
+        var answered = false
+        val answer = { cleared: Boolean ->
+            if (!answered) {
+                answered = true
+                try {
+                    then(cleared)
+                } finally {
+                    PageHold.unhold(profile)
+                }
+            }
+        }
+        Handler(Looper.getMainLooper()).postDelayed({ answer(false) }, Engine.CLEAR_WAIT_MS)
+        ask("clearSiteData", profile, { it?.optBoolean("ok") == true }, answer) { put("host", host) }
+    }
 
     /**
      * The sites, by registrable domain and in order, that keep cookies or site storage in

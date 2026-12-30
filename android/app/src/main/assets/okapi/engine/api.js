@@ -68,14 +68,24 @@ async function withoutLateAnswers(contextId, site, wipe) {
   }
 }
 
-// Stops every service worker of the session context contextId, private or not: the active one,
-// and one waiting or installing.
-function stopServiceWorkers(contextId) {
+// Whether principal belongs to the session context contextId and, when site is given, to that
+// site: its own host and subdomains, or another host's part of a page of the site.
+function inStore(principal, contextId, site) {
+  const { geckoViewSessionContextId, partitionKey } = principal.originAttributes;
+  if (geckoViewSessionContextId !== contextId) return false;
+  if (!site) return true;
+  const shownOn = /^\([^,]+,([^,)]+)/.exec(partitionKey)?.[1];
+  return shownOn === site || principal.host === site || principal.host.endsWith(`.${site}`);
+}
+
+// Stops every service worker of the session context contextId, private or not, or only those of
+// site: the active one, and one waiting or installing.
+function stopServiceWorkers(contextId, site) {
   const manager = Cc["@mozilla.org/serviceworkers/manager;1"].getService(Ci.nsIServiceWorkerManager);
   const registrations = manager.getAllRegistrations();
   for (let i = 0; i < registrations.length; i++) {
     const registration = registrations.queryElementAt(i, Ci.nsIServiceWorkerRegistrationInfo);
-    if (registration.principal.originAttributes.geckoViewSessionContextId !== contextId) continue;
+    if (!inStore(registration.principal, contextId, site)) continue;
     for (const worker of [registration.activeWorker, registration.waitingWorker, registration.installingWorker]) {
       try {
         worker?.terminateWorker();
@@ -89,6 +99,55 @@ function stopServiceWorkers(contextId) {
       // Already shut down.
     }
   }
+}
+
+// How long a clear waits for workers to end, in ms.
+const WORKERS_END_MS = 3000;
+let workerWaits = 0;
+// Runs in a process that may run workers: tells reply once none is left that writes to the store.
+function tellWhenWorkersEnded(inStore, contextId, site, reply, waitMs) {
+  const { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
+  const manager = Cc["@mozilla.org/dom/workers/workerdebuggermanager;1"].getService(Ci.nsIWorkerDebuggerManager);
+  const until = Date.now() + waitMs;
+  const look = () => {
+    // The pages of one site stay open while it is cleared, and their own workers with them.
+    const left = [...manager.getWorkerDebuggerEnumerator()].some(
+      worker => (!site || worker.type === Ci.nsIWorkerDebugger.TYPE_SERVICE) && inStore(worker.principal, contextId, site),
+    );
+    if (left && Date.now() < until) setTimeout(look, 10);
+    else sendAsyncMessage(reply);
+  };
+  look();
+}
+// Waits until the workers of the session context contextId, or the service workers of site, have
+// ended. The engine only asks their processes to end them, and a busy device can take longer for
+// that than for the whole wipe: a request sent after the wipe would set its cookie again.
+async function workersEnded(contextId, site) {
+  const reply = `okapi:workers-ended:${++workerWaits}`;
+  const given = [inStore, JSON.stringify(contextId), JSON.stringify(site), JSON.stringify(reply), WORKERS_END_MS];
+  const script = `data:,${encodeURIComponent(`(${tellWhenWorkersEnded})(${given.join(",")})`)}`;
+  const processes = new Set();
+  for (let i = 0; i < Services.ppmm.childCount; i++) processes.add(Services.ppmm.getChildAt(i));
+  await new Promise(resolve => {
+    const timer = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
+    const end = () => {
+      timer.cancel();
+      Services.ppmm.removeMessageListener(reply, answered);
+      Services.obs.removeObserver(gone, "message-manager-disconnect");
+      resolve();
+    };
+    const without = process => {
+      processes.delete(process);
+      if (!processes.size) end();
+    };
+    const answered = message => without(message.target);
+    // A process that ends takes its workers with it.
+    const gone = subject => without(subject);
+    Services.ppmm.addMessageListener(reply, answered);
+    Services.obs.addObserver(gone, "message-manager-disconnect");
+    timer.initWithCallback(end, WORKERS_END_MS + 500, Ci.nsITimer.TYPE_ONE_SHOT);
+    for (const process of processes) process.loadProcessScript(script, false);
+  });
 }
 
 // Drops the entries a private session context keeps in the network cache's memory (SPEC,
@@ -345,6 +404,7 @@ this.okapiEngine = class extends ExtensionAPI {
             // running, kept alive by a task it waits for, goes on and writes back, as its site's
             // answers set cookies again. So each of them stops first.
             stopServiceWorkers(contextId);
+            await workersEnded(contextId, null);
             // The cookie service keeps a private store's cookies apart, in memory, and reaches them
             // only with privateBrowsingId set: the pattern without it, GeckoView's own, leaves them.
             for (const each of [pattern, { ...pattern, privateBrowsingId: 1 }]) {
@@ -436,15 +496,20 @@ this.okapiEngine = class extends ExtensionAPI {
           const site = Services.eTLD.getSchemelessSiteFromHost(host);
           const pattern = { geckoViewSessionContextId: contextId, privateBrowsingId: privateMode ? 1 : 0 };
           const service = Cc["@mozilla.org/clear-data-service;1"].getService(Ci.nsIClearDataService);
-          await withoutLateAnswers(contextId, site, () => new Promise((resolve, reject) => {
-            service.deleteDataFromSite(
-              site,
-              pattern,
-              true,
-              Ci.nsIClearDataService.CLEAR_COOKIES | Ci.nsIClearDataService.CLEAR_DOM_QUOTA,
-              { onDataDeleted: failed => (failed ? reject(new Error(`failed ${failed}`)) : resolve()) },
-            );
-          }));
+          await withoutLateAnswers(contextId, site, async () => {
+            // A service worker still running would write back, as in clearContext.
+            stopServiceWorkers(contextId, site);
+            await workersEnded(contextId, site);
+            await new Promise((resolve, reject) => {
+              service.deleteDataFromSite(
+                site,
+                pattern,
+                true,
+                Ci.nsIClearDataService.CLEAR_COOKIES | Ci.nsIClearDataService.CLEAR_DOM_QUOTA,
+                { onDataDeleted: failed => (failed ? reject(new Error(`failed ${failed}`)) : resolve()) },
+              );
+            });
+          });
           if (privateMode) forgetPrivateHttpsOnlySite(contextId, host, site);
           else await forgetHttpsOnlySites(contextId, site);
         },

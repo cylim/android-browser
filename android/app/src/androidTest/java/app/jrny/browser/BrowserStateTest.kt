@@ -1908,11 +1908,20 @@ class BrowserStateTest {
      * gone: clearing the Profile's cookies and site data ends it, and nothing it wrote stays.
      */
     @Test
-    fun aServiceWorkerThatKeepsWritingLeavesNothingOnceTheProfileIsCleared() {
-        // It writes every 20 ms and keeps itself running for a minute, past its idle time.
+    fun aServiceWorkerThatKeepsWritingLeavesNothingOnceTheProfileIsCleared() =
+        aServiceWorkerThatKeepsWritingLeavesNothing { browser, profile, _ -> browser.clearBrowsingData(profile, setOf(BrowsingData.Cookies)) }
+
+    /** The same after "Clear cookies and site data" for the site alone. */
+    @Test
+    fun aServiceWorkerThatKeepsWritingLeavesNothingOnceItsSiteIsCleared() =
+        aServiceWorkerThatKeepsWritingLeavesNothing { browser, profile, host -> browser.clearSiteData(profile, host) {} }
+
+    private fun aServiceWorkerThatKeepsWritingLeavesNothing(clear: (BrowserState, Profile, String) -> Unit) {
+        // It writes in bursts, so some requests are on their way through the engine at any moment,
+        // and keeps itself running for a minute, past its idle time.
         val worker = "script:self.addEventListener('install', e => self.skipWaiting());" +
             "self.addEventListener('activate', e => { e.waitUntil(clients.claim()); e.waitUntil(new Promise(r => setTimeout(r, 60000))) });" +
-            "setInterval(() => fetch('/worker-cookie', { cache: 'no-store' }).catch(() => {}), 20);"
+            "let open = 0; setInterval(() => { while (open < 60) { open++; fetch('/worker-cookie', { cache: 'no-store' }).catch(() => {}).then(() => open--) } }, 20);"
         val pages = mapOf(
             "/worker-page" to "<title>registering</title><script>navigator.serviceWorker.register('/worker.js')" +
                 ".then(() => navigator.serviceWorker.ready).then(() => { document.title = 'registered' }, e => { document.title = 'failed ' + e })</script>",
@@ -1925,7 +1934,7 @@ class BrowserStateTest {
             val browser = newBrowser()
             val mine = show(browser, active(browser).selected.id)
             onMain { mine.load(server.url("/worker-page")) }
-            await("the worker runs") { mine.title == "registered" || mine.title.startsWith("failed") }
+            await("the worker runs", 45_000) { mine.title == "registered" || mine.title.startsWith("failed") }
             assertEquals("registered", onMain { mine.title })
             // The worker's requests are answered with a cookie for the page's paths.
             await("the worker writes") { server.requests.count { it.first.startsWith("/worker-cookie") } > 5 }
@@ -1934,12 +1943,8 @@ class BrowserStateTest {
             val before = server.requests.count { it.first.startsWith("/worker-cookie") }
             await("the worker still writes") { server.requests.count { it.first.startsWith("/worker-cookie") } > before + 5 }
 
-            val cleared = java.util.concurrent.CountDownLatch(1)
-            onMain { browser.clearBrowsingData(personal, setOf(BrowsingData.Cookies)) }
-            // The same wipe again, to hear when it has finished: the engine runs them in turn.
-            onMain { WebProfile.of(personal.id).clear(context) { cleared.countDown() } }
-            assertTrue(cleared.await(20, java.util.concurrent.TimeUnit.SECONDS))
-            Thread.sleep(1_000)
+            onMain { clear(browser, personal, android.net.Uri.parse(server.url("/")).host!!) }
+            Thread.sleep(3_000)
             val after = server.requests.count { it.first.startsWith("/worker-cookie") }
             Thread.sleep(1_000)
             assertEquals("the worker still sent requests after the clear", after, server.requests.count { it.first.startsWith("/worker-cookie") })
@@ -1984,6 +1989,33 @@ class BrowserStateTest {
             onMain { mine.load(server.url("/echo")) }
             await("the cookies page") { !mine.isLoading && mine.title.startsWith("cookies:") }
             assertEquals("cookies:", onMain { mine.title.trim() })
+        }
+    }
+
+    /** A page asked for while the Profile's cookies and site data are being cleared comes once they are gone. */
+    @Test
+    fun aPageAskedForWhileTheProfileIsClearedComes() =
+        aPageAskedForDuringAClearComes { browser, profile, _ -> browser.clearBrowsingData(profile, setOf(BrowsingData.Cookies)) }
+
+    /** The same while only its site is being cleared. */
+    @Test
+    fun aPageAskedForWhileItsSiteIsClearedComes() =
+        aPageAskedForDuringAClearComes { browser, profile, host -> browser.clearSiteData(profile, host) {} }
+
+    private fun aPageAskedForDuringAClearComes(clear: (BrowserState, Profile, String) -> Unit) {
+        // The answer takes longer than the clear, so a request sent before the clear ended would be dropped.
+        val pages = mapOf("/first" to "<title>first</title>", "/next" to "slow:1500:<title>next</title>")
+        TestServer(pages).use { server ->
+            val (personal, _) = personalAndWork()
+            val browser = newBrowser()
+            val mine = show(browser, active(browser).selected.id)
+            load(mine, server.url("/first"), "first")
+            onMain {
+                clear(browser, personal, android.net.Uri.parse(server.url("/")).host!!)
+                mine.load(server.url("/next"))
+            }
+            await("the page asked for") { !mine.isLoading && mine.title == "next" }
+            assertEquals(server.url("/next"), onMain { mine.url })
         }
     }
 

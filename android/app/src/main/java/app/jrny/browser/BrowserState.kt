@@ -77,6 +77,7 @@ import app.jrny.browser.media.Recording
 import app.jrny.browser.media.RecordingDevice
 import app.jrny.browser.notify.NotificationPermissions
 import app.jrny.browser.notify.SiteNotifications
+import app.jrny.browser.profile.PageHold
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.profile.ProfileId
@@ -1429,7 +1430,7 @@ class BrowserState(
         val site = WebAddress.splitAtRegistrableDomain(host).second
         live.values.filter { which(it.saved) && it.saved.profileId == profile && it.saved.isPrivate == private }.forEach { other ->
             val url = other.tab.url?.takeIf(WebAddress::isWebAddress) ?: return@forEach
-            if (WebAddress.splitAtRegistrableDomain(WebAddress.hostOf(url)).second == site) other.tab.reload()
+            if (WebAddress.splitAtRegistrableDomain(WebAddress.hostOf(url)).second == site) other.tab.reloadCleared()
         }
     }
 
@@ -3317,10 +3318,14 @@ class BrowserState(
             // or a page loaded after the first could write back during the second.
             wipesRunning[profile.id] = (wipesRunning[profile.id] ?: 0) + 1
             if (cookies) signedOutWipes += profile.id
+            // A page asked for meanwhile waits too: the engine would drop its answer.
+            val store = WebProfile.of(profile.id)
+            PageHold.hold(store)
             holdOpenPages(profile.id) {
                 var waiting = 1
                 val one = {
                     if (--waiting == 0) {
+                        PageHold.unhold(store)
                         val left = (wipesRunning[profile.id] ?: 1) - 1
                         if (left > 0) {
                             wipesRunning[profile.id] = left
@@ -3332,7 +3337,7 @@ class BrowserState(
                 }
                 if (cookies) {
                     waiting++
-                    WebProfile.of(profile.id).clear(context) { one() }
+                    store.clear(context) { one() }
                 }
                 if (visits) {
                     waiting++

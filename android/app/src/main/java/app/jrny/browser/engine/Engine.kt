@@ -317,8 +317,8 @@ object Engine {
         whenStarted { wipe(contextId, answer) }
     }
 
-    /** How long a wipe waits for the built-in extension's answer before GeckoView's own call does it. */
-    private const val CLEAR_WAIT_MS = 15_000L
+    /** How long a wipe waits for the built-in extension's answer; GeckoView's own call then does a whole store's. */
+    const val CLEAR_WAIT_MS = 15_000L
 
     /**
      * Blocks fingerprinters and cryptominers again on every site the store [contextId] let load

@@ -1216,12 +1216,17 @@ class Tab(
             security = null
         }
         onPageChanged(this)
-        // A Profile being cleared as Okapi closed loads nothing until the wipe is in the engine.
+        // A store being cleared loads nothing until the clear has ended.
+        waitsForClear = true
         PageHold.after(profile) {
+            waitsForClear = false
             if (!scope.isActive) return@after
             if (restoreInFlight) afterRestore = go else go()
         }
     }
+
+    /** True while a page asked for waits for its store's clear to end ([PageHold]). */
+    private var waitsForClear = false
 
     /**
      * True from the moment the engine is asked to bring back kept pages until the first of them
@@ -1411,10 +1416,18 @@ class Tab(
         val address = url?.takeIf(WebAddress::isWebAddress) ?: return then(false)
         val host = WebAddress.hostOf(address)
         InsecureSites.clearSiteData(host, profile) { cleared ->
-            if (cleared && url == address) reload()
+            if (cleared && url == address) reloadCleared()
             if (cleared) onSiteDataCleared(host)
             then(cleared)
         }
+    }
+
+    /** Loads the page again once its site is cleared, or the page on its way, whose answer the clear dropped. */
+    fun reloadCleared() {
+        val coming = url?.takeIf { it != loadedUrl && !loadFailed }
+        // One asked for during the clear waits for its end, and comes then.
+        if (waitsForClear) return
+        if (coming != null) load(coming) else reload()
     }
 
     fun reload() {

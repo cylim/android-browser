@@ -13,9 +13,10 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
 /**
- * Holds back the first load of each page of a Profile's own store while that store is being
- * cleared, and at the app's start until it is known which stores are (SPEC, "Clear when Okapi
- * closes"). A Private Tab's store is never held: it is new and in memory. Main thread only.
+ * Holds back each page asked for in a store while that store, or one site in it, is being cleared:
+ * the engine drops the answer to a request sent before a clear ended (SPEC, "Clear browsing data").
+ * At the app's start it holds back every Profile's own store until it is known which are being
+ * cleared (SPEC, "Clear when Okapi closes"), but no Private Tab's, which is new. Main thread only.
  */
 object PageHold {
     /** True from the app's start until the Profiles to clear are known. */
@@ -23,7 +24,7 @@ object PageHold {
     private val clearing = mutableMapOf<String, Int>()
     private val waiting = mutableListOf<Pair<WebProfile, () -> Unit>>()
 
-    private fun held(store: WebProfile) = !store.isPrivate && (reading || (clearing[store.name] ?: 0) > 0)
+    private fun held(store: WebProfile) = reading && !store.isPrivate || (clearing[store.name] ?: 0) > 0
 
     /** Runs [load] now, or once [store] isn't held. */
     fun after(store: WebProfile, load: () -> Unit) {

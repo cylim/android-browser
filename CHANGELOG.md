@@ -1098,6 +1098,8 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: on Android 10 and 12, the first Ctrl+Tab, Alt+Left, Alt+Right, Ctrl+Page Up or Ctrl+Page Down after a touch could do nothing. Android used the key up to give a view the focus. Okapi's window now always has a view with the focus.
 - Fixed: an answer that came after "Clear browsing data", or after clearing one site, could set its cookie again. A request can outlive its page, and Okapi now drops the answer to one sent before the clear.
+- Fixed: a site's service worker could go on after "Clear cookies and site data" and set the site's cookie again. On a busy device, one could also do so just after "Clear browsing data". Both now wait until the workers have ended.
+- A page asked for while its Profile or its site is being cleared comes once the clear has ended.
 - Suggestions hold up typing less with thousands of bookmarks. Okapi went through every ranked bookmark on the main thread for each letter, which took it about 80 ms with 10,000 bookmarks on a slow device, and now takes it about 5 ms.
 - Fixed: a page asked for just as the page before it failed to load could be lost. Okapi asks for it again.
 
