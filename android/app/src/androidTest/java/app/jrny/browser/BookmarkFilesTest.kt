@@ -53,6 +53,8 @@ class BookmarkFilesTest {
     private val iconFolder = File(context.cacheDir, "test-site-icons-${System.nanoTime()}")
     private val files = mutableListOf<File>()
     private lateinit var scope: CoroutineScope
+    /** What the services do for as long as they live: it ends before the database closes. */
+    private val servicesScope = kotlinx.coroutines.MainScope()
     private lateinit var browser: BrowserState
     private lateinit var personal: Profile
 
@@ -63,6 +65,7 @@ class BookmarkFilesTest {
         val services = BrowserServices(
             context, repositories, FakeDownloader(), PrivateTabs(), settings, linkWrappers,
             SearchSuggestions { _, _ -> emptyList() }, app.jrny.browser.icons.SiteIconStore(iconFolder),
+            scope = servicesScope,
         )
         browser = onMain { BrowserState(context, services, scope) }
         await("active Profile") { browser.active.value != null }
@@ -72,7 +75,7 @@ class BookmarkFilesTest {
     @After
     fun close() {
         onMain { browser.destroy() }
-        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
+        runBlocking { listOf(scope, servicesScope).forEach { it.coroutineContext.job.cancelAndJoin() } }
         database.close()
         context.deleteSharedPreferences(settingsFile)
         iconFolder.deleteRecursively()

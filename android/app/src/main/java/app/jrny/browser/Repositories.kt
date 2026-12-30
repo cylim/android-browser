@@ -88,6 +88,8 @@ class BrowserServices(
     private val releaseList: String = app.jrny.browser.engine.ReleaseList.ADDRESS,
     /** A server on this device that stands in for GitHub's releases, in tests and debug builds only, or "" for GitHub (ADR 0020). */
     private val updateServer: String = BuildConfig.UPDATE_SERVER,
+    /** It lives as long as the services do: as long as the process, for the app's. A test ends it before it closes its database. */
+    private val scope: kotlinx.coroutines.CoroutineScope = kotlinx.coroutines.MainScope(),
 ) {
     /**
      * The browser windows, at most two, each with a Profile of its own (SPEC, "Two browser
@@ -131,9 +133,6 @@ class BrowserServices(
         fallbackProfile = { context.getString(R.string.menu_profile) },
         fallbackFolder = { context.getString(R.string.folder_name_fallback) },
     )
-
-    /** It lives as long as the services do: as long as the process, for the app's. */
-    private val scope = kotlinx.coroutines.MainScope()
 
     /** Runs [work] past the end of the window that asks, as a closing window's last write. */
     fun outliving(work: suspend () -> Unit) {

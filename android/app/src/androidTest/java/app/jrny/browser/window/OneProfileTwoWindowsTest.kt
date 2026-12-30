@@ -55,6 +55,8 @@ class OneProfileTwoWindowsTest {
     private val linkWrappers = LinkWrapperRepository(context.getSharedPreferences(settingsFile, Context.MODE_PRIVATE))
     private val iconFolder = java.io.File(context.cacheDir, "test-one-profile-icons-${System.nanoTime()}")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /** What the services do for as long as they live: it ends before the database closes. */
+    private val servicesScope = kotlinx.coroutines.MainScope()
     private val windows = mutableListOf<BrowserState>()
     private lateinit var services: BrowserServices
     private lateinit var personal: Profile
@@ -65,13 +67,13 @@ class OneProfileTwoWindowsTest {
             repositories.profiles.ensureFirstProfile("Personal")
             personal = repositories.profiles.activeProfile.first()!!
         }
-        services = BrowserServices(context, repositories, FakeDownloader(), privateTabs, settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder))
+        services = BrowserServices(context, repositories, FakeDownloader(), privateTabs, settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder), scope = servicesScope)
     }
 
     @After
     fun close() {
         onMain { windows.forEach(BrowserState::destroy) }
-        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
+        runBlocking { listOf(scope, servicesScope).forEach { it.coroutineContext.job.cancelAndJoin() } }
         database.close()
         context.deleteSharedPreferences(settingsFile)
         iconFolder.deleteRecursively()

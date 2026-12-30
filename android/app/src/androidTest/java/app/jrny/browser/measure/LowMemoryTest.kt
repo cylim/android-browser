@@ -27,9 +27,10 @@ import app.jrny.browser.tab.PrivateTabs
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assume.assumeTrue
@@ -77,9 +78,12 @@ class LowMemoryTest {
         val repositories = Repositories(database)
         val prefs = context.getSharedPreferences("measure-${System.nanoTime()}", Context.MODE_PRIVATE)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        /** What the services do for as long as they live: it ends before the database closes. */
+        val servicesScope = kotlinx.coroutines.MainScope()
         val services = BrowserServices(
             context, repositories, FakeDownloader(), PrivateTabs(), SettingsRepository(prefs), LinkWrapperRepository(prefs),
             SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(File(context.cacheDir, "measure-icons")), liveTabLimit = limit,
+            scope = servicesScope,
         )
         runBlocking { repositories.profiles.ensureFirstProfile("Personal") }
         val browser = onMain { BrowserState(context, services, scope) }
@@ -150,7 +154,7 @@ class LowMemoryTest {
                 } finally {
                     instrumentation.sendStatus(0, Bundle().apply { putString(Instrumentation.REPORT_KEY_STREAMRESULT, lines.joinToString("\n", prefix = "\n", postfix = "\n")) })
                     onMain { browser.destroy() }
-                    scope.cancel()
+                    runBlocking { listOf(scope, servicesScope).forEach { it.coroutineContext.job.cancelAndJoin() } }
                     database.close()
                 }
             }

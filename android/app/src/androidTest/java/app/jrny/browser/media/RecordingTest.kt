@@ -54,6 +54,8 @@ class RecordingTest {
     private val settingsFile = "test-settings-${System.nanoTime()}"
     private val iconFolder = java.io.File(context.cacheDir, "test-site-icons-${System.nanoTime()}")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /** What the services do for as long as they live: it ends before the database closes. */
+    private val servicesScope = kotlinx.coroutines.MainScope()
     private var browser: BrowserState? = null
     private val server = TestServer(mapOf("/cam" to CAMERA_PAGE), loopback = true)
 
@@ -70,7 +72,7 @@ class RecordingTest {
         onMain { browser?.destroy() }
         // The recording ended with its Tab: the notification goes.
         await("no recording notification") { notification() == null }
-        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
+        runBlocking { listOf(scope, servicesScope).forEach { it.coroutineContext.job.cancelAndJoin() } }
         database.close()
         server.close()
         context.deleteSharedPreferences(settingsFile)
@@ -82,6 +84,7 @@ class RecordingTest {
         val services = BrowserServices(
             context, repositories, FakeDownloader(), PrivateTabs(), SettingsRepository(preferences), LinkWrapperRepository(preferences),
             SearchSuggestions { _, _ -> emptyList() }, app.jrny.browser.icons.SiteIconStore(iconFolder), LiveTabLimit.MOST,
+            scope = servicesScope,
         )
         return onMain { BrowserState(context, services, scope) }.also { browser = it }
     }

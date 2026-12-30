@@ -54,6 +54,7 @@ import app.jrny.browser.tab.PrivateTabs
 import app.jrny.browser.ui.theme.JrnyTheme
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityViewCheckResult
 import com.google.android.apps.common.testing.accessibility.framework.checks.TouchTargetSizeCheck
+import com.google.android.apps.common.testing.accessibility.framework.integrations.espresso.AccessibilityViewCheckException
 import com.google.android.apps.common.testing.accessibility.framework.integrations.espresso.AccessibilityValidator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -98,6 +99,8 @@ class AccessibilityChecksTest {
     private val linkWrappers = LinkWrapperRepository(context.getSharedPreferences(settingsFile, Context.MODE_PRIVATE))
     private val iconFolder = java.io.File(context.cacheDir, "test-accessibility-icons-${System.nanoTime()}")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /** What the services do for as long as they live: it ends before the database closes. */
+    private val servicesScope = kotlinx.coroutines.MainScope()
     private val downloader = FakeDownloader()
     private lateinit var browser: BrowserState
 
@@ -135,7 +138,7 @@ class AccessibilityChecksTest {
     @Before
     fun start() {
         runBlocking { repositories.profiles.ensureFirstProfile("Personal") }
-        val services = BrowserServices(context, repositories, downloader, PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder))
+        val services = BrowserServices(context, repositories, downloader, PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder), scope = servicesScope)
         browser = onMain { BrowserState(context, services, scope) }
         await("the first Profile", 15_000) { browser.activeProfile.value != null }
         val profile = onMain { browser.activeProfile.value!! }
@@ -172,7 +175,7 @@ class AccessibilityChecksTest {
     @After
     fun close() {
         onMain { browser.destroy() }
-        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
+        runBlocking { listOf(scope, servicesScope).forEach { it.coroutineContext.job.cancelAndJoin() } }
         database.close()
         context.deleteSharedPreferences(settingsFile)
         iconFolder.deleteRecursively()
@@ -210,12 +213,15 @@ class AccessibilityChecksTest {
                 compose.disableAccessibilityChecks()
             }
         } catch (e: Throwable) {
-            // The framework names no view for a missing label, so the nodes that can be tapped with no words are listed.
+            // The framework names no view for a missing label, so each view's class and place are told,
+            // and the nodes that can be tapped with no words.
             val unlabeled = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).fetchSemanticsNodes().filter {
                 it.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty() && it.config.getOrNull(SemanticsProperties.ContentDescription).isNullOrEmpty() &&
                     it.children.none { child -> !child.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty() }
             }.joinToString { "${it.config.getOrNull(SemanticsProperties.TestTag)} at ${it.boundsInWindow}" }
-            throw AssertionError("On $screen: ${e.message}\nTappable with no words: $unlabeled\nCut by scrolling: $cut\nCovered by cut rows: $coveredByCutRows", e)
+            val results = generateSequence(e) { it.cause }.filterIsInstance<AccessibilityViewCheckException>().firstOrNull()?.results.orEmpty()
+            val views = results.joinToString { "${it.element?.className} at ${it.element?.boundsInScreen}" }
+            throw AssertionError("On $screen: ${e.message}\nViews: $views\nTappable with no words: $unlabeled\nCut by scrolling: $cut\nCovered by cut rows: $coveredByCutRows", e)
         }
     }
 

@@ -85,6 +85,8 @@ class ExtensionProfilesTest {
     private val linkWrappers = LinkWrapperRepository(context.getSharedPreferences(settingsFile, Context.MODE_PRIVATE))
     private val iconFolder = java.io.File(context.cacheDir, "test-extension-profiles-icons-${System.nanoTime()}")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /** What the services do for as long as they live: it ends before the database closes. */
+    private val servicesScope = kotlinx.coroutines.MainScope()
     private val downloader = FakeDownloader()
     private lateinit var browser: BrowserState
     private lateinit var services: BrowserServices
@@ -104,7 +106,7 @@ class ExtensionProfilesTest {
         uninstall(LIMITED)
         uninstall(COOKIES)
         runBlocking { repositories.profiles.ensureFirstProfile("Personal") }
-        services = BrowserServices(context, repositories, downloader, PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder))
+        services = BrowserServices(context, repositories, downloader, PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder), scope = servicesScope)
         browser = onMain { BrowserState(context, services, scope) }
         compose.setContent { CompositionLocalProvider(LocalAuthenticator provides NoAuthenticator) { JrnyTheme { BrowserScreen(browser) } } }
     }
@@ -115,7 +117,7 @@ class ExtensionProfilesTest {
             uninstall(LIMITED)
             uninstall(COOKIES)
             onMain { browser.destroy() }
-            runBlocking { scope.coroutineContext.job.cancelAndJoin() }
+            runBlocking { listOf(scope, servicesScope).forEach { it.coroutineContext.job.cancelAndJoin() } }
             onMain { Extensions.limits = ExtensionLimits.NONE }
         } finally {
             database.close()

@@ -80,6 +80,8 @@ class LocksUiTest {
     private val linkWrappers = LinkWrapperRepository(context.getSharedPreferences(settingsFile, Context.MODE_PRIVATE))
     private val iconFolder = java.io.File(context.cacheDir, "test-locks-icons-${System.nanoTime()}")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /** What the services do for as long as they live: it ends before the database closes. */
+    private val servicesScope = kotlinx.coroutines.MainScope()
     private lateinit var browser: BrowserState
 
     /** Answers "yes" while [grants], and counts how often it was asked. */
@@ -96,7 +98,7 @@ class LocksUiTest {
     @Before
     fun start() {
         runBlocking { repositories.profiles.ensureFirstProfile("Personal") }
-        val services = BrowserServices(context, repositories, FakeDownloader(), PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder))
+        val services = BrowserServices(context, repositories, FakeDownloader(), PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder), scope = servicesScope)
         browser = onMain { BrowserState(context, services, scope) }
         compose.setContent {
             CompositionLocalProvider(LocalAuthenticator provides authenticator) {
@@ -108,7 +110,7 @@ class LocksUiTest {
     @After
     fun close() {
         onMain { browser.destroy() }
-        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
+        runBlocking { listOf(scope, servicesScope).forEach { it.coroutineContext.job.cancelAndJoin() } }
         database.close()
         context.deleteSharedPreferences(settingsFile)
         iconFolder.deleteRecursively()

@@ -105,6 +105,8 @@ class BrowserStateTest {
     }
     private val iconFolder = java.io.File(context.cacheDir, "test-site-icons-${System.nanoTime()}")
     private val siteIcons = app.jrny.browser.icons.SiteIconStore(iconFolder)
+    /** What the services do for as long as they live: it ends before the database closes. */
+    private val servicesScope = kotlinx.coroutines.MainScope()
     private val scopes = mutableListOf<CoroutineScope>()
     private val browsers = mutableListOf<BrowserState>()
 
@@ -118,7 +120,7 @@ class BrowserStateTest {
         onMain { browsers.forEach(BrowserState::destroy) }
         // Wait for the state flows' queries to finish: closing the database under a running one
         // crashes the test process.
-        runBlocking { scopes.forEach { it.coroutineContext.job.cancelAndJoin() } }
+        runBlocking { (scopes + servicesScope).forEach { it.coroutineContext.job.cancelAndJoin() } }
         database.close()
         context.deleteSharedPreferences(settingsFile)
         iconFolder.deleteRecursively()
@@ -128,7 +130,7 @@ class BrowserStateTest {
     private fun newBrowser(liveTabLimit: Int = LiveTabLimit.MOST, releaseList: String = app.jrny.browser.engine.ReleaseList.ADDRESS): BrowserState {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scopes += scope
-        val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons, liveTabLimit, releaseList)
+        val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons, liveTabLimit, releaseList, scope = servicesScope)
         return onMain { BrowserState(context, services, scope) }.also { browsers += it }
     }
 
@@ -1788,7 +1790,7 @@ class BrowserStateTest {
             val next = onMain { Tab(context, WebProfile.of(personal.id)) }
             try {
                 load(first, server.url("/a"), "cookie set")
-                val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons)
+                val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons, scope = servicesScope)
                 // As the app does at its start, then a page loads at once: it must not see the cookie.
                 onMain {
                     services.clearOnClose.atStart()
@@ -2731,7 +2733,7 @@ class BrowserStateTest {
             val bank = runBlocking { profiles.create("Bank", ProfileColor.Teal, ProfileIcon.Build, locked = true).also { profiles.activate(personal.id) } }
             val browser = newBrowser()
             await("Personal shown") { browser.active.value?.profile?.id == personal.id }
-            val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons)
+            val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons, scope = servicesScope)
             val files = listOf(work to "work.txt", bank to "bank.txt").map { (profile, name) ->
                 val file = "content://test/$name"
                 runBlocking { repositories.downloads.addSaved(profile.id, file, DownloadRequest(server.url("/$name"), name, "text/plain", 10, validator = "\"v1\"")) }
@@ -2772,7 +2774,7 @@ class BrowserStateTest {
             val (personal, work) = personalAndWork()
             val browser = newBrowser()
             await("Personal shown") { browser.active.value?.profile?.id == personal.id }
-            val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons)
+            val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons, scope = servicesScope)
             val file = "content://test/work.txt"
             runBlocking { repositories.downloads.addSaved(work.id, file, DownloadRequest(server.url("/work.txt"), "work.txt", "text/plain", 10, validator = "\"v1\"")) }
             downloader.status[file] = DownloadStatus.Failed(Failure.Network)

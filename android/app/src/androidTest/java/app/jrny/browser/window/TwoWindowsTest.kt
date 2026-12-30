@@ -61,6 +61,8 @@ class TwoWindowsTest {
     private val linkWrappers = LinkWrapperRepository(context.getSharedPreferences(settingsFile, Context.MODE_PRIVATE))
     private val iconFolder = java.io.File(context.cacheDir, "test-two-windows-icons-${System.nanoTime()}")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /** What the services do for as long as they live: it ends before the database closes. */
+    private val servicesScope = kotlinx.coroutines.MainScope()
     private val windows = mutableListOf<BrowserState>()
     private lateinit var services: BrowserServices
     private lateinit var personal: Profile
@@ -80,14 +82,14 @@ class TwoWindowsTest {
     @After
     fun close() {
         onMain { windows.forEach(BrowserState::destroy) }
-        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
+        runBlocking { listOf(scope, servicesScope).forEach { it.coroutineContext.job.cancelAndJoin() } }
         database.close()
         context.deleteSharedPreferences(settingsFile)
         iconFolder.deleteRecursively()
     }
 
     private fun services(liveTabLimit: Int = app.jrny.browser.LiveTabLimit.MOST) =
-        BrowserServices(context, repositories, FakeDownloader(), privateTabs, settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder), liveTabLimit)
+        BrowserServices(context, repositories, FakeDownloader(), privateTabs, settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder), liveTabLimit, scope = servicesScope)
 
     /** A window, as an activity makes one, showing [profile]: the first window, or the second once the first is open. */
     private fun window(profile: Profile, services: BrowserServices = this.services): BrowserState {
