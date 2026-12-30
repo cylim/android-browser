@@ -59,7 +59,7 @@ class SelfUpdateTest {
 
     private fun fileOf(bytes: ByteArray) = File(context.cacheDir, "update-test.apk").apply { writeBytes(bytes) }
 
-    private fun factsOf(bytes: ByteArray): ApkFacts? = SelfUpdater.factsOf(packages.getPackageArchiveInfo(fileOf(bytes).path, PackageManager.GET_SIGNING_CERTIFICATES))
+    private fun factsOf(bytes: ByteArray): ApkFacts? = SelfUpdater.factsOf(packages, fileOf(bytes))
 
     private val own: ApkFacts = SelfUpdater.factsOf(packages.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES))!!
 

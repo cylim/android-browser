@@ -1092,6 +1092,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - uBlock Origin turns on the regional filter list for the engine's language: the one chosen for Okapi in Android's settings, or else the device's, also one Okapi shows in English. With Okapi set to German it turned on EasyList Germany, and set to Bulgarian the Bulgarian list. SPEC and the privacy policy now say so.
 - A shared `data:` or `javascript:` text with links in it opens none of them and isn't searched for. A script written with a space after `javascript:`, such as `javascript: (function(){...})()`, and a `data:` address with a space after a `;` aren't searched for either.
 - The bar that says uBlock Origin couldn't be installed goes once uBlock Origin runs, added from addons.mozilla.org or turned on in the same run.
+- Okapi's own updates install on every build of Android 10. Some of them gave Okapi no signature for a downloaded file, and it refused each update there.
 
 ### Known limits
 

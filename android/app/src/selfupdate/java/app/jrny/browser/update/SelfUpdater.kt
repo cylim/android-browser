@@ -386,7 +386,7 @@ class SelfUpdater(
     /** Why [file], downloaded as [version], can't update this copy, or null when it can. */
     fun check(file: File, version: String): Refusal? {
         val packages = context.packageManager
-        val apk = factsOf(packages.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNING_CERTIFICATES))
+        val apk = factsOf(packages, file)
         val own = factsOf(packages.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)) ?: return Refusal.NotAnApp
         return UpdateVerdict.refusal(apk, own, Build.VERSION.SDK_INT, version)
     }
@@ -451,6 +451,19 @@ class SelfUpdater(
             owner?.takeIf { it != own }?.let { return@runCatching STORES[it] ?: it }
             installer?.let(STORES::get)
         }.getOrNull()
+
+        /**
+         * What Android's parser reads from [file], or null when it can't read it as a signed app.
+         * Some builds of Android 10 check a file's signature only when asked for it the older way,
+         * and give no signer for [PackageManager.GET_SIGNING_CERTIFICATES] alone, so every update
+         * was refused there. Asked both ways, they give the signers the newer way.
+         */
+        @Suppress("DEPRECATION")
+        @SuppressLint("PackageManagerGetSignatures") // The older answer itself is never read.
+        fun factsOf(packages: PackageManager, file: File): ApkFacts? {
+            val older = if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) PackageManager.GET_SIGNATURES else 0
+            return factsOf(packages.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNING_CERTIFICATES or older))
+        }
 
         /** What Android's parser read of [info], or null when it read nothing or no signer. */
         fun factsOf(info: PackageInfo?): ApkFacts? {
