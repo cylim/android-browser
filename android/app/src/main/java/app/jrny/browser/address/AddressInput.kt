@@ -174,11 +174,12 @@ object AddressInput {
     private val LOCAL_PATH = Regex("^(?:file|content|resource|chrome|jar|moz-extension):/", RegexOption.IGNORE_CASE)
 
     /**
-     * A `data:` address, its media type with no space in it up to the comma that starts the data,
-     * or a `javascript:` address, its script right after the colon (SPEC, "Address field"). A
-     * sentence that only starts with the word and a colon, such as `data: what is it`, is neither.
+     * A `data:` address, its media type up to the comma that starts the data, with spaces only
+     * after a `;`, or a `javascript:` address, its script right after the colon or after spaces
+     * when it doesn't start with a letter (SPEC, "Address field"). A sentence that only starts
+     * with the word and a colon, such as `data: what is it`, is neither.
      */
-    private val DATA_OR_SCRIPT = Regex("^(?:data:[^\\s,]*,|javascript:\\S)", RegexOption.IGNORE_CASE)
+    private val DATA_OR_SCRIPT = Regex("^(?:data:[^\\s,;]*(?:;\\s*[^\\s,;]*)*,|javascript:(?:\\S|\\s+[^\\s\\p{L}]))", RegexOption.IGNORE_CASE)
 
     /** An engine page as typed: `about:` and its name, perhaps with a query or a fragment. */
     private val ABOUT_PAGE = Regex("^about:[a-zA-Z0-9-]*(?:[?#]\\S*)?$", RegexOption.IGNORE_CASE)

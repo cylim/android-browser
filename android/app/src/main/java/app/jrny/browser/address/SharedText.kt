@@ -24,15 +24,16 @@ sealed interface SharedText {
         /** What [text] asks for, or null when it holds nothing. */
         fun of(text: String?): SharedText? {
             val shared = text?.take(MAX_TEXT)?.trim()?.ifEmpty { null } ?: return null
+            // An address that isn't a web page's, such as a file's or a script written out in full,
+            // opens nothing and is searched for neither, also when links stand inside it.
+            if (AddressInput.isOtherAddress(shared)) return null
             // "Look at this: https://example.com/a." The one address in a message opens.
             val links = LINK.findAll(shared).map { it.value.trimEnd { c -> c in TRAILING } }.distinct().toList()
             links.singleOrNull()?.let { link ->
                 return AddressInput.toAddress(link)?.let(::Link) ?: Search(searchable(shared))
             }
-            // A bare address, such as "example.com", opens as it would typed. One that isn't a web
-            // page's, such as a file's, opens nothing and is searched for neither.
+            // A bare address, such as "example.com", opens as it would typed.
             if (links.isEmpty()) {
-                if (AddressInput.isOtherAddress(shared)) return null
                 val address = AddressInput.toAddress(shared, SEARCH_MARKER)
                 if (address != null && !address.startsWith(SEARCH_MARKER)) return Link(address)
             }

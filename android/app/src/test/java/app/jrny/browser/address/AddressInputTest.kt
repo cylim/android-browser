@@ -155,6 +155,7 @@ class AddressInputTest {
             "data:,Hello", "data:text/html,<h1>Secret note</h1>", "data:text/html;base64,PGgxPlNlY3JldCBub3RlPC9oMT4=",
             "DATA:text/plain;charset=utf-8,two words", "  data:image/png;base64,iVBORw0KGgo=  ",
             "javascript:alert(1)", "JavaScript:void(0)", "javascript:(function(){document.title='x'})()", "javascript:is it code?",
+            "data:text/plain; charset=utf-8,private note", "javascript: (function(){document.title='x'})()", "javascript:  !function(){}()",
         )
         for (typed in notSearched) {
             assertNull(typed, address(typed))
@@ -168,6 +169,7 @@ class AddressInputTest {
             "data :,x" to "data+%3A%2Cx",
             "javascript: what is it" to "javascript%3A+what+is+it",
             "javascript:" to "javascript%3A",
+            "data: text, more" to "data%3A+text%2C+more",
             "metadata:,x" to "metadata%3A%2Cx",
         )
         for ((typed, query) in searched) {

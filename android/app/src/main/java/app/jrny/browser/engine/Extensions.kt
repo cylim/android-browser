@@ -786,13 +786,24 @@ object Extensions : ExtensionSwitch {
         }
     }
 
+    /** uBlock Origin runs after all, added or turned on by the person: the bar that says its install failed goes. */
+    private fun contentBlockerOn(extension: WebExtension) {
+        if (isContentBlocker(extension.id)) ContentBlockerStart.closeFailureNote()
+    }
+
     /** Any install, removal or change, from the person or from an update: the list is read again. */
     private object Changes : WebExtensionController.AddonManagerDelegate {
-        override fun onInstalled(extension: WebExtension) = refresh()
+        override fun onInstalled(extension: WebExtension) {
+            contentBlockerOn(extension)
+            refresh()
+        }
 
         override fun onUninstalled(extension: WebExtension) = refresh()
 
-        override fun onEnabled(extension: WebExtension) = refresh()
+        override fun onEnabled(extension: WebExtension) {
+            contentBlockerOn(extension)
+            refresh()
+        }
 
         override fun onDisabled(extension: WebExtension) = refresh()
 

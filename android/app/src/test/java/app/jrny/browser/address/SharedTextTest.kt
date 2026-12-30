@@ -28,6 +28,12 @@ class SharedTextTest {
         assertEquals(null, SharedText.of("javascript:alert(1)"))
         assertEquals(null, SharedText.of("data:text/html;base64,PGgxPlNlY3JldCBub3RlPC9oMT4="))
         assertEquals(SharedText.Search("data: what is it"), SharedText.of("data: what is it"))
+        // Links inside a script or a page don't make it a message: neither the link opens nor the text is searched for.
+        assertEquals(null, SharedText.of("javascript:location='https://evil.example/x'"))
+        assertEquals(null, SharedText.of("javascript:(function(){var s=document.createElement('script');s.src='https://a.example/x.js';location='https://b.example/'})()"))
+        assertEquals(null, SharedText.of("data:text/html,<a href=https://a.example>a</a>"))
+        assertEquals(null, SharedText.of("data:text/html,<a href=https://a.example>a</a> <a href=https://b.example>b</a> secret"))
+        assertEquals(null, SharedText.of("file:///sdcard/notes.txt?from=https://a.example"))
         assertEquals(null, SharedText.of("file:///data/data/app.jrny.browser/databases/jrny.db"))
         assertEquals(null, SharedText.of("content://media/external/file/12"))
     }

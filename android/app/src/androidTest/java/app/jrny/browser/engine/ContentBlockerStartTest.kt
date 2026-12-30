@@ -186,6 +186,27 @@ class ContentBlockerStartTest {
         }
     }
 
+    /** uBlock Origin turned on in the same run, as after the person added it from addons.mozilla.org: the bar goes. */
+    @Test
+    fun theFailureBarGoesOnceUBlockOriginRuns() {
+        val ublock = onMain { Extensions.installed.first { it.id == "uBlock0@raymondhill.net" } }
+        val tab = newTab()
+        onMain { ContentBlockerStart.failed() }
+        compose.setContent { JrnyTheme { BrowserWindow(tab, TestTabs.ui(), TestProfiles.ui()) } }
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("content-blocker-failed-prompt").fetchSemanticsNodes().isNotEmpty() }
+        try {
+            onMain { Extensions.setEnabled(ublock, false) }
+            await("uBlock Origin is off") { Extensions.installed.any { it.id == ublock.id && !it.metaData.enabled } }
+            compose.onNodeWithTag("content-blocker-failed-prompt").assertIsDisplayed()
+            onMain { Extensions.setEnabled(Extensions.installed.first { it.id == ublock.id }, true) }
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("content-blocker-failed-prompt").fetchSemanticsNodes().isEmpty() }
+            assertFalse(onMain { ContentBlockerStart.installFailed })
+        } finally {
+            onMain { Extensions.installed.firstOrNull { it.id == ublock.id && !it.metaData.enabled }?.let { Extensions.setEnabled(it, true) } }
+            await("uBlock Origin is on again") { Extensions.installed.any { it.id == ublock.id && it.metaData.enabled } }
+        }
+    }
+
     /** The engine says when an extension's background page runs, which is when uBlock Origin holds requests itself. */
     @Test
     fun theEngineSaysWhetherAnExtensionsBackgroundPageRuns() {

@@ -1089,7 +1089,9 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - When uBlock Origin can't be installed at the first start, a bar over the page says that pages load their ads and trackers until Okapi tries again at the next start. It shows once in that run.
 - A typed, pasted or shared `data:` or `javascript:` address, such as `data:text/html;base64,...`, is neither loaded nor sent to the search engine, and the note about addresses that aren't web pages shows. `data: what is it` is still a search.
-- uBlock Origin turns on the filter list for the language Okapi shows in. With Okapi in German it turned on EasyList Germany; SPEC and the privacy policy now name that language, not the device's.
+- uBlock Origin turns on the regional filter list for the engine's language: the one chosen for Okapi in Android's settings, or else the device's, also one Okapi shows in English. With Okapi set to German it turned on EasyList Germany, and set to Bulgarian the Bulgarian list. SPEC and the privacy policy now say so.
+- A shared `data:` or `javascript:` text with links in it opens none of them and isn't searched for. A script written with a space after `javascript:`, such as `javascript: (function(){...})()`, and a `data:` address with a space after a `;` aren't searched for either.
+- The bar that says uBlock Origin couldn't be installed goes once uBlock Origin runs, added from addons.mozilla.org or turned on in the same run.
 
 ### Known limits
 
