@@ -21,6 +21,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -229,6 +230,7 @@ class LibraryUiTest {
     fun aVisitCanBeRemovedAndClearingAsksFirst() {
         show(PHONE_PORTRAIT)
         openFromMenu("menu-history")
+        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Remove Mail from history").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("Remove Mail from history").performClick()
         compose.onNodeWithText("Remove this visit").performClick()
         assertEquals(listOf(visits[0]), deletedVisits)

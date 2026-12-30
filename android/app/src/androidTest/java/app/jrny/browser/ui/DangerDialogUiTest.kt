@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.stopClockUntilShown
+import app.jrny.browser.tapOnceArmed
 import app.jrny.browser.tab.DangerousSite
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.Assert.assertEquals
@@ -34,8 +35,7 @@ class DangerDialogUiTest {
         compose.onNodeWithText("Visit itisatrap.org anyway?").assertExists()
         compose.onNodeWithText("Safe Browsing reports this site as deceptive. It may pose as a site you trust to get your password, card number or other details.").assertExists()
         compose.onNodeWithText("Okapi opens it this once, in this Tab only, and warns you again the next time.").assertExists()
-        compose.mainClock.advanceTimeBy(600)
-        compose.onNodeWithTag("danger-visit").performClick()
+        compose.tapOnceArmed("danger-visit") { visited > 0 }
         assertEquals(1, visited)
     }
 }

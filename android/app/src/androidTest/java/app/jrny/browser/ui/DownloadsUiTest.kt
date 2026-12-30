@@ -25,6 +25,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.tapUntil
 import app.jrny.browser.TestServer
 import app.jrny.browser.stopClockUntilShown
+import app.jrny.browser.tapOnceArmed
 import app.jrny.browser.TestPages.runInPage
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
@@ -133,8 +134,7 @@ class DownloadsUiTest {
         compose.onNodeWithTag("confirm-download").performClick()
         assertEquals(emptyList<DownloadRequest>(), started)
 
-        compose.mainClock.advanceTimeBy(600)
-        compose.onNodeWithTag("confirm-download").performClick()
+        compose.tapOnceArmed("confirm-download") { started.isNotEmpty() }
         assertEquals(listOf("report.pdf"), started.map { it.fileName })
         compose.mainClock.autoAdvance = true
     }

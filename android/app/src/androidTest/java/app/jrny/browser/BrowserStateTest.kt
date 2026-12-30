@@ -3436,7 +3436,8 @@ class BrowserStateTest {
             onMain { browser.closeAllTabs() }
             await("one empty Tab left") { browser.active.value?.tabs?.let { it.size == 1 && it.single().url == null } == true }
             await("one offer for every page") { browser.justClosed.size == count }
-            assertEquals((0 until count).map { server.url("/p$it") }.toSet(), browser.recentlyClosed.value?.second.orEmpty().map { it.url }.toSet())
+            val every = (0 until count).map { server.url("/p$it") }.toSet()
+            await("every page on the list of closed Tabs") { browser.recentlyClosed.value?.second.orEmpty().map { it.url }.toSet() == every }
             Thread.sleep(500)
             watching.cancel()
             assertTrue("the Tab list changed ${lists.get()} times", lists.get() <= 3)

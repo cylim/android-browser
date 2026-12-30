@@ -111,13 +111,18 @@ class SyncJobTest {
         root.deleteRecursively()
     }
 
-    /** Runs the job as Android would once its time and network have come, and waits for it to end. */
-    private fun runJob() {
+    /**
+     * Runs the job as Android would once its time and network have come, and waits for it to end.
+     * Android can run a new job at once, so a job that ends itself is made in [schedule], once
+     * this watches for it.
+     */
+    private fun runJob(schedule: () -> Unit = {}) {
         // The scheduler can take more than a second to start the job, so wait for the job itself to ask for its Sync.
         val started = java.util.concurrent.CountDownLatch(1)
         val syncOf = SyncJob.syncOf
         SyncJob.syncOf = { started.countDown(); syncOf(it) }
         try {
+            schedule()
             // A busy device can leave the request without starting the job, so ask again.
             val answers = mutableListOf<String>()
             while (answers.size < 6 && started.count > 0) {
@@ -207,9 +212,8 @@ class SyncJobTest {
         assertNull("turning sync off cancels the job", jobs.getPendingJob(SyncJob.ID))
 
         // A job left from before, as after a crash between the two, syncs nothing and cancels itself.
-        SyncJob.schedule(context)
         val before = phone.runs
-        runJob()
+        runJob { SyncJob.schedule(context) }
         assertEquals(before, phone.runs)
         assertEquals(emptyList<String>(), shared.list().orEmpty().toList())
         assertNull(jobs.getPendingJob(SyncJob.ID))

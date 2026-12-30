@@ -7,6 +7,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.TestCertificate
 import app.jrny.browser.stopClockUntilShown
+import app.jrny.browser.tapOnceArmed
 import app.jrny.browser.tab.RefusedCertificate
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.Assert.assertEquals
@@ -39,8 +40,7 @@ class CertificateDialogUiTest {
         compose.onNodeWithText("The site signed its certificate itself, so no authority vouches for it.").assertExists()
         compose.onNodeWithText("Its certificate doesn't name this address.").assertExists()
         compose.onNodeWithText("Continue to 192.168.1.1").assertExists()
-        compose.mainClock.advanceTimeBy(600)
-        compose.onNodeWithTag("certificate-continue").performClick()
+        compose.tapOnceArmed("certificate-continue") { continued > 0 }
         assertEquals(1, continued)
     }
 

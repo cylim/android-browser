@@ -2,6 +2,7 @@ package app.jrny.browser.ui
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertTextContains
@@ -48,7 +49,7 @@ class TabsAndDataUiTest {
                 )
             }
         }
-        compose.onNodeWithText("Recently closed").assertExists()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Recently closed").fetchSemanticsNodes().isNotEmpty() }
         // Recently closed has a heading, and so has the day of the visit.
         assertEquals(2, compose.onAllNodesWithTag("history-heading").fetchSemanticsNodes().size)
         compose.onNodeWithText("Seen page").assertExists()

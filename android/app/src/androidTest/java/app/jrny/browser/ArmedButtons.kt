@@ -2,6 +2,8 @@ package app.jrny.browser
 
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 
 /**
  * For tests of a question a page raises, whose yes waits a moment before it takes a tap (SPEC,
@@ -15,5 +17,20 @@ fun ComposeTestRule.stopClockUntilShown(tag: String) {
         check(System.currentTimeMillis() < deadline) { "$tag never showed" }
         mainClock.advanceTimeByFrame()
         Thread.sleep(16)
+    }
+}
+
+/**
+ * After [stopClockUntilShown]: lets [tag]'s wait pass and taps it, until [answered]. The wait starts
+ * only once the question's window has the focus, which Android gives it in its own time.
+ */
+fun ComposeTestRule.tapOnceArmed(tag: String, answered: () -> Boolean) {
+    val deadline = System.currentTimeMillis() + 15_000
+    while (!answered()) {
+        check(System.currentTimeMillis() < deadline) { "$tag never took a tap" }
+        mainClock.advanceTimeBy(600)
+        if (onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()) onAllNodesWithTag(tag).onFirst().performClick()
+        mainClock.advanceTimeByFrame()
+        Thread.sleep(50)
     }
 }

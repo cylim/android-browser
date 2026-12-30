@@ -456,7 +456,9 @@ class ErrorPagesTest {
                 for (zoom in listOf(100, 200)) {
                     app.jrny.browser.TestPages.onMain { app.jrny.browser.engine.Engine.applyPageSettings(context, app.jrny.browser.engine.PageSettings(textZoom = zoom, safeBrowsing = true, dark = false)) }
                     Thread.sleep(500)
-                    val (button, other, apart) = app.jrny.browser.TestPages.runInPage(tab, measure)!!.trim('"').split(',').map(String::toInt)
+                    // Okapi's part of the page answers a moment after the page has loaded.
+                    val measured = generateSequence { app.jrny.browser.TestPages.runInPage(tab, measure) ?: "".also { Thread.sleep(250) } }.take(100).first { it.isNotEmpty() }
+                    val (button, other, apart) = measured.trim('"').split(',').map(String::toInt)
                     assertTrue("button $button at $zoom%", button >= 48)
                     assertTrue("other $other at $zoom%", other >= 48)
                     assertTrue("apart $apart at $zoom%", apart >= 16)

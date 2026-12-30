@@ -122,10 +122,13 @@ class KeyboardShortcutsTest {
         Espresso.closeSoftKeyboard()
         repeat(2) {
             val from = selected().id
-            compose.waitUntil(10_000) {
-                InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
-                onWindow { it.isInTouchMode }
+            // Android 10 goes to touch mode only as a finger comes down. This one lifts without a tap.
+            val at = onWindow { android.graphics.PointF(it.width / 2f, it.height / 2f) }
+            val now = SystemClock.uptimeMillis()
+            for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_CANCEL)) {
+                InstrumentationRegistry.getInstrumentation().sendPointerSync(android.view.MotionEvent.obtain(now, now, action, at.x, at.y, 0))
             }
+            compose.waitUntil(5_000) { onWindow { it.isInTouchMode } }
             assertTrue("a view in the window kept the focus", onWindow { window ->
                 window.findFocus()?.clearFocus()
                 window.findFocus().let { it == null || it is ShortcutKeys }

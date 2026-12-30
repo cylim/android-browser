@@ -231,7 +231,8 @@ class MainActivityTest {
             .putExtra(app.jrny.browser.download.DownloadNotifications.EXTRA_RETRY, "a key from another run")
         val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
         context.startActivity(retry.setClass(context, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("close-panel").fetchSemanticsNodes().isNotEmpty() }
+        // The intent pauses the window for a moment, and it then has no nodes at all.
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("close-panel").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
         assertTrue(compose.onAllNodesWithText("Downloads").fetchSemanticsNodes().isNotEmpty())
     }
 

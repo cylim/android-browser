@@ -26,6 +26,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.tapUntil
 import app.jrny.browser.TestServer
 import app.jrny.browser.stopClockUntilShown
+import app.jrny.browser.tapOnceArmed
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.site.SiteOrigin
@@ -302,8 +303,7 @@ class PageAsksUiTest {
         compose.onNodeWithTag("permission-dialog").assertExists()
         assertEquals(emptyList<Any>(), remembered)
 
-        compose.mainClock.advanceTimeBy(600)
-        compose.onNodeWithTag("permission-always").performClick()
+        compose.tapOnceArmed("permission-always") { remembered.isNotEmpty() }
         compose.mainClock.autoAdvance = true
         awaitTitle("granted")
         assertEquals(listOf(Triple(SiteOrigin.of(tab.url)!!, setOf(SiteSetting.Camera), true)), remembered)
@@ -808,8 +808,7 @@ class PageAsksUiTest {
         compose.mainClock.advanceTimeByFrame()
         compose.onNodeWithTag("page-confirm").assertExists()
 
-        compose.mainClock.advanceTimeBy(600)
-        compose.onNodeWithTag("page-prompt-ok").performClick()
+        compose.tapOnceArmed("page-prompt-ok") { compose.onAllNodesWithTag("page-confirm").fetchSemanticsNodes().isEmpty() }
         compose.mainClock.autoAdvance = true
         awaitTitle("answered true")
     }
