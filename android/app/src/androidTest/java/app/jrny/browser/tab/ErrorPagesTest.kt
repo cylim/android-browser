@@ -26,6 +26,44 @@ class ErrorPagesTest {
     private fun html(address: String): String = String(Base64.decode(address.substringAfter(";base64,"), Base64.DEFAULT))
 
     /**
+     * The engine can stop the page the person asked for as it reports the failure of the page
+     * before. That page then loads again, whether the failure came before or after it started.
+     */
+    @Test
+    fun aPageTheEngineDroppedWithThePageBeforesFailureLoadsAgain() {
+        val gone = "http://127.0.0.1:9/gone"
+        val next = app.jrny.browser.TestPages.page("<title>next</title>")
+        val refused = WebRequestError(WebRequestError.ERROR_CONNECTION_REFUSED, WebRequestError.ERROR_CATEGORY_NETWORK)
+        for (startedFirst in listOf(true, false)) {
+            val tab = app.jrny.browser.TestPages.onMain {
+                Tab(context, app.jrny.browser.profile.WebProfile.of(app.jrny.browser.profile.ProfileId("test-error-dropped-load")))
+            }
+            try {
+                app.jrny.browser.TestPages.onMain {
+                    val session = tab.session
+                    val progress = session.progressDelegate!!
+                    val pages = session.navigationDelegate!!
+                    progress.onPageStart(session, gone)
+                    tab.load(next)
+                    // The engine drops it.
+                    session.stop()
+                    if (startedFirst) {
+                        progress.onPageStop(session, false)
+                        progress.onPageStart(session, next)
+                    }
+                    assertNull(pages.onLoadError(session, gone, refused))
+                    assertNull(tab.loadError)
+                    if (!startedFirst) progress.onPageStart(session, next)
+                    progress.onPageStop(session, false)
+                }
+                app.jrny.browser.TestPages.await("the page, started first: $startedFirst", 15_000) { !tab.isLoading && tab.title == "next" }
+            } finally {
+                app.jrny.browser.TestPages.onMain { tab.destroy() }
+            }
+        }
+    }
+
+    /**
      * The engine can report a load's failure after the next page started, when a restored Tab's
      * reload fails as another load begins. That failure gets no error page, which would take the
      * newer page's place. The newer page's own failure still gets one.

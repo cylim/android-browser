@@ -1019,6 +1019,15 @@ class Tab(
      */
     private var supersededUrl: String? = null
 
+    /** The page that was on its way when the person asked for another one. */
+    private var outrunUrl: String? = null
+
+    /**
+     * The page the person asked for that the engine may drop: it can stop the page on its way as
+     * it reports the failure of the one before. If the load then ends with no page, it goes again.
+     */
+    private var mayDrop: String? = null
+
     /** The address whose load failed, while [loadFailed]: another address that arrives ends the failure. */
     private var failedUrl: String? = null
 
@@ -1196,6 +1205,7 @@ class Tab(
         restoringTitle = null
         addressRequested = true
         personLoadUri = address.takeIf { byPerson }
+        outrunUrl = startedUrl.takeIf { isLoading && byPerson }
         loadsDecided++
         if (byPerson && LocalNetwork.blocked(context, address)) localNetworkAsk = true
         started = true
@@ -1423,7 +1433,10 @@ class Tab(
         }
     }
 
-    fun stop() = session.stop()
+    fun stop() {
+        mayDrop = null
+        session.stop()
+    }
 
     /**
      * Loads [address], which the person or Okapi asked for. GeckoView refuses a `data:` page at
@@ -2146,9 +2159,14 @@ class Tab(
 
         override fun onLoadError(session: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
             if (session != this@Tab.session || uri == null) return null
-            // An earlier page's failure, told after the next page started: no error page, which
-            // would replace the next page. Null makes the engine show nothing.
-            if (uri == supersededUrl && uri != startedUrl) return null
+            // An earlier page's failure, told after the person asked for the next page or after it
+            // started: no error page, which would replace the next page. Null makes the engine
+            // show nothing.
+            val asked = personLoadUri
+            if (uri != startedUrl && uri == supersededUrl || uri == outrunUrl && asked != null && uri != asked) {
+                mayDrop = asked
+                return null
+            }
             // The page didn't load. Keep the title it was saved with, or none, so the Tab shows its site.
             loadFailed = true
             failedUrl = uri
@@ -2185,6 +2203,7 @@ class Tab(
             loadingOwnBlank = url == "about:blank" && this@Tab.url != "about:blank"
             if (loadingOwnBlank) return
             pageStarts++
+            if (url != mayDrop) mayDrop = null
             supersededUrl = startedUrl.takeIf { startedFailed }
             startedUrl = url
             startedFailed = false
@@ -2266,6 +2285,10 @@ class Tab(
                 return
             }
             startedFailed = !success
+            mayDrop?.let { dropped ->
+                mayDrop = null
+                if (!success && pageStarting) return loadInto(session, dropped)
+            }
             isLoading = false
             // No page arrived: a 204, a stop, a file. The Tab goes back to the page it shows.
             if (pageStarting) {
