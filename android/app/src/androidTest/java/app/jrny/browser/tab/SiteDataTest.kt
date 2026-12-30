@@ -2,6 +2,7 @@ package app.jrny.browser.tab
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.TestPages
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.TestServer
@@ -118,6 +119,12 @@ class SiteDataTest {
     fun aProfileListsTheSitesThatKeepDataInItAndClearsOneWithoutOpeningIt() {
         val profile = WebProfile.of(ProfileId("test-site-data-list-${System.nanoTime()}"))
         val other = WebProfile.of(ProfileId("test-site-data-list-other-${System.nanoTime()}"))
+        // In a new process the engine starts Okapi's helper with the first page, and gives null until then.
+        val first = onMain { Tab(context, other).also { tabs += it } }
+        onMain { first.load(TestPages.page("<title>first</title>")) }
+        awaitTitle(first, "first")
+        val deadline = System.currentTimeMillis() + 15_000
+        while (sitesWithData(profile) == null && System.currentTimeMillis() < deadline) Thread.sleep(100)
         assertEquals(emptyList<String>(), sitesWithData(profile))
         val tab = opened(profile)
         // Its page closes: the list comes from the store, not from a page.

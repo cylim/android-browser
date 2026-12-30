@@ -42,6 +42,7 @@ class PasswordManagerRowTest {
     @Test
     fun withNoneChosenItSaysSoAndLeadsToAndroidsList() {
         shell("settings delete secure autofill_service")
+        compose.waitUntil(10_000) { passwordManager(instrumentation.targetContext) == null }
         compose.setContent { JrnyTheme { PasswordManagerRow() } }
         compose.onNodeWithText("None").assertExists()
         compose.onNodeWithText("None is chosen, so sign-ins aren't saved. Okapi keeps no passwords. Tap to choose one in Android's settings.").assertExists()
@@ -55,6 +56,8 @@ class PasswordManagerRowTest {
     @Test
     fun aChosenOneIsNamed() {
         shell("settings put secure autofill_service app.jrny.browser.test/${TestPasswordManager::class.java.name}")
+        // Android's Autofill service hears of the change a moment later.
+        compose.waitUntil(10_000) { passwordManager(instrumentation.targetContext) != null }
         compose.setContent { JrnyTheme { PasswordManagerRow() } }
         compose.onNodeWithTag("setting-password-manager").assertExists()
         compose.onNodeWithText("Test password manager").assertExists()

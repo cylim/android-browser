@@ -118,8 +118,13 @@ class SyncJobTest {
         val syncOf = SyncJob.syncOf
         SyncJob.syncOf = { started.countDown(); syncOf(it) }
         try {
-            shell("cmd jobscheduler run -f ${context.packageName} ${SyncJob.ID}")
-            assertTrue("the job started", started.await(20, TimeUnit.SECONDS))
+            // A busy device can leave the request without starting the job, so ask again.
+            val answers = mutableListOf<String>()
+            while (answers.size < 6 && started.count > 0) {
+                answers += shell("cmd jobscheduler run -f ${context.packageName} ${SyncJob.ID}").trim()
+                started.await(5, TimeUnit.SECONDS)
+            }
+            assertTrue("the job started: $answers", started.count == 0L)
             // The job ends within seconds; then the scheduler no longer lists it as running.
             val deadline = System.currentTimeMillis() + 20_000
             while (System.currentTimeMillis() < deadline && shell("cmd jobscheduler get-job-state ${context.packageName} ${SyncJob.ID}").contains("active")) Thread.sleep(200)

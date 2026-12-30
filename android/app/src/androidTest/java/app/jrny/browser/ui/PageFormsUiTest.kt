@@ -186,8 +186,7 @@ class PageFormsUiTest {
 
         compose.runOnUiThread { tab.load(next) }
         compose.waitUntil(10_000) { exists("page-leave") }
-        compose.onNodeWithText("Leave").performClick()
-        compose.waitUntil(15_000) { tab.title == "next" }
+        TestPages.tapUntil(compose, "page-leave-ok") { tab.title == "next" }
     }
 
     @Test
@@ -211,9 +210,7 @@ class PageFormsUiTest {
 
         compose.runOnUiThread { tab.reload() }
         compose.waitUntil(10_000) { exists("page-resend") }
-        compose.onNodeWithTag("page-resend").assertExists()
-        compose.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext.getString(app.jrny.browser.R.string.resend)).performClick()
-        compose.waitUntil(15_000) { sends() == 2 }
+        TestPages.tapUntil(compose, "page-resend-ok") { sends() == 2 }
     }
 
     private companion object {
