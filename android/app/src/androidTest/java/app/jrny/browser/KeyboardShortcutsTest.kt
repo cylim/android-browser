@@ -103,6 +103,38 @@ class KeyboardShortcutsTest {
         compose.waitUntil(10_000) { tabs().size == before && tabs().none { it.id == added } }
     }
 
+    private fun <T> onWindow(ask: (android.view.View) -> T): T {
+        var answer: T? = null
+        compose.activityRule.scenario.onActivity { answer = ask(it.window.decorView) }
+        return answer!!
+    }
+
+    /**
+     * After a touch no view may have the focus, as once a Tab's page is gone. Android 10 and 12
+     * then use up the first Tab, arrow or Page key to give a view the focus.
+     */
+    @Test
+    fun theFirstKeyAfterATouchWorksWhileNothingHasTheFocus() {
+        focusedPage("first")
+        val first = selected().id
+        press(KeyEvent.KEYCODE_T)
+        compose.waitUntil(10_000) { selected().id != first }
+        Espresso.closeSoftKeyboard()
+        repeat(2) {
+            val from = selected().id
+            compose.waitUntil(10_000) {
+                InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
+                onWindow { it.isInTouchMode }
+            }
+            assertTrue("a view in the window kept the focus", onWindow { window ->
+                window.findFocus()?.clearFocus()
+                window.findFocus().let { it == null || it is ShortcutKeys }
+            })
+            press(KeyEvent.KEYCODE_TAB)
+            compose.waitUntil(5_000) { selected().id != from }
+        }
+    }
+
     @Test
     fun ctrlLPutsTheFocusInTheAddressField() {
         focusedPage("page")

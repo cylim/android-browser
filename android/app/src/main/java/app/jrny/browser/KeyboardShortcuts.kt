@@ -7,6 +7,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.KeyboardShortcutGroup
 import android.view.KeyboardShortcutInfo
+import android.view.ViewTreeObserver
 import androidx.annotation.StringRes
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -120,9 +121,43 @@ private const val ALT = KeyEvent.META_ALT_ON
  * Android gives a hardware key to the keyboard app before the activity sees it, and Gboard can
  * keep one for itself: on a device that had just started, it kept Ctrl+Shift+Tab. [take] returns
  * true for a key it used.
+ *
+ * It sees keys only on their way to the view with the focus, so it holds the focus itself while
+ * no other view does, as after a touch or once a closed Tab's page is gone. Android 10 and 12 also
+ * use up the first Tab, arrow or Page key then, to give some view the focus, and Ctrl+Tab did
+ * nothing. Views inside it come first whenever the window gives out the focus.
  */
 class ShortcutKeys(context: Context, private val take: (KeyEvent) -> Boolean) : FrameLayout(context) {
+    private val holdFocus = ViewTreeObserver.OnGlobalFocusChangeListener { _, new -> if (new == null) takeFocus() }
+
+    init {
+        isFocusable = true
+        isFocusableInTouchMode = true
+        descendantFocusability = FOCUS_AFTER_DESCENDANTS
+        // Only the keys need it: TalkBack passes it by, and nothing is drawn over the window.
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        defaultFocusHighlightEnabled = false
+    }
+
     override fun dispatchKeyEventPreIme(event: KeyEvent): Boolean = take(event) || super.dispatchKeyEventPreIme(event)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        viewTreeObserver.addOnGlobalFocusChangeListener(holdFocus)
+        if (rootView.findFocus() == null) takeFocus()
+    }
+
+    override fun onDetachedFromWindow() {
+        viewTreeObserver.removeOnGlobalFocusChangeListener(holdFocus)
+        super.onDetachedFromWindow()
+    }
+
+    /** Takes the focus itself, where requestFocus alone would hand it to a view inside. */
+    private fun takeFocus() {
+        descendantFocusability = FOCUS_BEFORE_DESCENDANTS
+        requestFocus()
+        descendantFocusability = FOCUS_AFTER_DESCENDANTS
+    }
 }
 
 /**

@@ -173,8 +173,8 @@ open class MainActivity : ComponentActivity() {
     }
 
     /**
-     * The shortcuts while no view has the focus: [ShortcutKeys] sees keys only on their way to
-     * a focused view.
+     * The shortcuts while the view with the focus has no place on the screen yet: Android gives
+     * [ShortcutKeys] no key then.
      *
      * androidx.core marks its own override restricted; calling the activity's own super is meant.
      */
