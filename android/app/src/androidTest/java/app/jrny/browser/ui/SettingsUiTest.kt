@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.pressBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,7 +42,6 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.titled
@@ -724,7 +724,7 @@ class SettingsUiTest {
         compose.onNodeWithTag("bottom-bar").assertDoesNotExist()
         compose.onNodeWithTag("settings-pending-removal").performScrollTo().assertExists()
         compose.onNodeWithText("Version 1.2.3, with the GeckoView ${org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION} engine").performScrollTo().assertExists()
-        Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("panel-Settings").assertDoesNotExist()
         compose.onNodeWithTag("bottom-bar").assertExists()
     }

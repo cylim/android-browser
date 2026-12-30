@@ -1,7 +1,7 @@
 package app.jrny.browser.tab
 
+import app.jrny.browser.closeKeyboard
 import app.jrny.browser.patientActivityRule
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.BrowserState
 import app.jrny.browser.LeavesTabsAsFound
@@ -92,7 +92,7 @@ class VisitedLinksTest {
         onMain { browser.openTab(browser.active.value!!.profile) }
         await("a new Tab") { browser.active.value?.selected?.id.let { it != null && it != before } }
         opened += onMain { browser.active.value!!.selected.id }
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         return shown().also { pages += it; load(it, path) }
     }
 

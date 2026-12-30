@@ -17,7 +17,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.TestPages.page
 import app.jrny.browser.TestPages.tapUntil
@@ -101,7 +100,7 @@ class TabsEndToEndTest {
         val added = selected()
         assertNull(added.url)
         // A new Tab opens with the keyboard up for an address. The test types none.
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         load(secondPage, "second page")
 
         compose.activityRule.scenario.recreate()
@@ -133,7 +132,7 @@ class TabsEndToEndTest {
         val before = tabs().size
         openTabFromTheUi()
         compose.waitUntil(10_000) { tabs().size == before + 1 }
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         load(gone, "closed page")
         val closed = selected().id
         // A notice of another kind is up at the same time: "Undo" still shows.

@@ -1,5 +1,7 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.closeKeyboard
+import app.jrny.browser.pressBack
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -33,7 +35,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.titled
@@ -209,7 +210,7 @@ class PinnedUiTest {
      */
     private fun confirmName() {
         compose.onNodeWithTag("confirm-name").assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("tab-row-11").fetchSemanticsNodes().isNotEmpty() }
     }
 
@@ -560,7 +561,7 @@ class PinnedUiTest {
         compose.onNodeWithTag("folder-new-inside").performClick()
         compose.onNodeWithTag("name-field").performTextReplacement("Alpha Co")
         compose.onNodeWithTag("confirm-name").assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         compose.waitUntil(10_000) { addedInside.isNotEmpty() }
         assertEquals(listOf("Alpha Co" to clients), addedInside)
     }
@@ -773,7 +774,7 @@ class PinnedUiTest {
         // The first of the Folder's Tabs can only go down, the last only up.
         compose.onNodeWithTag("tab-row-14").performTouchInput { longClick() }
         compose.onNodeWithTag("tab-up").assertDoesNotExist()
-        Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("tab-row-16").performTouchInput { longClick() }
         compose.onNodeWithTag("tab-down").assertDoesNotExist()
         compose.onNodeWithTag("tab-up").performClick()

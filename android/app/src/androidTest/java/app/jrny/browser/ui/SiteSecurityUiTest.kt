@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.pressBack
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.ForcedSize
@@ -145,7 +146,7 @@ class SiteSecurityUiTest {
         show(PHONE_PORTRAIT, private = false)
         compose.onNodeWithTag("site-security").performClick()
         compose.onNodeWithTag("site-security-sheet").assertIsDisplayed()
-        androidx.test.espresso.Espresso.pressBack()
+        pressBack()
         compose.waitForIdle()
         compose.onNodeWithTag("site-security-sheet").assertDoesNotExist()
         assertEquals(server.url("/form"), tab.url)

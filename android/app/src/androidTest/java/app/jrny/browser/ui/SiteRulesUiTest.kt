@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.pressBack
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -30,7 +31,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.LinkOffer
@@ -154,7 +154,7 @@ class SiteRulesUiTest {
         // Nothing to check a link against yet.
         compose.onNodeWithTag("check-link").assertDoesNotExist()
 
-        Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("panel-Settings").assertExists()
         compose.onNodeWithTag("setting-site-rules").performScrollTo().performClick()
         compose.onNodeWithTag("panel-back").performClick()
@@ -381,7 +381,7 @@ class SiteRulesUiTest {
         compose.onNodeWithTag("panel-LinkWrappers").assertExists()
         compose.onNodeWithTag("panel-SiteRules").assertDoesNotExist()
         // Back leads to the Site Rules again.
-        Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("panel-SiteRules").assertExists()
     }
 

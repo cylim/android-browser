@@ -1,8 +1,8 @@
 package app.jrny.browser.library
 
+import app.jrny.browser.closeKeyboard
 import app.jrny.browser.LeavesTabsAsFound
 import app.jrny.browser.patientActivityRule
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.BrowserState
 import app.jrny.browser.MainActivity
@@ -47,7 +47,7 @@ class ReadingCopyWindowTest {
             }
             tab != null
         }
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         return tab!!
     }
 

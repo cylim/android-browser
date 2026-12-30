@@ -1,5 +1,7 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.closeKeyboard
+import app.jrny.browser.pressBack
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertHasClickAction
 
@@ -219,7 +221,7 @@ class ProfilesUiTest {
         onScreen = false
         compose.onNodeWithTag("profile-elsewhere-test-2", useUnmergedTree = true).assertTextEquals("In a window that isn't on screen")
         // Back closes the menu, as a tap beside it does.
-        androidx.test.espresso.Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("profile-list").assertDoesNotExist()
         assertEquals(emptyList<Profile>(), switched)
     }
@@ -398,7 +400,7 @@ class ProfilesUiTest {
         // This checks the editor without the keyboard. Once on Android 12 the name field got the
         // keyboard without a tap, and a Pixel 5 then has no room for the emoji row above it.
         compose.waitForIdle()
-        androidx.test.espresso.Espresso.closeSoftKeyboard()
+        closeKeyboard()
         compose.onNodeWithTag("icon-Person").assertIsDisplayed()
         compose.onNodeWithTag("emoji-🏠").assertIsDisplayed()
         // Unclipped: the colors may be below the fold, where the clipped bounds are empty.

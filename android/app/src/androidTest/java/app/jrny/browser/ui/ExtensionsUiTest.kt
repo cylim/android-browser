@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.pressBack
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -10,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestServer
@@ -92,7 +92,7 @@ class ExtensionsUiTest {
         // uBlock Origin's sites trusted in one Profile are trusted in the others it works in.
         compose.onNodeWithText("Sites you trust here are trusted in every Profile it works in.").assertIsDisplayed()
 
-        Espresso.pressBack()
+        pressBack()
         compose.waitUntil(5_000) { Extensions.popup == null }
     }
 
@@ -140,9 +140,9 @@ class ExtensionsUiTest {
         compose.onNodeWithTag("content-blocker-off-note").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("extension-permissions").performScrollTo().assertIsDisplayed()
 
-        Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("panel-Extensions").assertIsDisplayed()
-        Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("panel-Settings").assertIsDisplayed()
     }
 
@@ -152,7 +152,7 @@ class ExtensionsUiTest {
         compose.onNodeWithTag("menu-extensions").performScrollTo().performClick()
         compose.onNodeWithTag("extension-switch-${ublock.id}").performScrollTo().performClick()
         compose.waitUntil(15_000) { Extensions.installed.any { it.id == ublock.id && !it.metaData.enabled } }
-        Espresso.pressBack()
+        pressBack()
 
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-extensions").performScrollTo()

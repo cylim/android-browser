@@ -1,8 +1,8 @@
 package app.jrny.browser.media
 
+import app.jrny.browser.closeKeyboard
 import app.jrny.browser.LeavesTabsAsFound
 import app.jrny.browser.patientActivityRule
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.MainActivity
@@ -60,7 +60,7 @@ class PictureInPictureTest {
         ).also { server = it }
         val tab = open(pages.url("/video"))
         // The first Tab opens with the keyboard up for an address, over the page.
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         TestPages.await("loaded") { tab.title == "song page" && !tab.isLoading }
         TestPages.await("page on screen") { SessionViews.viewOf(tab.session) != null }
         repeat(5) {

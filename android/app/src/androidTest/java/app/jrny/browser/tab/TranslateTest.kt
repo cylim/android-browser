@@ -1,5 +1,6 @@
 package app.jrny.browser.tab
 
+import app.jrny.browser.closeKeyboard
 import app.jrny.browser.LeavesTabsAsFound
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextContains
@@ -10,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.MainActivity
 import app.jrny.browser.TestPages.await
@@ -95,7 +95,7 @@ class TranslateTest {
             }
             tab != null
         }
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         await("page on screen") { SessionViews.viewOf(tab!!.session) != null }
         return tab!!
     }

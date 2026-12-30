@@ -1,8 +1,8 @@
 package app.jrny.browser.signin
 
+import app.jrny.browser.closeKeyboard
 import app.jrny.browser.LeavesTabsAsFound
 import app.jrny.browser.patientActivityRule
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.MainActivity
 import app.jrny.browser.tab.Tab
@@ -47,7 +47,7 @@ class ProviderSignInTest {
         val tab = driver.load(place, site.url(PROVIDER, "/signin")) { it == "Accounts: sign in" }
         if (tapFirst) {
             driver.tap(tab)
-            Espresso.closeSoftKeyboard()
+            closeKeyboard()
         }
         driver.submit(tab, "signin", "username" to account, "password" to "$account-password")
         driver.awaitTitle(tab, expected)

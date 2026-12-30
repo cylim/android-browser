@@ -1,5 +1,7 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.closeKeyboard
+import app.jrny.browser.pressBack
 import app.jrny.browser.LeavesTabsAsFound
 import android.os.Handler
 import android.os.Looper
@@ -13,7 +15,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.BrowserState
 import app.jrny.browser.MainActivity
@@ -69,7 +70,7 @@ class PageStallTest {
             val tab = tab()
             compose.runOnUiThread { tab.load(server.url("/moving")) }
             compose.waitUntil(30_000) { !tab.isLoading && tab.title == "moving" }
-            Espresso.closeSoftKeyboard()
+            closeKeyboard()
             compose.waitForIdle()
             Stalls().use { stalls ->
                 repeat(ROUNDS) { round ->
@@ -95,7 +96,7 @@ class PageStallTest {
                         openProfileMenu()
                         SystemClock.sleep(KEYBOARD_MS)
                         dismiss()
-                        Espresso.closeSoftKeyboard()
+                        closeKeyboard()
                     }
                     if (compose.onAllNodesWithContentDescription("Hide sidebar").fetchSemanticsNodes().isNotEmpty()) {
                         stalls.during("new page size") {
@@ -131,7 +132,7 @@ class PageStallTest {
     }
 
     private fun dismiss() {
-        Espresso.pressBack()
+        pressBack()
         compose.waitForIdle()
     }
 

@@ -1,5 +1,6 @@
 package app.jrny.browser.notify
 
+import app.jrny.browser.closeKeyboard
 import app.jrny.browser.LeavesTabsAsFound
 import app.jrny.browser.TestPages.settle
 import android.Manifest
@@ -13,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.core.app.NotificationCompat
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.BrowserState
@@ -113,7 +113,7 @@ class WebNotificationsTest {
             compose.runOnUiThread { tab = browser.active.value?.selected?.takeIf { it.url == url }?.let(browser::tabFor) }
             tab != null
         }
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         // The address shows before the load starts, so the page's own title is what says it ran.
         await("page on screen") { SessionViews.viewOf(tab!!.session) != null && tab!!.title.isNotEmpty() && tab!!.title != "-" && !tab!!.isLoading }
         return tab!!

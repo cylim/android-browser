@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.pressBack
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -31,7 +32,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.library.AddressChange
@@ -181,7 +181,7 @@ class LibraryUiTest {
         compose.onNodeWithTag("bottom-bar").assertDoesNotExist()
         compose.onNodeWithTag("address").assertDoesNotExist()
 
-        Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("panel-History").assertDoesNotExist()
         compose.onNodeWithTag("bottom-bar").assertExists()
     }

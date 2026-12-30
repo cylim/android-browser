@@ -6,7 +6,6 @@ import android.view.KeyboardShortcutGroup
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.page
@@ -90,7 +89,7 @@ class KeyboardShortcutsTest {
         assertTrue(added != first)
         // A new Tab opens with the keyboard up for an address. Put it away, and give the page the
         // focus again.
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         focusedPage("second")
 
         press(KeyEvent.KEYCODE_TAB, shift = true)
@@ -118,7 +117,7 @@ class KeyboardShortcutsTest {
         val first = selected().id
         press(KeyEvent.KEYCODE_T)
         compose.waitUntil(10_000) { selected().id != first }
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         repeat(2) {
             val from = selected().id
             // Android 10 goes to touch mode only as a finger comes down. This one lifts without a tap.
@@ -149,7 +148,7 @@ class KeyboardShortcutsTest {
         val before = tabs().size
         press(KeyEvent.KEYCODE_N, shift = true)
         compose.waitUntil(10_000) { selected().isPrivate }
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         compose.waitForIdle()
         // Pressed straight after each other, before the closed Tab leaves the Tab list.
         val meta = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON
@@ -191,7 +190,7 @@ class KeyboardShortcutsTest {
         press(KeyEvent.KEYCODE_T)
         compose.waitUntil(10_000) { tabs().size >= 3 }
         val last = selected().id
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         press(KeyEvent.KEYCODE_1)
         compose.waitUntil(10_000) { selected().id != last }
         val one = selected().id

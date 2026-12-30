@@ -1,11 +1,11 @@
 package app.jrny.browser.signin
 
+import app.jrny.browser.closeKeyboard
 import app.jrny.browser.PatientActivityRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.test.espresso.Espresso
 import app.jrny.browser.BrowserState
 import app.jrny.browser.MainActivity
 import app.jrny.browser.TestPages
@@ -76,7 +76,7 @@ class SignInDriver(
     /** Shows [place]: its Profile through the Profile list, then its Tab. */
     fun show(place: Place) {
         if (active()?.id != place.profile.id) {
-            Espresso.closeSoftKeyboard()
+            closeKeyboard()
             compose.waitForIdle()
             if (compose.onAllNodesWithTag("profile-switcher").fetchSemanticsNodes().isNotEmpty()) {
                 compose.onNodeWithTag("profile-switcher").performClick()

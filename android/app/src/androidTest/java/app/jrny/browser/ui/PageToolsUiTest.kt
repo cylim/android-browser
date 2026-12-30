@@ -1,5 +1,7 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.closeKeyboard
+import app.jrny.browser.pressBack
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.SystemClock
@@ -30,7 +32,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.then
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages
@@ -113,7 +114,7 @@ class PageToolsUiTest {
         // The menu's last section, and its first row, which a phone at twice the font size can't show together.
         compose.onNodeWithTag("menu-reading-list").performScrollTo()
         compose.onNodeWithTag("menu-history").assertIsNotDisplayed()
-        androidx.test.espresso.Espresso.pressBack()
+        pressBack()
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("menu-history").fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithTag("page-menu").performClick()
         compose.waitForIdle()
@@ -209,8 +210,8 @@ class PageToolsUiTest {
         // The Sidebar keeps its address field.
         compose.onNodeWithTag("address").assertExists()
         // The first Back would put the keyboard away; the next one closes Find in page.
-        Espresso.closeSoftKeyboard()
-        Espresso.pressBack()
+        closeKeyboard()
+        pressBack()
         compose.waitUntil(5_000) { !exists("find-bar") }
         assertEquals(null, tab.findInPage.state)
     }
@@ -272,7 +273,7 @@ class PageToolsUiTest {
         }
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-share-image").performScrollTo().assertIsEnabled().assertTextEquals("Share as image")
-        Espresso.pressBack()
+        pressBack()
         private = true
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-save-pdf").performScrollTo()

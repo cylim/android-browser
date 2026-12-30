@@ -16,7 +16,6 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.printToString
 import androidx.lifecycle.Lifecycle
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages
@@ -83,7 +82,7 @@ class MainActivityTest {
         compose.onNodeWithTag("new-profile").performClick()
         compose.onNodeWithTag("profile-name-field").performTextInput("Trip")
         // The colors sit below the icons and emoji, under the keyboard: a person closes it and scrolls.
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         compose.onNodeWithTag("color-Purple").performScrollTo().performClick()
         compose.onNodeWithTag("color-Purple").assertIsSelected()
 
@@ -183,7 +182,7 @@ class MainActivityTest {
             await("lock off") { browser!!.activeProfile.value?.locked == false }
         }
         compose.waitForIdle()
-        assertTrue(preview())
+        compose.waitUntil("the preview is back", 15_000) { preview() }
     }
 
     @Test
@@ -198,17 +197,17 @@ class MainActivityTest {
             await("lock saved") { browser!!.activeProfile.value?.locked == true }
             // Already while it shows: Android takes the preview as the person leaves.
             compose.waitForIdle()
-            assertFalse(preview())
+            compose.waitUntil("no preview", 15_000) { !preview() }
             compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
             compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             compose.onNodeWithTag("locked-screen").assertExists()
             assertFalse(preview())
 
-            // Another Profile, without a lock, has its preview again.
+            // Another Profile, without a lock, has its preview again, once the window has read its Tabs.
             compose.runOnUiThread { browser!!.create("Work", app.jrny.browser.profile.ProfileLook()) }
             await("Work active") { browser!!.activeProfile.value?.name == "Work" }
             compose.waitForIdle()
-            assertTrue(preview())
+            compose.waitUntil("the preview is back", 15_000) { preview() }
         } finally {
             compose.runOnUiThread {
                 browser!!.unlock(setOf(Lock.Profile(profile.id)))

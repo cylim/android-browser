@@ -1,5 +1,6 @@
 package app.jrny.browser.autofill
 
+import app.jrny.browser.closeKeyboard
 import app.jrny.browser.LeavesTabsAsFound
 import android.content.Context
 import android.os.ParcelFileDescriptor
@@ -9,7 +10,6 @@ import androidx.compose.ui.test.hasTestTag
 import app.jrny.browser.patientActivityRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.MainActivity
@@ -83,7 +83,7 @@ class SignInNoticeTest {
             }
             tab != null
         }
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         TestPages.await("loaded") { tab!!.title == "sign in" && !tab!!.isLoading }
         TestPages.await("page on screen") { SessionViews.viewOf(tab!!.session) != null }
         return tab!!

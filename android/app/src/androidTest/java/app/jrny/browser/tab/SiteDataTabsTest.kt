@@ -1,8 +1,8 @@
 package app.jrny.browser.tab
 
+import app.jrny.browser.closeKeyboard
 import app.jrny.browser.LeavesTabsAsFound
 import app.jrny.browser.patientActivityRule
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.BrowserState
 import app.jrny.browser.MainActivity
@@ -55,7 +55,7 @@ class SiteDataTabsTest {
             compose.runOnUiThread { tab = browser.active.value?.selected?.takeIf { it.url == url }?.let(browser::tabFor) }
             tab != null
         }
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         return tab!!
     }
 

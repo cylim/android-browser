@@ -1,8 +1,8 @@
 package app.jrny.browser.signin
 
+import app.jrny.browser.closeKeyboard
 import app.jrny.browser.LeavesTabsAsFound
 import app.jrny.browser.patientActivityRule
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.MainActivity
 import app.jrny.signin.APP
@@ -68,7 +68,7 @@ class CodeAndHttpSignInTest {
             val tab = driver.open(place, site.url(APP, "/basic/"))
             driver.answerHttpSignIn(account)
             driver.awaitTitle(tab, "App: HTTP sign-in as $account")
-            Espresso.closeSoftKeyboard()
+            closeKeyboard()
         }
         places.forEach { (place, account) -> driver.assertSignedIn(place, APP, account, COOKIES + "basic") }
         driver.assertNoRequestMixedPlaces()

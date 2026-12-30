@@ -1,11 +1,11 @@
 package app.jrny.browser.tab
 
+import app.jrny.browser.closeKeyboard
 import app.jrny.browser.LeavesTabsAsFound
 import app.jrny.browser.patientActivityRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.BrowserState
 import app.jrny.browser.MainActivity
@@ -85,7 +85,7 @@ class FingerprintersClearUiTest {
             shown != null
         }
         val tab = shown!!
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         await("blocked", timeoutMs = 20_000) { tab.title == "blocked" }
         try {
             onMain { tab.blockFingerprinters(false) }

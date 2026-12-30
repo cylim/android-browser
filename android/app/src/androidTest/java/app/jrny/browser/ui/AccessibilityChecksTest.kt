@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.pressBack
 import app.jrny.browser.tab.firstWindow
 
 import android.content.Context
@@ -26,7 +27,6 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.toSize
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
@@ -253,7 +253,7 @@ class AccessibilityChecksTest {
     }
 
     private fun back() {
-        Espresso.pressBack()
+        pressBack()
         compose.waitForIdle()
     }
 

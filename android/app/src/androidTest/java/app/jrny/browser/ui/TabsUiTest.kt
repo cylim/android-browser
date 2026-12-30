@@ -1,5 +1,7 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.closeKeyboard
+import app.jrny.browser.pressBack
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -37,7 +39,6 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.titled
@@ -190,12 +191,12 @@ class TabsUiTest {
         row(empty).performTouchInput { longClick() }
         compose.onNodeWithTag("tab-other-window").assertDoesNotExist()
         compose.onNodeWithTag("tab-close").assertExists()
-        Espresso.pressBack()
+        pressBack()
 
         other = null
         row(news).performTouchInput { longClick() }
         compose.onNodeWithTag("tab-other-window").assertDoesNotExist()
-        Espresso.pressBack()
+        pressBack()
 
         other = work
         grid = true
@@ -330,7 +331,7 @@ class TabsUiTest {
      */
     private fun search(text: String) {
         compose.onNodeWithTag("tab-search").performTextReplacement(text)
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         compose.waitForIdle()
     }
 
@@ -450,7 +451,7 @@ class TabsUiTest {
         compose.onNodeWithTag("tab-overview").assertExists()
 
         // Back leaves the overview.
-        Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("tab-overview").assertDoesNotExist()
 
         compose.onNodeWithTag("tab-count").performClick()
@@ -661,7 +662,7 @@ class TabsUiTest {
         // Without Private Tabs there is nothing to offer.
         openMenu()
         compose.onNodeWithTag("close-private-tabs").assertDoesNotExist()
-        Espresso.pressBack()
+        pressBack()
         all = listOf(news, mail, empty, secret)
         compose.waitForIdle()
         openMenu()
@@ -874,7 +875,7 @@ class TabsUiTest {
         // Back stops selecting and leaves the overview open.
         compose.onNodeWithTag("overview-menu").performClick()
         compose.onNodeWithTag("select-tabs").performClick()
-        Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("tab-selection-bar").assertDoesNotExist()
         compose.onNodeWithTag("tab-overview").assertExists()
         row(news).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))

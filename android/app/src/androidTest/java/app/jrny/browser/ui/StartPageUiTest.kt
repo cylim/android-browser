@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.closeKeyboard
 import app.jrny.browser.IdleReport
 import android.view.View
 import androidx.compose.runtime.getValue
@@ -29,7 +30,6 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.titled
@@ -157,7 +157,7 @@ class StartPageUiTest {
      */
     private fun putKeyboardAway() {
         try {
-            Espresso.closeSoftKeyboard()
+            closeKeyboard()
             compose.waitForIdle()
         } catch (e: androidx.test.espresso.IdlingResourceTimeoutException) {
             throw AssertionError(IdleReport.now(), e)

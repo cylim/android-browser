@@ -1,5 +1,6 @@
 package app.jrny.browser.autofill
 
+import app.jrny.browser.closeKeyboard
 import app.jrny.browser.LeavesTabsAsFound
 import android.os.ParcelFileDescriptor
 import app.jrny.browser.patientActivityRule
@@ -100,7 +101,7 @@ class AutofillTest {
     /** Waits until [tab] shows the page titled [title], with the keyboard down. */
     private fun shown(tab: Tab, title: String = "sign in") {
         // The first Tab opens with the keyboard up for an address, over the page.
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         TestPages.await("loaded") { tab.title == title && !tab.isLoading }
         TestPages.await("page on screen") { SessionViews.viewOf(tab.session) != null }
     }

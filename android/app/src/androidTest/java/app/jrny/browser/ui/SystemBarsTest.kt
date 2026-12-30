@@ -1,5 +1,7 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.closeKeyboard
+import app.jrny.browser.pressBack
 import app.jrny.browser.LeavesTabsAsFound
 import app.jrny.browser.patientActivityRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -7,7 +9,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.core.view.WindowCompat
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.BrowserState
 import app.jrny.browser.MainActivity
@@ -99,12 +100,12 @@ class SystemBarsTest {
             compose.runOnUiThread { browser.updateSettings { it.copy(theme = if (dark) ThemeChoice.Dark else ThemeChoice.Light) } }
             compose.runOnUiThread { browser.openIncomingLink(server.url("/light")) }
             await("the page") { browser.active.value?.selected?.url == server.url("/light") }
-            Espresso.closeSoftKeyboard()
+            closeKeyboard()
             check("over a light page, dark=$dark", dark)
 
             compose.runOnUiThread { browser.openTab(browser.activeProfile.value!!) }
             await("the Start Page") { browser.active.value?.selected?.url == null }
-            Espresso.closeSoftKeyboard()
+            closeKeyboard()
             check("over the Start Page, dark=$dark", dark)
 
             compose.onNodeWithTag("page-menu").performClick()
@@ -122,17 +123,17 @@ class SystemBarsTest {
     fun aWholeWindowDialogKeepsTheStatusBarHidden() {
         compose.runOnUiThread { browser.openIncomingLink(server.url("/light")) }
         await("the page") { browser.active.value?.selected?.url == server.url("/light") }
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         val switcher = if (compose.onAllNodesWithTag("profile-switcher").fetchSemanticsNodes().isNotEmpty()) "profile-switcher" else "profile-avatar"
         compose.onNodeWithTag(switcher).performClick()
         compose.onNodeWithTag("new-profile").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("profile-editor").fetchSemanticsNodes().isNotEmpty() }
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
         Thread.sleep(1_000)
         val cutout = topCutout()
         runCatching { await("the status bar shows only under a top cutout", 5_000) { statusBar().second == cutout } }
         assertEquals("with the dialog, the status bar shows only under a top cutout", cutout, statusBar().second)
-        Espresso.pressBack()
+        pressBack()
     }
 
     /**
