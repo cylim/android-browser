@@ -30,6 +30,44 @@ const refuseOtherContexts = {
   },
 };
 
+// The wipes whose earlier requests may still be answered: the session context, the site when only
+// one was cleared, and until when, in ms since 1970, a request counts as sent before the wipe
+// (Infinity while it runs).
+const wipes = new Set();
+// How long the engine waits for an answer (network.http.response.timeout), and half a minute more.
+const ANSWER_MS = 330000;
+// Drops each answer to a request sent before a wipe of its session context, before the engine
+// takes its cookies. A request can outlive its page: a fetch with keepalive, a beacon, or one of a
+// service worker that was just stopped.
+const dropLateAnswers = {
+  observe(subject) {
+    const now = Date.now();
+    for (const wipe of wipes) if (wipe.before + ANSWER_MS < now) wipes.delete(wipe);
+    if (!wipes.size) return Services.obs.removeObserver(dropLateAnswers, "http-on-examine-response");
+    const channel = subject.QueryInterface(Ci.nsIHttpChannel);
+    const contextId = channel.loadInfo?.originAttributes.geckoViewSessionContextId;
+    if (!contextId) return;
+    const sent = subject.QueryInterface(Ci.nsITimedChannel).channelCreationTime / 1000;
+    for (const wipe of wipes) {
+      if (wipe.contextId !== contextId || sent >= wipe.before) continue;
+      if (wipe.site && Services.eTLD.getSchemelessSiteFromHost(channel.URI.host) !== wipe.site) continue;
+      return channel.cancel(Cr.NS_ERROR_ABORT);
+    }
+  },
+};
+// Runs wipe, which deletes what contextId keeps, of one site when site is given. Whatever is on
+// its way there gets no answer that could write back.
+async function withoutLateAnswers(contextId, site, wipe) {
+  if (!wipes.size) Services.obs.addObserver(dropLateAnswers, "http-on-examine-response");
+  const running = { contextId, site, before: Infinity };
+  wipes.add(running);
+  try {
+    await wipe();
+  } finally {
+    running.before = Date.now();
+  }
+}
+
 // Stops every service worker of the session context contextId, private or not: the active one,
 // and one waiting or installing.
 function stopServiceWorkers(contextId) {
@@ -158,6 +196,7 @@ function forgetPrivateHttpsOnlySite(contextId, host, site) {
 this.okapiEngine = class extends ExtensionAPI {
   // An exception without the guard would reach every Profile: the engine forgets it with the guard.
   onShutdown() {
+    if (wipes.size) Services.obs.removeObserver(dropLateAnswers, "http-on-examine-response");
     if (!certificateExceptions.size) return;
     Services.obs.removeObserver(refuseOtherContexts, "http-on-modify-request");
     const overrides = Cc["@mozilla.org/security/certoverride;1"].getService(Ci.nsICertOverrideService);
@@ -300,23 +339,25 @@ this.okapiEngine = class extends ExtensionAPI {
         // answered once every cleaner and the quota manager have finished (SPEC, "Clear browsing
         // data"). GeckoView's own call passes no callback.
         async clearContext(contextId) {
-          const pattern = { geckoViewSessionContextId: contextId };
-          // The engine's wipe unregisters the context's service workers, and a worker still
-          // running, kept alive by a task it waits for, goes on and writes back, as its site's
-          // answers set cookies again. So each of them stops first.
-          stopServiceWorkers(contextId);
-          // The cookie service keeps a private store's cookies apart, in memory, and reaches them
-          // only with privateBrowsingId set: the pattern without it, GeckoView's own, leaves them.
-          for (const each of [pattern, { ...pattern, privateBrowsingId: 1 }]) {
-            await new Promise((resolve, reject) => {
-              Services.clearData.deleteDataFromOriginAttributesPattern(each, {
-                onDataDeleted: failed => (failed ? reject(new Error(`failed ${failed}`)) : resolve()),
+          await withoutLateAnswers(contextId, null, async () => {
+            const pattern = { geckoViewSessionContextId: contextId };
+            // The engine's wipe unregisters the context's service workers, and a worker still
+            // running, kept alive by a task it waits for, goes on and writes back, as its site's
+            // answers set cookies again. So each of them stops first.
+            stopServiceWorkers(contextId);
+            // The cookie service keeps a private store's cookies apart, in memory, and reaches them
+            // only with privateBrowsingId set: the pattern without it, GeckoView's own, leaves them.
+            for (const each of [pattern, { ...pattern, privateBrowsingId: 1 }]) {
+              await new Promise((resolve, reject) => {
+                Services.clearData.deleteDataFromOriginAttributesPattern(each, {
+                  onDataDeleted: failed => (failed ? reject(new Error(`failed ${failed}`)) : resolve()),
+                });
               });
+            }
+            await new Promise((resolve, reject) => {
+              const request = Services.qms.clearStoragesForOriginAttributesPattern(JSON.stringify(pattern));
+              request.callback = () => (request.resultCode === Cr.NS_OK ? resolve() : reject(new Error("quota")));
             });
-          }
-          await new Promise((resolve, reject) => {
-            const request = Services.qms.clearStoragesForOriginAttributesPattern(JSON.stringify(pattern));
-            request.callback = () => (request.resultCode === Cr.NS_OK ? resolve() : reject(new Error("quota")));
           });
           await dropPrivateCache(contextId);
           await forgetHttpsOnlySites(contextId);
@@ -395,7 +436,7 @@ this.okapiEngine = class extends ExtensionAPI {
           const site = Services.eTLD.getSchemelessSiteFromHost(host);
           const pattern = { geckoViewSessionContextId: contextId, privateBrowsingId: privateMode ? 1 : 0 };
           const service = Cc["@mozilla.org/clear-data-service;1"].getService(Ci.nsIClearDataService);
-          await new Promise((resolve, reject) => {
+          await withoutLateAnswers(contextId, site, () => new Promise((resolve, reject) => {
             service.deleteDataFromSite(
               site,
               pattern,
@@ -403,7 +444,7 @@ this.okapiEngine = class extends ExtensionAPI {
               Ci.nsIClearDataService.CLEAR_COOKIES | Ci.nsIClearDataService.CLEAR_DOM_QUOTA,
               { onDataDeleted: failed => (failed ? reject(new Error(`failed ${failed}`)) : resolve()) },
             );
-          });
+          }));
           if (privateMode) forgetPrivateHttpsOnlySite(contextId, host, site);
           else await forgetHttpsOnlySites(contextId, site);
         },

@@ -1094,6 +1094,13 @@ Everything below is new in 0.1.0, in the order it landed.
 - The bar that says uBlock Origin couldn't be installed goes once uBlock Origin runs, added from addons.mozilla.org or turned on in the same run.
 - Okapi's own updates install on every build of Android 10. Some of them gave Okapi no signature for a downloaded file, and it refused each update there.
 
+### The first runs on GitHub, 2026-12-31
+
+- Fixed: on Android 10 and 12, the first Ctrl+Tab, Alt+Left, Alt+Right, Ctrl+Page Up or Ctrl+Page Down after a touch could do nothing. Android used the key up to give a view the focus. Okapi's window now always has a view with the focus.
+- Fixed: an answer that came after "Clear browsing data", or after clearing one site, could set its cookie again. A request can outlive its page, and Okapi now drops the answer to one sent before the clear.
+- Suggestions hold up typing less with thousands of bookmarks. Okapi went through every ranked bookmark on the main thread for each letter, which took it about 80 ms with 10,000 bookmarks on a slow device, and now takes it about 5 ms.
+- Fixed: a page asked for just as the page before it failed to load could be lost. Okapi asks for it again.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

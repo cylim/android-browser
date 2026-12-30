@@ -1950,6 +1950,44 @@ class BrowserStateTest {
     }
 
     /**
+     * A page's last request can outlive it (fetch with keepalive). One whose answer comes once the
+     * Profile's cookies and site data are cleared doesn't set its cookie again.
+     */
+    @Test
+    fun anAnswerThatComesAfterTheClearLeavesNoCookie() =
+        anAnswerAfterLeavesNoCookie { profile, _, done -> WebProfile.of(profile.id).clear(context) { done() } }
+
+    /** The same after "Clear cookies and site data" for the site alone. */
+    @Test
+    fun anAnswerThatComesAfterTheSitesClearLeavesNoCookie() =
+        anAnswerAfterLeavesNoCookie { profile, host, done -> app.jrny.browser.engine.InsecureSites.clearSiteData(host, WebProfile.of(profile.id)) { done() } }
+
+    private fun anAnswerAfterLeavesNoCookie(clear: (Profile, String, () -> Unit) -> Unit) {
+        val pages = mapOf(
+            "/page" to "<title>asked</title><script>fetch('/late', { keepalive: true }).catch(() => {})</script>",
+            "/late" to "slow:$LATE_MS:set-cookie:late=1",
+            "/echo" to "echo-cookies",
+        )
+        TestServer(pages).use { server ->
+            val (personal, _) = personalAndWork()
+            val browser = newBrowser()
+            val mine = show(browser, active(browser).selected.id)
+            onMain { mine.load(server.url("/page")) }
+            await("the request") { server.requests.any { it.first == "/late" } }
+            val asked = System.currentTimeMillis()
+            load(mine, TestPages.page("<title>away</title>"), "away")
+            val cleared = java.util.concurrent.CountDownLatch(1)
+            onMain { clear(personal, android.net.Uri.parse(server.url("/")).host!!) { cleared.countDown() } }
+            assertTrue(cleared.await(20, java.util.concurrent.TimeUnit.SECONDS))
+            assertTrue("the clear took longer than the answer, so this shows nothing", System.currentTimeMillis() - asked < LATE_MS)
+            Thread.sleep(asked + LATE_MS + 1_000 - System.currentTimeMillis())
+            onMain { mine.load(server.url("/echo")) }
+            await("the cookies page") { !mine.isLoading && mine.title.startsWith("cookies:") }
+            assertEquals("cookies:", onMain { mine.title.trim() })
+        }
+    }
+
+    /**
      * Two clears of cookies and site data in a row: the page held for the first loads again only
      * once the second has finished, and finds nothing either wrote back.
      */
@@ -3602,6 +3640,9 @@ class BrowserStateTest {
 
     private companion object {
         /** How many times an unloaded Tab comes back with a page asked for in it. */
+        /** How long the server takes to answer a request that outlives its page: longer than a clear takes. */
+        const val LATE_MS = 6_000L
+
         const val ROUNDS = 5
 
         /** Deriving the backup's key takes the real work factor here: a few seconds on an emulator. */
