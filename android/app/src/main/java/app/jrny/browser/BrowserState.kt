@@ -2955,16 +2955,17 @@ class BrowserState(
             .map { Suggestion(it.pageTitle ?: it.displayHost, it.url, Suggestion.Kind.OpenTab, it.id) }
         val visited = history.matching(tab.profileId, query)
         val marked = bookmarks.value
-        // Ranking 10,000 bookmarks takes the main thread too long for a keystroke: it is done beside it.
-        val ranked = withContext(Dispatchers.Default) {
-            PageRanking.withSites(query, PageRanking.rank(query, PageRanking.candidates(visited, marked), System.currentTimeMillis(), bookmarkFolds.of(marked)))
+        // Ranking 10,000 bookmarks, and going through what it ranked, takes the main thread too
+        // long for a keystroke: both are done beside it.
+        val pages = withContext(Dispatchers.Default) {
+            open + PageRanking.withSites(query, PageRanking.rank(query, PageRanking.candidates(visited, marked), System.currentTimeMillis(), bookmarkFolds.of(marked)))
+                .asSequence()
+                .filter { page -> open.none { it.url == page.url } }
+                .map { Suggestion(it.title.ifBlank { it.url }, it.url, if (it.bookmarked) Suggestion.Kind.Bookmark else Suggestion.Kind.History) }
+                // One page can be on record under more than one address. It is offered once.
+                .distinctBy { it.text to WebAddress.hostOf(it.url) }
+                .take(MAX_TAB_SUGGESTIONS + MAX_PAGE_SUGGESTIONS)
         }
-        val pages = open + ranked
-            .filter { page -> open.none { it.url == page.url } }
-            .map { Suggestion(it.title.ifBlank { it.url }, it.url, if (it.bookmarked) Suggestion.Kind.Bookmark else Suggestion.Kind.History) }
-            // One page can be on record under more than one address. It is offered once.
-            .distinctBy { it.text to WebAddress.hostOf(it.url) }
-            .take(MAX_TAB_SUGGESTIONS + MAX_PAGE_SUGGESTIONS)
         // A name Go searches for, such as "node.js", is offered as a site too, and first once the
         // Profile has been there, as Go then opens it (SPEC, "Browsing features").
         AddressInput.searchedSite(query)?.let { site ->

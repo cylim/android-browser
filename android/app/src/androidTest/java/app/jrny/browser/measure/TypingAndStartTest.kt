@@ -3,6 +3,7 @@ package app.jrny.browser.measure
 import android.app.Instrumentation
 import android.content.Context
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.room.Room
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.test.core.app.ActivityScenario
@@ -29,6 +30,8 @@ import app.jrny.browser.settings.SearchSuggestions
 import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.tab.PrivateTabs
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -67,12 +70,14 @@ class TypingAndStartTest {
     private val repositories = Repositories(database)
     private val prefs = context.getSharedPreferences("measure-${System.nanoTime()}", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /** What the services do for as long as they live: it ends before the database closes. */
+    private val servicesScope = kotlinx.coroutines.MainScope()
     private var browser: BrowserState? = null
 
     @After
     fun cleanUp() {
         browser?.let { onMain { it.destroy() } }
-        scope.cancel()
+        runBlocking { listOf(scope, servicesScope).forEach { it.coroutineContext.job.cancelAndJoin() } }
         database.close()
         context.deleteSharedPreferences(prefs.toString())
     }
@@ -94,6 +99,7 @@ class TypingAndStartTest {
         val services = BrowserServices(
             context, repositories, FakeDownloader(), PrivateTabs(), SettingsRepository(prefs), LinkWrapperRepository(prefs),
             SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(File(context.cacheDir, "measure-icons-${System.nanoTime()}")),
+            scope = servicesScope,
         )
         return onMain { BrowserState(context, services, scope) }.also { browser = it }
     }
@@ -151,10 +157,12 @@ class TypingAndStartTest {
 
     /**
      * While letters are typed that match thousands of bookmarks, the main thread keeps drawing:
-     * the ranking runs beside it. The budget comes from the same device: each letter's ranking is
-     * also run on the main thread, as it was before it moved off, and the longest wait while
-     * typing has to stay under half the longest of those. A fixed number of ms would pass on a
-     * fast device with the ranking back on the main thread.
+     * the ranking runs beside it. The budget comes from the same device: the ranking is also run
+     * on the main thread, as it was before it moved off, and typing may take the main thread less
+     * than half of that. A fixed number of ms would pass on a fast device with the ranking back on
+     * the main thread. Both are the processor time the main thread used, not how long it waited:
+     * on a slow, busy device it waits for the processor too, whoever does the ranking. The longest
+     * waits are reported.
      */
     @Test
     fun theMainThreadKeepsDrawingWhileTenThousandBookmarksAreRanked() {
@@ -164,28 +172,28 @@ class TypingAndStartTest {
         await("active Profile") { browser.active.value != null }
         val tab = onMain { browser.active.value!!.selected }
         val word = "s"
-        // What each letter would keep the main thread with the ranking on it.
         val marked = browser.bookmarks.value
-        val onMainThread = (1..word.length).map { letters ->
-            val start = System.nanoTime()
-            onMain { PageRanking.rank(word.take(letters), PageRanking.candidates(emptyList(), marked), System.currentTimeMillis()) }
-            (System.nanoTime() - start) / 1_000_000
-        }
-        val typing = scope.launch { repeat(TYPED_TIMES) { (1..word.length).forEach { letters -> browser.suggest(tab, word.take(letters)) } } }
-        val stalls = mutableListOf<Long>()
+        fun mainThreadTime() = onMain { SystemClock.currentThreadTimeMillis() }
+        // What typing the letter as often would take the main thread with the ranking on it.
+        val before = mainThreadTime()
+        repeat(TYPED_TIMES) { onMain { PageRanking.rank(word, PageRanking.candidates(emptyList(), marked), System.currentTimeMillis()) } }
+        val ranking = mainThreadTime() - before
+        val start = mainThreadTime()
+        val typing = scope.launch { repeat(TYPED_TIMES) { browser.suggest(tab, word) } }
+        val waits = mutableListOf<Long>()
         while (typing.isActive) {
-            val start = System.nanoTime()
+            val asked = System.nanoTime()
             onMain { }
-            stalls += (System.nanoTime() - start) / 1_000_000
+            waits += (System.nanoTime() - asked) / 1_000_000
+            Thread.sleep(PING_MS)
         }
-        val unprotected = onMainThread.max()
-        report("10,000 bookmarks: longest wait of the main thread while typing ${stalls.max()} ms over ${stalls.size} checks; the ranking on the main thread $onMainThread ms")
+        val typed = mainThreadTime() - start
+        report("10,000 bookmarks: typing a letter $TYPED_TIMES times took the main thread $typed ms, and the ranking on it would take $ranking ms; longest waits ${waits.sortedDescending().take(TYPED_TIMES)} ms")
         // Below a few frames the device needs no protection, and the comparison would only measure noise.
-        assumeTrue("The ranking takes $unprotected ms on the main thread: too fast to tell", unprotected >= MIN_MEASURABLE_MS)
-        assertTrue("The main thread waited ${stalls.max()} ms while typing; the ranking on it takes $unprotected ms", stalls.max() * 2 < unprotected)
+        assumeTrue("The ranking takes $ranking ms on the main thread: too fast to tell", ranking >= MIN_MEASURABLE_MS)
+        assertTrue("Typing took the main thread $typed ms; the ranking on it takes $ranking ms", typed * 2 < ranking)
     }
 
-    /** A visit at a full history drops the oldest one, without reading the 50,000 it keeps. */
     @Test
     fun aVisitIsWrittenQuicklyWithAFullHistory() {
         val browser = fullProfile()
@@ -327,6 +335,9 @@ class TypingAndStartTest {
 
         /** How often the letters are typed while the main thread is watched, so it is watched for a while. */
         const val TYPED_TIMES = 5
+
+        /** How often the main thread is asked whether it is free. */
+        const val PING_MS = 4L
 
         /** Several times what the emulator takes. */
         const val MAX_REREAD_MS = 300L
