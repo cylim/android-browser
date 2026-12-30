@@ -256,8 +256,10 @@ jobs:
           # focus from the app's window, and every test that presses Back then times out.
           # Gesture navigation, as on google_apis images and today's phones and tablets: the AOSP
           # image starts with three buttons, whose bar takes room the layout tests count on.
-          # The shard's script prints each failing test, so the log says what broke.
+          # The shard's script prints each failing test, so the log says what broke. If one failed, it
+          # keeps the device's own log too, which says why an app or Android itself ended.
           script: |
+            .github/scripts/set-device-heap.sh
             adb shell settings put global hide_error_dialogs 1
             adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
             for i in $(seq 30); do [ "$(adb shell settings get secure navigation_mode | tr -d '\r')" = 2 ] && exit 0; sleep 1; done; exit 1
@@ -268,7 +270,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: device-tests-${{ matrix.device.name }}-${{ matrix.shard }}
-          path: device-tests.txt
+          path: |
+            device-tests.txt
+            device-log.txt
           if-no-files-found: ignore
           retention-days: 14
 
@@ -331,6 +335,7 @@ jobs:
           ram-size: ${{ matrix.device.ram }}
           disable-animations: true
           script: |
+            .github/scripts/set-device-heap.sh
             adb shell settings put global hide_error_dialogs 1
             .github/scripts/check-cold-start.sh apks/debug/app-debug.apk 4000
 
