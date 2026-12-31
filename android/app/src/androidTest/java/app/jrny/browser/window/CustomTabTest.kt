@@ -286,7 +286,9 @@ class CustomTabTest {
             TestCustomTabClient.start(context, server.url("/gone"), false)
             shown(server.url("/gone"))
             val closed = onMain { java.lang.ref.WeakReference(customTab()!!).also { it.get()!!.finish() } }
-            await("the closed Custom Tab's window is gone from memory", 20_000) {
+            // The wait is Compose's: the window's effects end on the test's clock, which holds the
+            // window until it moves.
+            compose.waitUntil(20_000) {
                 Runtime.getRuntime().gc()
                 closed.get() == null
             }

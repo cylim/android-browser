@@ -12,9 +12,9 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.ComposeTestRule
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.core.view.children
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 
@@ -24,6 +24,9 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
  * and its lists have no rows until then. On GitHub's slow machines a test could look in between.
  * So `onNode` waits up to [SHOWS_MS] for its node. It doesn't while a test stops the clock.
  * Its waits also end when Compose keeps a layout that no frame is coming for ([FrameForAForgottenLayout]).
+ *
+ * The rules here are Compose's v2 ones. Under the older ones an effect that comes back from
+ * `withContext` can go on, and compose, on a background thread, which the app never does.
  *
  * [rule] is Compose's own, for what takes no other, as its accessibility checks do.
  */
