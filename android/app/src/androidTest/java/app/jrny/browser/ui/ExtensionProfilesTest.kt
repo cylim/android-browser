@@ -374,14 +374,15 @@ class ExtensionProfilesTest {
     private fun switchTo(profile: Profile): Long {
         val start = SystemClock.elapsedRealtime()
         onMain { browser.switchTo(profile) }
-        await("${profile.name} active") { browser.activeProfile.value?.id == profile.id }
+        await("${profile.name} active") { browser.activeProfile.value?.id == profile.id && browser.active.value?.profile?.id == profile.id }
         compose.waitForIdle()
         await("serving ${profile.name}", timeoutMs = 30_000) { browser.extensionGate.serving.value == profile.id }
         return SystemClock.elapsedRealtime() - start
     }
 
     private fun active(): Profile {
-        await("active Profile") { browser.active.value != null }
+        // Its Tabs come a moment after the Profile itself. Until then a page would load in the last one's.
+        await("active Profile and its Tabs") { browser.active.value.let { it != null && it.profile.id == browser.activeProfile.value?.id } }
         // The window draws the Active Profile's Tab, and says it is shown, only as it composes.
         compose.waitForIdle()
         return onMain { browser.activeProfile.value!! }

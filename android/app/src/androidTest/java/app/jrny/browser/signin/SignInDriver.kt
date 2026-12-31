@@ -149,9 +149,20 @@ class SignInDriver(
         TestPages.tapPage(tab)
     }
 
-    /** Answers the site's ask for its cookies in a frame (SPEC, "Data protection"), once its Allow takes taps. */
-    fun answerStorageAccess(allow: Boolean) {
-        compose.waitUntil(15_000) { compose.onAllNodesWithTag("storage-access-dialog").fetchSemanticsNodes().isNotEmpty() }
+    /**
+     * Taps [tab]'s page, whose frame then asks for its site's cookies (SPEC, "Data protection"),
+     * and answers once Allow takes taps. Taps again, as a person would, when nothing asks: a frame
+     * that just loaded can miss a tap its page gets.
+     */
+    fun answerStorageAccess(tab: Tab, allow: Boolean) {
+        fun asks() = compose.onAllNodesWithTag("storage-access-dialog").fetchSemanticsNodes().isNotEmpty()
+        repeat(3) {
+            if (!asks()) {
+                tap(tab)
+                runCatching { compose.waitUntil(8_000, ::asks) }
+            }
+        }
+        if (!asks()) throw AssertionError("The frame in ${tab.url} never asked for its cookies")
         if (allow) Thread.sleep(700)
         compose.onNodeWithTag(if (allow) "storage-access-allow" else "storage-access-block").performClick()
     }

@@ -170,12 +170,10 @@ class ProviderSignInTest {
             assertEquals("The frame's request before access in $place", emptySet<String>() to emptySet<String>(), unasked.cookies to unasked.accounts)
 
             // Blocked, it can't sign in.
-            driver.tap(page)
-            driver.answerStorageAccess(allow = false)
+            driver.answerStorageAccess(page, allow = false)
             driver.awaitTitle(page, "App: frame: refused")
 
-            driver.tap(page)
-            driver.answerStorageAccess(allow = true)
+            driver.answerStorageAccess(page, allow = true)
             driver.awaitTitle(page, "App: $account")
             driver.signsIn(place, account)
         }

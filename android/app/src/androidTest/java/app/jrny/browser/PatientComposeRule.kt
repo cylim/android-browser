@@ -17,6 +17,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.core.view.children
 import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.runner.Description
+import org.junit.runners.model.Statement
 
 /**
  * Compose's test rule, with a moment for a node to show. Compose waits until it is idle before it
@@ -81,9 +84,22 @@ private object FrameForAForgottenLayout : IdlingResource {
 /** How long a node may take to show. */
 private const val SHOWS_MS = 1_000L
 
-/** A [PatientComposeRule] that starts the activity [A]. */
+/**
+ * A [PatientComposeRule] that starts the activity [A], as on a device last used by touch. A test
+ * that presses a key leaves Android in key mode, which outlives its window and its app.
+ */
 class PatientActivityRule<A : ComponentActivity>(rule: AndroidComposeTestRule<ActivityScenarioRule<A>, A>) :
     PatientComposeRule<AndroidComposeTestRule<ActivityScenarioRule<A>, A>>(rule) {
+    override fun apply(base: Statement, description: Description): Statement {
+        val test = rule.apply(base, description)
+        return object : Statement() {
+            override fun evaluate() {
+                InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
+                test.evaluate()
+            }
+        }
+    }
+
     val activityRule: ActivityScenarioRule<A> get() = rule.activityRule
     val activity: A get() = rule.activity
 }
