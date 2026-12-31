@@ -12,7 +12,13 @@ import android.view.autofill.AutofillValue
 import android.widget.FrameLayout
 import app.jrny.browser.engine.FieldSet
 import app.jrny.browser.engine.PageField
+import androidx.compose.foundation.text.contextmenu.data.TextContextMenuKeys
+import androidx.compose.foundation.text.contextmenu.modifier.filterTextContextMenuComponents
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentDataType
+import androidx.compose.ui.semantics.contentDataType
+import androidx.compose.ui.semantics.semantics
 import app.jrny.browser.engine.PageFields
 import org.mozilla.geckoview.Autofill
 import org.mozilla.geckoview.GeckoSession
@@ -26,6 +32,11 @@ import org.mozilla.geckoview.GeckoView
  * real views under a view that does so. The page's GeckoView sits under Compose, so without this
  * Android would ask the password manager to fill a field of the page it never describes. A page
  * whose view has Autofill turned off, a Private Tab's, is left out ([pageAutofill]).
+ *
+ * Okapi's own screen around the page isn't described at all: a password manager has nothing to
+ * fill in it, and would be handed its text, such as the page's whole address, with a sign-in the
+ * person agrees to save. The passwords Okapi itself asks for, a backup's and sync's, are in
+ * dialogs, which are windows of their own.
  *
  * The engine describes only a form with a password field. The address, name, phone, card and
  * one-time code fields of any other form, which the page reports ([PageFields]), are described
@@ -54,18 +65,20 @@ class PageAutofillRoot(context: Context) : FrameLayout(context), PageFields.List
     }
 
     override fun dispatchProvideAutofillStructure(structure: ViewStructure, flags: Int) {
-        super.dispatchProvideAutofillStructure(structure, flags)
+        // This view alone, not what is under it, as super would describe. Android ends the app
+        // over a view described without its id.
+        structure.setAutofillId(autofillId)
+        onProvideAutofillStructure(structure, flags)
         val pages = mutableListOf<GeckoView>().also { shownPages(this, it) }
         if (pages.isEmpty()) return
         val sets = pagesWithFields().mapNotNull { page -> page.session?.let(PageFields::of)?.let { page to it } }
         val first = structure.addChildCount(pages.size + sets.sumOf { it.second.fields.size })
         pages.forEachIndexed { i, page -> page.dispatchProvideAutofillStructure(structure.newChild(first + i), flags) }
-        val root = structure.autofillId ?: return
         var next = first + pages.size
         sets.forEach { (page, set) ->
             set.fields.forEachIndexed { i, field ->
                 structure.newChild(next++).apply {
-                    setAutofillId(root, virtualId(set, i))
+                    setAutofillId(this@PageAutofillRoot.autofillId, virtualId(set, i))
                     describe(this, field, set, i == set.focused, boundsIn(page, field))
                 }
             }
@@ -160,6 +173,20 @@ class PageAutofillRoot(context: Context) : FrameLayout(context), PageFields.List
         fun virtualId(set: FieldSet, index: Int): Int = (1 shl 30) or (set.id shl 8) or index
     }
 }
+
+/**
+ * Leaves one of Okapi's own fields or switches out of Android Autofill: an address, a search or
+ * a setting is nothing a password manager fills. Without it Android asks the password manager
+ * each time a text field takes the focus, or a switch does from a keyboard, in a Private Tab too.
+ * And when a slow one answers only after the person left the field, Android 10 drops every later
+ * request of the window, the page's forms included. "Autofill" goes from the field's text menu
+ * as well, since it asks whatever the field says of itself.
+ *
+ * It goes before `toggleable`, whose own word on Autofill it overrides (OwnFieldsTest).
+ */
+internal fun Modifier.leftOutOfAutofill(): Modifier =
+    semantics { contentDataType = ContentDataType.None }
+        .filterTextContextMenuComponents { it.key != TextContextMenuKeys.AutofillKey }
 
 /** Settings → "Password manager in Private Tabs", for the pages under it (SPEC, "Private Tabs"). */
 val LocalPrivatePasswordFill = compositionLocalOf { false }

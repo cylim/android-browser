@@ -69,7 +69,7 @@ fun FindBar(tab: Tab, shape: Shape, modifier: Modifier = Modifier) {
                     }
                     field()
                 },
-                modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = hint }.testTag("find-field"),
+                modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = hint }.leftOutOfAutofill().testTag("find-field"),
             )
             if (state.query.isNotEmpty()) {
                 // A screen reader says the count as it changes, as the person types or steps.

@@ -85,7 +85,7 @@ internal fun SecureDnsDialog(current: SecureDns, onChoose: (SecureDns) -> Unit, 
                     OutlinedTextField(
                         value = custom,
                         onValueChange = { custom = it },
-                        modifier = Modifier.fillMaxWidth().testTag("dns-custom-field"),
+                        modifier = Modifier.fillMaxWidth().leftOutOfAutofill().testTag("dns-custom-field"),
                         singleLine = true,
                         label = { Text(stringResource(R.string.secure_dns_custom_address)) },
                         placeholder = { Text("https://dns.example/dns-query") },
@@ -97,7 +97,7 @@ internal fun SecureDnsDialog(current: SecureDns, onChoose: (SecureDns) -> Unit, 
                 if (provider != DnsProvider.Off) {
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .toggleable(value = strict, role = Role.Checkbox) { strict = it }
+                            .leftOutOfAutofill().toggleable(value = strict, role = Role.Checkbox) { strict = it }
                             .testTag("dns-strict"),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),

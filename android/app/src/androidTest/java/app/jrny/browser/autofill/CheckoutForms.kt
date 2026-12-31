@@ -25,8 +25,14 @@ object CheckoutForms {
         val before = shell("settings get secure autofill_service")
         shell("settings put secure autofill_service app.jrny.browser.test/${TestPasswordManager::class.java.name}")
         shell("dumpsys activity service app.jrny.browser.test/${TestPasswordManager::class.java.name} reset")
-        shell("run-as app.jrny.browser.test rm -f files/described files/saved files/signin files/checkout files/held")
+        shell("run-as app.jrny.browser.test rm -f files/described files/saved files/signin files/checkout files/held files/own files/slow")
         return before
+    }
+
+    /** Has the password manager answer late when it has nothing to fill ([TestPasswordManager.SLOW_MS]). */
+    fun answerLate() {
+        shell("run-as app.jrny.browser.test mkdir -p files")
+        shell("run-as app.jrny.browser.test touch files/slow")
     }
 
     fun restore(before: String) {

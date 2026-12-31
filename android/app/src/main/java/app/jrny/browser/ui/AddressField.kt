@@ -280,6 +280,7 @@ fun AddressField(
                     }
                 }
             }
+            .leftOutOfAutofill()
             .testTag("address"),
     )
 

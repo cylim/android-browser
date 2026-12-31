@@ -52,7 +52,7 @@ internal fun HomepageDialog(current: String?, onChoose: (String?) -> Unit, onDis
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("homepage-field"),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).leftOutOfAutofill().testTag("homepage-field"),
                     singleLine = true,
                     label = { Text(stringResource(R.string.bookmark_address)) },
                     placeholder = { Text("example.com") },

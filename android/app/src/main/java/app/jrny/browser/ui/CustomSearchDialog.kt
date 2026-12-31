@@ -67,7 +67,7 @@ fun CustomSearchDialog(
                     supportingText = { Text(stringResource(R.string.custom_search_explanation)) },
                     isError = address.isNotBlank() && plain == null,
                     keyboardOptions = uri,
-                    modifier = Modifier.fillMaxWidth().testTag("custom-search-address"),
+                    modifier = Modifier.fillMaxWidth().leftOutOfAutofill().testTag("custom-search-address"),
                 )
                 OutlinedTextField(
                     value = keyword,
@@ -80,7 +80,7 @@ fun CustomSearchDialog(
                     isError = badKeyword || taken,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
-                    modifier = Modifier.fillMaxWidth().testTag("custom-search-keyword"),
+                    modifier = Modifier.fillMaxWidth().leftOutOfAutofill().testTag("custom-search-keyword"),
                 )
                 OutlinedTextField(
                     value = suggest,
@@ -89,7 +89,7 @@ fun CustomSearchDialog(
                     supportingText = { Text(stringResource(R.string.custom_suggest_explanation)) },
                     isError = badSuggest,
                     keyboardOptions = uri,
-                    modifier = Modifier.fillMaxWidth().testTag("custom-search-suggest"),
+                    modifier = Modifier.fillMaxWidth().leftOutOfAutofill().testTag("custom-search-suggest"),
                 )
             }
         },

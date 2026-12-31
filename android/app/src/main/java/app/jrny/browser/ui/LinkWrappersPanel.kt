@@ -215,7 +215,7 @@ private fun LinkWrapperEditorDialog(wrapper: LinkWrapper?, others: List<LinkWrap
                     },
                     singleLine = true,
                     keyboardOptions = WEB_ADDRESS_KEYBOARD.copy(imeAction = ImeAction.Next),
-                    modifier = Modifier.fillMaxWidth().focusRequester(siteField).testTag("wrapper-site-field"),
+                    modifier = Modifier.fillMaxWidth().focusRequester(siteField).leftOutOfAutofill().testTag("wrapper-site-field"),
                 )
                 val badNames = parameters.isNotBlank() && names == null
                 OutlinedTextField(
@@ -229,7 +229,7 @@ private fun LinkWrapperEditorDialog(wrapper: LinkWrapper?, others: List<LinkWrap
                     },
                     singleLine = true,
                     keyboardOptions = WEB_ADDRESS_KEYBOARD.copy(keyboardType = KeyboardType.Ascii),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("wrapper-parameter-field"),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).leftOutOfAutofill().testTag("wrapper-parameter-field"),
                 )
             }
         },

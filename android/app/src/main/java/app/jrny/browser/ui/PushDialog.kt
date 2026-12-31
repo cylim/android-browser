@@ -106,7 +106,7 @@ internal fun PushDialog(
                         val on = profile.id in pushing
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                .toggleable(value = on, role = Role.Checkbox) { pushing = if (it) pushing + profile.id else pushing - profile.id }
+                                .leftOutOfAutofill().toggleable(value = on, role = Role.Checkbox) { pushing = if (it) pushing + profile.id else pushing - profile.id }
                                 .testTag("push-profile-${profile.id.value}"),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),

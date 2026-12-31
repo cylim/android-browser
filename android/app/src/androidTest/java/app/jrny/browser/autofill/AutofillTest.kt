@@ -5,6 +5,9 @@ import app.jrny.browser.LeavesTabsAsFound
 import android.os.ParcelFileDescriptor
 import app.jrny.browser.patientActivityRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.action.ViewActions
 import androidx.test.espresso.matcher.RootMatchers
@@ -53,17 +56,13 @@ class AutofillTest {
 
     @Before
     fun usePasswordManager() {
-        before = shell("settings get secure autofill_service")
-        shell("settings put secure autofill_service app.jrny.browser.test/${TestPasswordManager::class.java.name}")
-        // It may still run from an earlier test and remember what it was handed then.
-        shell("dumpsys activity service app.jrny.browser.test/${TestPasswordManager::class.java.name} reset")
-        shell("run-as app.jrny.browser.test rm -f files/described files/saved files/signin files/checkout files/held")
+        before = CheckoutForms.usePasswordManager()
     }
 
     @After
     fun restore() {
         compose.activityRule.scenario.onActivity { activity -> activity.browser?.updateSettings { it.copy(privatePasswordFill = false) } }
-        shell(if (before.isEmpty() || before == "null") "settings delete secure autofill_service" else "settings put secure autofill_service $before")
+        CheckoutForms.restore(before)
         server?.close()
     }
 
@@ -182,6 +181,53 @@ class AutofillTest {
         val asked = (fillRequests() - earlier).filter { asksForUsername(page, it) }
         assertEquals("fill requests for a Private Tab's page", emptyList<String>(), asked)
         assertTrue("the page's fields were described", "fields=u,p" !in passwordManager())
+    }
+
+    /** Types [text] in the address field, over the address it shows. */
+    private fun typeAddress(text: String) {
+        compose.onNodeWithTag("address").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("address").performTextReplacement(text)
+        compose.waitForIdle()
+    }
+
+    /**
+     * Okapi's own fields are none of the password manager's business: the address field holds the
+     * page's whole address, a Private Tab's too, and what the person searches for.
+     */
+    @Test
+    fun aPrivateTabsAddressFieldIsNotHandedToThePasswordManager() {
+        val url = signIn()
+        val earlier = fillRequests().toSet()
+        compose.activityRule.scenario.onActivity { it.browser!!.run { openInPrivateTab(active.value!!.profile, url) } }
+        compose.waitUntil(15_000) {
+            var open = false
+            compose.activityRule.scenario.onActivity { activity -> open = activity.browser!!.active.value?.selected?.let { it.isPrivate && it.url == url } == true }
+            open
+        }
+        typeAddress("a private search")
+        // Android would have asked by now, as it does within a second for a page's field.
+        Thread.sleep(3_000)
+        assertEquals("handed from Okapi's own screen", "", kept("own"))
+        assertEquals("fill requests for Okapi's own field", emptyList<String>(), fillRequests() - earlier)
+    }
+
+    /**
+     * The person types an address, and is in a form before a slow password manager has answered
+     * for anything else. Android 10 drops every later request of a window whose request was
+     * answered with nothing after its field was left.
+     */
+    @Test
+    fun aSlowPasswordManagerStillFillsTheFormAfterTheAddressField() {
+        CheckoutForms.answerLate()
+        typeAddress("shop")
+        Thread.sleep(500)
+        val url = CheckoutForms.server().also { server = it }.url("/checkout")
+        val tab = open(url)
+        shown(tab, "checkout")
+        // Its answer to anything asked before comes now, before the person is in the form.
+        Thread.sleep(TestPasswordManager.SLOW_MS + 1_000)
+        assertEquals(CheckoutForms.expected(android.net.Uri.parse(url).host!!), CheckoutForms.tapName(tab) { compose.waitForIdle() })
     }
 
     /**
@@ -424,6 +470,9 @@ class AutofillTest {
         val tab = tapUsername()
         type(tab, "u", "alice")
         type(tab, "p", "correct-horse")
+        // The engine tells Android of the password field's focus about 600 ms after it. Sent
+        // before that, the form's save dialog is closed again by the field's own request.
+        Thread.sleep(1_500)
         TestPages.runInPage(tab, "document.getElementById('f').requestSubmit()")
         // Android asks the person first, in its own dialog, and hands the sign-in over once they agree.
         val deadline = System.currentTimeMillis() + 15_000
@@ -435,6 +484,8 @@ class AutofillTest {
             Thread.sleep(200)
         }
         TestPages.await("the sign-in handed to the password manager") { "saved=alice" in passwordManager() }
+        // With a save Android hands over what each field held, not only the page's.
+        assertEquals("handed from Okapi's own screen", "", kept("own"))
     }
 
     /** Shows the HTTP sign-in dialog of a site that asks for a password, opened as [open] does, and returns the site. */

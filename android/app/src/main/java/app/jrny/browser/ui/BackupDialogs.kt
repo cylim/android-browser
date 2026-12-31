@@ -115,7 +115,7 @@ fun ExportBackupDialog(onExport: (password: CharArray?, history: Boolean) -> Uni
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .toggleable(value = encrypt, role = Role.Switch) { encrypt = it }
+                        .leftOutOfAutofill().toggleable(value = encrypt, role = Role.Switch) { encrypt = it }
                         .testTag("backup-encrypt"),
                 ) {
                     Text(stringResource(R.string.backup_encrypt), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
@@ -170,7 +170,7 @@ internal fun SwitchRow(label: Int, checked: Boolean, tag: String, onChange: (Boo
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(12.dp))
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .leftOutOfAutofill().toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
             .testTag(tag),
     ) {
         Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
@@ -326,7 +326,7 @@ private fun ImportBookmarksDialog(summary: BookmarkSummary, ui: BackupUi) {
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .toggleable(value = inFolder, role = Role.Switch) { inFolder = it }
+                            .leftOutOfAutofill().toggleable(value = inFolder, role = Role.Switch) { inFolder = it }
                             .testTag("bookmarks-in-folder"),
                     ) {
                         Column(Modifier.weight(1f)) {
@@ -416,7 +416,7 @@ private fun ImportDialog(summary: BackupSummary, ui: BackupUi) {
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .toggleable(value = allows, role = Role.Checkbox) { allows = it }
+                            .leftOutOfAutofill().toggleable(value = allows, role = Role.Checkbox) { allows = it }
                             .padding(vertical = 8.dp)
                             .testTag("backup-allows"),
                     ) {

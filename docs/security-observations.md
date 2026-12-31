@@ -135,6 +135,9 @@ A test proves a protection only if it fails without it. Each row names the prote
 | A form that posts to an address with a click id goes as sent (`Tab.decidePage`, the page's `leaving` answer) | The branch that keeps the load | `TrackingSignalsTest#aPostFormToAnAddressWithAClickIdKeepsItsBody`: the server got a `GET` with no body | 2026-12-29 |
 | A restarted load keeps its referrer on the page's own origin (`TrackingParameters.keepsReferrer`) | Its answer, made false | `TrackingSignalsTest#aLoadRestartedWithoutItsClickIdsKeepsItsReferrer`: the server got no referrer | 2026-12-29 |
 | Gradle checks GeckoView's signature (`verification-metadata.xml`, its trusted key) | The key's last digit changed | The build failed: "Dependency verification failed for configuration ':app:debugRuntimeClasspath'" on the GeckoView module | 2026-12-29 |
+| Okapi's own fields start no Autofill request (`leftOutOfAutofill`) | The app before the change | `AutofillTest#aPrivateTabsAddressFieldIsNotHandedToThePasswordManager`: one request for the address field. `#aSlowPasswordManagerStillFillsTheFormAfterTheAddressField`: the password manager was handed nothing. Both on Android 10 | 2026-12-31 |
+| The same, for a field, a switch and a field's text menu (`leftOutOfAutofill`) | The modifier, made to do nothing | All three tests of `OwnFieldsAutofillTest` on Android 17: one request for the field, one for the switch, and "Autofill" in the menu | 2026-12-31 |
+| Okapi's own screen isn't described to a password manager (`PageAutofillRoot.dispatchProvideAutofillStructure`) | The app before the change | `AutofillTest#sendingASignInFormOffersThePasswordManagerToSaveIt`, on Android 10: the save handed over `http://10.0.2.16:38253/sign-in` from the address field | 2026-12-31 |
 
 ## A Private Tab's site permissions never reach disk
 

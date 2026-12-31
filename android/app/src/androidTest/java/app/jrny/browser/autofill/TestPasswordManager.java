@@ -2,6 +2,8 @@ package app.jrny.browser.autofill;
 
 import android.app.assist.AssistStructure;
 import android.os.CancellationSignal;
+import android.os.Handler;
+import android.os.Looper;
 import android.service.autofill.Dataset;
 import android.service.autofill.AutofillService;
 import android.service.autofill.FillCallback;
@@ -16,6 +18,7 @@ import android.view.View;
 import android.view.autofill.AutofillId;
 import android.view.autofill.AutofillValue;
 import android.widget.RemoteViews;
+import java.io.File;
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -40,10 +43,16 @@ import java.util.List;
  * each such field with its Autofill hint, in {@code files/checkout}, and offers one dataset,
  * "Test address", that fills an address, a phone number, a card and a one-time code.
  *
+ * <p>Any text it is handed from outside a page, so from Okapi's own screen, it adds to
+ * {@code files/own}, a line each. While a file {@code files/slow} exists, it answers a request
+ * it has nothing for only after {@link #SLOW_MS}, as one that is still starting does.
+ *
  * <p>It is Java: Android starts it in the test app's own process, which has no Kotlin library,
  * since that comes with the app under test.
  */
 public class TestPasswordManager extends AutofillService {
+    static final long SLOW_MS = 4_000;
+
     private volatile String described;
     private volatile String saved;
     private volatile String signIn;
@@ -51,6 +60,7 @@ public class TestPasswordManager extends AutofillService {
     @Override
     public void onFillRequest(FillRequest request, CancellationSignal cancellationSignal, FillCallback callback) {
         AssistStructure structure = last(request.getFillContexts()).getStructure();
+        for (int i = 0; i < structure.getWindowNodeCount(); i++) keepOwnText(structure.getWindowNodeAt(i).getRootViewNode());
         AssistStructure.ViewNode username = find(structure, "u");
         AssistStructure.ViewNode password = find(structure, "p");
         if (username != null && password != null) {
@@ -86,7 +96,11 @@ public class TestPasswordManager extends AutofillService {
             }
         }
         if (username == null || password == null) {
-            callback.onSuccess(null);
+            if (new File(getFilesDir(), "slow").exists()) {
+                new Handler(Looper.getMainLooper()).postDelayed(() -> callback.onSuccess(null), SLOW_MS);
+            } else {
+                callback.onSuccess(null);
+            }
             return;
         }
         SaveInfo save = new SaveInfo.Builder(
@@ -98,7 +112,9 @@ public class TestPasswordManager extends AutofillService {
 
     @Override
     public void onSaveRequest(SaveRequest request, SaveCallback callback) {
-        AssistStructure.ViewNode username = find(last(request.getFillContexts()).getStructure(), "u");
+        AssistStructure structure = last(request.getFillContexts()).getStructure();
+        for (int i = 0; i < structure.getWindowNodeCount(); i++) keepOwnText(structure.getWindowNodeAt(i).getRootViewNode());
+        AssistStructure.ViewNode username = find(structure, "u");
         AutofillValue value = username == null ? null : username.getAutofillValue();
         saved = keep("saved", value == null ? "" : value.getTextValue().toString());
         callback.onSuccess();
@@ -158,6 +174,22 @@ public class TestPasswordManager extends AutofillService {
         String autocomplete = attribute(node, "autocomplete");
         if (autocomplete != null && !autocomplete.equals("username") && !autocomplete.equals("current-password")) into.add(node);
         for (int i = 0; i < node.getChildCount(); i++) withAutocomplete(node.getChildAt(i), into);
+    }
+
+    /** Adds the text of each view under {@code node} that is no field of a page to {@code files/own}. */
+    private void keepOwnText(AssistStructure.ViewNode node) {
+        if (node.getHtmlInfo() == null && node.getWebDomain() == null) {
+            AutofillValue value = node.getAutofillValue();
+            CharSequence text = value != null && value.isText() ? value.getTextValue() : node.getText();
+            if (text != null && text.length() > 0) {
+                try (FileOutputStream out = openFileOutput("own", MODE_PRIVATE | MODE_APPEND)) {
+                    out.write((text + "\n").getBytes(StandardCharsets.UTF_8));
+                } catch (IOException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+        }
+        for (int i = 0; i < node.getChildCount(); i++) keepOwnText(node.getChildAt(i));
     }
 
     private String keep(String name, String text) {

@@ -130,7 +130,7 @@ fun PagePrompts(prompt: PagePrompt?, close: () -> Unit) {
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { answer { prompt.answer(text) }() }),
-                            modifier = Modifier.fillMaxWidth().testTag("page-prompt-field"),
+                            modifier = Modifier.fillMaxWidth().leftOutOfAutofill().testTag("page-prompt-field"),
                         )
                     }
                 },
@@ -199,7 +199,7 @@ private fun ScriptMessage(prompt: PagePrompt, stop: Boolean, onStop: (Boolean) -
                     .fillMaxWidth()
                     .padding(top = 8.dp)
                     .heightIn(min = 48.dp)
-                    .toggleable(value = stop, role = Role.Checkbox, onValueChange = onStop)
+                    .leftOutOfAutofill().toggleable(value = stop, role = Role.Checkbox, onValueChange = onStop)
                     .testTag("page-stop-dialogs"),
             ) {
                 Checkbox(checked = stop, onCheckedChange = null)
@@ -400,7 +400,7 @@ private fun ColorDialog(prompt: PagePrompt.Color, close: () -> Unit, dismiss: ()
                     singleLine = true,
                     isError = !valid,
                     label = { Text(stringResource(R.string.color_hex)) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().leftOutOfAutofill(),
                 )
             }
         },

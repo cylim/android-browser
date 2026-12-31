@@ -215,7 +215,7 @@ private fun CheckRow(title: String, explanation: String, checked: Boolean, tag: 
             .padding(top = 8.dp)
             .heightIn(min = 56.dp)
             // No rounded clip: the text starts at the row's edge, and a corner would cut its letters.
-            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
+            .leftOutOfAutofill().toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
             .testTag(tag),
     ) {
         Column(Modifier.weight(1f).padding(vertical = 4.dp)) {

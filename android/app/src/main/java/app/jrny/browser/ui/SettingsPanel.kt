@@ -778,7 +778,7 @@ private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingD
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .toggleable(value = data in chosen, role = Role.Checkbox) { on -> chosen = if (on) chosen + data else chosen - data }
+                            .leftOutOfAutofill().toggleable(value = data in chosen, role = Role.Checkbox) { on -> chosen = if (on) chosen + data else chosen - data }
                             .testTag("clear-${data.name}"),
                     ) {
                         Checkbox(checked = data in chosen, onCheckedChange = null)
@@ -838,7 +838,7 @@ internal fun Toggle(title: Int, explanation: String, checked: Boolean, tag: Stri
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(12.dp))
-            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            .leftOutOfAutofill().toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp)
             .testTag(tag),
     ) {

@@ -628,7 +628,7 @@ internal fun NameDialog(title: Int, label: Int, initial: String, confirm: Int, m
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { clean?.let(onConfirm) }),
-                modifier = Modifier.fillMaxWidth().focusRequester(field).testTag("name-field"),
+                modifier = Modifier.fillMaxWidth().focusRequester(field).leftOutOfAutofill().testTag("name-field"),
             )
         },
         confirmButton = {

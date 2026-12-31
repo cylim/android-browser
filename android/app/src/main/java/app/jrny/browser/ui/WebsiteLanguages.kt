@@ -81,7 +81,7 @@ internal fun WebsiteLanguagesDialog(chosen: List<String>, onChange: (List<String
                         onValueChange = { typed = it },
                         label = { Text(stringResource(R.string.website_languages_search)) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("website-language-search"),
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).leftOutOfAutofill().testTag("website-language-search"),
                     )
                     LazyColumn(Modifier.testTag("website-language-choices")) {
                         items(found, key = { it.first }) { (tag, name) ->

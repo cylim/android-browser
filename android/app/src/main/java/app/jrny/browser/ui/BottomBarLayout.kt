@@ -430,7 +430,7 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
                         textAlign = TextAlign.Center,
                         modifier = Modifier.weight(1f),
                     )
-                    IconToggleButton(checked = tabs.grid, onCheckedChange = tabs.setGrid, modifier = Modifier.testTag("tab-grid-toggle")) {
+                    IconToggleButton(checked = tabs.grid, onCheckedChange = tabs.setGrid, modifier = Modifier.leftOutOfAutofill().testTag("tab-grid-toggle")) {
                         Icon(JrnyIcons.GridView, stringResource(R.string.tab_grid))
                     }
                     OverviewMenu(tabs, onSelectTabs = { selection.start() })

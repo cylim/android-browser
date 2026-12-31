@@ -348,7 +348,7 @@ internal fun PanelSearchField(query: String, onChange: (String) -> Unit, placeho
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         shape = MaterialTheme.shapes.extraLarge,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp).testTag(tag),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp).leftOutOfAutofill().testTag(tag),
     )
 }
 

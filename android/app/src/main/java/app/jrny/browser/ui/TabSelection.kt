@@ -112,7 +112,7 @@ internal fun KeepPickedPresent(selection: TabSelection, tabs: List<SavedTab>) {
 
 /** While selecting, a row's or a card's tap picks it or leaves it, and a screen reader hears a checkbox. */
 fun Modifier.selectionToggle(checked: Boolean, onToggle: () -> Unit): Modifier =
-    toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
+    leftOutOfAutofill().toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
 
 /** The check of a row being selected, in the close button's 48dp slot. It is the row's state, not a control of its own. */
 @Composable

@@ -218,7 +218,7 @@ private fun ExtensionRow(extension: WebExtension, profiles: List<Profile>, activ
         Switch(
             checked = on,
             onCheckedChange = { Extensions.setEnabled(extension, it) },
-            modifier = Modifier.testTag("extension-switch-${extension.id}"),
+            modifier = Modifier.leftOutOfAutofill().testTag("extension-switch-${extension.id}"),
         )
     }
 }
@@ -517,7 +517,7 @@ private fun OptionalRow(text: String, note: String?, granted: Boolean, tag: Stri
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(12.dp))
-            .toggleable(value = granted, role = Role.Switch, onValueChange = onChange)
+            .leftOutOfAutofill().toggleable(value = granted, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp)
             .testTag(tag),
     ) {
@@ -584,7 +584,7 @@ private fun WorksIn(extension: WebExtension, profiles: List<Profile>, onChange: 
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .toggleable(value = on, enabled = !last, role = Role.Checkbox) { tick -> onChange(if (tick) ticked + profile.id else ticked - profile.id) }
+                .leftOutOfAutofill().toggleable(value = on, enabled = !last, role = Role.Checkbox) { tick -> onChange(if (tick) ticked + profile.id else ticked - profile.id) }
                 .padding(horizontal = PANEL_TEXT_INSET)
                 .testTag("extension-profile-${profile.id.value}"),
         ) {

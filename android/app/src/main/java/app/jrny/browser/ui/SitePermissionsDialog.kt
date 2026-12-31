@@ -72,7 +72,7 @@ internal fun SitePermissionsDialog(blocked: Set<SiteSetting>, onChange: (Set<Sit
                         val refused = setting in blocked
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                .toggleable(value = refused, role = Role.Checkbox) { onChange(if (it) blocked + setting else blocked - setting) }
+                                .leftOutOfAutofill().toggleable(value = refused, role = Role.Checkbox) { onChange(if (it) blocked + setting else blocked - setting) }
                                 .testTag("site-permissions-${setting.key}"),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),

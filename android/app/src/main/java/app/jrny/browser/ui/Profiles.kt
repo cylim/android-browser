@@ -305,7 +305,7 @@ fun ProfileEditorDialog(
                         onValueChange = { name = it.take(ProfileName.MAX_LENGTH) },
                         label = { Text(stringResource(R.string.profile_name)) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("profile-name-field"),
+                        modifier = Modifier.fillMaxWidth().leftOutOfAutofill().testTag("profile-name-field"),
                     )
                     // What a second Profile keeps apart, and what it can't (SPEC, "Profiles").
                     if (profile == null) {
@@ -356,7 +356,7 @@ fun ProfileEditorDialog(
                             null
                         },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("profile-emoji-field"),
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).leftOutOfAutofill().testTag("profile-emoji-field"),
                     )
                     Heading(R.string.profile_color)
                     ChoiceGrid(ProfileColor.entries) { option ->
@@ -407,7 +407,7 @@ fun ProfileEditorDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 56.dp)
-                            .toggleable(value = locked, enabled = canLock || locked, role = Role.Switch) { on ->
+                            .leftOutOfAutofill().toggleable(value = locked, enabled = canLock || locked, role = Role.Switch) { on ->
                                 if (on) locked = true else unlockFirst { locked = false }
                             }
                             .testTag("profile-lock"),

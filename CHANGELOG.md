@@ -1105,6 +1105,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: a page asked for just as the page before it failed to load could be lost. Okapi asks for it again.
 - Fixed: a page you hadn't touched yet could refuse fullscreen at the first tap. The tap itself gave the page the focus, and a busy page could handle the tap before that. The page on screen now has the focus from the start, unless something else there has it, such as the address field.
 - Fixed: closing Reader view, or a crashed page, could put the cursor in the address field and bring up the keyboard.
+- Okapi's own fields and switches, such as the address field, no longer go through Android Autofill, and their text menu no longer offers it. Android asked your password manager about the address field each time you tapped it, in a Private Tab too, though it handed over no text. When you agreed to save a sign-in, your password manager also got the page's whole address, and now gets the site and the sign-in alone.
+- Fixed: on Android 10, a slow password manager could miss a page's form after you typed an address.
 
 ### Known limits
 

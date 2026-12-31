@@ -39,7 +39,7 @@ internal fun ClearOnCloseSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
+            .leftOutOfAutofill().toggleable(value = on, role = Role.Switch, onValueChange = onChange)
             .padding(vertical = 8.dp)
             .testTag("profile-clear-on-close"),
     ) {

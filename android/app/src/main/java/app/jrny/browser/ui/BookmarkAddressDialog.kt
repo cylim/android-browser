@@ -76,7 +76,7 @@ internal fun BookmarkAddressDialog(bookmark: Bookmark, setAddress: suspend (Book
                 supportingText = error?.let { { Text(stringResource(it), modifier = Modifier.testTag("address-error")) } },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done, autoCorrectEnabled = false),
                 keyboardActions = KeyboardActions(onDone = { save() }),
-                modifier = Modifier.fillMaxWidth().focusRequester(field).testTag("address-field"),
+                modifier = Modifier.fillMaxWidth().focusRequester(field).leftOutOfAutofill().testTag("address-field"),
             )
         },
         confirmButton = {

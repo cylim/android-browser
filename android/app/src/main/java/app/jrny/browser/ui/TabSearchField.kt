@@ -53,6 +53,6 @@ fun TabSearchField(text: String, onChange: (String) -> Unit, modifier: Modifier 
         ),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
         keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).testTag("tab-search"),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).leftOutOfAutofill().testTag("tab-search"),
     )
 }

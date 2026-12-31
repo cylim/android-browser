@@ -361,7 +361,7 @@ private fun CheckLink(
         },
         singleLine = true,
         keyboardOptions = WEB_ADDRESS_KEYBOARD,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = PANEL_TEXT_INSET).padding(top = 8.dp, bottom = 8.dp).testTag("check-link"),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = PANEL_TEXT_INSET).padding(top = 8.dp, bottom = 8.dp).leftOutOfAutofill().testTag("check-link"),
     )
 }
 
@@ -462,7 +462,7 @@ fun SiteRuleEditorDialog(
                     },
                     singleLine = true,
                     keyboardOptions = WEB_ADDRESS_KEYBOARD,
-                    modifier = Modifier.fillMaxWidth().focusRequester(siteField).testTag("rule-site-field"),
+                    modifier = Modifier.fillMaxWidth().focusRequester(siteField).leftOutOfAutofill().testTag("rule-site-field"),
                 )
                 // Not for a site that has its rule already: that rule is in the list, to be changed there.
                 if (pageSite != null && pageSite != pattern && rules.none { it.pattern == pageSite && it.profileId !in locked }) {
