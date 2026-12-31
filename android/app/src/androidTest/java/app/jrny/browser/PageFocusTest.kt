@@ -62,7 +62,8 @@ class PageFocusTest {
 
     private fun load(tab: Tab, name: String) {
         compose.runOnUiThread { tab.load(server.url("/$name")) }
-        compose.waitUntil(15_000) { !tab.isLoading && tab.title == name }
+        // The engine may hold the first request until the content blocker's lists are read.
+        compose.waitUntil(60_000) { !tab.isLoading && tab.title == name }
     }
 
     private fun focused(session: GeckoSession) = TestPages.onMain { SessionViews.viewOf(session)?.hasFocus() == true }
@@ -206,6 +207,24 @@ class PageFocusTest {
         assertFalse(focused(tab.session))
         compose.onNodeWithTag("address").assertIsNotFocused()
         awaitNewLoad(tab) { compose.onNodeWithText("Reload").performClick() }
+        awaitFocus(tab)
+    }
+
+    /**
+     * The same after the Tab was empty for a moment while its page kept the focus: the page is
+     * still the one that had it when its process ends.
+     */
+    @Test
+    fun aPageWhoseProcessEndedHasTheFocusAgainThoughItsTabWasEmpty() {
+        val tab = shownTab()
+        load(tab, "page")
+        awaitFocus(tab)
+        compose.runOnUiThread { tab.load("about:blank") }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.url == "about:blank" }
+        TestPages.settle(compose, 500)
+        awaitNewLoad(tab) { compose.runOnUiThread { tab.load(server.url("/named")) } }
+        awaitFocus(tab)
+        awaitNewLoad(tab) { endPageProcess(tab) }
         awaitFocus(tab)
     }
 

@@ -155,8 +155,9 @@ private fun PageTakesFocus(tab: Tab, covered: Boolean) {
         onDispose { window.viewTreeObserver.removeOnGlobalFocusChangeListener(listener) }
     }
     LaunchedEffect(session, may, takes, tab.crashed) {
-        // Whoever takes the focus from here on, such as an empty Tab's address field, keeps it.
-        if (!may) last[0] = null
+        // Whoever takes the focus from here on, such as an empty Tab's address field, keeps it. A
+        // page that still has it, as one whose address goes for a moment does, stays the last.
+        if (!may) last[0] = window.rootView.findFocus() as? PageGeckoView
         if (!takes) return@LaunchedEffect
         freed.trySend(Unit)
         for (once in freed) {
