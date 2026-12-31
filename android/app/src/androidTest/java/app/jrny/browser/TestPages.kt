@@ -10,10 +10,13 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.profile.Profile
+import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.SessionViews
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -47,6 +50,19 @@ object TestPages {
             if (System.currentTimeMillis() > deadline) throw AssertionError("Timed out waiting for: $what")
             Thread.sleep(50)
         }
+    }
+
+    /**
+     * Makes a Profile with [create] and leaves [active] the Active Profile. A new Profile becomes
+     * the Active Profile, and the windows of [services] hear of each change a moment later: one
+     * that opens in that moment shows the new Profile. So this returns once they heard of both.
+     */
+    fun createBehind(services: BrowserServices, active: ProfileId, create: suspend () -> Profile): Profile {
+        val created = runBlocking { create() }
+        await("the windows hear of the new Profile") { services.windows.active.value == created.id }
+        runBlocking { services.repositories.profiles.activate(active) }
+        await("the windows hear of the Active Profile") { services.windows.active.value == active }
+        return created
     }
 
     /**

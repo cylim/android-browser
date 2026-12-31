@@ -14,6 +14,7 @@ import androidx.test.runner.lifecycle.Stage
 import app.jrny.browser.BrowserState
 import app.jrny.browser.JrnyApplication
 import app.jrny.browser.MainActivity
+import app.jrny.browser.TestPages
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.TestPages.runInPage
@@ -91,8 +92,7 @@ class WindowJoinsTest {
                 var found: BrowserState? = null
                 await("the browser") { scenario.onActivity { found = it.browser }; found?.active?.value != null }
                 val browser = found!!
-                val created = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).also { profiles.activate(personal.id) } }
-                work = created
+                val created = TestPages.createBehind(app.services, personal.id) { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).also { work = it } }
                 await("Personal shown") { browser.activeProfile.value?.id == personal.id }
                 val limited = install()
                 onMain { browser.setExtensionProfiles(limited, setOf(personal.id)) }

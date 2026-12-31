@@ -88,9 +88,10 @@ class VisitedLinksTest {
 
     /** Opens [path] in a new Tab of the Active Profile, shown, and waits for it to load. */
     private fun open(path: String): Tab {
-        val before = onMain { browser.active.value!!.selected.id }
+        // Where a test just closed a Tab, one that was open already shows for a moment before the new one.
+        val before = onMain { browser.active.value!!.tabs.map { it.id } }
         onMain { browser.openTab(browser.active.value!!.profile) }
-        await("a new Tab") { browser.active.value?.selected?.id.let { it != null && it != before } }
+        await("a new Tab") { browser.active.value?.selected?.id.let { it != null && it !in before } }
         opened += onMain { browser.active.value!!.selected.id }
         closeKeyboard()
         return shown().also { pages += it; load(it, path) }

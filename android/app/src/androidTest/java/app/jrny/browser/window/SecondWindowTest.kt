@@ -15,6 +15,7 @@ import app.jrny.browser.BrowserState
 import app.jrny.browser.JrnyApplication
 import app.jrny.browser.LeavesTabsAsFound
 import app.jrny.browser.MainActivity
+import app.jrny.browser.TestPages
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.TestServer
@@ -48,7 +49,8 @@ import org.junit.Assume.assumeTrue
 class SecondWindowTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val repositories = (context.applicationContext as JrnyApplication).services.repositories
+    private val services = (context.applicationContext as JrnyApplication).services
+    private val repositories = services.repositories
     private lateinit var personal: Profile
     private lateinit var work: Profile
     private lateinit var scenario: ActivityScenario<MainActivity>
@@ -62,7 +64,7 @@ class SecondWindowTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         await("the first window's Profile") { first().browser?.activeProfile?.value != null }
         personal = onMain { first().browser!!.activeProfile.value!! }
-        work = runBlocking { repositories.profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).also { repositories.profiles.activate(personal.id) } }
+        work = TestPages.createBehind(services, personal.id) { repositories.profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
         await("the first window keeps its Profile") { first().browser?.activeProfile?.value?.id == personal.id }
     }
 

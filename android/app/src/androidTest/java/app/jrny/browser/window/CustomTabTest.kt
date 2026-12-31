@@ -116,12 +116,8 @@ class CustomTabTest {
         return onMain { customTab()!!.pages!! }
     }
 
-    private fun makeWork(): Profile = runBlocking {
-        profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).also {
-            work = it
-            profiles.activate(personal.id)
-        }
-    }
+    private fun makeWork(): Profile =
+        TestPages.createBehind(app.services, personal.id) { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).also { work = it } }
 
     @Test
     fun aSiteRulesAddressOpensInItsProfileAndLeavesTheActiveProfile() {

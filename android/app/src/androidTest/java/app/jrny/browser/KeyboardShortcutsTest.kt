@@ -290,6 +290,8 @@ class KeyboardShortcutsTest {
     @Test
     fun escStopsALoadingPageAndOtherwiseReachesThePage() {
         val tab = shownTab()
+        // The Tab can still load the page an earlier test left in it, and Esc would stop that one.
+        focusedPage("before")
         // An address no one answers, which loads until the engine gives up.
         compose.runOnUiThread { tab.load("http://10.255.255.1/") }
         compose.waitUntil(10_000) { tab.isLoading }

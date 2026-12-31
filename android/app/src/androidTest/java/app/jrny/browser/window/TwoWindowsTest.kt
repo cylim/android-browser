@@ -366,7 +366,7 @@ class TwoWindowsTest {
 
     @Test
     fun aDeletedProfilesWindowShowsAProfileNoOtherWindowShowsAndItsTabsEnd() {
-        val bank = runBlocking { profiles.create("Bank", ProfileColor.Green, ProfileIcon.Person).also { profiles.activate(personal.id) } }
+        val bank = TestPages.createBehind(services, personal.id) { profiles.create("Bank", ProfileColor.Green, ProfileIcon.Person) }
         val first = window(personal)
         shown(first)
         val second = window(work)
