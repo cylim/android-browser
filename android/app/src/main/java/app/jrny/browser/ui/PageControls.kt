@@ -1,6 +1,7 @@
 package app.jrny.browser.ui
 
 import android.view.View
+import android.view.ViewTreeObserver
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -27,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,7 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -50,10 +56,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.background
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.toArgb
 import app.jrny.browser.R
+import app.jrny.browser.ShortcutKeys
 import app.jrny.browser.tab.HistoryPage
 import app.jrny.browser.tab.Tab
+import kotlinx.coroutines.channels.Channel
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
 import java.util.WeakHashMap
@@ -84,6 +93,7 @@ fun PageView(
             tab.printEnded()
         }
     }
+    PageTakesFocus(tab, covered)
     // In the page's color where the engine has drawn nothing yet: GeckoView's own cover
     // (coverUntilFirstPaint) can't color a TextureView, so a new view would show the window
     // behind it until the page's first frame.
@@ -106,6 +116,63 @@ fun PageView(
         // Floats over the page.
         overlay()
         if (tab.crashed) CrashedPage(tab, onClose, closeLabel)
+    }
+}
+
+/**
+ * Gives the page on screen its window's focus whenever nothing else there has it, as in other
+ * browsers ([ShortcutKeys] holds it only while nothing else wants it). Otherwise the first tap on
+ * the page gives it, and a page that is busy can handle the tap before it hears of the focus: the
+ * engine then refuses what it gives only to the focused page, such as fullscreen. Reader view,
+ * while it is open, takes it instead of the page under it.
+ *
+ * Not while the "page stopped working" screen shows, whose buttons keys must reach: nothing has
+ * the focus then, so the page takes it once it is loaded again. Not for a keyboard or a D-pad
+ * either, which the page would keep: they move the focus there themselves. Nor with TalkBack,
+ * whose place on the screen would move along. And only in the window the person uses: of two
+ * windows, the other one's page would take the engine's focus from it.
+ */
+@Composable
+private fun PageTakesFocus(tab: Tab, covered: Boolean) {
+    val session = tab.reader?.session ?: tab.session
+    val touch = LocalInputModeManager.current.inputMode == InputMode.Touch
+    val may = touch && !rememberTalkBack() && !covered && !tab.opening && tab.url != null
+    val takes = may && LocalWindowInfo.current.isWindowFocused
+    val window = LocalView.current
+    // The page view that last had the focus, until something else takes it. A view that leaves the
+    // window with the focus, as Reader view's does when it closes and a page's when it crashes,
+    // makes Android give the focus to the first view that takes it: the address field, which would
+    // bring the keyboard up.
+    val last = remember { arrayOfNulls<View>(1) }
+    val freed = remember { Channel<Unit>(Channel.CONFLATED) }
+    fun free(holder: View?) = holder == null || holder is ShortcutKeys || last[0]?.isAttachedToWindow == false
+    // Also while a menu or a dialog has the window's focus: what it does can take a page away.
+    DisposableEffect(window) {
+        val listener = ViewTreeObserver.OnGlobalFocusChangeListener { _, holder ->
+            if (holder is PageGeckoView) last[0] = holder else if (free(holder)) freed.trySend(Unit) else last[0] = null
+        }
+        window.viewTreeObserver.addOnGlobalFocusChangeListener(listener)
+        onDispose { window.viewTreeObserver.removeOnGlobalFocusChangeListener(listener) }
+    }
+    LaunchedEffect(session, may, takes, tab.crashed) {
+        // Whoever takes the focus from here on, such as an empty Tab's address field, keeps it.
+        if (!may) last[0] = null
+        if (!takes) return@LaunchedEffect
+        freed.trySend(Unit)
+        for (once in freed) {
+            // By the next frame a page just shown is laid out: a view with no size takes no focus.
+            // What asked for the focus meanwhile, such as another field, has it by then.
+            withFrameNanos {}
+            val holder = window.rootView.findFocus()
+            if (tab.crashed) {
+                val left = last[0]?.isAttachedToWindow == false
+                last[0] = null
+                if (left) holder?.clearFocus()
+                continue
+            }
+            val under = tab.reader != null && holder != null && holder === SessionViews.viewOf(tab.session)
+            if (free(holder) || under) SessionViews.viewOf(session)?.requestFocus()
+        }
     }
 }
 

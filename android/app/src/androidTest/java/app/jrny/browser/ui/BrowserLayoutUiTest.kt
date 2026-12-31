@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
+import app.jrny.browser.TestPages
 import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -187,6 +188,9 @@ class BrowserLayoutUiTest {
         compose.onNodeWithTag("page-crashed-close").assertIsDisplayed()
         // The new session is already in the window, behind the message.
         compose.waitUntil(5_000) { tab.session !== second && SessionViews.viewOf(tab.session)?.isAttachedToWindow == true }
+        // It doesn't take the focus there: it would keep the keys that lead to Reload.
+        TestPages.settle(compose, 500)
+        assertFalse(TestPages.onMain { SessionViews.viewOf(tab.session)!!.hasFocus() })
 
         compose.onNodeWithText("Reload").performClick()
         compose.waitUntil(15_000) { !tab.crashed && !tab.isLoading && tab.title == "one navigate" }

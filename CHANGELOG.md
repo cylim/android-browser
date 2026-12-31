@@ -1103,6 +1103,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: on a busy device, a window a page opened could load twice, and the Tab shown was not the one its opener could write to or close, as a sign-in window needs. A window a notification's service worker opened could stay empty.
 - Suggestions hold up typing less with thousands of bookmarks. Okapi went through every ranked bookmark on the main thread for each letter, which took it about 80 ms with 10,000 bookmarks on a slow device, and now takes it about 5 ms.
 - Fixed: a page asked for just as the page before it failed to load could be lost. Okapi asks for it again.
+- Fixed: a page you hadn't touched yet could refuse fullscreen at the first tap. The tap itself gave the page the focus, and a busy page could handle the tap before that. The page on screen now has the focus from the start, unless something else there has it, such as the address field.
+- Fixed: closing Reader view, or a crashed page, could put the cursor in the address field and bring up the keyboard.
 
 ### Known limits
 

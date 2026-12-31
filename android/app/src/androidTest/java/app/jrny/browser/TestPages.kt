@@ -114,6 +114,26 @@ object TestPages {
         touch(tab, MotionEvent.ACTION_UP)
     }
 
+    /**
+     * Puts a finger down in the middle of [tab]'s page and lifts it, through Android's input, so
+     * the window does with the tap what it does with a person's, such as moving the focus.
+     */
+    fun tapOnScreen(tab: Tab) {
+        val (x, y) = onMain {
+            val view = SessionViews.viewOf(tab.session)!!
+            val place = IntArray(2).also(view::getLocationOnScreen)
+            place[0] + view.width / 2f to place[1] + view.height / 2f
+        }
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val down = SystemClock.uptimeMillis()
+        for ((action, time) in listOf(MotionEvent.ACTION_DOWN to down, MotionEvent.ACTION_UP to down + 60)) {
+            val event = MotionEvent.obtain(down, time, action, x, y, 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            check(automation.injectInputEvent(event, true)) { "Android took no touch" }
+            event.recycle()
+        }
+    }
+
     /** Sends [tab]'s page a touch down in its middle, and then [end]: up for a tap, cancel for none. */
     private fun touch(tab: Tab, end: Int) = onMain {
         val view = SessionViews.viewOf(tab.session)!!

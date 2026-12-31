@@ -1,10 +1,6 @@
 package app.jrny.browser
 
-import android.os.SystemClock
-import android.view.InputDevice
-import android.view.MotionEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.SessionViews
@@ -56,7 +52,10 @@ class FullscreenTouchTest {
     /**
      * A page that [target], one element filling it, makes fullscreen on a tap: `b` a box, the
      * whole page or `v` a playing video. The page names itself by the answer, and notes each
-     * click, focus, blur and fullscreen error, so a failure says what it saw.
+     * click, focus, blur and fullscreen error, so a failure says what it saw. A click that no
+     * touch came with is noted as "untouched" and asks for nothing: a tap that comes as the page
+     * first draws can reach it only as a click the engine makes, with none of the touch's own
+     * events (see [TestPages.tapPage]), and the engine gives fullscreen to no such click.
      */
     private fun page(target: String) =
         "<title>ready</title><body style='margin:0'>" +
@@ -68,44 +67,32 @@ class FullscreenTouchTest {
             "document.addEventListener('fullscreenerror', () => note('fullscreenerror'));" +
             "var c=document.getElementById('c');(function draw(){c.getContext('2d').fillRect(0,0,160,90);requestAnimationFrame(draw)})();" +
             "v.srcObject=c.captureStream();" +
-            "b.onclick=function(){note('click');var t=$target;if(t===v)b.style.display='none';" +
+            "var touched=false;addEventListener('touchstart',function(){touched=true},true);" +
+            "b.onclick=function(){if(!touched&&!navigator.userActivation.isActive)return note('untouched');note('click');var t=$target;if(t===v)b.style.display='none';" +
             "t.requestFullscreen().then(function(){document.title='in'},function(e){note('denied '+e.message);document.title='denied'})}</script>"
-
-    /** Puts a finger down in the middle of [tab]'s page and lifts it, through Android's input. */
-    private fun tapOnScreen(tab: Tab) {
-        val (x, y) = TestPages.onMain {
-            val view = SessionViews.viewOf(tab.session)!!
-            val place = IntArray(2).also(view::getLocationOnScreen)
-            place[0] + view.width / 2f to place[1] + view.height / 2f
-        }
-        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        val down = SystemClock.uptimeMillis()
-        for ((action, time) in listOf(MotionEvent.ACTION_DOWN to down, MotionEvent.ACTION_UP to down + 60)) {
-            val event = MotionEvent.obtain(down, time, action, x, y, 0)
-            event.source = InputDevice.SOURCE_TOUCHSCREEN
-            assertTrue(automation.injectInputEvent(event, true))
-            event.recycle()
-        }
-    }
 
     /**
      * One tap, as a person gives, makes [target] fullscreen at once: no second tap, no refusal and
-     * no blur. Only a tap that never reached the page, which notes no click, is given again.
+     * no blur. Only a tap whose touch never reached the page, which notes no click, is given again.
      */
     private fun oneTapMakesFullscreen(target: String) {
         val tab = shownTab()
         val started = TestServer(mapOf("/fullscreen" to page(target))).also { server = it }
         compose.runOnUiThread { tab.load(started.url("/fullscreen")) }
         compose.waitUntil(15_000) { !tab.isLoading && tab.title == "ready" }
+        oneTapMakesFullscreen(tab)
+    }
+
+    private fun oneTapMakesFullscreen(tab: Tab) {
         fun seen() = TestPages.runInPage(tab, "document.body.dataset.seen || ''").orEmpty()
         repeat(5) {
             if (!seen().contains("click")) {
                 TestPages.settle(compose, 300)
-                tapOnScreen(tab)
+                TestPages.tapOnScreen(tab)
                 runCatching { compose.waitUntil(3_000) { seen().contains("click") } }
             }
         }
-        assertEquals("the page never heard the tap", 1, Regex("click").findAll(seen()).count())
+        assertEquals("the page never heard the tap, it saw: ${seen()}", 1, Regex("click").findAll(seen()).count())
         runCatching { compose.waitUntil(3_000) { tab.title != "ready" } }
         val saw = seen()
         assertEquals("the page saw: $saw", "in", tab.title)
@@ -123,6 +110,36 @@ class FullscreenTouchTest {
         compose.waitUntil(5_000) { tab.fullscreen == null }
         // Back in its Tab, the page keeps the focus.
         compose.waitUntil(5_000) { TestPages.onMain { SessionViews.viewOf(tab.session)?.hasFocus() == true } }
+    }
+
+    /**
+     * Going back to a Tab gives its page the focus too, though it doesn't load again, and one tap
+     * makes it fullscreen. The page itself hears of the focus only with the first touch: the
+     * engine makes a session the active one on a touch or a key, and the app has no say in it.
+     */
+    @Test
+    fun aTabSomeoneGoesBackToHasTheFocus() {
+        shownTab()
+        val started = TestServer(mapOf("/fullscreen" to page("b"), "/other" to "<title>other</title><p>Page")).also { server = it }
+        val profile = browser().active.value!!.profile
+        fun open(path: String, title: String): Tab {
+            compose.runOnUiThread { browser().openLinkInProfile(profile, started.url(path)) }
+            compose.waitUntil(15_000) { shownTab().let { !it.isLoading && it.title == title } }
+            return shownTab()
+        }
+        val first = open("/fullscreen", "ready")
+        TestPages.runInPage(first, "document.body.dataset.kept = 'yes'")
+        open("/other", "other")
+        val back = browser().active.value!!.tabs.single { it.url == started.url("/fullscreen") }
+        compose.runOnUiThread { browser().selectTab(profile, back.id) }
+        compose.waitUntil(5_000) { TestPages.onMain { SessionViews.viewOf(first.session)?.hasFocus() == true } }
+        assertEquals("the page loaded again", "yes", TestPages.runInPage(first, "document.body.dataset.kept")?.trim('"'))
+        // It heard a blur as its Tab was left. What counts is what it hears from here.
+        TestPages.runInPage(first, "document.body.dataset.seen = ''; true")
+        oneTapMakesFullscreen(first)
+        // Its page drew long ago, so the very first tap must have been a touch.
+        val saw = TestPages.runInPage(first, "document.body.dataset.seen")
+        assertFalse("the page saw: $saw", saw.orEmpty().contains("untouched"))
     }
 
     @Test
