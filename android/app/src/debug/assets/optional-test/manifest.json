@@ -1,0 +1,12 @@
+{
+  "manifest_version": 2,
+  "name": "Okapi optional permissions test",
+  "version": "1.0",
+  "description": "Debug builds only, installed only by ExtensionOptionalPermissionsTest: asks for nothing at install, and declares an optional permission and an optional site that the person can give and take back.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "optional-test@okapi.jrny.app"
+    }
+  },
+  "optional_permissions": ["webNavigation", "cookies", "https://example.com/*"]
+}

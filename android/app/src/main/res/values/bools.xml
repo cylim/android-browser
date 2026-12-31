@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+    Whether the app's language hyphenates words that don't fit a line at large text. Only
+    languages with long compound words do: in English it broke common words such as "an-other".
+    -->
+    <bool name="hyphenate_large_text">false</bool>
+</resources>

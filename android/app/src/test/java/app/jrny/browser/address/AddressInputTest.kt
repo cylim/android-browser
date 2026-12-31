@@ -44,12 +44,12 @@ class AddressInputTest {
     }
 
     @Test
-    fun `addresses without a scheme get https`() {
-        assertEquals("https://example.com", address("example.com"))
-        assertEquals("https://www.example.co.uk/path?q=1", address("www.example.co.uk/path?q=1"))
-        assertEquals("https://example.com:8443/x", address("example.com:8443/x"))
-        assertEquals("https://xn--bcher-kva.example", address("xn--bcher-kva.example"))
-        assertEquals("https://bücher.de", address("bücher.de"))
+    fun `addresses without a scheme get http, which the engine tries over https first`() {
+        assertEquals("http://example.com", address("example.com"))
+        assertEquals("http://www.example.co.uk/path?q=1", address("www.example.co.uk/path?q=1"))
+        assertEquals("http://example.com:8443/x", address("example.com:8443/x"))
+        assertEquals("http://xn--bcher-kva.example", address("xn--bcher-kva.example"))
+        assertEquals("http://bücher.de", address("bücher.de"))
     }
 
     @Test
@@ -84,8 +84,8 @@ class AddressInputTest {
         assertNull(address("ftp://user:secret@example.com"))
         assertNull(address("FTP://user:secret@example.com/file"))
         assertNull(address("intent://user:pw@example.com#Intent;end"))
-        // Without credentials they are still searched for.
-        assertEquals(search("ftp%3A%2F%2Fexample.com"), address("ftp://example.com"))
+        // Without credentials neither.
+        assertNull(address("ftp://example.com"))
     }
 
     @Test
@@ -103,22 +103,22 @@ class AddressInputTest {
 
     @Test
     fun `single-label hosts load when a port or slash makes them an address`() {
-        assertEquals("https://nas:8080", address("nas:8080"))
-        assertEquals("https://nas/", address("nas/"))
-        assertEquals("https://router/admin", address("router/admin"))
+        assertEquals("http://nas:8080", address("nas:8080"))
+        assertEquals("http://nas/", address("nas/"))
+        assertEquals("http://router/admin", address("router/admin"))
         assertEquals(search("news"), address("news"))
     }
 
     @Test
     fun `surrounding whitespace is ignored`() {
-        assertEquals("https://example.com", address("  example.com \n"))
+        assertEquals("http://example.com", address("  example.com \n"))
     }
 
     @Test
     fun `localhost and IP addresses are addresses`() {
-        assertEquals("https://localhost:8080", address("localhost:8080"))
-        assertEquals("https://192.168.1.1/admin", address("192.168.1.1/admin"))
-        assertEquals("https://[::1]:8080/", address("[::1]:8080/"))
+        assertEquals("http://localhost:8080", address("localhost:8080"))
+        assertEquals("http://192.168.1.1/admin", address("192.168.1.1/admin"))
+        assertEquals("http://[::1]:8080/", address("[::1]:8080/"))
     }
 
     @Test
@@ -132,11 +132,50 @@ class AddressInputTest {
     }
 
     @Test
-    fun `schemes other than http and https are searched for, never loaded`() {
-        assertEquals(search("javascript%3Aalert%281%29"), address("javascript:alert(1)"))
-        assertEquals(search("file%3A%2F%2F%2Fsdcard%2Fx.html"), address("file:///sdcard/x.html"))
-        assertEquals(search("intent%3A%2F%2Fexample.com"), address("intent://example.com"))
-        assertEquals(search("ftp%3A%2F%2Fexample.com"), address("ftp://example.com"))
+    fun `addresses that are not a web page's are neither loaded nor searched for`() {
+        for (typed in listOf(
+            "file:///sdcard/Download/tax-return.pdf", "content://media/external/file/12", "moz-extension://3f1c-uuid/options.html",
+            "intent://example.com", "ftp://example.com", "about:support", "about:crashcontent", "ABOUT:config", "about:blank", "about:license#mpl",
+            "file:/sdcard/Download/medical-report.pdf", "FILE:/storage/emulated/0/a.txt", "content:/media/external/file/12",
+        )) {
+            assertNull(typed, address(typed))
+            assertFalse(typed, AddressInput.isSearch(typed))
+            assertTrue(typed, AddressInput.isOtherAddress(typed))
+        }
+        // Text with a colon that names no such address is a search, as before.
+        assertEquals(search("about%3A+okapis"), address("about: okapis"))
+        assertFalse(AddressInput.isOtherAddress("https://example.com"))
+        assertFalse(AddressInput.isOtherAddress("weather"))
+    }
+
+    /** The rule for `data:` and `javascript:` (SPEC, "Address field"): a page or script in full is never searched for. */
+    @Test
+    fun `a data or javascript address is neither loaded nor searched for, a sentence that starts with the word is`() {
+        val notSearched = listOf(
+            "data:,Hello", "data:text/html,<h1>Secret note</h1>", "data:text/html;base64,PGgxPlNlY3JldCBub3RlPC9oMT4=",
+            "DATA:text/plain;charset=utf-8,two words", "  data:image/png;base64,iVBORw0KGgo=  ",
+            "javascript:alert(1)", "JavaScript:void(0)", "javascript:(function(){document.title='x'})()", "javascript:is it code?",
+            "data:text/plain; charset=utf-8,private note", "javascript: (function(){document.title='x'})()", "javascript:  !function(){}()",
+        )
+        for (typed in notSearched) {
+            assertNull(typed, address(typed))
+            assertFalse(typed, AddressInput.isSearch(typed))
+            assertTrue(typed, AddressInput.isOtherAddress(typed))
+        }
+        val searched = mapOf(
+            "data: what is it" to "data%3A+what+is+it",
+            "data:" to "data%3A",
+            "data:image/png" to "data%3Aimage%2Fpng",
+            "data :,x" to "data+%3A%2Cx",
+            "javascript: what is it" to "javascript%3A+what+is+it",
+            "javascript:" to "javascript%3A",
+            "data: text, more" to "data%3A+text%2C+more",
+            "metadata:,x" to "metadata%3A%2Cx",
+        )
+        for ((typed, query) in searched) {
+            assertEquals(typed, search(query), address(typed))
+            assertFalse(typed, AddressInput.isOtherAddress(typed))
+        }
     }
 
     @Test
@@ -194,5 +233,72 @@ class AddressInputTest {
         assertFalse(AddressInput.isSearch("python: list comprehension"))
         assertFalse(AddressInput.isSearch("10:30 in london"))
         assertEquals(search("10%3A30+in+london"), address("10:30 in london"))
+    }
+
+    /**
+     * What a name without a scheme does, by its last part, beside what Firefox and Chrome do with
+     * it. Firefox: URIFixup.sys.mjs in GeckoView 162 searches for a host whose suffix is neither
+     * on the Public Suffix List nor in browser.fixup.domainsuffixwhitelist (test, example,
+     * invalid, localhost, internal, local), and loads one with a path, a port or a scheme.
+     * Chrome: from what Chromium's AutocompleteInput is known to do, not run here, an unknown
+     * registry is a query unless a path, a port, a scheme or the history says otherwise; "?"
+     * marks a name whose handling in Chrome was not checked.
+     */
+    @Test
+    fun aNameLoadsOnlyWhenItsTopLevelDomainIsKnown() {
+        val load = "load"
+        val find = "search"
+        // typed, Okapi, Firefox, Chrome
+        val cases = listOf(
+            listOf("node.js", find, find, find),
+            listOf("notes.txt", find, find, find),
+            listOf("three.js", find, find, find),
+            listOf("index.html", find, find, find),
+            listOf("main.go", find, find, find),
+            // .md is Moldova's, .py Paraguay's, .sh Saint Helena's, .zip Google's: real sites.
+            listOf("readme.md", load, load, load),
+            listOf("test.py", load, load, load),
+            listOf("app.zip", load, load, load),
+            listOf("web.dev", load, load, load),
+            listOf("bücher.de", load, load, load),
+            listOf("xn--e1afmkfd.xn--p1ai", load, load, load),
+            listOf("пример.рф", load, load, load),
+            listOf("foo.github.io", load, load, load),
+            listOf("fritz.box", load, load, load),
+            // Names that no registry hands out but machines answer to.
+            listOf("printer.local", load, load, "?"),
+            listOf("app.test", load, load, "?"),
+            listOf("site.example", load, load, "?"),
+            listOf("db.internal", load, load, "?"),
+            listOf("nas.home.arpa", load, load, load),
+            listOf("x.onion", load, load, load),
+            // Home routers' and company networks' names, which Firefox searches for.
+            listOf("router.lan", load, find, "?"),
+            listOf("nas.home", load, find, "?"),
+            listOf("wiki.corp", load, find, "?"),
+            listOf("pc.localdomain", load, find, "?"),
+            // A path, a port, a scheme or a dot at the end makes any name an address.
+            listOf("node.js/", load, load, load),
+            listOf("notes.txt:8080", load, load, load),
+            listOf("http://node.js", load, load, load),
+            listOf("node.js.", load, load, "?"),
+        )
+        for ((typed, okapi) in cases) {
+            val got = if (address(typed)!!.startsWith(search(""))) find else load
+            assertEquals(typed, okapi, got)
+        }
+    }
+
+    @Test
+    fun aNameThatIsSearchedForCanStillBeOpenedAsASite() {
+        assertEquals("http://node.js", AddressInput.searchedSite("node.js"))
+        assertEquals("http://Notes.TXT", AddressInput.searchedSite(" Notes.TXT "))
+        // Only a bare name that Go searches for: not a known site, a word, a path or an email.
+        for (typed in listOf("example.com", "router.lan", "node.js/", "node.js.", "weather", "two words.js", "me@node.js", "http://node.js", "1.5")) {
+            assertNull(typed, AddressInput.searchedSite(typed))
+        }
+        // While it is typed, it may name a machine on the person's network: it stays on the device.
+        assertFalse(AddressInput.isSearch("wiki.acme"))
+        assertEquals(search("wiki.acme"), address("wiki.acme"))
     }
 }

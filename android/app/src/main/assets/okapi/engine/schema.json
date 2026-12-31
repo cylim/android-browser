@@ -1,0 +1,122 @@
+[
+  {
+    "namespace": "okapiEngine",
+    "description": "Engine settings GeckoView has no call for. Only Okapi's built-in extension has it.",
+    "functions": [
+      {
+        "name": "setZoom",
+        "type": "function",
+        "async": true,
+        "description": "Sets the full zoom of the session that shows a Tab, from 0.3 to 3.",
+        "parameters": [
+          { "name": "tabId", "type": "integer" },
+          { "name": "zoom", "type": "number" }
+        ]
+      },
+      {
+        "name": "inspectCertificate",
+        "type": "function",
+        "async": true,
+        "description": "Reads the certificate a site shows, in one session context, without sending a request.",
+        "parameters": [
+          { "name": "host", "type": "string" },
+          { "name": "port", "type": "integer" },
+          { "name": "contextId", "type": "string" },
+          { "name": "privateMode", "type": "boolean" }
+        ]
+      },
+      {
+        "name": "allowCertificate",
+        "type": "function",
+        "async": true,
+        "description": "Lets a refused certificate through for one host and port, in one session context, until the app's process ends. Refuses a host with HSTS.",
+        "parameters": [
+          { "name": "host", "type": "string" },
+          { "name": "port", "type": "integer" },
+          { "name": "contextId", "type": "string" },
+          { "name": "privateMode", "type": "boolean" },
+          { "name": "certificate", "type": "string" }
+        ]
+      },
+      {
+        "name": "forgetClientCertificates",
+        "type": "function",
+        "async": true,
+        "description": "Forgets the engine's remembered client certificate choices, a refusal included, of one session context.",
+        "parameters": [
+          { "name": "contextId", "type": "string" }
+        ]
+      },
+      {
+        "name": "clearContext",
+        "type": "function",
+        "async": true,
+        "description": "Deletes everything one session context keeps, and resolves once every part of it has finished.",
+        "parameters": [
+          { "name": "contextId", "type": "string" }
+        ]
+      },
+      {
+        "name": "webAccessible",
+        "type": "function",
+        "async": true,
+        "description": "Says whether an extension's script may put the extension's page at url into the page at source.",
+        "parameters": [
+          { "name": "url", "type": "string" },
+          { "name": "source", "type": "string" }
+        ]
+      },
+      {
+        "name": "backgroundStarted",
+        "type": "function",
+        "async": true,
+        "description": "Waits until an extension's background page runs, and says whether it does.",
+        "parameters": [
+          { "name": "id", "type": "string" }
+        ]
+      },
+      {
+        "name": "cookieCount",
+        "type": "function",
+        "async": true,
+        "description": "Counts the cookies one session context keeps, private or not, as the engine holds them.",
+        "parameters": [
+          { "name": "contextId", "type": "string" },
+          { "name": "privateMode", "type": "boolean" }
+        ]
+      },
+      {
+        "name": "sitesWithData",
+        "type": "function",
+        "async": true,
+        "description": "Lists the sites that keep cookies or storage in one session context, private or not.",
+        "parameters": [
+          { "name": "contextId", "type": "string" },
+          { "name": "privateMode", "type": "boolean" }
+        ]
+      },
+      {
+        "name": "clearSiteData",
+        "type": "function",
+        "async": true,
+        "description": "Clears the cookies and storage of a host's site, in one session context only.",
+        "parameters": [
+          { "name": "host", "type": "string" },
+          { "name": "contextId", "type": "string" },
+          { "name": "privateMode", "type": "boolean" }
+        ]
+      },
+      {
+        "name": "allowInsecure",
+        "type": "function",
+        "async": true,
+        "description": "Lets a site load over http under HTTPS-Only, in one session context, until the app's process ends.",
+        "parameters": [
+          { "name": "url", "type": "string" },
+          { "name": "contextId", "type": "string" },
+          { "name": "privateMode", "type": "boolean" }
+        ]
+      }
+    ]
+  }
+]

@@ -7,7 +7,9 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasText
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -35,7 +37,7 @@ import org.junit.runner.RunWith
 class PageMenuUiTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private lateinit var tab: Tab
     private val moved = mutableListOf<Profile>()
@@ -54,6 +56,18 @@ class PageMenuUiTest {
     @After
     fun destroyTab() {
         if (::tab.isInitialized) compose.runOnUiThread { tab.destroy() }
+    }
+
+    /** A server's page: only a web page can move or open in another Profile. */
+    private val server = app.jrny.browser.TestServer(mapOf("/one" to "<title>one</title><p>one</p>"))
+
+    @After
+    fun stopServer() = server.close()
+
+    private fun loadWebPage() {
+        val address = server.url("/one")
+        compose.runOnUiThread { tab.load(address) }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "one" }
     }
 
     private fun loadPage() {
@@ -88,7 +102,7 @@ class PageMenuUiTest {
 
     @Test
     fun moveWarnsFirstAndMovesToTheChosenProfile() {
-        loadPage()
+        loadWebPage()
         show(TABLET_LANDSCAPE)
         openMenu()
         compose.onNodeWithTag("menu-move").performScrollTo().assertIsEnabled().performClick()
@@ -107,7 +121,7 @@ class PageMenuUiTest {
 
     @Test
     fun openInProfileOpensThePageInTheChosenProfile() {
-        loadPage()
+        loadWebPage()
         show(PHONE_PORTRAIT)
         openMenu()
         compose.onNodeWithTag("menu-open-in").performScrollTo().assertIsEnabled().performClick()
@@ -117,9 +131,48 @@ class PageMenuUiTest {
         assertEquals(emptyList<Profile>(), moved)
     }
 
+    /** A blank window a page opened has no web page to carry: Move would close it without an "Undo". */
+    @Test
+    fun aBlankPageCantMoveOrOpenInAnotherProfile() {
+        compose.runOnUiThread { tab.load("about:blank") }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.url == "about:blank" }
+        show(PHONE_PORTRAIT)
+        openMenu()
+        compose.onNodeWithTag("menu-move").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("menu-open-in").performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    fun inAPrivateTabTheGreyedProfileItemsSayWhy() {
+        loadWebPage()
+        val secret = TestTabs.tab(-3, "one", server.url("/one"), selected = true).copy(isPrivate = true)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(secret)), TestProfiles.ui()) }
+            }
+        }
+        openMenu()
+        compose.onNodeWithTag("menu-move").performScrollTo().assertIsNotEnabled().assert(hasText("Not from a Private Tab", substring = true))
+        compose.onNodeWithTag("menu-open-in").performScrollTo().assertIsNotEnabled().assert(hasText("Not from a Private Tab", substring = true))
+    }
+
+    @Test
+    fun withOneProfileTheGreyedProfileItemsSayWhatTheyNeed() {
+        loadPage()
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(), TestProfiles.ui(all = listOf(TestProfiles.personal))) }
+            }
+        }
+        openMenu()
+        compose.onNodeWithTag("menu-move").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("menu-open-in").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("menu-move").assert(hasText("Needs a second Profile", substring = true))
+    }
+
     @Test
     fun cancellingThePickerDoesNothing() {
-        loadPage()
+        loadWebPage()
         show(PHONE_PORTRAIT)
         openMenu()
         compose.onNodeWithTag("menu-move").performScrollTo().performClick()
@@ -130,7 +183,7 @@ class PageMenuUiTest {
 
     @Test
     fun thePickerClosesWhenAnotherTabIsShown() {
-        loadPage()
+        loadWebPage()
         var selected by mutableStateOf(TestTabs.one)
         val other = TestTabs.tab(2, "other", "http://example.com/other", selected = true)
         compose.setContent {
@@ -148,6 +201,32 @@ class PageMenuUiTest {
         selected = other
         compose.onNodeWithTag("profile-picker").assertDoesNotExist()
         assertEquals(emptyList<Profile>(), moved)
+    }
+
+    @Test
+    fun homePageOpensTheChosenAddressInTheShownTabAndIsntOfferedWithoutOne() {
+        loadPage()
+        var settings by mutableStateOf(app.jrny.browser.settings.Settings())
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme {
+                    BrowserWindow(tab, TestTabs.ui(opened = opened), TestProfiles.ui(), settings = SettingsUi(settings))
+                }
+            }
+        }
+        openMenu()
+        compose.onNodeWithTag("menu-history").assertExists()
+        compose.onNodeWithTag("menu-home").assertDoesNotExist()
+        compose.onNodeWithTag("menu-reload").performClick()
+        compose.waitUntil(15_000) { !tab.isLoading }
+
+        val home = server.url("/one")
+        settings = settings.copy(homepage = home)
+        openMenu()
+        compose.onNodeWithTag("menu-home").assert(hasText("Home page")).performClick()
+        compose.waitUntil(15_000) { !tab.isLoading && tab.url == home && tab.title == "one" }
+        // The shown Tab went there: no Tab opened for it.
+        assertEquals(emptyList<Unit>(), opened)
     }
 
     @Test

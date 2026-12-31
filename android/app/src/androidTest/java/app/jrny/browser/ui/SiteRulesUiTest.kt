@@ -1,11 +1,13 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.pressBack
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -14,7 +16,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -29,7 +31,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.LinkOffer
@@ -59,7 +60,7 @@ import org.junit.runner.RunWith
 class SiteRulesUiTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private val server = TestServer(mapOf("/start" to "<title>start</title>", WRAPPED to "<title>wrapped</title>"))
     private lateinit var tab: Tab
@@ -67,11 +68,14 @@ class SiteRulesUiTest {
     private var linkOffer by mutableStateOf<LinkOffer?>(null)
     private val saved = mutableListOf<Triple<SiteRule?, String, Profile>>()
     private val deleted = mutableListOf<SiteRule>()
+    private val restored = mutableListOf<SiteRule>()
     private var wrappers by mutableStateOf(LinkWrapperList.DEFAULT)
     private val savedWrappers = mutableListOf<Pair<LinkWrapper?, LinkWrapper>>()
     private val deletedWrappers = mutableListOf<LinkWrapper>()
     private var defaultsTaken = 0
     private var accepted = 0
+    private var moved by mutableStateOf<Pair<Int, String>?>(null)
+    private var undone = 0
 
     private fun rule(id: Long, pattern: String, profile: Profile) = SiteRule(id, SitePattern.parse(pattern)!!, profile.id)
 
@@ -91,7 +95,11 @@ class SiteRulesUiTest {
         server.close()
     }
 
-    private fun show(size: DpSize, all: List<Profile> = listOf(TestProfiles.personal, TestProfiles.work)) = compose.setContent {
+    private fun show(
+        size: DpSize,
+        all: List<Profile> = listOf(TestProfiles.personal, TestProfiles.work),
+        restoration: androidx.compose.ui.test.junit4.StateRestorationTester? = null,
+    ) = (restoration?.let { it::setContent } ?: compose::setContent) {
         DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
             JrnyTheme {
                 BrowserWindow(
@@ -115,7 +123,9 @@ class SiteRulesUiTest {
                         saveWrapper = { existing, wrapper -> savedWrappers += existing to wrapper },
                         deleteWrapper = { deletedWrappers += it },
                         useDefaultWrappers = { defaultsTaken++ },
+                        restore = { restored += it },
                     ),
+                    links = LinksUi(justMoved = moved, undoMove = { undone++ }, dismissJustMoved = { moved = null }),
                 )
             }
         }
@@ -144,7 +154,7 @@ class SiteRulesUiTest {
         // Nothing to check a link against yet.
         compose.onNodeWithTag("check-link").assertDoesNotExist()
 
-        Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("panel-Settings").assertExists()
         compose.onNodeWithTag("setting-site-rules").performScrollTo().performClick()
         compose.onNodeWithTag("panel-back").performClick()
@@ -269,6 +279,34 @@ class SiteRulesUiTest {
 
         compose.onNodeWithContentDescription("Delete the rule for *.example.org/docs").performClick()
         assertEquals(listOf(second), deleted)
+        rules = listOf(first)
+
+        // The delete can be undone from the bar it shows, and the bar goes after.
+        compose.onNodeWithTag("rule-deleted-prompt").assertIsDisplayed()
+        compose.onNode(hasText("Deleted the rule for *.example.org/docs") and hasAnyAncestor(hasTestTag("rule-deleted-prompt"))).assertIsDisplayed()
+        compose.onNodeWithTag("rule-deleted-action").performClick()
+        assertEquals(listOf(second), restored)
+        compose.onNodeWithTag("rule-deleted-prompt").assertDoesNotExist()
+    }
+
+    /** A rebuilt window shows the deleted rule's "Undo" again, only for the time it had left. */
+    @Test
+    fun aRebuiltWindowShowsTheRuleUndoForTheTimeLeft() {
+        val doomed = rule(2, "*.example.org/docs", TestProfiles.personal)
+        rules = listOf(doomed)
+        val restoration = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        show(PHONE_PORTRAIT, restoration = restoration)
+        openSiteRules()
+        compose.onNodeWithContentDescription("Delete the rule for *.example.org/docs").performClick()
+        rules = emptyList()
+        compose.onNodeWithTag("rule-deleted-prompt").assertIsDisplayed()
+        Thread.sleep(4_000)
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("rule-deleted-prompt").assertIsDisplayed()
+        // About two of the six seconds are left, not six again.
+        compose.mainClock.advanceTimeBy(3_000)
+        compose.waitForIdle()
+        compose.onNodeWithTag("rule-deleted-prompt").assertDoesNotExist()
     }
 
     @Test
@@ -309,8 +347,11 @@ class SiteRulesUiTest {
         answer().assertTextEquals("No rule covers this link. It opens in the Active Profile, now Personal.")
     }
 
-    /** The phone's layout on the phone, and the tablet's on the tablet: CI runs this suite on both. */
-    private fun deviceSize(): DpSize = listOf(PHONE_PORTRAIT, TABLET_LANDSCAPE).first(::fitsTheScreen)
+    /**
+     * The phone's layout on the phone, and the tablet's on the tablet: CI runs this suite on both.
+     * A phone smaller than [PHONE_PORTRAIT], as the Android 12 emulator can be, gets the phone's.
+     */
+    private fun deviceSize(): DpSize = if (fitsTheScreen(TABLET_LANDSCAPE)) TABLET_LANDSCAPE else PHONE_PORTRAIT
 
     private fun openLinkWrappers() {
         openSiteRules()
@@ -340,7 +381,7 @@ class SiteRulesUiTest {
         compose.onNodeWithTag("panel-LinkWrappers").assertExists()
         compose.onNodeWithTag("panel-SiteRules").assertDoesNotExist()
         // Back leads to the Site Rules again.
-        Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("panel-SiteRules").assertExists()
     }
 
@@ -352,8 +393,8 @@ class SiteRulesUiTest {
 
         // One row per site, with every parameter it is read from.
         wrapperList().performScrollToNode(hasText("google.com/url"))
-        compose.onNodeWithText("google.com/url").assertExists()
-        compose.onNodeWithText("Reads the address in q or url").assertExists()
+        // Google's sites in other countries read the same parameters, so the row is found by its site.
+        compose.onNode(hasTestTag("link-wrapper") and hasText("google.com/url")).assertTextContains("Reads the address in q or url")
         wrapperList().performScrollToNode(hasText("slack-redir.net/link"))
         // The default list has nothing to take back.
         compose.onNodeWithTag("use-default-link-wrappers").assertDoesNotExist()
@@ -478,6 +519,27 @@ class SiteRulesUiTest {
         compose.onNodeWithContentDescription("Dismiss").performClick()
         compose.onNodeWithTag("site-rule-offer-prompt").assertDoesNotExist()
         assertEquals(1, accepted)
+    }
+
+    @Test
+    fun theRuleOfferWaitsForTheMovesUndoAndTakesNoTapMeantForIt() {
+        moved = 1 to "Work"
+        linkOffer = LinkOffer.Always(TestTabs.one.id, SitePattern.parse("docs.example.com")!!, TestProfiles.work)
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("tab-moved-prompt").assertExists()
+        compose.onNodeWithTag("site-rule-offer-prompt").assertDoesNotExist()
+
+        // The Undo's time is up just as the person taps where "Undo" was.
+        compose.mainClock.autoAdvance = false
+        moved = null
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag("site-rule-offer-action").performClick()
+        compose.mainClock.autoAdvance = true
+        assertEquals(0, accepted)
+        // A moment later it takes a tap.
+        compose.onNodeWithTag("site-rule-offer-action").performClick()
+        assertEquals(1, accepted)
+        assertEquals(0, undone)
     }
 
     private fun fitsTheScreen(size: DpSize): Boolean {

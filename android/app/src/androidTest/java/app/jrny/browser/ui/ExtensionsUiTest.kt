@@ -1,12 +1,16 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.pressBack
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestServer
@@ -15,6 +19,7 @@ import app.jrny.browser.engine.Extensions
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Tab
+import app.jrny.browser.tapArmed
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -31,10 +36,16 @@ import org.junit.runner.RunWith
 class ExtensionsUiTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private lateinit var tab: Tab
-    private val server = TestServer(mapOf("/" to "<title>plain</title>"))
+    private val server = TestServer(
+        mapOf(
+            "/" to "<title>plain</title>",
+        ) + (1..ADS_TRIES).flatMap { n ->
+            listOf("/ads$n" to "<title>ads</title><script src=\"/prebid-library.js?$n\"></script>", "/prebid-library.js?$n" to "")
+        },
+    )
     private val ublock = Extensions.DEFAULTS.first()
 
     @Before
@@ -79,9 +90,43 @@ class ExtensionsUiTest {
         compose.onNodeWithTag("menu-extension-${ublock.id}").performScrollTo().performClick()
         compose.waitUntil(15_000) { Extensions.popup != null }
         compose.onNodeWithTag("extension-popup").assertIsDisplayed()
+        // uBlock Origin's sites trusted in one Profile are trusted in the others it works in.
+        compose.onNodeWithText("Sites you trust here are trusted in every Profile it works in.").assertIsDisplayed()
 
-        Espresso.pressBack()
+        pressBack()
         compose.waitUntil(5_000) { Extensions.popup == null }
+    }
+
+    @Test
+    fun theMenuShowsTheBadgeAnExtensionGaveThePage() {
+        // uBlock Origin counts what it blocked on this page alone. In the first seconds after a
+        // start it may not know the Tab yet, so the page loads again until it has counted.
+        val extension = Extensions.installed.first { it.id == ublock.id }
+        fun badge() = Extensions.buttonFor(extension, tab.session)?.badgeText.orEmpty()
+        var n = 0
+        do {
+            check(++n <= ADS_TRIES) { "uBlock Origin gave no count for $ADS_TRIES pages" }
+            compose.runOnUiThread { tab.load(server.url("/ads$n")) }
+            compose.waitUntil(15_000) { !tab.isLoading && tab.title == "ads" }
+            runCatching { compose.waitUntil(2_000) { badge().isNotEmpty() } }
+        } while (badge().isEmpty())
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-extension-badge-${ublock.id}", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNode(hasText(badge()) and hasAnyAncestor(hasTestTag("menu-extension-badge-${ublock.id}")), useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun anUpdateThatWaitsForTheNextStartIsToldOnItsRow() {
+        compose.runOnUiThread { Extensions.updatesWaiting = setOf(ublock.id) }
+        try {
+            compose.onNodeWithTag("page-menu").performClick()
+            compose.onNodeWithTag("menu-settings").performScrollTo().performClick()
+            compose.onNodeWithTag("setting-extensions").performScrollTo().performClick()
+            compose.onNodeWithTag("extension-${ublock.id}").performScrollTo()
+            compose.onNodeWithTag("extension-update-waiting-${ublock.id}", useUnmergedTree = true).assertIsDisplayed()
+        } finally {
+            compose.runOnUiThread { Extensions.updatesWaiting = emptySet() }
+        }
     }
 
     @Test
@@ -92,11 +137,13 @@ class ExtensionsUiTest {
         compose.onNodeWithTag("panel-Extensions").assertIsDisplayed()
         compose.onNodeWithTag("extension-${ublock.id}").performScrollTo().performClick()
         compose.onNodeWithTag("panel-Extension").assertIsDisplayed()
+        // Turning uBlock Origin off or limiting it leaves pages to the engine's own lists, which say so.
+        compose.onNodeWithTag("content-blocker-off-note").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("extension-permissions").performScrollTo().assertIsDisplayed()
 
-        Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("panel-Extensions").assertIsDisplayed()
-        Espresso.pressBack()
+        pressBack()
         compose.onNodeWithTag("panel-Settings").assertIsDisplayed()
     }
 
@@ -106,7 +153,7 @@ class ExtensionsUiTest {
         compose.onNodeWithTag("menu-extensions").performScrollTo().performClick()
         compose.onNodeWithTag("extension-switch-${ublock.id}").performScrollTo().performClick()
         compose.waitUntil(15_000) { Extensions.installed.any { it.id == ublock.id && !it.metaData.enabled } }
-        Espresso.pressBack()
+        pressBack()
 
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-extensions").performScrollTo()
@@ -122,12 +169,22 @@ class ExtensionsUiTest {
         compose.runOnUiThread { Extensions.install(ublock.location) }
         compose.waitUntil(30_000) { Extensions.ask != null }
         compose.onNodeWithTag("extension-add-dialog").assertIsDisplayed()
+        // uBlock Origin is in Mozilla's Recommended program, as its file's signature says.
+        assertTrue("recommended", (Extensions.ask as ExtensionAsk.Add).recommended)
+        compose.onNodeWithTag("extension-not-reviewed").assertDoesNotExist()
         compose.onNodeWithTag("extension-permissions").assertIsDisplayed()
+        // A file in the APK, not addons.mozilla.org: the dialog says so.
+        compose.onNodeWithText("Not from addons.mozilla.org. Add it only if you trust where the file came from.").assertIsDisplayed()
+        compose.onNodeWithTag("extension-add-one-store").assertExists()
         compose.onNodeWithTag("extension-add-private").performClick()
-        compose.onNodeWithTag("extension-add-confirm").performClick()
+        compose.tapArmed("extension-add-confirm")
 
         compose.waitUntil(30_000) { Extensions.installed.any { it.id == ublock.id && it.metaData.allowedInPrivateBrowsing } }
         compose.onNodeWithTag("extension-notice").assertIsDisplayed()
         compose.runOnUiThread { Extensions.dismissNotice() }
+    }
+
+    private companion object {
+        const val ADS_TRIES = 20
     }
 }

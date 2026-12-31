@@ -7,18 +7,22 @@ ksp = "2.3.15"
 room = "2.8.5"
 # Backup files are JSON (SPEC, "Backup"). Room's MigrationTestHelper also needs 1.8 or later.
 kotlinx-serialization = "1.13.0"
-# Held at 2026.09.00: with 2026.11.01 (Compose 1.13), the page sometimes keeps the keyboard's
-# height after the keyboard has gone and is left with no room (StartPageUiTest's History tests).
-compose-bom = "2026.12.00"
+# Held at 2026.09.00: with 2026.11.01 and 2026.12.00 (Compose 1.13), the page sometimes keeps the
+# keyboard's height after the keyboard has gone and is left with no room. With the on-screen
+# keyboard showing, StartPageUiTest failed 7 of 11 runs on 2026.12.00 and none of 8 on 2026.09.00.
+# Before lifting the hold here and in .github/dependabot.yml, run that class 10 times.
+compose-bom = "2026.09.00"
 activity-compose = "1.13.0"
 core-ktx = "1.19.1"
 # The browser engine (ADR 0006). Mozilla ships one AAR per ABI; app/build.gradle.kts picks one.
 # A security release comes about every 4 weeks, and Okapi must follow each one.
-geckoview = "160.0.20261116130455"
+geckoview = "162.0.20261218144139"
 # Pull to refresh around the page's GeckoView (SPEC, "Pull to refresh").
 swiperefreshlayout = "1.2.0"
 # Public Suffix List, through InternetDomainName: where a host's registrable domain starts.
 guava = "33.8.0-android"
+# QR codes for the address field's scanner (SPEC, "Scan a QR code"): the decoder only, Apache 2.0, no network.
+zxing = "3.5.3"
 junit = "4.13.2"
 androidx-test-junit = "1.3.0"
 androidx-test-runner = "1.7.0"
@@ -30,8 +34,12 @@ kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", v
 
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
+# One entry per ABI, so Dependabot sees GeckoView; app/build.gradle.kts picks one.
+geckoview-arm64 = { module = "org.mozilla.geckoview:geckoview-arm64-v8a", version.ref = "geckoview" }
+geckoview-x64 = { module = "org.mozilla.geckoview:geckoview-x86_64", version.ref = "geckoview" }
 androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version.ref = "swiperefreshlayout" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
@@ -41,6 +49,7 @@ compose-ui = { module = "androidx.compose.ui:ui" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+compose-ui-test-junit4-accessibility = { module = "androidx.compose.ui:ui-test-junit4-accessibility" }
 compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 
 junit = { module = "junit:junit", version.ref = "junit" }

@@ -1,5 +1,6 @@
 package app.jrny.browser.rules
 
+import app.jrny.browser.address.TrackingParameters
 import app.jrny.browser.address.WebAddress
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
@@ -157,6 +158,14 @@ class LinkWrappers(val all: List<LinkWrapper>) {
      */
     fun unwrap(url: String): String? = layers(url).drop(1).lastOrNull()
 
+    /**
+     * [url] without its tracking parameters, as a link from another app opens (SPEC, "Tracking
+     * parameters"), unless a wrapper covers it: the wrapper's site may check every parameter of
+     * its own link, as Safe Links signs its query, so that link stays as it came. The address it
+     * carries loses them when the wrapper redirects the Tab there.
+     */
+    fun withoutTracking(url: String): String = if (ProofpointLinks.covers(url) || all.any { it.pattern.matches(url) }) url else TrackingParameters.strip(url)
+
     /** [url], then each address it carries, outermost first, as far as [unwrap] reads. */
     fun layers(url: String): List<String> {
         val layers = mutableListOf(url)
@@ -171,6 +180,8 @@ class LinkWrappers(val all: List<LinkWrapper>) {
      * link carries none that can be trusted.
      */
     private fun carried(url: String): String? {
+        // URL Defense's links are read by their own format, built in (SPEC, "Site Rules").
+        if (ProofpointLinks.covers(url)) return ProofpointLinks.carried(url)
         val names = all.filter { it.pattern.matches(url) }.flatMap { it.parameters }.map(String::lowercase).toSet()
         if (names.isEmpty()) return null
         // The fragment never reaches the site, so only the query before it counts.
@@ -195,12 +206,31 @@ class LinkWrappers(val all: List<LinkWrapper>) {
         /**
          * The wrappers of the common mail and chat apps, each of which passes the person on to the
          * address in its parameter. Each one is a site whose links say where they go; trackers
-         * whose links don't, such as `t.co`, can't be listed.
+         * whose links don't, such as `t.co`, can't be listed. A pattern names one site, so
+         * Google's result links are listed for each of its largest country sites.
          */
         val DEFAULT: List<LinkWrapper> = listOf(
             "safelinks.protection.outlook.com" to "url",
             "safelinks.protection.office365.us" to "url",
             "google.com/url" to "q url",
+            "google.co.uk/url" to "q url",
+            "google.ca/url" to "q url",
+            "google.com.au/url" to "q url",
+            "google.co.in/url" to "q url",
+            "google.de/url" to "q url",
+            "google.fr/url" to "q url",
+            "google.es/url" to "q url",
+            "google.com.mx/url" to "q url",
+            "google.it/url" to "q url",
+            "google.nl/url" to "q url",
+            "google.pl/url" to "q url",
+            "google.ru/url" to "q url",
+            "google.com.tr/url" to "q url",
+            "google.com.br/url" to "q url",
+            "google.co.jp/url" to "q url",
+            "google.co.kr/url" to "q url",
+            "google.co.id/url" to "q url",
+            "google.com.vn/url" to "q url",
             "l.facebook.com/l.php" to "u",
             "lm.facebook.com/l.php" to "u",
             "l.messenger.com/l.php" to "u",
@@ -208,6 +238,8 @@ class LinkWrappers(val all: List<LinkWrapper>) {
             "youtube.com/redirect" to "q",
             "slack-redir.net/link" to "url",
             "linkedin.com/redir/redirect" to "url",
+            // Barracuda's Link Protection: the address percent-encoded in a.
+            "linkprotect.cudasvc.com/url" to "a",
         ).map { (pattern, parameters) -> requireNotNull(LinkWrapper.parse(pattern, parameters)) }
 
         /**

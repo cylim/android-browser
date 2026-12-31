@@ -1,0 +1,19 @@
+{
+  "manifest_version": 2,
+  "name": "Okapi frame test",
+  "version": "1.0",
+  "description": "Debug builds only, installed only by ExtensionFramesTest: on a page titled okapi-frame-test, puts a frame of its own page into the page, as a password manager draws its menu, and tells the page when the frame has loaded. On a page titled okapi-frame-hidden it puts a page of its own that it doesn't let pages load.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "frame-test@okapi.jrny.app"
+    }
+  },
+  "web_accessible_resources": ["frame.html", "frame.js"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ]
+}

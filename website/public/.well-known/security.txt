@@ -1,0 +1,5 @@
+# Okapi, a browser by JRNY. Report a security problem privately, never in a public issue.
+Contact: https://github.com/cylim/android-browser/security/advisories/new
+Policy: https://github.com/cylim/android-browser/blob/main/SECURITY.md
+Expires: 2027-06-30T00:00:00.000Z
+Preferred-Languages: en

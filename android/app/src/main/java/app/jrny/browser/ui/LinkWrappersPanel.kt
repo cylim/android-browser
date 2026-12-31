@@ -136,11 +136,7 @@ private class WrapperEdit(val wrapper: LinkWrapper?)
 /** The names of [parameters] as a person reads them: `url`, `q or url`, `a, b or c`. */
 @Composable
 private fun parameterNames(parameters: List<String>): String =
-    if (parameters.size < 2) {
-        parameters.joinToString()
-    } else {
-        stringResource(R.string.link_wrapper_parameters_or, parameters.dropLast(1).joinToString(", "), parameters.last())
-    }
+orList(parameters)
 
 /** A Link Wrapper: its site, the parameters it is read from, and the button that deletes it. A tap changes it. */
 @Composable
@@ -193,7 +189,10 @@ private fun LinkWrapperEditorDialog(wrapper: LinkWrapper?, others: List<LinkWrap
         // As the Site Rule editor: laid out in the whole window, clear of the system bars and the keyboard.
         properties = DialogProperties(decorFitsSystemWindows = false),
         modifier = Modifier.safeDrawingPadding().padding(vertical = 8.dp).testTag("link-wrapper-editor"),
-        title = { Text(stringResource(if (wrapper == null) R.string.new_link_wrapper else R.string.edit_link_wrapper)) },
+        title = {
+            DialogHidesStatusBar()
+            Text(stringResource(if (wrapper == null) R.string.new_link_wrapper else R.string.edit_link_wrapper))
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
@@ -216,7 +215,7 @@ private fun LinkWrapperEditorDialog(wrapper: LinkWrapper?, others: List<LinkWrap
                     },
                     singleLine = true,
                     keyboardOptions = WEB_ADDRESS_KEYBOARD.copy(imeAction = ImeAction.Next),
-                    modifier = Modifier.fillMaxWidth().focusRequester(siteField).testTag("wrapper-site-field"),
+                    modifier = Modifier.fillMaxWidth().focusRequester(siteField).leftOutOfAutofill().testTag("wrapper-site-field"),
                 )
                 val badNames = parameters.isNotBlank() && names == null
                 OutlinedTextField(
@@ -230,7 +229,7 @@ private fun LinkWrapperEditorDialog(wrapper: LinkWrapper?, others: List<LinkWrap
                     },
                     singleLine = true,
                     keyboardOptions = WEB_ADDRESS_KEYBOARD.copy(keyboardType = KeyboardType.Ascii),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("wrapper-parameter-field"),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).leftOutOfAutofill().testTag("wrapper-parameter-field"),
                 )
             }
         },

@@ -15,7 +15,7 @@ A throwaway app, kept on a separate branch and never merged, that answers one qu
 
 ## Milestone 1: Skeleton
 
-- Gradle/Compose project with application ID `app.jrny.browser`, minSdk 35.
+- Gradle/Compose project with application ID `app.jrny.browser`, minSdk 35 (31 since Android 12 support, 29 since Android 10 support).
 - CI builds, lints and tests every pull request that changes the app.
 - One Profile and one Tab: load a page, go back and forward, reload.
 - Sidebar (≥ 840dp) and Bottom Bar (< 840dp) layouts for that Tab, switching live when the window resizes. The Sidebar can collapse to a rail.
@@ -55,14 +55,14 @@ Added to v1 after Milestone 5:
   3. Page tools: Find in page, Desktop site, text size, dark pages, and pull to refresh.
   4. Tabs and data: Reopen closed Tab, Clear browsing data, and Add to Home screen.
 - Backup: export Okapi's own data to a file, encrypted by default, and import it by merging or replacing.
-- Extensions, moved up from after 0.2: install them from addons.mozilla.org or a file, turn them on or off, allow them in Private Tabs, open their popups and settings, and keep them updated. They work in every Profile, and the UI says so ([ADR 0009](adr/0009-people-install-extensions.md)).
+- Bookmark files: export a Profile's bookmarks as the HTML file other browsers import, and import theirs, with a count first and Undo after.
+- Extensions, moved up from after 0.2: install them from addons.mozilla.org or a file, turn them on or off, allow them in Private Tabs, open their popups and settings, and keep them updated. They work in every Profile until the person chooses some, and the UI says where each one works ([ADR 0009](adr/0009-people-install-extensions.md)).
 - Content blocking, moved up from 0.2: uBlock Origin installed by default on the first start, removable like any extension. It keeps its lists up to date from the lists' own servers, not from a service of ours ([ADR 0008](adr/0008-ublock-origin-as-content-blocker.md)).
 
 ## Before the first release: GeckoView
 
 - Pages render in GeckoView instead of Android System WebView ([ADR 0006](adr/0006-geckoview-as-engine.md)), with page dialogs, error pages and engine-built downloads.
 - Sign in with two Accounts each to Google, Microsoft (personal and work), GitHub and Apple, in two Profiles ([#33](https://github.com/cylim/android-browser/issues/33)).
-- Capture and document what the engine itself sends over the network, for the privacy policy ([#34](https://github.com/cylim/android-browser/issues/34)).
 
 ## Milestone 6: First public release
 
@@ -74,19 +74,13 @@ Added to v1 after Milestone 5:
 
 Each item closes a gap between Okapi and Chrome or Firefox for Android. Items that add a network service need an ADR first ([ADR 0002](adr/0002-no-proprietary-dependencies-or-telemetry.md)).
 
-- Web notifications, through GeckoView, without a Google push service ([#35](https://github.com/cylim/android-browser/issues/35)).
-- Passkeys, after approval as a privileged browser ([#36](https://github.com/cylim/android-browser/issues/36)).
-- Custom Tabs service ([#37](https://github.com/cylim/android-browser/issues/37)).
-- Downloads that keep running after Android ends the app ([#48](https://github.com/cylim/android-browser/issues/48)).
-- Memory use and download size measured on real phones, with the live-Tab limit set from the device's memory ([#45](https://github.com/cylim/android-browser/issues/45)).
-- Android versions older than 15. GeckoView supports Android 8 and later ([#44](https://github.com/cylim/android-browser/issues/44)).
-- Extensions per Profile, if GeckoView allows it ([#43](https://github.com/cylim/android-browser/issues/43)).
-- Sync between devices ([#38](https://github.com/cylim/android-browser/issues/38)).
-- Page translation on the device ([#39](https://github.com/cylim/android-browser/issues/39)).
-- Reader view ([#40](https://github.com/cylim/android-browser/issues/40)).
-- QR code scanning ([#41](https://github.com/cylim/android-browser/issues/41)).
-- Voice search ([#42](https://github.com/cylim/android-browser/issues/42)).
-- Biometric lock per Profile.
-- Bookmark export and import.
+- Push for web notifications works through UnifiedPush, without a Google push service ([#35](https://github.com/cylim/android-browser/issues/35), [ADR 0013](adr/0013-web-notifications-and-push-without-google.md), proposed). Checked on the tablet emulator on 2026-12-25 with the F-Droid ntfy 1.26.0 app and a local ntfy 2.39.0 server: a page's push, encrypted and signed by a local script, showed its notification while Okapi was closed, and the tap opened the site's Tab in its Profile. Left: a check against a public site's push server, and the private key in Android's keystore.
+- Passkeys, once GeckoView reaches Android's Credential Manager without Google's FIDO library ([ADR 0017](adr/0017-passkeys-wait-for-geckoview.md), [#36](https://github.com/cylim/android-browser/issues/36)).
+- Memory use and download size measured on real phones, to check the live-Tab limit that the device's memory sets ([#45](https://github.com/cylim/android-browser/issues/45), [emulator measurements with 2 to 4 GB](research/live-tab-memory.md)).
+- Android 8 and 9, which GeckoView supports. Okapi runs on Android 10 and later, as Chrome does. Going lower needs the same audit as Android 10 had: lint's NewApi check, a path for each newer call, and the device tests on that version ([#44](https://github.com/cylim/android-browser/issues/44)).
+- A separate set of extensions per Profile, with each Profile's own settings for an extension such as uBlock Origin, if GeckoView adds a switch per session context. Today an extension can be kept to chosen Profiles by turning it off and on as the Profile shown changes ([#43](https://github.com/cylim/android-browser/issues/43)).
+- Sync between devices through a folder the person picks, which an app they already use carries ([#38](https://github.com/cylim/android-browser/issues/38), [ADR 0014](adr/0014-sync-through-a-folder-the-person-picks.md), proposed). Built: bookmarks, Folders, reading list, history when chosen, Profiles and the other devices' open Tabs. Checked on 2026-12-25 between the phone and tablet emulators, with adb copying the folder: two Profiles, bookmarks, a delete, an edit on each side, a wrong passphrase refused, and a Tab sent to the phone that opened there once. Checked on 2026-12-26 with Syncthing-Fork 2.2.0.2 on both emulators and Syncthing 2.2.0 between them, every outside connection off ([security-observations.md](security-observations.md)). That run found conflict copies read as devices and a cleared phone's old file offered for good, both fixed since: copies are merged as their device, a phone knows its own old file by a hashed mark, and the dialog lists the devices with a Remove button. Left: a check with a cloud drive's app, which may deliver late or one device's file without the other's, and sync of the Profiles each extension works in and of Site settings, which stay on each device for now.
+- A native speaker checks each of the 17 translations, starting with the words in [docs/translations.md](translations.md).
 - Google Play release.
-- A decision on a news or content feed for the Start Page ([#46](https://github.com/cylim/android-browser/issues/46)).
+
+Decided against: a news or content feed on the Start Page, including feeds the person adds ([#46](https://github.com/cylim/android-browser/issues/46)). SPEC, "Out of scope for v1", gives the reasons.

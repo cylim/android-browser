@@ -1,53 +1,59 @@
-Okapi, a browser by JRNY, signs you in to the same site with two different accounts at once. It keeps separate Profiles, and each Profile has its own cookies, site data, Tabs, history, bookmarks and downloads. Use your work account in one Profile and your personal account in another, both signed in. Nothing in one Profile is visible from another.
+Okapi, a browser by JRNY, signs you in to the same site with two different accounts at once. It keeps separate Profiles, and each Profile has its own cookies, site data, Tabs, history, bookmarks and downloads. Use your work account in one Profile and your personal one in another, both signed in. Nothing in one Profile is visible from another, except to extensions you add: one with the cookies permission reads every Profile's cookies.
 
 Profiles
-- Give each Profile a name, a color and an icon or an emoji. The browser takes the color of the Profile you are in.
-- Move a Tab to another Profile to open the same page under that Profile's accounts. Only the address goes along, and the page reloads there.
-- Open in Profile opens the page in another Profile and keeps the original Tab.
+- Give each Profile a name, a color and an icon or an emoji. The browser takes the color of the Profile it shows.
+- Move a Tab to another Profile to open the page under its accounts. Only the address goes.
+- Open in Profile opens the page in another Profile too.
+- Lock a Profile, or your Private Tabs, behind your fingerprint, face or screen lock when you leave.
 
 Links from other apps
-- Make Okapi your default browser, and a link from another app opens in the Profile you used last. "Move to Profile…" is one tap away on the page.
+- Make Okapi your default browser, and a link from another app opens in the Profile you used last.
 - Site Rules send links for a site, or for part of a site, to the Profile you chose.
 
 Tabs
-- After Android closes the app, Tabs come back with their address, title and scroll position.
-- Pinned Tabs: a Profile's bookmarks sit at the top of its Tab list. Group them in Folders and drag them into order.
-- Private Tabs never write to history. When the last one in a Profile closes, its cookies and site data are cleared. Screenshots are blocked while a Private Tab shows.
+- Tabs come back after Android closes the app, scrolled where you left them.
+- Drag Tabs into any order. Tabs unseen for two weeks fold away under "Inactive".
+- Pinned Tabs: a Profile's bookmarks sit atop its Tab list, in Folders, in your order.
+- Private Tabs never write to history and block screenshots. When the last one in a Profile closes, its cookies and site data are cleared.
 - A new Tab opens on a Start Page with the Profile's Pinned Tabs and recent pages.
 
+Blocking and extensions
+- uBlock Origin comes installed and blocks ads, trackers and known malware sites.
+- Add other extensions from addons.mozilla.org, and choose the Profiles each works in.
+
 Layouts
-- In a wide window, a Sidebar lists the Tabs, with the Profile switcher at its bottom. It collapses to a narrow Rail.
-- In a narrow window, a Bottom Bar holds the address field. Swipe along it to switch Tabs, or open the Tab Overview.
+- A Sidebar of Tabs in wide windows, and a Bottom Bar with the address field in narrow ones.
 
 Settings
-- Search engine: Google, Bing, DuckDuckGo or Brave Search.
+- Search engine: Google, Bing, DuckDuckGo, Brave Search, Startpage, Ecosia, Qwant or your own, each with a keyword.
 - Suggestions from the Profile's bookmarks and history, then from the search engine.
-- Safe Browsing, theme (the device's, light or dark) and compact rows.
+- Safe Browsing, theme, text size and dark pages.
+- Export an encrypted backup of your Profiles and import it.
+- Import and export bookmarks as the HTML file Chrome, Firefox, Edge, Safari and Brave use.
+- Sync through an encrypted file in a folder that an app such as Syncthing carries.
 
 Privacy
-Okapi has no ads, no telemetry, no crash-reporting SDK and no Google Play Services libraries. It turns off Android System WebView's usage statistics. It has no accounts of its own and no server. History, bookmarks, the downloads list, cookies, site data and site icons stay on your device, in their Profile, and Android backup leaves them out.
+Okapi has no ads of its own, no telemetry, no crash-reporting SDK and no Google Play Services libraries. It has no accounts of its own and no server. Its engine, Mozilla's GeckoView, has telemetry and crash reports off. History, bookmarks, downloads, cookies, site data and site icons stay on your device, in their Profile, and Android backup leaves them out. Sync, when on, writes bookmarks, Tabs and, if you choose, history, Site settings and Site Rules, encrypted, to your folder.
 
 Besides the pages you open, these requests leave your device:
-- Search suggestions: while you type, the text goes to your search engine, without cookies. You can turn suggestions off.
-- Safe Browsing: Android System WebView checks pages with Google. You can turn it off.
-- Downloads: Android's download service fetches the file with the Profile's cookies.
-- Site icons: fetched from the sites you visit.
-- Crash reports: Android System WebView can send them to Google if you share usage and diagnostics in Android's settings.
+- Search suggestions: while you type, the text goes to your search engine without cookies. You can turn them off.
+- Safe Browsing: the engine checks pages against Google's lists on your device. You can turn it off.
+- Filter lists: uBlock Origin updates its lists from each list's own server.
+- Extensions: Okapi checks addons.mozilla.org for updates once a day.
+- The engine keeps its security data current, such as revoked certificates, from Mozilla's servers.
+- Off until you turn them on: Secure DNS, push through a UnifiedPush app and translation.
+The privacy policy names every server.
 
-The only permission Okapi asks for is internet access.
+Okapi asks for the camera, microphone or your location only when a site you allowed wants them, for notifications of downloads, media and sites you allow, and on Android 17 for the local network when you open a router's address.
 
 Requirements
-Android 15 or later, and an Android System WebView with multi-profile support. If yours is too old, Okapi asks you to update it.
+Android 10 or later, on 64-bit ARM.
 
 Open source
-Okapi is open source under the MIT license and built in public. The code, the specification and the reasons behind its design are on GitHub, where you can also report bugs:
+Okapi is open source under the MIT license, on GitHub:
 https://github.com/cylim/android-browser
 
 Early development
-This is version 0.1.0. Expect rough edges. Known limits:
-- Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
-- No Custom Tabs service. An app that asks for a Custom Tab gets a normal Tab.
-- Files a page makes itself (blob: and data: addresses) can't be downloaded yet.
-- Two accounts at once is confirmed for Google sign-in. Other sign-in providers are untested.
-- Android System WebView sends the app's package name with every request, and a site could use it to block sign-in.
-- Not included: sync, extensions, a built-in password manager, content blocking.
+This is version 0.1.0. Known limits:
+- Passkeys don't work yet. Password managers work through Android Autofill.
+- Not included: a built-in password manager.

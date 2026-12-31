@@ -2,6 +2,8 @@ package app.jrny.browser.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -82,6 +84,12 @@ class SiteRulesUi(
     val deleteWrapper: (LinkWrapper) -> Unit = {},
     /** Takes the default list back, in place of the person's own. */
     val useDefaultWrappers: () -> Unit = {},
+    /** The Profiles whose lock is closed: their rules stay out of sight until the unlock (SPEC, "Locks"). */
+    val locked: Set<ProfileId> = emptySet(),
+    /** Asks the person to unlock those Profiles, then runs the action. */
+    val unlock: (then: () -> Unit) -> Unit = { it() },
+    /** Undo for [delete]: puts the rule back. */
+    val restore: (SiteRule) -> Unit = {},
 )
 
 /**
@@ -109,9 +117,17 @@ fun SiteRulesPanel(
     // Some(null) adds a rule, Some(rule) changes one.
     var editing by remember { mutableStateOf<RuleEdit?>(null) }
     var checked by rememberSaveable { mutableStateOf("") }
+    // The rule just deleted, while its "Undo" shows. A rebuilt window offers it again.
+    var deleted by rememberSaveable(stateSaver = DeletedRuleSaver) { mutableStateOf<SiteRule?>(null) }
+    // When its "Undo" ends, on Android's clock since boot, so a rebuilt window shows it only for the time left.
+    var deletedUntil by rememberSaveable { androidx.compose.runtime.mutableLongStateOf(0L) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val byId = profiles.all.associateBy { it.id }
     // A rule whose Profile was just deleted goes with it; until the list catches up, it isn't shown.
-    val rules = ui.rules.filter { it.profileId in byId }
+    val all = ui.rules.filter { it.profileId in byId }
+    // Nothing of a locked Profile shows, its sites included, until the unlock.
+    val rules = all.filter { it.profileId !in ui.locked }
+    val hidden = all.size - rules.size
 
     PanelFrame(
         tag = "panel-SiteRules",
@@ -121,7 +137,7 @@ fun SiteRulesPanel(
         onBack = onBack,
         modifier = modifier,
         action = {
-            if (rules.isNotEmpty()) {
+            if (all.isNotEmpty()) {
                 TextButton(onClick = { editing = RuleEdit(null) }, modifier = Modifier.testTag("add-site-rule")) {
                     Text(stringResource(R.string.add_rule))
                 }
@@ -139,30 +155,51 @@ fun SiteRulesPanel(
                     )
                 }
             }
-            if (rules.isEmpty()) {
+            if (all.isEmpty()) {
                 item("empty") { NoRules(onAdd = { editing = RuleEdit(null) }) }
             } else {
-                item("check") { CheckLink(checked, { checked = it }, rules, ui.wrappers.wrappers, byId, profiles.active) }
+                item("check") { CheckLink(checked, { checked = it }, all, ui.locked, ui.wrappers.wrappers, byId, profiles.active) }
                 items(rules, key = { it.id }) { rule ->
-                    RuleRow(rule, byId.getValue(rule.profileId), onEdit = { editing = RuleEdit(rule) }, onDelete = { ui.delete(rule) })
+                    RuleRow(
+                        rule, byId.getValue(rule.profileId), onEdit = { editing = RuleEdit(rule) },
+                        onDelete = {
+                            ui.delete(rule)
+                            deleted = rule
+                            deletedUntil = android.os.SystemClock.elapsedRealtime() + undoTime(context)
+                        },
+                    )
                 }
+                if (hidden > 0) item("locked-rules") { LockedRules(hidden, onUnlock = { ui.unlock {} }) }
                 // Only with a rule: without one, Link Wrappers change nothing.
                 item("link-wrappers") { LinkWrappersRow(ui.wrappers.isDefault, onLinkWrappers) }
             }
         }
     }
 
+    deleted?.takeIf { it.profileId in byId && it.profileId !in ui.locked }?.let { rule ->
+        DeletedRuleUndo(rule, deletedUntil, onUndo = {
+            ui.restore(rule)
+            deleted = null
+        }, onEnd = { deleted = null })
+    }
+
     editing?.let { edit ->
         SiteRuleEditorDialog(
             rule = edit.rule,
-            rules = rules,
+            rules = all,
             profiles = profiles.all,
             preselected = profiles.active,
             // On a Link Wrapper's page, the site of the address it carries, as a Move offers.
             pageSite = SitePattern.forSiteOf(pageUrl?.let { ui.wrappers.wrappers.unwrap(it) ?: it }),
+            locked = ui.locked,
             onSave = { pattern, profile ->
-                ui.save(edit.rule, pattern, profile)
-                editing = null
+                // Replacing a locked Profile's rule would send its site elsewhere: the unlock comes first.
+                val replaces = all.any { it.pattern == pattern && it.id != edit.rule?.id && it.profileId in ui.locked }
+                val save = {
+                    ui.save(edit.rule, pattern, profile)
+                    editing = null
+                }
+                if (replaces) ui.unlock(save) else save()
             },
             onDismiss = { editing = null },
         )
@@ -170,6 +207,37 @@ fun SiteRulesPanel(
 }
 
 private class RuleEdit(val rule: SiteRule?)
+
+/** A deleted rule kept across a rebuilt window by its id, pattern and Profile. */
+private val DeletedRuleSaver = androidx.compose.runtime.saveable.Saver<SiteRule?, List<String>>(
+    save = { rule -> rule?.let { listOf(it.id.toString(), it.pattern.text, it.profileId.value) } ?: emptyList() },
+    restore = { saved -> saved.takeIf { it.size == 3 }?.let { (id, pattern, profile) -> SitePattern.parse(pattern)?.let { SiteRule(id.toLong(), it, ProfileId(profile)) } } },
+)
+
+/** As long as a closed Tab's "Undo" lasts, longer when the person asked Android for more time to act. */
+private fun undoTime(context: android.content.Context): Long =
+    context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+        .getRecommendedTimeoutMillis(app.jrny.browser.BrowserState.UNDO_MS, android.view.accessibility.AccessibilityManager.FLAG_CONTENT_TEXT or android.view.accessibility.AccessibilityManager.FLAG_CONTENT_CONTROLS)
+        .toLong()
+
+/** "Deleted the rule for <site>" with "Undo", over the foot of the list, until [until] on Android's clock since boot. */
+@Composable
+private fun DeletedRuleUndo(rule: SiteRule, until: Long, onUndo: () -> Unit, onEnd: () -> Unit) {
+    LaunchedEffect(rule, until) {
+        kotlinx.coroutines.delay((until - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0))
+        onEnd()
+    }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        PagePrompt(
+            text = stringResource(R.string.rule_deleted, rule.pattern.text),
+            action = stringResource(R.string.undo),
+            onAction = onUndo,
+            onDismiss = onEnd,
+            tag = "rule-deleted",
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = floatingBottomSpace(16.dp)),
+        )
+    }
+}
 
 /** The way to the Link Wrappers: what they do, and whether the list is the default one. */
 @Composable
@@ -208,6 +276,29 @@ private fun LinkWrappersRow(isDefault: Boolean, onClick: () -> Unit) {
     }
 }
 
+/** In place of the rules of locked Profiles: how many there are, and Unlock. */
+@Composable
+private fun LockedRules(count: Int, onUnlock: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .padding(start = PANEL_TEXT_INSET, end = PANEL_ICON_INSET)
+            .testTag("site-rules-locked"),
+    ) {
+        Text(
+            pluralStringResource(R.plurals.site_rules_locked, count, count),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f).padding(vertical = 8.dp).padding(end = 8.dp),
+        )
+        TextButton(onClick = onUnlock, modifier = Modifier.heightIn(min = 48.dp).testTag("site-rules-unlock")) {
+            Text(stringResource(R.string.unlock))
+        }
+    }
+}
+
 /** What the panel says before there is a rule: what one does, and the way to the first. */
 @Composable
 private fun NoRules(onAdd: () -> Unit) {
@@ -240,6 +331,7 @@ private fun CheckLink(
     text: String,
     onChange: (String) -> Unit,
     rules: List<SiteRule>,
+    locked: Set<ProfileId>,
     wrappers: LinkWrappers,
     profiles: Map<ProfileId, Profile>,
     active: Profile,
@@ -250,6 +342,8 @@ private fun CheckLink(
     val where = when {
         text.isBlank() -> null
         url == null -> stringResource(R.string.check_link_not_web)
+        // The link would wait behind that Profile's lock, which names it, but its rule stays hidden.
+        rule != null && rule.profileId in locked -> stringResource(R.string.check_link_rule_locked, profiles.getValue(rule.profileId).name)
         rule != null -> stringResource(R.string.check_link_rule, profiles.getValue(rule.profileId).name, rule.pattern.text)
         else -> stringResource(R.string.check_link_no_rule, active.name)
     }
@@ -267,7 +361,7 @@ private fun CheckLink(
         },
         singleLine = true,
         keyboardOptions = WEB_ADDRESS_KEYBOARD,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = PANEL_TEXT_INSET).padding(top = 8.dp, bottom = 8.dp).testTag("check-link"),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = PANEL_TEXT_INSET).padding(top = 8.dp, bottom = 8.dp).leftOutOfAutofill().testTag("check-link"),
     )
 }
 
@@ -316,6 +410,8 @@ fun SiteRuleEditorDialog(
     pageSite: SitePattern?,
     onSave: (SitePattern, Profile) -> Unit,
     onDismiss: () -> Unit,
+    /** The Profiles whose lock is closed: their rules' sites aren't named here. */
+    locked: Set<ProfileId> = emptySet(),
 ) {
     var text by remember { mutableStateOf(rule?.pattern?.text.orEmpty()) }
     var target by remember { mutableStateOf(profiles.firstOrNull { it.id == rule?.profileId } ?: preselected) }
@@ -332,7 +428,10 @@ fun SiteRuleEditorDialog(
         // keyboard, with the choices scrolling in what is left.
         properties = DialogProperties(decorFitsSystemWindows = false),
         modifier = Modifier.safeDrawingPadding().padding(vertical = 8.dp).testTag("site-rule-editor"),
-        title = { Text(stringResource(if (rule == null) R.string.new_site_rule else R.string.edit_site_rule)) },
+        title = {
+            DialogHidesStatusBar()
+            Text(stringResource(if (rule == null) R.string.new_site_rule else R.string.edit_site_rule))
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
@@ -350,6 +449,8 @@ fun SiteRuleEditorDialog(
                                 pattern == null && text.trim().length > SitePattern.MAX_LENGTH ->
                                     pluralStringResource(R.plurals.rule_too_long, SitePattern.MAX_LENGTH, SitePattern.MAX_LENGTH)
                                 pattern == null -> stringResource(R.string.rule_not_a_site)
+                                replaced != null && replacedProfile != null && replacedProfile.id in locked ->
+                                    stringResource(R.string.rule_replaces_locked, replacedProfile.name)
                                 replaced != null && replacedProfile != null ->
                                     stringResource(R.string.rule_replaces, pattern.text, replacedProfile.name)
                                 '*' in pattern.text -> stringResource(R.string.rule_covers_star, pattern.text)
@@ -361,10 +462,10 @@ fun SiteRuleEditorDialog(
                     },
                     singleLine = true,
                     keyboardOptions = WEB_ADDRESS_KEYBOARD,
-                    modifier = Modifier.fillMaxWidth().focusRequester(siteField).testTag("rule-site-field"),
+                    modifier = Modifier.fillMaxWidth().focusRequester(siteField).leftOutOfAutofill().testTag("rule-site-field"),
                 )
                 // Not for a site that has its rule already: that rule is in the list, to be changed there.
-                if (pageSite != null && pageSite != pattern && rules.none { it.pattern == pageSite }) {
+                if (pageSite != null && pageSite != pattern && rules.none { it.pattern == pageSite && it.profileId !in locked }) {
                     AssistChip(
                         onClick = { text = pageSite.text },
                         label = { Text(stringResource(R.string.rule_use_page_site, pageSite.text), maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },

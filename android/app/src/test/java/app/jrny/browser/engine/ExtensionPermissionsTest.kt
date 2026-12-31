@@ -28,11 +28,22 @@ class ExtensionPermissionsTest {
     fun sitesAreNamedOnceWithoutSchemeWildcardOrPath() {
         val asked = ExtensionPermissions.of(
             emptyArray(),
-            arrayOf("*://*.example.com/*", "https://example.com/login", "https://news.example.org:8443/*", "file://*/*"),
+            arrayOf("*://*.example.com/*", "https://example.com/login", "https://news.example.org:8443/*", "http://news.example.org/*", "file://*/*"),
             emptyArray(),
         )
         assertFalse(asked.allSites)
-        assertEquals(listOf("example.com", "news.example.org"), asked.sites)
+        assertEquals(listOf(ExtensionSite("example.com", subdomains = true), ExtensionSite("news.example.org", subdomains = false)), asked.sites)
+    }
+
+    @Test
+    fun everySiteUnderANameARegistryHandsOutIsEverySite() {
+        for (pattern in listOf("*://*.com/*", "https://*.co.uk/*", "*://*.github.io/*")) {
+            val asked = ExtensionPermissions.of(emptyArray(), arrayOf("https://example.org/*", pattern), emptyArray())
+            assertTrue(pattern, asked.allSites)
+            assertEquals(emptyList<ExtensionSite>(), asked.sites)
+        }
+        // A site called com, without its subdomains, is one site.
+        assertFalse(ExtensionPermissions.of(emptyArray(), arrayOf("https://com/*"), emptyArray()).allSites)
     }
 
     @Test
@@ -40,6 +51,7 @@ class ExtensionPermissionsTest {
         assertNull(ExtensionPermissions.siteOf("file://*/*"))
         assertNull(ExtensionPermissions.siteOf("moz-extension://*/*"))
         assertNull(ExtensionPermissions.siteOf("https://*/*"))
+        assertNull(ExtensionPermissions.siteOf("https://*./*"))
     }
 
     @Test
@@ -47,5 +59,16 @@ class ExtensionPermissionsTest {
         val asked = ExtensionPermissions.of(arrayOf("tabs", "tabs", "storage"), emptyArray(), arrayOf("none"))
         assertEquals(listOf("tabs", "storage"), asked.permissions)
         assertEquals(emptyList<String>(), asked.dataCollection)
+    }
+
+    @Test
+    fun `a websocket pattern names its site, or every site`() {
+        assertTrue(ExtensionPermissions.of(emptyArray(), arrayOf("wss://*/*"), emptyArray()).allSites)
+        assertTrue(ExtensionPermissions.of(emptyArray(), arrayOf("ws://*/*"), emptyArray()).allSites)
+        val one = ExtensionPermissions.of(emptyArray(), arrayOf("ws://chat.example.com/*", "wss://*.example.org/socket"), emptyArray())
+        assertEquals(false, one.allSites)
+        assertEquals(listOf(ExtensionSite("chat.example.com", subdomains = false), ExtensionSite("example.org", subdomains = true)), one.sites)
+        // A scheme that names no web site still names none.
+        assertEquals(emptyList<ExtensionSite>(), ExtensionPermissions.of(emptyArray(), arrayOf("file:///*", "moz-extension://x/*"), emptyArray()).sites)
     }
 }

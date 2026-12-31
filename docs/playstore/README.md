@@ -2,7 +2,7 @@
 
 This folder holds everything Okapi, a browser by JRNY, needs for a Google Play listing: the listing text, the graphics, the privacy policy, the answers to Play Console's declaration forms, and a release checklist. Nothing here is submitted yet. [ROADMAP.md](../ROADMAP.md) puts the Google Play release under "After v1", Milestone 6 (a signed APK on GitHub Releases and an F-Droid check) comes first, and no release signing key exists.
 
-> **Engine change, 2026-11-19.** Okapi now renders pages with GeckoView, not Android System WebView ([ADR 0006](../adr/0006-geckoview-as-engine.md)). The privacy policy, both copies, is updated. The Data safety answers, the App content notes, the listing and the release checklist still describe WebView in places (`MetricsOptOut`, `X-Requested-With`, WebView crash reports, Safe Browsing through WebView). Those answers must be redone for GeckoView once its own network traffic is captured, before anything is submitted.
+> Okapi renders pages with GeckoView, Mozilla's engine, which ships inside the app ([ADR 0006](../adr/0006-geckoview-as-engine.md)). Every file here describes GeckoView as of 2026-12-23. CI fails when a file here, the website or the README names the engine or the downloader Okapi used before (`.github/scripts/check-docs-words.sh`).
 
 The repository is public. Names, email addresses, phone numbers, postal addresses, account IDs, keystores and passwords go into Play Console, GitHub secrets or the owner's own machine, never into these files. A `TODO(owner)` marks each place where the owner has to decide something or enter personal data outside the repository.
 
@@ -74,10 +74,10 @@ Developer account:
 
 App fixes and the privacy policy:
 
-- [ ] Add the developer name, exactly as Google Play shows it, to both copies of the privacy policy. (privacy-policy.md, privacy.html, section 3, data-safety.md Blocker 4)
+- [ ] Add the developer name, exactly as Google Play shows it, to both copies of the privacy policy. (privacy-policy.md, privacy.html, section 3, data-safety.md section 1)
 - [x] ~~Test whether androidx.webkit's `setRequestedWithHeaderOriginAllowList` stops the `X-Requested-With` header.~~ No longer needed: GeckoView sends no such header (ADR 0006).
-- [ ] Capture what GeckoView requests by itself on a fresh install, and describe it in both copies of the privacy policy and the Data safety answers. (privacy-policy.md, privacy.html, data-safety.md)
-- [ ] Check on a device with Google Play Services whether androidx.emoji2's `EmojiCompatInitializer` fetches an emoji font from Google Play Services. Remove the initializer, or describe the request in the policy. (privacy-policy.md, privacy.html, store-listing.md, section 3)
+- [x] ~~Capture what GeckoView requests by itself on a fresh install.~~ Done on an emulator ([#34](https://github.com/cylim/android-browser/issues/34)); each host is in both copies of the privacy policy.
+- [x] ~~Check whether androidx.emoji2's `EmojiCompatInitializer` fetches an emoji font.~~ No longer needed: the manifest removes the initializer.
 - [ ] Confirm the privacy contact: GitHub issues, and the private "Report a vulnerability" route from SECURITY.md. (section 3)
 - [ ] Decide whether search suggestions, which are on by default, need a prominent in-app notice or should be off by default. (section 3, data-safety.md D3, app-content.md)
 
@@ -115,14 +115,13 @@ App content and Data safety:
 - [ ] Confirm the target age groups: 18 and over (recommended) or 13 and over. (section 10, app-content.md, store-listing.md)
 - [ ] Decide on Restrict Minor Access. The recommendation is to leave it off. (app-content.md)
 - [ ] D1: declare search suggestions as In-app search history (recommended), or claim the exemption. (data-safety.md, section 10)
-- [ ] D2: confirm that Safe Browsing lookups and WebView crash reports stay out of the Data safety form. (data-safety.md, section 10)
+- [ ] D2: confirm that Safe Browsing and the engine's own security updates stay out of the Data safety form. (data-safety.md, section 10)
+- [ ] Declare the `dataSync` foreground service for downloads, with a video. (app-content.md)
 - [ ] Confirm the wording of the data deletion and account creation questions in Play Console. (data-safety.md)
 
 Not marked `TODO(owner)`, because any contributor can do them, but still blocking:
 
-- Link the privacy policy from inside the app, for example a row in Settings. (data-safety.md Blocker 3)
-- Merge `website/public/privacy.html` so the Pages workflow publishes it. (data-safety.md Blocker 4)
-- Check the merged manifest of the final AAB for `AD_ID` and other new permissions. (data-safety.md Blocker 5, app-content.md)
+- Check the merged manifest of the final AAB for `AD_ID` and other new permissions. (data-safety.md section 2, app-content.md)
 
 ### Later
 

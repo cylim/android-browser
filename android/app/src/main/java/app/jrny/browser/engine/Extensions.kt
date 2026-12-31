@@ -4,10 +4,12 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.edit
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.jrny.browser.address.WebAddress
@@ -16,9 +18,11 @@ import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.tab.FileChooserAsk
 import app.jrny.browser.tab.PagePrompt
 import app.jrny.browser.tab.PromptAnswer
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
@@ -32,10 +36,13 @@ import org.mozilla.geckoview.WebExtension
 import org.mozilla.geckoview.WebExtensionController
 import org.mozilla.geckoview.WebResponse
 import java.io.File
+import java.util.WeakHashMap
 
 /**
  * The extensions the person installed, and the ones Okapi installs by default (ADR 0009). They
  * run in the engine for every Profile at once: GeckoView has one set of extensions per runtime.
+ * An extension the person limits to some Profiles is turned on and off by [ExtensionGate] as the
+ * Profile shown changes, apart from the person's own switch.
  *
  * Okapi shows each extension's own pages: its popup for the shown Tab, in a sheet, and its other
  * pages, such as its settings, in the page's place. It asks the person before an extension is
@@ -43,14 +50,14 @@ import java.io.File
  */
 // It holds the application's context, which lives as long as the process: no leak.
 @SuppressLint("StaticFieldLeak")
-object Extensions {
+object Extensions : ExtensionSwitch {
     /**
      * Installed on the first start, from a signed copy in the APK. After that each is an extension
      * like any other: the person can turn it off or remove it, and a removed one stays removed.
      */
     val DEFAULTS = listOf(
         // uBlock Origin blocks ads and trackers (ADR 0008), in Private Tabs too.
-        DefaultExtension("uBlock0@raymondhill.net", "resource://android/assets/extensions/uBlock0@raymondhill.net.xpi", privateTabs = true),
+        DefaultExtension(UBLOCK_ID, "resource://android/assets/extensions/$UBLOCK_ID.xpi", privateTabs = true),
     )
 
     /** Where people find more: addons.mozilla.org's extensions for Firefox for Android. */
@@ -71,6 +78,22 @@ object Extensions {
     /** Each extension's button, by its id, once it has said what it is. Only these have a popup. */
     val actions = mutableStateMapOf<String, WebExtension.Action>()
 
+    /** Each extension's page action, by its id: a button it shows only on some pages. */
+    private val pageActions = mutableStateMapOf<String, WebExtension.Action>()
+
+    /** What each extension's button says for one page's session, such as its badge, by session. */
+    private val tabButtons = WeakHashMap<GeckoSession, TabButtons>()
+
+    /** Counts the changes to [tabButtons], which isn't state, so that [buttonFor] is read again. */
+    private var tabButtonsChanged by mutableIntStateOf(0)
+
+    private class TabButtons {
+        /** The extensions this session already tells about their buttons. */
+        val heard = mutableSetOf<String>()
+        val browser = mutableMapOf<String, WebExtension.Action>()
+        val page = mutableMapOf<String, WebExtension.Action>()
+    }
+
     /** An extension's popup for the shown Tab, while it is open. */
     var popup: ExtensionPage? by mutableStateOf(null)
         private set
@@ -78,9 +101,48 @@ object Extensions {
     /** Extensions' other pages open in Okapi, the shown one last. */
     val pages = mutableStateListOf<ExtensionPage>()
 
+    /**
+     * The browser window that shows [popup] and [pages]: the one with the focus when the last of
+     * them opened, or null for any (SPEC, "Two browser windows").
+     */
+    private var pagesWindow: Any? by mutableStateOf(null)
+
+    /** The browser window with the focus, which the app sets. */
+    var focusedWindow: () -> Any? = { null }
+
+    /** Whether [window] shows the extensions' popup and pages. */
+    fun shownIn(window: Any?): Boolean = pagesWindow.let { it == null || window == null || it === window }
+
+    /** [window] closes: another one shows what it showed. */
+    fun windowClosed(window: Any) {
+        if (pagesWindow === window) pagesWindow = null
+    }
+
+    private fun opensInFocusedWindow() {
+        pagesWindow = focusedWindow()
+    }
+
     /** What Okapi asks about an extension: to add it, to let an update or the extension have more. */
     var ask: ExtensionAsk? by mutableStateOf(null)
         private set
+
+    /** The questions that came while the person was answering [ask], first one first. */
+    private val laterAsks = ArrayDeque<ExtensionAsk>()
+
+    /**
+     * Shows [next], or keeps it until the ones before are answered. False when [next]'s extension
+     * already has a question waiting, so none can pile them up: that one is refused.
+     */
+    internal fun askNext(next: ExtensionAsk): Boolean {
+        if ((laterAsks + listOfNotNull(ask)).any { it.extension.id == next.extension.id }) return false
+        if (ask == null) ask = next else laterAsks += next
+        return true
+    }
+
+    /** The person answered [ask]: the next question shows. */
+    internal fun askAnswered() {
+        ask = laterAsks.removeFirstOrNull()
+    }
 
     /** What happened that the person should hear about, such as an extension added or refused. */
     var notice: ExtensionNotice? by mutableStateOf(null)
@@ -90,8 +152,18 @@ object Extensions {
     var checkingUpdates by mutableStateOf(false)
         private set
 
-    /** Opens a web address that an extension asks for, in a new Tab. The app sets it. */
-    var openWeb: (String) -> Unit = {}
+    /**
+     * The extensions whose downloaded update applies only at the app's next start, as uBlock
+     * Origin's does, by id. Their rows say so, as a quiet daily check tells nobody (SPEC, "Extensions").
+     */
+    var updatesWaiting: Set<String> by mutableStateOf(emptySet())
+        internal set
+
+    /**
+     * Opens a web address that an extension asks for, in a new Tab: a Private Tab when the
+     * extension asked for one or a Private Tab is shown. The app sets it.
+     */
+    var openWeb: (url: String, private: Boolean) -> Unit = { _, _ -> }
 
     /** What one of the extensions' pages asks in a dialog. One at a time. */
     var prompt: PagePrompt? by mutableStateOf(null)
@@ -108,6 +180,25 @@ object Extensions {
     /** The ids of extensions Okapi is adding by default, which need no question. */
     private val addingByDefault = mutableSetOf<String>()
 
+    /** The installs the person started, by address, with the site each comes from: null for a file. */
+    private val sources = mutableMapOf<String, String?>()
+
+    /** True once the engine has listed the extensions, so a check for updates knows them all. */
+    private var listed = false
+    private val listedSignal = CompletableDeferred<Unit>()
+
+    /**
+     * The Profiles each extension works in, as the person chose (SPEC, "Extensions"). The app
+     * keeps it current.
+     */
+    var limits: ExtensionLimits by mutableStateOf(ExtensionLimits.NONE)
+
+    /**
+     * Forgets the limit of the extension with this id: it was removed, or the person let it read
+     * cookies, so it works in every Profile. The app sets it.
+     */
+    var forgetLimit: (String) -> Unit = {}
+
     /**
      * Starts following the engine's extensions: lists them, adds the defaults not added before, and
      * checks for updates once a day.
@@ -119,11 +210,24 @@ object Extensions {
         val controller = runtime.webExtensionController
         controller.promptDelegate = Asks
         controller.setAddonManagerDelegate(Changes)
+        // At the first start uBlock Origin isn't there to hold the first pages' requests yet.
+        if (prefs?.getBoolean(OFFERED + UBLOCK_ID, false) != true) ContentBlockerStart.hold()
         controller.list().accept({ all ->
             show(all.orEmpty())
             addDefaults(all.orEmpty())
-            if (dueForUpdates()) checkUpdates(quiet = true)
+            listed = true
+            listedSignal.complete(Unit)
+            checkUpdatesIfDue()
         }, {})
+    }
+
+    /**
+     * Checks for updates quietly when [UpdateChecks] says one is due: a day after the last check
+     * that reached every extension's server, or sooner after one that failed, backing off. The app
+     * calls it each time it comes to the front (SPEC, "Extensions").
+     */
+    fun checkUpdatesIfDue() {
+        if (listed && dueForUpdates()) checkUpdates(quiet = true)
     }
 
     // ---- What the person does ----
@@ -135,21 +239,59 @@ object Extensions {
     fun installFile(file: Uri) {
         val app = context ?: return
         scope.launch {
+            // A file of its own for each install: a second file chosen while the first one's
+            // prompt is open must not take the place of the file the person agreed to.
             val copy = withContext(Dispatchers.IO) {
-                runCatching {
-                    val folder = File(app.cacheDir, "extension-install").apply { mkdirs() }
-                    File(folder, "extension.xpi").also { target ->
-                        app.contentResolver.openInputStream(file)?.use { input -> target.outputStream().use { input.copyTo(it) } }
-                    }
+                val folder = File(app.cacheDir, "extension-install").apply { mkdirs() }
+                val target = runCatching { File.createTempFile("extension", ".xpi", folder) }.getOrNull() ?: return@withContext null
+                val copied = runCatching {
+                    app.contentResolver.openInputStream(file)?.use { input -> target.outputStream().use { input.copyTo(it) } }
                 }.getOrNull()
+                if (copied != null && copied > 0L) target else { target.delete(); null }
             }
-            if (copy == null || copy.length() == 0L) {
+            if (copy == null) {
                 notice = ExtensionNotice.Failed(null, WebExtension.InstallException.ErrorCodes.ERROR_FILE_ACCESS)
                 return@launch
             }
             install(Uri.fromFile(copy).toString(), WebExtensionController.INSTALLATION_METHOD_FROM_FILE) { copy.delete() }
         }
     }
+
+    // ---- The gate (ExtensionGate) ----
+
+    override val extensions: List<GatedExtension>?
+        get() = if (listed) installed.map { GatedExtension(it.id, it.metaData.disabledFlags and WebExtension.DisabledFlags.APP == 0) } else null
+
+    override suspend fun awaitListed() = listedSignal.await()
+
+    override suspend fun setAppOn(id: String, on: Boolean) {
+        val controller = runtime?.webExtensionController ?: return
+        val extension = installed.firstOrNull { it.id == id } ?: return
+        val source = WebExtensionController.EnableSource.APP
+        val changed = suspendCancellableCoroutine { done ->
+            (if (on) controller.enable(extension, source) else controller.disable(extension, source))
+                .accept({ done.resumeWith(Result.success(it)) }, { done.resumeWith(Result.success(null)) })
+        }
+        // Known at once, so the gate's next look sees it before the list is read again.
+        if (changed != null) {
+            val at = installed.indexOfFirst { it.id == id }
+            if (at >= 0) installed[at] = changed
+        }
+        refresh()
+    }
+
+    /** Whether the person's own switch for [extension] is on, whatever the gate does with it. */
+    fun isOnForPerson(extension: WebExtension): Boolean = extension.metaData.disabledFlags and WebExtension.DisabledFlags.USER == 0
+
+    /**
+     * Whether the extension with [id] can be limited to some Profiles: not an installed one with
+     * the cookies permission. One that isn't installed is asked again when it is (ADR 0009).
+     */
+    fun canLimit(id: String): Boolean = installed.firstOrNull { it.id == id }?.let(::canLimit) ?: true
+
+    /** Whether [extension] can be limited to some Profiles: not with the cookies permission (ADR 0009). */
+    fun canLimit(extension: WebExtension): Boolean =
+        ExtensionLimits.canLimit((extension.metaData.requiredPermissions + extension.metaData.grantedOptionalPermissions).toList())
 
     fun setEnabled(extension: WebExtension, on: Boolean) {
         val controller = runtime?.webExtensionController ?: return
@@ -166,19 +308,61 @@ object Extensions {
         runtime?.webExtensionController?.setAllowedInPrivateBrowsing(extension, allowed)?.accept({ refresh() }, { refresh() })
     }
 
+    /**
+     * Gives [extension] one of the optional permissions or sites it declared, or takes it back
+     * (SPEC, "Extensions"). Giving a limited extension the cookies permission ends its limit, as
+     * its row says first (ADR 0009).
+     */
+    fun setOptional(extension: WebExtension, permission: String?, origin: String?, granted: Boolean) {
+        val controller = runtime?.webExtensionController ?: return
+        val permissions = listOfNotNull(permission).toTypedArray()
+        val origins = listOfNotNull(origin).toTypedArray()
+        val change = if (granted) {
+            if (limits.isLimited(extension.id) && !ExtensionLimits.canLimit(permissions.toList())) forgetLimit(extension.id)
+            controller.addOptionalPermissions(extension.id, permissions, origins, emptyArray())
+        } else {
+            controller.removeOptionalPermissions(extension.id, permissions, origins, emptyArray())
+        }
+        change.accept({ refresh() }, { refresh() })
+    }
+
     /** Removes [extension] with everything it kept. A default one isn't added again. */
     fun remove(extension: WebExtension) {
         closePagesOf(extension.id)
+        forgetLimit(extension.id)
         runtime?.webExtensionController?.uninstall(extension)?.accept({ refresh() }, { refresh() })
     }
 
-    /** Opens [extension]'s popup for the shown Tab. */
-    fun openPopup(extension: WebExtension) {
-        actions[extension.id]?.click()
+    /**
+     * [extension]'s button for the page in [session], with what the extension changed for that
+     * page, such as its badge, or null where it shows none. A page action shows only on the pages
+     * the extension shows it on.
+     */
+    fun buttonFor(extension: WebExtension, session: GeckoSession?): WebExtension.Action? {
+        tabButtonsChanged
+        val own = session?.let { tabButtons[it] }
+        actions[extension.id]?.let { default -> return own?.browser?.get(extension.id)?.withDefault(default) ?: default }
+        val default = pageActions[extension.id]
+        val page = own?.page?.get(extension.id)?.let { if (default != null) it.withDefault(default) else it } ?: default
+        return page?.takeIf { it.enabled == true }
+    }
+
+    /** Lets each extension tell [session] what its button says for the page there. Call it once the session is open. */
+    fun hearButtons(session: GeckoSession) {
+        val buttons = tabButtons.getOrPut(session) { TabButtons() }
+        installed.filter { it.id !in buttons.heard }.forEach { extension ->
+            buttons.heard += extension.id
+            session.webExtensionController.setActionDelegate(extension, Actions)
+        }
+    }
+
+    /** Opens [extension]'s popup for the page in [session], the shown Tab's. */
+    fun openPopup(extension: WebExtension, session: GeckoSession?) {
+        buttonFor(extension, session)?.click()
     }
 
     fun closePopup() {
-        popup?.session?.close()
+        popup?.session?.closeShown()
         popup = null
         endAsksWhenClosed()
     }
@@ -186,17 +370,21 @@ object Extensions {
     /** Opens [extension]'s settings page, if it has one. */
     fun openSettings(extension: WebExtension) {
         val url = extension.metaData.optionsPageUrl ?: return
+        opensInFocusedWindow()
         pages += ExtensionPage(extension, newSession(extension).apply { loadUri(url) })
     }
 
+    /** Whether [id] is uBlock Origin, the Content blocker. */
+    fun isContentBlocker(id: String): Boolean = id == UBLOCK_ID
+
     /** Closes the shown page, which shows the one under it, if any. */
     fun closePage() {
-        pages.removeLastOrNull()?.session?.close()
+        pages.removeLastOrNull()?.session?.closeShown()
         endAsksWhenClosed()
     }
 
     fun closePages() {
-        pages.forEach { it.session.close() }
+        pages.forEach { it.session.closeShown() }
         pages.clear()
         endAsksWhenClosed()
     }
@@ -206,7 +394,6 @@ object Extensions {
         val controller = runtime?.webExtensionController ?: return
         if (checkingUpdates) return
         checkingUpdates = true
-        prefs?.edit { putLong(LAST_UPDATE_CHECK, System.currentTimeMillis()) }
         val all = installed.toList()
         var left = all.size
         var updated = 0
@@ -215,8 +402,15 @@ object Extensions {
         fun done() {
             if (--left > 0) return
             checkingUpdates = false
+            // Only a check that reached every server counts: one that failed is tried again, later each time.
+            val now = System.currentTimeMillis()
+            var checks = if (failed == 0) updateChecks().succeeded(now) else updateChecks().failed(now)
+            // Quiet checks that keep failing for days are told once.
+            val tell = !quiet || (failed > 0 && checks.shouldTell())
+            if (failed > 0 && tell) checks = checks.copy(told = true)
+            saveUpdateChecks(checks)
             refresh()
-            if (!quiet) notice = if (failed > 0) ExtensionNotice.UpdateCheckFailed else ExtensionNotice.Updated(updated, waiting)
+            if (tell) notice = if (failed > 0) ExtensionNotice.UpdateCheckFailed else ExtensionNotice.Updated(updated, waiting)
         }
         if (all.isEmpty()) {
             left = 1
@@ -228,7 +422,12 @@ object Extensions {
                 done()
             }, { error ->
                 // An extension may hold its update until the next start, as uBlock Origin does.
-                if ((error as? WebExtension.InstallException)?.code == WebExtension.InstallException.ErrorCodes.ERROR_POSTPONED) waiting++ else failed++
+                if ((error as? WebExtension.InstallException)?.code == WebExtension.InstallException.ErrorCodes.ERROR_POSTPONED) {
+                    waiting++
+                    updatesWaiting = updatesWaiting + extension.id
+                } else {
+                    failed++
+                }
                 done()
             })
         }
@@ -278,11 +477,14 @@ object Extensions {
 
     private fun install(url: String, method: String?, then: () -> Unit = {}) {
         val controller = runtime?.webExtensionController ?: return
+        sources[url] = WebAddress.hostOf(url).takeIf { it.isNotEmpty() }
         controller.install(url, method).accept({ added ->
+            sources.remove(url)
             then()
             refresh()
             if (added != null) notice = ExtensionNotice.Added(added)
         }, { error ->
+            sources.remove(url)
             then()
             val code = (error as? WebExtension.InstallException)?.code
             // The person said no: nothing to tell them.
@@ -292,12 +494,15 @@ object Extensions {
         })
     }
 
-    private fun addDefaults(present: List<WebExtension>) {
+    /** Adds those of [defaults] not added before. A test gives defaults whose file is missing. */
+    @VisibleForTesting
+    internal fun addDefaults(present: List<WebExtension>, defaults: List<DefaultExtension> = DEFAULTS) {
         val controller = runtime?.webExtensionController ?: return
-        for (default in DEFAULTS) {
+        for (default in defaults) {
             if (prefs?.getBoolean(OFFERED + default.id, false) == true) continue
             if (present.any { it.id == default.id }) {
                 prefs?.edit { putBoolean(OFFERED + default.id, true) }
+                if (default.id == UBLOCK_ID) InsecureSites.backgroundStarted(UBLOCK_ID) { ContentBlockerStart.release() }
                 continue
             }
             addingByDefault += default.id
@@ -308,22 +513,45 @@ object Extensions {
                     controller.setAllowedInPrivateBrowsing(added, true).accept({ refresh() }, { refresh() })
                 }
                 refresh()
+                // Pages wait until it holds their requests itself.
+                if (default.id == UBLOCK_ID) InsecureSites.backgroundStarted(UBLOCK_ID) { ContentBlockerStart.release() }
             }, {
-                // Tried again at the next start.
+                // Tried again at the next start. Until then pages load unblocked, and a bar says so.
                 addingByDefault -= default.id
+                if (default.id == UBLOCK_ID) ContentBlockerStart.failed()
             })
         }
     }
 
-    private fun dueForUpdates(): Boolean =
-        System.currentTimeMillis() - (prefs?.getLong(LAST_UPDATE_CHECK, 0) ?: 0) > UPDATE_EVERY_MS
+    private fun dueForUpdates(): Boolean = updateChecks().due(System.currentTimeMillis())
+
+    private fun updateChecks(): UpdateChecks = prefs?.let {
+        UpdateChecks(
+            lastSuccess = it.getLong(LAST_UPDATE_CHECK, 0),
+            failures = it.getInt(UPDATE_FAILURES, 0),
+            lastFailure = it.getLong(LAST_UPDATE_FAILURE, 0),
+            firstFailure = it.getLong(FIRST_UPDATE_FAILURE, 0),
+            told = it.getBoolean(UPDATE_FAILURE_TOLD, false),
+        )
+    } ?: UpdateChecks()
+
+    private fun saveUpdateChecks(checks: UpdateChecks) {
+        prefs?.edit {
+            putLong(LAST_UPDATE_CHECK, checks.lastSuccess)
+            putInt(UPDATE_FAILURES, checks.failures)
+            putLong(LAST_UPDATE_FAILURE, checks.lastFailure)
+            putLong(FIRST_UPDATE_FAILURE, checks.firstFailure)
+            putBoolean(UPDATE_FAILURE_TOLD, checks.told)
+        }
+    }
 
     private fun refresh() {
         runtime?.webExtensionController?.list()?.accept({ show(it.orEmpty()) }, {})
     }
 
     private fun show(all: List<WebExtension>) {
-        val shown = all.filter { !it.isBuiltIn }.sortedBy { it.metaData.name?.lowercase() ?: it.id }
+        // Okapi's own built-in extension is part of the browser. Any other is listed, and gated.
+        val shown = all.filter { it.id != PageBridge.ID }.sortedBy { it.metaData.name?.lowercase() ?: it.id }
         shown.forEach { extension ->
             extension.setActionDelegate(Actions)
             extension.setTabDelegate(NewPages)
@@ -331,14 +559,25 @@ object Extensions {
         installed.clear()
         installed += shown
         // An extension that is gone or off has no button.
-        actions.keys.retainAll(shown.filter { it.metaData.enabled }.map { it.id }.toSet())
+        val on = shown.filter { it.metaData.enabled }.map { it.id }.toSet()
+        actions.keys.retainAll(on)
+        pageActions.keys.retainAll(on)
+        // A removed extension's buttons go, so one installed again is heard again; and each
+        // open page hears from an extension added since it opened.
+        val present = shown.map { it.id }.toSet()
+        tabButtons.values.forEach { buttons ->
+            buttons.heard.retainAll(present)
+            buttons.browser.keys.retainAll(present)
+            buttons.page.keys.retainAll(present)
+        }
+        tabButtons.keys.filter { it.isOpen }.forEach(::hearButtons)
         pages.filter { page -> shown.none { it.id == page.extension.id && it.metaData.enabled } }.forEach { closePagesOf(it.extension.id) }
     }
 
     private fun closePagesOf(id: String) {
         if (popup?.extension?.id == id) closePopup()
         pages.filter { it.extension.id == id }.forEach {
-            it.session.close()
+            it.session.closeShown()
             pages.remove(it)
         }
         endAsksWhenClosed()
@@ -350,7 +589,7 @@ object Extensions {
         } else {
             pages.firstOrNull { it.session == session }?.let {
                 pages.remove(it)
-                session.close()
+                session.closeShown()
                 endAsksWhenClosed()
             }
         }
@@ -376,8 +615,16 @@ object Extensions {
 
     private object Actions : WebExtension.ActionDelegate {
         override fun onBrowserAction(extension: WebExtension, session: GeckoSession?, action: WebExtension.Action) {
-            // The default button; one for a single Tab only changes its badge.
-            if (session == null) actions[extension.id] = action
+            if (session == null) actions[extension.id] = action else heard(session) { it.browser[extension.id] = action }
+        }
+
+        override fun onPageAction(extension: WebExtension, session: GeckoSession?, action: WebExtension.Action) {
+            if (session == null) pageActions[extension.id] = action else heard(session) { it.page[extension.id] = action }
+        }
+
+        private fun heard(session: GeckoSession, change: (TabButtons) -> Unit) {
+            change(tabButtons.getOrPut(session) { TabButtons() })
+            tabButtonsChanged++
         }
 
         override fun onTogglePopup(extension: WebExtension, action: WebExtension.Action): GeckoResult<GeckoSession>? {
@@ -389,8 +636,9 @@ object Extensions {
         }
 
         override fun onOpenPopup(extension: WebExtension, action: WebExtension.Action): GeckoResult<GeckoSession> {
-            popup?.session?.close()
+            popup?.session?.closeShown()
             val page = ExtensionPage(extension, newSession(extension))
+            opensInFocusedWindow()
             popup = page
             return GeckoResult.fromValue(page.session)
         }
@@ -401,13 +649,14 @@ object Extensions {
             val url = createDetails.url ?: return null
             // A web page opens as a Tab of the Active Profile, where the person browses.
             if (WebAddress.isWebScheme(WebAddress.schemeOf(url))) {
-                openWeb(url)
+                openWeb(url, createDetails.cookieStoreId == PRIVATE_STORE)
                 closePopup()
                 return null
             }
             // GeckoView hands over the address but leaves loading it to the app.
             val session = newSession(source)
             session.loadUri(url)
+            opensInFocusedWindow()
             pages += ExtensionPage(source, session)
             return GeckoResult.fromValue(session)
         }
@@ -428,7 +677,7 @@ object Extensions {
             val scheme = WebAddress.schemeOf(request.uri)
             if (scheme.equals(EXTENSION_SCHEME, ignoreCase = true)) return GeckoResult.allow()
             if (WebAddress.isWebScheme(scheme)) {
-                openWeb(request.uri)
+                openWeb(request.uri, false)
                 closePopup()
                 closePages()
             }
@@ -503,14 +752,15 @@ object Extensions {
             val default = DEFAULTS.firstOrNull { it.id == extension.id && it.id in addingByDefault }
             if (default != null) return GeckoResult.fromValue(WebExtension.PermissionPromptResponse(true, default.privateTabs, false))
             val answer = GeckoResult<WebExtension.PermissionPromptResponse>()
-            if (ask != null) {
-                answer.complete(WebExtension.PermissionPromptResponse(false, false, false))
-                return answer
-            }
-            ask = ExtensionAsk.Add(extension, ExtensionPermissions.of(permissions, origins, dataCollectionPermissions)) { add, privateTabs ->
-                ask = null
+            // The engine names the address it installs from; with one install under way, it is that one.
+            val source = if (extension.location in sources) sources[extension.location] else sources.values.singleOrNull()
+            // Whether Mozilla's Recommended program reviews it, from the signature of its file.
+            val recommended = extension.metaData.isRecommended
+            val next = ExtensionAsk.Add(extension, ExtensionPermissions.of(permissions, origins, dataCollectionPermissions), source, recommended) { add, privateTabs ->
+                askAnswered()
                 answer.complete(WebExtension.PermissionPromptResponse(add, privateTabs, false))
             }
+            if (!askNext(next)) answer.complete(WebExtension.PermissionPromptResponse(false, false, false))
             return answer
         }
 
@@ -536,37 +786,59 @@ object Extensions {
             update: Boolean,
         ): GeckoResult<AllowOrDeny> {
             val answer = GeckoResult<AllowOrDeny>()
-            if (ask != null) {
-                answer.complete(AllowOrDeny.DENY)
-                return answer
-            }
-            ask = ExtensionAsk.Allow(extension, ExtensionPermissions.of(permissions, origins, data), update) { allow ->
-                ask = null
+            // A limited extension that may read cookies reads every Profile's: its limit ends.
+            val endsLimit = limits.isLimited(extension.id) && !ExtensionLimits.canLimit(permissions.toList())
+            val next = ExtensionAsk.Allow(extension, ExtensionPermissions.of(permissions, origins, data), update, endsLimit) { allow ->
+                askAnswered()
+                if (allow && endsLimit) forgetLimit(extension.id)
                 answer.complete(if (allow) AllowOrDeny.ALLOW else AllowOrDeny.DENY)
             }
+            if (!askNext(next)) answer.complete(AllowOrDeny.DENY)
             return answer
         }
     }
 
+    /** uBlock Origin runs after all, added or turned on by the person: the bar that says its install failed goes. */
+    private fun contentBlockerOn(extension: WebExtension) {
+        if (isContentBlocker(extension.id)) ContentBlockerStart.closeFailureNote()
+    }
+
     /** Any install, removal or change, from the person or from an update: the list is read again. */
     private object Changes : WebExtensionController.AddonManagerDelegate {
-        override fun onInstalled(extension: WebExtension) = refresh()
+        override fun onInstalled(extension: WebExtension) {
+            contentBlockerOn(extension)
+            refresh()
+        }
 
         override fun onUninstalled(extension: WebExtension) = refresh()
 
-        override fun onEnabled(extension: WebExtension) = refresh()
+        override fun onEnabled(extension: WebExtension) {
+            contentBlockerOn(extension)
+            refresh()
+        }
 
         override fun onDisabled(extension: WebExtension) = refresh()
 
         override fun onOptionalPermissionsChanged(extension: WebExtension) = refresh()
     }
 
+    private const val UBLOCK_ID = "uBlock0@raymondhill.net"
+
+    /** The cookie store an extension names in `tabs.create` for a private tab. */
+    private const val PRIVATE_STORE = "firefox-private"
+
     private const val PREFS = "extensions"
     private const val OFFERED = "default-offered:"
     private const val LAST_UPDATE_CHECK = "last-update-check"
-    private const val UPDATE_EVERY_MS = 24L * 60 * 60 * 1000
+    private const val UPDATE_FAILURES = "update-failures"
+    private const val LAST_UPDATE_FAILURE = "last-update-failure"
+    private const val FIRST_UPDATE_FAILURE = "first-update-failure"
+    private const val UPDATE_FAILURE_TOLD = "update-failure-told"
     private const val EXTENSION_SCHEME = "moz-extension"
     private const val XPI_TYPE = "application/x-xpinstall"
+
+    /** Mozilla's site for extensions, where Okapi's "Find extensions" leads. */
+    const val ADDONS_HOST = "addons.mozilla.org"
 }
 
 /** An extension Okapi installs on the first start, from the signed file at [location] in the APK. */
@@ -580,10 +852,16 @@ sealed class ExtensionAsk {
     abstract val extension: WebExtension
     abstract val permissions: ExtensionPermissions
 
-    /** Add it? It works in Private Tabs only if the person says so. */
+    /**
+     * Add it? It works in Private Tabs only if the person says so. [source] is the site it comes
+     * from, or null for a file or a source the engine didn't name.
+     */
     class Add(
         override val extension: WebExtension,
         override val permissions: ExtensionPermissions,
+        val source: String?,
+        /** In Mozilla's Recommended program, whose reviewers check each of its updates. */
+        val recommended: Boolean,
         val answer: (add: Boolean, privateTabs: Boolean) -> Unit,
     ) : ExtensionAsk()
 
@@ -592,6 +870,8 @@ sealed class ExtensionAsk {
         override val extension: WebExtension,
         override val permissions: ExtensionPermissions,
         val update: Boolean,
+        /** Allowing it ends the extension's limit to some Profiles, as it asks for cookies. */
+        val endsLimit: Boolean,
         val answer: (Boolean) -> Unit,
     ) : ExtensionAsk()
 }

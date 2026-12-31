@@ -1,0 +1,36 @@
+[
+  {
+    "namespace": "okapiTest",
+    "description": "Debug builds only: what instrumented tests read from the engine.",
+    "functions": [
+      {
+        "name": "processOf",
+        "type": "function",
+        "async": true,
+        "description": "The process that shows a Tab's page: its pid and the engine's name for it.",
+        "parameters": [{ "name": "tabId", "type": "integer" }]
+      },
+      {
+        "name": "cacheEntries",
+        "type": "function",
+        "async": true,
+        "description": "The address and origin attributes of each entry the network cache holds for one session context, private or not.",
+        "parameters": [{ "name": "contextId", "type": "string" }, { "name": "privateMode", "type": "boolean" }]
+      },
+      {
+        "name": "markHttpsOnly",
+        "type": "function",
+        "async": true,
+        "description": "Marks a host as reachable only over HTTPS in one session context, private or not.",
+        "parameters": [{ "name": "contextId", "type": "string" }, { "name": "host", "type": "string" }, { "name": "privateMode", "type": "boolean" }]
+      },
+      {
+        "name": "httpsOnlySites",
+        "type": "function",
+        "async": true,
+        "description": "Those of the hosts one session context, private or not, must reach only over HTTPS.",
+        "parameters": [{ "name": "contextId", "type": "string" }, { "name": "hosts", "type": "array", "items": { "type": "string" } }, { "name": "privateMode", "type": "boolean" }]
+      }
+    ]
+  }
+]

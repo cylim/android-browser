@@ -56,7 +56,7 @@
       <div class="hero-text">
         <p class="eyebrow">Okapi for Android</p>
         <h1 id="hero-title">Sign in to the same site twice.</h1>
-        <p class="lede">Okapi keeps separate Profiles, and each one has its own cookies, Tabs, history, bookmarks and downloads. Work mail in one Profile, personal mail in another, both signed in. Nothing in one Profile is visible from another.</p>
+        <p class="lede" data-claim="profiles-apart">Okapi keeps separate Profiles, and each one has its own cookies, Tabs, history, bookmarks and downloads. Work mail in one Profile, personal mail in another, both signed in. Sites in one Profile can't see another Profile's cookies or data. Extensions you add work in every Profile, or only in the ones you choose, except that one with the cookies permission reads every Profile's cookies.</p>
 
         <fieldset class="tint">
           <legend>The browser wears the color of the Profile you're in. Pick one for this page.</legend>
@@ -69,10 +69,10 @@
         </fieldset>
 
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/cylim/android-browser/releases/latest">Download the APK <span class="soon">95 MB</span></a>
+          <a class="btn btn-primary" href="https://github.com/cylim/android-browser/releases/latest">Download the APK <span class="soon">105 MB</span></a>
           <a class="btn btn-quiet" href="#download">How to install</a>
         </div>
-        <p class="fine">Free and open source. For Android 15 or later on 64-bit ARM. Not on Google Play yet. The first release isn't out yet. Follow <a href="https://github.com/cylim/android-browser/issues/31">issue #31</a> to hear when it is.</p>
+        <p class="fine">Free and open source. For Android 10 or later on 64-bit ARM. Not on Google Play yet. The first release isn't out yet. Follow <a href="https://github.com/cylim/android-browser/issues/31">issue #31</a> to hear when it is.</p>
       </div>
 
       <div class="hero-art">
@@ -99,7 +99,7 @@
         </article>
         <article>
           <h3>uBlock Origin built in</h3>
-          <p>Okapi installs uBlock Origin on its first start, and it blocks ads, trackers and known malware sites. In the first seconds after you install Okapi, while uBlock Origin gets ready, a page can load unblocked. If the install fails, Okapi tries again at the next start, and pages load unblocked until then. Add other extensions from addons.mozilla.org. Chrome for Android can't install extensions at all.</p>
+          <p>Okapi installs uBlock Origin on its first start, and it blocks ads, trackers and known malware sites. At the first start, a page waits until uBlock Origin is ready, so it blocks the first page too. On a slow phone a bar says so after 5 seconds and offers to load the page without blocking. If the install fails, Okapi tries again at the next start, and pages load unblocked until then. Add other extensions from addons.mozilla.org. Chrome for Android can't install extensions at all.</p>
         </article>
         <article>
           <h3>A layout for tablets</h3>
@@ -129,7 +129,7 @@
             <li>Cache and site permissions</li>
             <li>Service workers</li>
             <li>Tabs and Pinned Tabs</li>
-            <li>History, up to the latest 5,000 visits</li>
+            <li>History: the last 90 days, and at least the latest 5,000 visits</li>
             <li>Bookmarks and Folders</li>
             <li>The list of downloads</li>
             <li>Site icons</li>
@@ -211,7 +211,7 @@
               </tr>
             </tbody>
           </table>
-          <p>Mail and chat apps often send a link through a site of their own first, such as Outlook's Safe Links. Site Rules look at the address such a link carries, so a GitHub link in a work email still opens where your <code>github.com</code> rule says. Okapi reads that address from the link itself and fetches nothing. Under Settings → Site Rules → Link wrappers you can change the list, or go back to the default one, and new default wrappers still reach a list you changed.</p>
+          <p>Mail and chat apps often send a link through a site of their own first, such as Outlook's Safe Links. Site Rules look at the address such a link carries, so a GitHub link in a work email still opens where your <code>github.com</code> rule says. Proofpoint URL Defense and Barracuda links are read too. Okapi reads that address from the link itself and fetches nothing. Under Settings → Site Rules → Link wrappers you can change the list, or go back to the default one, and new default wrappers still reach a list you changed.</p>
           <p class="note">"Check a link" under Settings → Site Rules tells you which Profile a link would open in. Incoming Links never open as Private Tabs, and only <code>http</code> and <code>https</code> links get in.</p>
         </div>
       </article>
@@ -225,15 +225,15 @@
       <div class="facts">
         <article>
           <h3>Pinned Tabs and Folders</h3>
-          <p>A Profile's bookmarks are its Pinned Tabs. They sit under "Pinned" at the top of the Tab list, open or closed. Closing one closes its Tab and keeps the bookmark. Group them in Folders, one level deep, and hold a row to drag it into place.</p>
+          <p>A Profile's bookmarks are its Pinned Tabs. They sit under "Pinned" at the top of the Tab list, open or closed. Closing one closes its Tab and keeps the bookmark. Group them in Folders, and Folders in Folders up to 8 deep, with open Tabs too, and hold a row to drag it into place. A Folder's "Close its Tabs" closes its Tabs and keeps the Folder. Import and export bookmarks as an HTML bookmark file, the format Chrome, Firefox, Edge, Safari and Brave use. The tests read files built in each browser's format, not files a browser exported.</p>
         </article>
         <article>
           <h3>Private Tabs</h3>
-          <p>Every Profile can open Private Tabs. They share a temporary store apart from the Profile's own and write no history. Screenshots are blocked while one shows. Close the last one, or the app's window, and they end. Their cookies and site storage are cleared.</p>
+          <p>Every Profile can open Private Tabs. They share a temporary store apart from the Profile's own and write no history. Screenshots are blocked while one shows. Close the last one, or the app's last window, and they end. Their cookies and site storage are cleared.</p>
         </article>
         <article>
           <h3>Tabs that come back</h3>
-          <p>When Android kills the app, each normal Tab returns with its address, title and scroll position. Private Tabs don't. At most 5 Tabs stay live across all Profiles. The rest reload when you open them.</p>
+          <p>When Android kills the app, each normal Tab returns with its address, title and scroll position. Private Tabs don't. Up to 5 Tabs stay live across all Profiles, fewer on a phone with less memory. The rest reload when you open them.</p>
         </article>
         <article>
           <h3>A color per Profile</h3>
@@ -245,7 +245,7 @@
         </article>
         <article>
           <h3>Search and suggestions</h3>
-          <p>Google, Bing, DuckDuckGo or Brave Search. Suggestions come from the Profile's bookmarks and history first. An address or text shaped like credentials never goes to the search engine, and suggestion requests carry no cookies.</p>
+          <p>Google, Bing, DuckDuckGo, Brave Search, Startpage, Ecosia, Qwant, or several of your own by their addresses, each with a keyword that searches it once. Suggestions come from the Profile's bookmarks and history first. An address or text shaped like credentials never goes to the search engine, and suggestion requests carry no cookies.</p>
         </article>
       </div>
     </section>
@@ -337,13 +337,13 @@
         <p>A browser sees everything you do online. So Okapi has no analytics, no crash reporter and no service that needs a key (<a href="https://github.com/cylim/android-browser/blob/main/docs/adr/0002-no-proprietary-dependencies-or-telemetry.md">ADR 0002</a>).</p>
       </div>
       <ul class="checks">
-        <li><b>No telemetry.</b> No analytics and no crash-reporting SDK, in the app or in its engine. Crash reports come from people who open a GitHub issue and paste a log they've read. The <a href="privacy.html#l-engine">privacy policy</a> says what the engine itself sends.</li>
-        <li><b>No Google Play Services.</b> No Firebase, no API keys. A public repository with no secrets in the app has no secret to leak.</li>
-        <li><b>Sessions stay on the device.</b> Cloud backup and device-to-device transfer leave out all of the app's data, so your signed-in sessions are never copied off the device.</li>
-        <li><b>Quiet logs.</b> Release builds never log addresses, page titles or cookies.</li>
-        <li><b>Ads and trackers blocked.</b> uBlock Origin is installed on the first start, in every Profile and in Private Tabs. It fetches its filter lists from each list's own servers, not from a service of ours.</li>
-        <li><b>Cookies kept apart.</b> Total Cookie Protection gives a site embedded in another its own cookie jar there, so it can't follow you from site to site.</li>
-        <li><b>Safe Browsing without a key.</b> It's built into GeckoView, so the app doesn't need one.</li>
+        <li data-claim="no-telemetry"><b>No telemetry.</b> No analytics and no crash-reporting SDK, in the app or in its engine. Crash reports come from people who open a GitHub issue and paste a log they've read. The <a href="privacy.html#l-engine">privacy policy</a> says what the engine itself sends.</li>
+        <li data-claim="no-play-services"><b>No Google Play Services.</b> No Firebase, and no API keys of Okapi's. A public repository with no secrets in the app has no secret to leak.</li>
+        <li data-claim="sessions-stay"><b>Sessions stay on the device.</b> Cloud backup and device-to-device transfer leave out all of the app's data, so your signed-in sessions are never copied off the device.</li>
+        <li data-claim="quiet-logs"><b>Quiet logs.</b> Release builds never log addresses, page titles or cookies.</li>
+        <li data-claim="ads-blocked"><b>Ads and trackers blocked.</b> uBlock Origin is installed on the first start, in every Profile and in Private Tabs. It fetches its filter lists from each list's own servers, not from a service of ours.</li>
+        <li data-claim="cookies-apart"><b>Cookies kept apart.</b> Total Cookie Protection gives a site embedded in another its own cookie jar there, so its cookies don't follow you from site to site. A sign-in popup or an embedded sign-in that asks for its cookies still gets them.</li>
+        <li data-claim="safe-browsing"><b>Safe Browsing without a key.</b> It's built into GeckoView, so the app doesn't need one.</li>
         <li><b>Built in public, MIT licensed.</b> The code, the spec and the architecture decisions, with the reasons behind them, are on GitHub.</li>
       </ul>
       <p class="note">This page follows the same rule: no fonts, scripts or trackers from other servers.</p>
@@ -355,20 +355,21 @@
         <p>Okapi isn't on Google Play yet. Each version is an APK on GitHub Releases, built by GitHub Actions from the code in this repository. The first release isn't out yet. Follow <a href="https://github.com/cylim/android-browser/issues/31">issue #31</a> to hear when it is.</p>
       </div>
       <dl class="reqs">
-        <div><dt>Android</dt><dd>15 or later</dd></div>
+        <div><dt>Android</dt><dd>10 or later</dd></div>
         <div><dt>Processor</dt><dd>64-bit ARM (arm64-v8a)</dd></div>
-        <div><dt>Size</dt><dd>About 95 MB, 250 MB installed</dd></div>
+        <div><dt>Size</dt><dd>About 105 MB, 250 MB installed</dd></div>
         <div><dt>Google Play Services</dt><dd>Not needed</dd></div>
       </dl>
       <ol class="steps">
         <li>On your phone or tablet, open the <a href="https://github.com/cylim/android-browser/releases/latest">latest release</a> and tap <code>okapi-arm64-v8a.apk</code> under <b>Assets</b>.</li>
         <li>Open the downloaded file. Android asks whether your browser may install apps. Allow it.</li>
         <li>Tap <b>Install</b>, then open Okapi.</li>
-        <li>To open links from other apps in Okapi, make it your default browser. The page menu offers <b>Set as default browser</b>.</li>
+        <li>To open links from other apps in Okapi, make it your default browser. The page menu offers <b>Set as default browser</b>, and so does Settings &rarr; <b>Default browser</b>.</li>
       </ol>
-      <p class="note">Okapi doesn't update itself yet. Each new version goes on <a href="https://github.com/cylim/android-browser/releases">GitHub Releases</a>. Install it over the old one, and your Profiles, Tabs and sign-ins stay. Okapi ships each security fix of its engine in a new version, so keep it up to date.</p>
+      <p class="note">Each new version goes on <a href="https://github.com/cylim/android-browser/releases">GitHub Releases</a>. Turn on Settings → About → "Install new versions", and Okapi downloads each one on Wi-Fi, checks that it is Okapi signed with the same key, and asks you before Android installs it. Or install it over the old one yourself. Either way your Profiles, Tabs and sign-ins stay. Okapi ships each security fix of its engine in a new version, so keep it up to date. Once its engine is more than three weeks old, Okapi says so at start and in Settings → About, without asking any server. Turn on Settings → About → "Check for new versions", which the Start Page offers once, to hear of each new version within a day: Okapi then asks GitHub once a day, with no cookies.</p>
+      <p class="note">To hear of each new version: on GitHub, choose <b>Watch</b>, then <b>Custom</b>, then <b>Releases</b>. Or follow the feed <a href="https://github.com/cylim/android-browser/releases.atom">releases.atom</a>. Or add the repository to the Obtainium app, which installs each release's <code>okapi-arm64-v8a.apk</code>.</p>
       <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/cylim/android-browser/releases/latest">Download the APK <span class="soon">95 MB</span></a>
+        <a class="btn btn-primary" href="https://github.com/cylim/android-browser/releases/latest">Download the APK <span class="soon">105 MB</span></a>
         <a class="btn btn-quiet" href="https://github.com/cylim/android-browser/releases">All releases</a>
       </div>
     </section>
@@ -379,17 +380,19 @@
         <p>Okapi is new, and Chrome and Firefox still do some things it can't. Each gap links its issue on GitHub, or the decision that explains why it stays. The roadmap says when each issue comes.</p>
       </div>
       <ul class="gaps">
-        <li><b>No sync between devices.</b> Backup moves your data by file instead. <a href="https://github.com/cylim/android-browser/issues/38">#38</a></li>
-        <li><b>No passkeys yet.</b> Password managers work through Android Autofill. <a href="https://github.com/cylim/android-browser/issues/36">#36</a></li>
-        <li><b>No web notifications.</b> <a href="https://github.com/cylim/android-browser/issues/35">#35</a></li>
-        <li><b>No Custom Tabs.</b> An app that asks for an in-app browser tab gets a normal Okapi Tab. <a href="https://github.com/cylim/android-browser/issues/37">#37</a></li>
-        <li><b>No translation, reader view, QR scanner or voice search.</b> <a href="https://github.com/cylim/android-browser/issues/39">#39</a> <a href="https://github.com/cylim/android-browser/issues/40">#40</a> <a href="https://github.com/cylim/android-browser/issues/41">#41</a> <a href="https://github.com/cylim/android-browser/issues/42">#42</a></li>
-        <li><b>Extensions work in every Profile at once.</b> uBlock Origin's settings and trusted sites apply in all of them. <a href="https://github.com/cylim/android-browser/issues/43">#43</a></li>
-        <li><b>Android 15 or later only.</b> <a href="https://github.com/cylim/android-browser/issues/44">#44</a></li>
-        <li><b>Large, and heavy on memory.</b> At most 5 Tabs stay loaded. The others reload when you open them. <a href="https://github.com/cylim/android-browser/issues/45">#45</a></li>
+        <li><b>Sync needs an app that carries a folder.</b> Okapi runs no sync server. Each device writes an encrypted file to a folder you pick, and an app you already use carries it between your devices: Syncthing-Fork was tried and works, and a cloud drive's app may. Site settings and Site Rules sync only once you include them. <a href="https://github.com/cylim/android-browser/issues/38">#38</a></li>
+        <li><b>Downloads aren't checked by Safe Browsing.</b> Pages are, but as in Firefox for Android a file you download isn't, since that check would send its hash to Google. <a href="https://github.com/cylim/android-browser/blob/main/docs/SPEC.md#browsing-features">Spec</a></li>
+        <li><b>No passkeys or security keys yet.</b> Okapi's engine can reach Android's passkeys only through a Google library, which Okapi leaves out. Password managers fill passwords through Android Autofill, and a sign-in that offers a passkey says so under the page. <a href="https://github.com/cylim/android-browser/issues/36">#36</a></li>
+        <li><b>No addresses or cards of Okapi's own.</b> Your password manager fills them through Android Autofill, in a payment provider's frame too, and Okapi offers to save neither. <a href="https://github.com/cylim/android-browser/blob/main/docs/SPEC.md#filling-forms">Spec</a></li>
+        <li><b>Push needs a distributor app.</b> For a site to notify you while its pages are closed, you install a UnifiedPush app, ntfy or Sunup. Okapi links to them when you allow a site notifications, and turns push on with one tap once you are back. Without it, a site notifies you only while one of its pages is open. <a href="https://github.com/cylim/android-browser/issues/35">#35</a></li>
+        <li><b>Extensions share one set for all Profiles.</b> You can keep one to some Profiles, and it restarts as you switch. One that reads cookies can't be kept to some, and uBlock Origin has one set of settings for every Profile it works in. <a href="https://github.com/cylim/android-browser/issues/43">#43</a></li>
+        <li><b>Translations are not checked yet.</b> Okapi is in 18 languages. Claude wrote all but English, and no native speaker has checked them. To correct one, see <a href="https://github.com/cylim/android-browser/blob/main/CONTRIBUTING.md#translations">Contributing</a>.</li>
+        <li><b>Large, and heavy on memory.</b> Up to 5 Tabs stay loaded, fewer on a phone with less memory, and the others reload when you open them. Memory use is measured on emulators with 2 to 4 GB, not yet on real phones. <a href="https://github.com/cylim/android-browser/issues/45">#45</a></li>
         <li><b>Sign-in is still being checked</b> on the new engine, with two Accounts each on Google, Microsoft, GitHub and Apple. <a href="https://github.com/cylim/android-browser/issues/33">#33</a></li>
-        <li><b>A download stops</b> if Android ends the app while it runs. <a href="https://github.com/cylim/android-browser/issues/48">#48</a></li>
-        <li><b>Back and Forward start over</b> after Android ends the app. Tabs come back with their address and scroll position, but Okapi never writes page content to disk. <a href="https://github.com/cylim/android-browser/blob/main/docs/SPEC.md#tabs">Spec</a></li>
+        <li><b>Files always go to Downloads.</b> Okapi saves every download in the device's Downloads folder and doesn't offer another folder, so a retry or a resume writes to the same place. <a href="https://github.com/cylim/android-browser/blob/main/docs/SPEC.md#browsing-features">Spec</a></li>
+        <li><b>A download waits for Retry</b> if Android ends the app while it runs. It goes on where it stopped when the site allows it. <a href="https://github.com/cylim/android-browser/issues/48">#48</a></li>
+        <li><b>Two browser windows at most.</b> Two Profiles, or one Profile twice, can sit side by side in split screen. A Tab moves to the other window from its menu, not by dragging, and loads again there when that window shows another Profile. A device with too little memory for 3 live Tabs gets one window. <a href="https://github.com/cylim/android-browser/blob/main/docs/adr/0018-two-browser-windows.md">Decision</a></li>
+        <li><b>Folders nest at most 8 deep.</b> A bookmark file from another browser comes in its order and its tree, with its web addresses only, at most 10,000 bookmarks and 1,000 Folders a Profile, and Folders deeper than 8 join the 8th. A device on an Okapi from before Folders nested skips another device's sync file, and refuses a backup, that has a Folder inside a Folder. <a href="https://github.com/cylim/android-browser/blob/main/docs/adr/0021-folders-within-folders.md">Decision</a></li>
         <li><b>A Move reloads the page.</b> Unsaved form input stays behind, and Okapi warns you first. <a href="https://github.com/cylim/android-browser/blob/main/docs/adr/0003-move-carries-only-the-address.md">ADR 0003</a></li>
       </ul>
       <div class="actions">

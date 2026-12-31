@@ -2,6 +2,7 @@ package app.jrny.browser.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,25 +32,32 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
@@ -65,8 +73,24 @@ import app.jrny.browser.tab.Tab
 /** Around the Sidebar: between it and the screen's edges, and between it and the page. */
 private val GUTTER = 8.dp
 
-/** Width of the expanded Sidebar's content. */
+/** Width of the expanded Sidebar's content at normal text size. */
 private val SIDEBAR_WIDTH = 288.dp
+
+/** The page keeps at least this beside the Sidebar: what it has in the narrowest Sidebar layout, 840dp less the Sidebar. */
+private val PAGE_MIN_WIDTH = 552.dp
+
+/** The Sidebar grows with the text size up to this share more, 403dp at 200% text. */
+private const val MAX_SIDEBAR_GROWTH = 1.4f
+
+/**
+ * The Sidebar's width in a window [window] wide at Android's [fontScale]: wider with larger text,
+ * so titles keep their words, but never so wide that the page gets less than [PAGE_MIN_WIDTH].
+ */
+internal fun sidebarWidth(window: Dp, fontScale: Float): Dp =
+    (SIDEBAR_WIDTH * fontScale.coerceIn(1f, MAX_SIDEBAR_GROWTH)).coerceAtMost(maxOf(SIDEBAR_WIDTH, window - PAGE_MIN_WIDTH))
+
+/** The Sidebar's width where it shows, for its Profile menu too. */
+private val LocalSidebarWidth = staticCompositionLocalOf { SIDEBAR_WIDTH }
 
 /**
  * Where text starts inside the Sidebar, measured from its edge: the address field's text, the
@@ -113,54 +137,66 @@ fun SidebarLayout(
     // A Surface, not just a background, so text and icons get the matching content color in dark
     // mode. Tinted with the Active Profile's color, so it's clear which Profile is showing.
     Surface(color = profileTint(profiles.active), modifier = Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxSize().testTag("sidebar-layout")) {
-            Box(
-                Modifier
-                    .fillMaxHeight()
-                    .windowInsetsPadding(systemSpace(WindowInsetsSides.Start))
-                    .padding(GUTTER),
-            ) {
-                if (collapsed) {
-                    Rail(tab, profiles, slots, onExpand = { onCollapsedChange(false) })
-                } else {
-                    Sidebar(tab, tabs, profiles, slots, onCollapse = { onCollapsedChange(true) })
-                }
-            }
-            Box(
-                Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .windowInsetsPadding(systemSpace(WindowInsetsSides.End))
-                    .imePadding()
-                    .clip(PAGE_SHAPE),
-            ) {
-                val panel = slots.panel
-                if (panel != null) {
-                    // In the page's place, next to the Sidebar. Its list ends clear of the gesture handle.
-                    panel(PaddingValues(bottom = floatingBottomSpace(GUTTER)))
-                } else {
-                    val prompt: @Composable BoxScope.() -> Unit = {
-                        Box(
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(start = PROMPT_GAP, end = PROMPT_GAP, bottom = floatingBottomSpace(PROMPT_GAP)),
-                        ) { slots.pagePrompt() }
-                    }
-                    val startPage = slots.startPage
-                    Column(Modifier.fillMaxSize()) {
-                        // Find in page runs across the top of the page and pushes it down, so no
-                        // match hides under it (SPEC, "Find in page").
-                        slots.findBar?.let { findBar ->
-                            findBar(Modifier.fillMaxWidth().padding(bottom = GUTTER), FIND_BAR_SHAPE)
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            CompositionLocalProvider(LocalSidebarWidth provides sidebarWidth(maxWidth, LocalDensity.current.fontScale)) {
+                Row(Modifier.fillMaxSize().testTag("sidebar-layout")) {
+                    Box(
+                        Modifier
+                            .fillMaxHeight()
+                            .windowInsetsPadding(systemSpace(WindowInsetsSides.Start))
+                            .padding(GUTTER),
+                    ) {
+                        if (collapsed) {
+                            Rail(tab, profiles, slots, onExpand = { onCollapsedChange(false) })
+                        } else {
+                            Sidebar(tab, tabs, profiles, slots, onCollapse = { onCollapsedChange(true) })
                         }
-                        PageView(tab, Modifier.fillMaxWidth().weight(1f), covered = startPage != null, overlay = if (startPage == null) prompt else ({}))
                     }
-                    if (startPage != null) {
-                        // In the page's place, its list ending clear of the gesture handle.
-                        startPage(PaddingValues(bottom = floatingBottomSpace(GUTTER)), WindowInsets(0))
-                        prompt()
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .windowInsetsPadding(systemSpace(WindowInsetsSides.End))
+                            .imePadding()
+                            .clip(PAGE_SHAPE),
+                    ) {
+                        val panel = slots.panel
+                        if (panel != null) {
+                            // In the page's place, next to the Sidebar. Its list ends clear of the gesture handle.
+                            panel(PaddingValues(bottom = floatingBottomSpace(GUTTER)))
+                            // "Undo" for what was just deleted in a panel, such as a Folder, over its foot.
+                            Box(
+                                Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(start = PROMPT_GAP, end = PROMPT_GAP, bottom = floatingBottomSpace(PROMPT_GAP)),
+                            ) { slots.undoPrompt() }
+                        } else {
+                            val prompt: @Composable BoxScope.() -> Unit = {
+                                Box(
+                                    Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .padding(start = PROMPT_GAP, end = PROMPT_GAP, bottom = floatingBottomSpace(PROMPT_GAP)),
+                                ) { slots.pagePrompt() }
+                            }
+                            val startPage = slots.startPage
+                            Column(Modifier.fillMaxSize()) {
+                                // Find in page runs across the top of the page and pushes it down, so no
+                                // match hides under it (SPEC, "Find in page").
+                                slots.findBar?.let { findBar ->
+                                    findBar(Modifier.fillMaxWidth().padding(bottom = GUTTER), FIND_BAR_SHAPE)
+                                }
+                                // The Rail has no address field: whose page this is shows here, always.
+                                if (collapsed) RailSiteLine(tab, Modifier.padding(bottom = GUTTER))
+                                PageView(tab, Modifier.fillMaxWidth().weight(1f), covered = startPage != null, onClose = { tabs.close(tabs.selected.id) }, overlay = if (startPage == null) prompt else ({}))
+                            }
+                            if (startPage != null) {
+                                // In the page's place, its list ending clear of the gesture handle.
+                                startPage(PaddingValues(bottom = floatingBottomSpace(GUTTER)), WindowInsets(0))
+                                prompt()
+                            }
+                            LoadProgress(tab, Modifier.align(Alignment.TopCenter))
+                        }
                     }
-                    LoadProgress(tab, Modifier.align(Alignment.TopCenter))
                 }
             }
         }
@@ -189,7 +225,7 @@ private fun systemSpace(side: WindowInsetsSides): WindowInsets =
 private fun Sidebar(tab: Tab, tabs: TabsUi, profiles: ProfilesUi, slots: WindowSlots, onCollapse: () -> Unit) {
     Column(
         Modifier
-            .width(SIDEBAR_WIDTH)
+            .width(LocalSidebarWidth.current)
             .fillMaxHeight()
             .testTag("sidebar"),
     ) {
@@ -232,21 +268,33 @@ private fun Sidebar(tab: Tab, tabs: TabsUi, profiles: ProfilesUi, slots: WindowS
             if (suggestions != null) {
                 suggestions(Modifier.weight(1f).padding(top = GUTTER).imePadding())
             } else {
+            // "Paste and go" sits above the Tab list while nothing is typed, and leaves it in place.
+            slots.pasteAndGo?.invoke(Modifier.padding(top = GUTTER))
+            // While several Tabs are picked, what can be done with them sits above the list (SPEC, "Select Tabs").
+            val selection = rememberTabSelection(tabs.selected.profileId)
+            if (selection.active) TabSelectionBar(selection, tabs, profiles.all.filter { it.id != profiles.active.id }, Modifier.padding(top = GUTTER))
             // "Pinned" comes first, once something is pinned. The "Tabs" label's text starts on
             // the content line; the new-Tab button sits in the icon column at the end, under the
-            // collapse arrow. Both labels scroll with the list.
-            TabList(
-                tabs,
-                shape = CORNER,
-                selectedColor = MaterialTheme.colorScheme.surface,
-                contentPadding = PaddingValues(top = GUTTER),
-                modifier = Modifier.weight(1f).imePadding(),
-                tabsHeader = {
-                    SectionLabel(stringResource(R.string.tabs)) {
-                        ListActionButton(Icons.Filled.Add, stringResource(R.string.open_new_tab), onClick = tabs.open, modifier = Modifier.testTag("new-tab"))
-                    }
-                },
-            )
+            // collapse arrow. Both labels scroll with the list. Each Profile has its own list, so
+            // what was typed to find one Profile's Tabs doesn't show over another's.
+            key(tabs.selected.profileId) {
+                TabList(
+                    tabs,
+                    shape = CORNER,
+                    selectedColor = MaterialTheme.colorScheme.surface,
+                    contentPadding = PaddingValues(top = GUTTER),
+                    modifier = Modifier.weight(1f).imePadding(),
+                    selection = selection,
+                    tabsHeader = {
+                        SectionLabel(stringResource(R.string.tabs)) {
+                            OverviewMenu(tabs, onSelectTabs = { selection.start() }) { open ->
+                                ListActionButton(Icons.Filled.MoreVert, stringResource(R.string.more), onClick = open, modifier = Modifier.testTag("sidebar-tabs-menu"))
+                            }
+                            ListActionButton(Icons.Filled.Add, stringResource(R.string.open_new_tab), onClick = tabs.open, modifier = Modifier.testTag("new-tab"))
+                        }
+                    },
+                )
+            }
             }
         }
         ProfileSwitcher(profiles)
@@ -269,6 +317,8 @@ private fun Rail(tab: Tab, profiles: ProfilesUi, slots: WindowSlots, onExpand: (
         ForwardButton(tab)
         ReloadOrStopButton(tab)
         slots.pageMenu()
+        // The page's connection, named with its site, since no address field shows it here.
+        slots.siteMark()
         Spacer(Modifier.weight(1f))
         Box {
             var menu by remember { mutableStateOf(false) }
@@ -316,7 +366,7 @@ private fun ProfileSwitcher(profiles: ProfilesUi) {
 @Composable
 private fun ProfileMenu(profiles: ProfilesUi, expanded: Boolean, onDismiss: () -> Unit, offset: DpOffset = DpOffset.Zero) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, shape = CORNER, offset = offset) {
-        ProfileList(profiles, onDone = onDismiss, modifier = Modifier.width(SIDEBAR_WIDTH))
+        ProfileList(profiles, onDone = onDismiss, modifier = Modifier.width(LocalSidebarWidth.current))
     }
 }
 

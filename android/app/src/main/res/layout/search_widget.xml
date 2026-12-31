@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The search widget (SPEC, "Launcher shortcuts and search widget"): one pill, which opens a new
+    Tab with the address field focused, with buttons for voice search and a new Private Tab at
+    its end. 48dp tall, each button 48dp square, on the 8dp grid.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:minHeight="48dp"
+    android:background="@drawable/search_widget_background"
+    android:clipToOutline="true"
+    android:contentDescription="@string/search_widget_open"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingEnd="4dp">
+
+    <ImageView
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:importantForAccessibility="no"
+        android:src="@mipmap/ic_launcher" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/address_hint"
+        android:textColor="@color/search_widget_hint"
+        android:textSize="16sp" />
+
+    <ImageView
+        android:id="@+id/widget_voice"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/voice_search"
+        android:padding="12dp"
+        android:src="@drawable/widget_mic" />
+
+    <ImageView
+        android:id="@+id/widget_private"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/new_private_tab"
+        android:padding="12dp"
+        android:src="@drawable/widget_private" />
+</LinearLayout>

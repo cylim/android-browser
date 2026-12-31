@@ -1,21 +1,41 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.closeKeyboard
+import app.jrny.browser.pressBack
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertHasClickAction
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.then
+import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -44,6 +64,10 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.onParent
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.semantics.SemanticsProperties
 import org.junit.runner.RunWith
 
 /** Switching, creating and editing Profiles in both layouts, without a database. */
@@ -51,11 +75,12 @@ import org.junit.runner.RunWith
 class ProfilesUiTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private lateinit var tab: Tab
     private val switched = mutableListOf<Profile>()
     private val edited = mutableListOf<Profile?>()
+    private val reordered = mutableListOf<List<Profile>>()
 
     @Before
     fun createTab() {
@@ -73,7 +98,7 @@ class ProfilesUiTest {
 
     private fun show(size: DpSize, active: Profile = TestProfiles.personal) = compose.setContent {
         DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
-            JrnyTheme { BrowserWindow(tab, TestTabs.ui(), TestProfiles.ui(active = active, switched = switched, edited = edited)) }
+            JrnyTheme { BrowserWindow(tab, TestTabs.ui(), TestProfiles.ui(active = active, switched = switched, edited = edited, reordered = reordered)) }
         }
     }
 
@@ -87,6 +112,118 @@ class ProfilesUiTest {
         compose.onNodeWithTag("profile-row-test-2").performClick()
         assertEquals(listOf(TestProfiles.work), switched)
         compose.onNodeWithTag("profile-list").assertDoesNotExist()
+    }
+
+    @Test
+    fun aProfileMovesUpFromItsRowsMenuInEitherLayout() {
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("profile-avatar").performClick()
+        compose.onNodeWithTag("profile-row-test-2").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-down").assertDoesNotExist()
+        compose.onNodeWithTag("profile-up").performClick()
+        assertEquals(listOf(listOf(TestProfiles.work, TestProfiles.personal)), reordered)
+        // Choosing it from the menu switched nothing.
+        assertEquals(emptyList<Profile>(), switched)
+    }
+
+    @Test
+    fun aProfileOpensInANewWindowFromItsRowsMenuAndTheOtherWindowsProfileSaysWhereItIs() {
+        val opened = mutableListOf<Profile>()
+        var elsewhere by mutableStateOf<ProfileId?>(null)
+        val bank = Profile(ProfileId("test-3"), "Bank", ProfileColor.Green, ProfileIcon.Person)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme {
+                    val profiles = TestProfiles.ui(all = listOf(TestProfiles.personal, TestProfiles.work, bank), switched = switched)
+                    BrowserWindow(tab, TestTabs.ui(), ProfilesUi(profiles.all, profiles.active, 0, profiles.switchTo, profiles.edit, elsewhere = elsewhere, openInWindow = { opened += it }))
+                }
+            }
+        }
+        compose.onNodeWithTag("profile-switcher").performClick()
+        // The row under "New Profile" names the first other Profile, which it opens, as Ctrl+N does.
+        compose.onNodeWithTag("profile-new-window").assert(androidx.compose.ui.test.hasText("Work"))
+        compose.onNodeWithTag("profile-row-test-2").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-open-window").assertTextEquals("Open in new window").performClick()
+        assertEquals(listOf(TestProfiles.work), opened)
+        compose.onNodeWithTag("profile-switcher").performClick()
+        compose.onNodeWithTag("profile-new-window").performClick()
+        assertEquals(listOf(TestProfiles.work, TestProfiles.work), opened)
+        opened.removeAt(1)
+        assertEquals(emptyList<Profile>(), switched)
+
+        // Work now shows in the other window: its row says so, and the Bank's item opens it there.
+        elsewhere = TestProfiles.work.id
+        compose.onNodeWithTag("profile-switcher").performClick()
+        compose.onNodeWithTag("profile-elsewhere-test-2", useUnmergedTree = true).assertTextEquals("In the other window")
+        // Neither the shown Profile's row nor the other window's has the item.
+        compose.onNodeWithTag("profile-row-test-1").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-down").assertExists()
+        compose.onNodeWithTag("profile-open-window").assertDoesNotExist()
+        compose.onNodeWithTag("profile-down").performClick()
+        compose.onNodeWithTag("profile-row-test-2").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-up").assertExists()
+        compose.onNodeWithTag("profile-open-window").assertDoesNotExist()
+        compose.onNodeWithTag("profile-up").performClick()
+        compose.onNodeWithTag("profile-row-test-3").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-open-window").assertTextEquals("Open in the other window").performClick()
+        assertEquals(listOf(TestProfiles.work, bank), opened)
+    }
+
+    @Test
+    fun aPersonWithOneProfileOpensItInANewWindowFromItsRowsMenu() {
+        val opened = mutableListOf<Profile>()
+        var elsewhere by mutableStateOf<ProfileId?>(null)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme {
+                    val profiles = TestProfiles.ui(all = listOf(TestProfiles.personal), switched = switched)
+                    BrowserWindow(tab, TestTabs.ui(), ProfilesUi(profiles.all, profiles.active, 0, profiles.switchTo, profiles.edit, elsewhere = elsewhere, openInWindow = { opened += it }))
+                }
+            }
+        }
+        compose.onNodeWithTag("profile-switcher").performClick()
+        // Shown without a hold too, under "New Profile", with the Profile it opens.
+        compose.onNodeWithTag("profile-new-window").assertIsDisplayed().assertHasClickAction()
+        compose.onNodeWithTag("profile-new-window").performClick()
+        assertEquals(listOf(TestProfiles.personal), opened)
+        compose.onNodeWithTag("profile-switcher").performClick()
+        compose.onNodeWithTag("profile-row-test-1").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-open-window").assertTextEquals("Open in new window").performClick()
+        assertEquals(listOf(TestProfiles.personal, TestProfiles.personal), opened)
+        assertEquals(emptyList<Profile>(), switched)
+
+        // Both windows show it now: its row says the other window has it too, whose Tabs are
+        // listed only there, and its item brings that window to the front. The row under
+        // "New Profile" goes, as no third window opens.
+        elsewhere = TestProfiles.personal.id
+        compose.onNodeWithTag("profile-switcher").performClick()
+        compose.onNodeWithTag("profile-elsewhere-test-1", useUnmergedTree = true).assertTextEquals("In the other window")
+        compose.onNodeWithTag("profile-new-window").assertDoesNotExist()
+        compose.onNodeWithTag("profile-row-test-1").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-open-window").assertTextEquals("Open in the other window").performClick()
+        assertEquals(listOf(TestProfiles.personal, TestProfiles.personal, TestProfiles.personal), opened)
+    }
+
+    /** Once the other window is off the screen, Work's row says where it is without pointing at a window the person can't see. */
+    @Test
+    fun theOtherWindowsProfileSaysItsWindowIsOffTheScreenAndBackClosesTheMenu() {
+        var onScreen by mutableStateOf(true)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme {
+                    val profiles = TestProfiles.ui(switched = switched)
+                    BrowserWindow(tab, TestTabs.ui(), ProfilesUi(profiles.all, profiles.active, 0, profiles.switchTo, profiles.edit, elsewhere = TestProfiles.work.id, elsewhereOnScreen = onScreen))
+                }
+            }
+        }
+        compose.onNodeWithTag("profile-switcher").performClick()
+        compose.onNodeWithTag("profile-elsewhere-test-2", useUnmergedTree = true).assertTextEquals("In the other window")
+        onScreen = false
+        compose.onNodeWithTag("profile-elsewhere-test-2", useUnmergedTree = true).assertTextEquals("In a window that isn't on screen")
+        // Back closes the menu, as a tap beside it does.
+        pressBack()
+        compose.onNodeWithTag("profile-list").assertDoesNotExist()
+        assertEquals(emptyList<Profile>(), switched)
     }
 
     @Test
@@ -106,6 +243,20 @@ class ProfilesUiTest {
         compose.onNodeWithTag("profile-sheet").assertExists()
         compose.onNodeWithTag("profile-row-test-2").performClick()
         assertEquals(listOf(TestProfiles.work), switched)
+    }
+
+    @Test
+    fun theProfileSheetOutlivesARebuiltWindow() {
+        val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        restore.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(), TestProfiles.ui(switched = switched)) }
+            }
+        }
+        compose.onNodeWithTag("profile-avatar").performClick()
+        compose.onNodeWithTag("profile-sheet").assertExists()
+        restore.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("profile-list").assertExists()
     }
 
     @Test
@@ -136,7 +287,7 @@ class ProfilesUiTest {
     fun theEditorsButtonsStayAboveTheKeyboard() {
         compose.setContent {
             JrnyTheme {
-                ProfileEditorDialog(null, canDelete = false, onSave = { _, _ -> }, onDelete = {}, onDismiss = {})
+                ProfileEditorDialog(null, canDelete = false, onSave = { _, _, _ -> }, onDelete = {}, onDismiss = {})
             }
         }
         // Typing a name brings up the keyboard, which on a landscape tablet takes half the screen.
@@ -191,10 +342,20 @@ class ProfilesUiTest {
         var saved: Pair<String, ProfileLook>? = null
         compose.setContent {
             JrnyTheme {
-                ProfileEditorDialog(null, canDelete = false, onSave = { name, look -> saved = name to look }, onDelete = {}, onDismiss = {})
+                ProfileEditorDialog(null, canDelete = false, onSave = { name, look, _ -> saved = name to look }, onDelete = {}, onDismiss = {})
             }
         }
         compose.onNodeWithTag("save-profile").assertIsNotEnabled()
+        // A new Profile says what it keeps apart, and that sites can still link the two.
+        compose.onNodeWithTag("new-profile-linkable").assertTextContains("one device and one network", substring = true)
+        // Each choice is named in words, not by its name in the code, and is a 48dp target.
+        compose.onNodeWithTag("icon-Favorite").assertContentDescriptionEquals("Icon: Heart").assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithTag("icon-ShoppingCart").assertContentDescriptionEquals("Icon: Shopping cart")
+        compose.onNodeWithTag("color-Slate").assertContentDescriptionEquals("Color: Slate")
+        // A screen reader hears the colors, the icons and the emoji each as one group, with each choice's place in it.
+        listOf("color-Slate", "icon-Star").forEach { tag ->
+            compose.onNodeWithTag(tag).onParent().assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup))
+        }
         // The look first: typing opens the keyboard, and the dialog moves to make room for it.
         compose.onNodeWithTag("color-Amber").performScrollTo().performClick()
         compose.onNodeWithTag("icon-Star").performScrollTo().performClick()
@@ -204,14 +365,118 @@ class ProfilesUiTest {
         assertEquals("School" to ProfileLook(ProfileColor.Amber, ProfileIcon.Star), saved)
     }
 
+    /**
+     * On a phone the editor's choices go on below the dialog's fold: a line over the buttons says
+     * so until the last switch is in view, and a line under the title once the top has scrolled away.
+     */
+    @Test
+    fun aLineShowsWhereTheEditorsChoicesGoOnPastItsEdge() {
+        compose.setContent {
+            JrnyTheme {
+                ProfileEditorDialog(null, canDelete = false, onSave = { _, _, _ -> }, onDelete = {}, onDismiss = {})
+            }
+        }
+        compose.onNodeWithTag("profile-editor-above").assertDoesNotExist()
+        // A tablet has room for every choice at once: no line is needed there.
+        if (compose.onAllNodesWithTag("profile-editor-more").fetchSemanticsNodes().isEmpty()) {
+            compose.onNodeWithTag("profile-lock").assertIsDisplayed()
+            return
+        }
+        compose.onNodeWithTag("profile-lock").assertIsNotDisplayed()
+        compose.onNodeWithTag("profile-clear-on-close").performScrollTo()
+        compose.waitForIdle()
+        compose.onNodeWithTag("profile-editor-more").assertDoesNotExist()
+        compose.onNodeWithTag("profile-editor-above").assertIsDisplayed()
+    }
+
+    /** The avatar's icons and emoji come right under the name, so a phone shows them without scrolling. */
+    @Test
+    fun theEditorShowsTheEmojiWithoutScrolling() {
+        compose.setContent {
+            JrnyTheme {
+                ProfileEditorDialog(null, canDelete = false, onSave = { _, _, _ -> }, onDelete = {}, onDismiss = {})
+            }
+        }
+        // This checks the editor without the keyboard. Once on Android 12 the name field got the
+        // keyboard without a tap, and a Pixel 5 then has no room for the emoji row above it.
+        compose.waitForIdle()
+        closeKeyboard()
+        compose.onNodeWithTag("icon-Person").assertIsDisplayed()
+        compose.onNodeWithTag("emoji-🏠").assertIsDisplayed()
+        // Unclipped: the colors may be below the fold, where the clipped bounds are empty.
+        val icon = compose.onNodeWithTag("icon-Person").getUnclippedBoundsInRoot().top
+        val emoji = compose.onNodeWithTag("emoji-🏠").getUnclippedBoundsInRoot().top
+        val color = compose.onNodeWithTag("color-Blue").getUnclippedBoundsInRoot().top
+        assertTrue("icons at $icon, then emoji at $emoji, then colors at $color", icon < emoji && emoji < color)
+        compose.assertSpokenInOrder("Name", "Icon", "Emoji", "Or type any emoji", "Color", "Lock")
+    }
+
+    @Test
+    fun clearWhenOkapiClosesIsOffAtFirstAndWarnsOfTheSignOutOnceOn() {
+        var saved: ProfileSwitches? = null
+        compose.setContent {
+            JrnyTheme {
+                ProfileEditorDialog(TestProfiles.work, canDelete = true, onSave = { _, _, switches -> saved = switches }, onDelete = {}, onDismiss = {})
+            }
+        }
+        compose.onNodeWithTag("profile-clear-on-close").performScrollTo().assertIsOff()
+        compose.onNodeWithTag("profile-clear-on-close-warning", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("profile-clear-on-close").performClick().assertIsOn()
+        compose.onNodeWithText("Each time, you'll be signed out of every site in this Profile.", useUnmergedTree = true).assertExists()
+        clickWhenStill("save-profile")
+        assertEquals(ProfileSwitches(locked = false, clearOnClose = true), saved)
+    }
+
+    @Test
+    fun theStrengthsShowTheirWholeNamesAtTwiceTheFontSizeInEveryLanguage() {
+        var language by mutableStateOf("en")
+        compose.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.FontScale(2f) then DeviceConfigurationOverride.Locales(androidx.compose.ui.text.intl.LocaleList(language)),
+            ) {
+                JrnyTheme {
+                    ProfileEditorDialog(TestProfiles.work, canDelete = true, onSave = { _, _, _ -> }, onDelete = {}, onDismiss = {})
+                }
+            }
+        }
+        val cut = mutableListOf<String>()
+        for (each in listOf("en", "ar", "de", "es", "fr", "hi", "id", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "vi", "zh-CN", "zh-TW")) {
+            compose.runOnIdle { language = each }
+            compose.waitForIdle()
+            compose.onNodeWithTag("tint-Medium").performScrollTo()
+            val heights = ProfileTint.entries.map { tint ->
+                val chip = compose.onNodeWithTag("tint-${tint.name}").fetchSemanticsNode()
+                val text = compose.onNode(hasAnyAncestor(hasTestTag("tint-${tint.name}")) and hasTextLayout(), useUnmergedTree = true).fetchSemanticsNode()
+                val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                text.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+                val layout = results.single()
+                val inside = chip.boundsInRoot.contains(text.boundsInRoot.topLeft) && chip.boundsInRoot.contains(text.boundsInRoot.bottomRight - androidx.compose.ui.geometry.Offset(1f, 1f))
+                // Its longest word fits inside the chip's padding, and no line ends in an ellipsis.
+                val room = chip.boundsInRoot.width - with(compose.density) { 16.dp.toPx() }
+                val longestWord = layout.multiParagraph.intrinsics.minIntrinsicWidth
+                if (longestWord > room || (0 until layout.lineCount).any(layout::isLineEllipsized) || !inside) {
+                    cut += "$each ${tint.name}: a word needs ${longestWord.toInt()} px, has ${room.toInt()}"
+                }
+                chip.boundsInRoot.height
+            }
+            // The three grow alike.
+            if (heights.toSet().size != 1) cut += "$each heights $heights"
+        }
+        assertTrue("cut off: $cut", cut.isEmpty())
+    }
+
+    private fun hasTextLayout() = androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)
+
     @Test
     fun theEditorSetsAnEmojiAndHowStronglyTheColorShows() {
         var saved: Pair<String, ProfileLook>? = null
         compose.setContent {
             JrnyTheme {
-                ProfileEditorDialog(TestProfiles.work, canDelete = true, onSave = { name, look -> saved = name to look }, onDelete = {}, onDismiss = {})
+                ProfileEditorDialog(TestProfiles.work, canDelete = true, onSave = { name, look, _ -> saved = name to look }, onDelete = {}, onDismiss = {})
             }
         }
+        // Made already: the editor doesn't say again what a new Profile does.
+        compose.onNodeWithTag("new-profile-linkable").assertDoesNotExist()
         // As it is: its icon, and the middle strength.
         compose.onNodeWithTag("icon-Build").performScrollTo().assertIsSelected()
         compose.onNodeWithTag("tint-Medium").performScrollTo().assertIsSelected()
@@ -246,7 +511,7 @@ class ProfilesUiTest {
         var canDelete by mutableStateOf(false)
         compose.setContent {
             JrnyTheme {
-                ProfileEditorDialog(TestProfiles.work, canDelete = canDelete, onSave = { _, _ -> }, onDelete = { deleted++ }, onDismiss = {})
+                ProfileEditorDialog(TestProfiles.work, canDelete = canDelete, onSave = { _, _, _ -> }, onDelete = { deleted++ }, onDismiss = {})
             }
         }
         compose.onNodeWithTag("delete-profile").performScrollTo().assertIsNotEnabled()
@@ -255,6 +520,8 @@ class ProfilesUiTest {
         canDelete = true
         compose.onNodeWithTag("delete-profile").performScrollTo().assertIsEnabled().performClick()
         compose.onNodeWithText("Delete Work?").assertExists()
+        // It names what goes with the Profile, beyond its Accounts and Tabs.
+        compose.onNodeWithText("bookmarks and Folders, history, reading list, list of downloads, Site Rules and Site settings", substring = true).assertExists()
         assertEquals(0, deleted)
         compose.onNodeWithTag("confirm-delete").performClick()
         assertEquals(1, deleted)

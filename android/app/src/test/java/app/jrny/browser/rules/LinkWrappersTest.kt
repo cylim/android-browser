@@ -28,6 +28,10 @@ class LinkWrappersTest {
             "https://www.google.com/url?q=$encoded&sa=D&source=editors",
             "https://www.google.com/url?url=$encoded&sa=t",
             "https://google.com/url?q=$encoded",
+            // Google's country sites, from a result link copied in Germany or Japan.
+            "https://www.google.de/url?q=$encoded&sa=t",
+            "https://www.google.co.jp/url?url=$encoded",
+            "https://www.google.com.br/url?q=$encoded",
             "https://l.facebook.com/l.php?u=$encoded&h=AT0",
             "https://lm.facebook.com/l.php?u=$encoded&h=AT0",
             "https://l.messenger.com/l.php?u=$encoded&h=AT0",
@@ -52,7 +56,7 @@ class LinkWrappersTest {
         val safeLink = "https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2Fpage&data=05"
         assertEquals(
             "https://example.com/page",
-            defaults.unwrap("https://www.google.com/url?q=" + java.net.URLEncoder.encode(safeLink, Charsets.UTF_8)),
+            defaults.unwrap("https://www.google.com/url?q=" + java.net.URLEncoder.encode(safeLink, "UTF-8")),
         )
     }
 
@@ -157,5 +161,15 @@ class LinkWrappersTest {
             "https://example.com/search?q=a+b&lang=en",
             defaults.unwrap("https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2Fsearch%3Fq%3Da+b%26lang%3Den"),
         )
+    }
+
+    @Test
+    fun `a link from another app loses its tracking parameters, but a wrapped link stays as it came`() {
+        assertEquals("https://shop.example/item?id=7", defaults.withoutTracking("https://shop.example/item?fbclid=1&id=7"))
+        assertEquals("https://www.instagram.com/p/X/", defaults.withoutTracking("https://www.instagram.com/p/X/?igsh=abc123"))
+        // The wrapper's site may check its whole link, so nothing of it changes.
+        val safeLink = "https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2F%3Ffbclid%3D1&data=05&fbclid=2"
+        assertEquals(safeLink, defaults.withoutTracking(safeLink))
+        assertEquals("https://example.com/?fbclid=1", defaults.unwrap(defaults.withoutTracking(safeLink)))
     }
 }

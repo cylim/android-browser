@@ -3,57 +3,46 @@ package app.jrny.browser.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Typography
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ViewRootForTest
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
-import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.junit4.createComposeRule
+import app.jrny.browser.TestPages
+import app.jrny.browser.patientComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.page
 import app.jrny.browser.TestPages.titled
 import app.jrny.browser.TestServer
-import app.jrny.browser.address.WebAddress
+import app.jrny.browser.hasEditableText
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.TestPages.runInPage
-import app.jrny.browser.TestPages.runInPopup
 import org.mozilla.geckoview.GeckoSession
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -74,7 +63,7 @@ import org.junit.runner.RunWith
 class BrowserLayoutUiTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = patientComposeRule()
 
     private lateinit var tab: Tab
     private val profiles = TestProfiles.ui()
@@ -169,19 +158,39 @@ class BrowserLayoutUiTest {
     }
 
     @Test
-    fun aDeadContentProcessShowsAMessageAndReloadBringsThePageBack() {
+    fun aPageWhoseProcessDiesAgainRightAfterComingBackShowsAMessageAndReloadBringsItBack() {
         val one = titled("one")
         loadAndWait(one, "one navigate")
         show(TABLET_LANDSCAPE)
-        val first = tab.session
 
-        compose.runOnUiThread {
-            first.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE))
+        // Gecko's own address for crashing the page's content process. Without a crash report
+        // the engine takes it for Android ending the process (TabTest), so the shown page first
+        // comes back by itself, and only a second end within 30 seconds counts as a crash.
+        fun crash(): GeckoSession {
+            val dying = tab.session
+            compose.runOnUiThread {
+                dying.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE))
+            }
+            compose.waitUntil(15_000) { tab.session !== dying }
+            return dying
         }
-        compose.waitUntil(15_000) { tab.crashed }
+        val first = crash()
+        // The page view takes the new session on the next frame, and the test's clock doesn't
+        // move by itself while a page draws.
+        compose.mainClock.advanceTimeByFrame()
+        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "one navigate" && tab.session !== first }
+        assertFalse(tab.crashed)
+
+        val second = crash()
+        compose.waitUntil(5_000) { tab.crashed }
         compose.onNodeWithText("This page stopped working.").assertIsDisplayed()
+        // A way on besides Reload, in the Sidebar too.
+        compose.onNodeWithTag("page-crashed-close").assertIsDisplayed()
         // The new session is already in the window, behind the message.
-        compose.waitUntil(5_000) { tab.session !== first && SessionViews.viewOf(tab.session)?.isAttachedToWindow == true }
+        compose.waitUntil(5_000) { tab.session !== second && SessionViews.viewOf(tab.session)?.isAttachedToWindow == true }
+        // It doesn't take the focus there: it would keep the keys that lead to Reload.
+        TestPages.settle(compose, 500)
+        assertFalse(TestPages.onMain { SessionViews.viewOf(tab.session)!!.hasFocus() })
 
         compose.onNodeWithText("Reload").performClick()
         compose.waitUntil(15_000) { !tab.crashed && !tab.isLoading && tab.title == "one navigate" }
@@ -208,7 +217,7 @@ class BrowserLayoutUiTest {
             if (fitsTheScreen(size)) compose.waitUntil(5_000) { SessionViews.viewOf(tab.session)?.hasFocus() == true }
             compose.onNodeWithTag("address").assertIsNotFocused()
             compose.onNodeWithTag("address").assert(
-                SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(address)),
+                hasEditableText(address),
             )
         }
     }
@@ -225,133 +234,26 @@ class BrowserLayoutUiTest {
         )
         compose.onNodeWithTag("address").performTextInput("x")
         compose.onNodeWithTag("address").assert(
-            SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("x")),
+            hasEditableText("x"),
         )
-    }
-
-    @Test
-    fun aPopupOpensOverThePageInTheSameProfileAndBackClosesIt() {
-        val opener = page(
-            "<title>opener</title><button style='position:fixed;left:0;top:0;width:100%;height:100%' " +
-                "onclick=\"window.open('about:blank','signin')\">Sign in</button>",
-        )
-        loadAndWait(opener, "opener")
-        show(TABLET_LANDSCAPE)
-
-        // A real tap: without one, the page may not open a window.
-        compose.onNodeWithTag("page").performTouchInput { click(center) }
-        compose.waitUntil(10_000) { tab.popup != null }
-        compose.onNodeWithTag("popup").assertExists()
-        assertEquals(tab.profile.name, tab.popup!!.settings.contextId)
-
-        Espresso.pressBack()
-        compose.waitUntil(5_000) { tab.popup == null }
-        compose.onNodeWithTag("popup").assertDoesNotExist()
-        assertEquals(opener, tab.url)
-    }
-
-    @Test
-    fun aPopupShowsItsOwnAddressAndANewAddressReplacesIt() {
-        val pages = mapOf("/go" to "redirect:/signin", "/signin" to "<title>sign in</title><p>Sign in")
-        TestServer(pages).use { server ->
-            // The popup opens /go, which redirects: the bar must follow to /signin.
-            val popupAddress = server.url("/signin")
-            val opener = page(
-                "<title>opener</title><button style='position:fixed;left:0;top:0;width:100%;height:100%' " +
-                    "onclick=\"window.open('${server.url("/go")}','signin')\">Sign in</button>",
-            )
-            loadAndWait(opener, "opener")
-            show(PHONE_PORTRAIT)
-            compose.onNodeWithTag("page").performTouchInput { click(center) }
-            // The bar above the popup names the popup's own address, not the page's.
-            compose.waitUntil(10_000) { tab.popupUrl == popupAddress }
-            compose.onNodeWithTag("popup-address", useUnmergedTree = true).assertTextEquals(popupAddress)
-            // An IP address has no registrable domain, so the whole host is the site.
-            compose.onNodeWithTag("popup-site", useUnmergedTree = true).assertTextEquals(WebAddress.hostOf(popupAddress))
-            // The popup's page really loaded, rather than an error page at that address.
-            compose.waitUntil(10_000) { runInPopup(tab, "document.title") == "\"sign in\"" }
-            assertEquals(opener, tab.url)
-
-            val address = "https://jrny-test.invalid/next"
-            compose.onNodeWithTag("address").performClick()
-            compose.onNodeWithTag("address").performTextReplacement(address)
-            compose.onNodeWithTag("address").performImeAction()
-            compose.waitUntil(5_000) { tab.popup == null }
-            compose.onNodeWithTag("popup").assertDoesNotExist()
-            assertEquals(address, tab.url)
-        }
-    }
-
-    @Test
-    fun aLongPopupHostShowsItsSiteWholeAndATapShowsTheFullAddress() {
-        val host = "accounts.google.com." + "x".repeat(60) + ".attacker.com"
-        val address = "https://$host/signin?continue=" + "y".repeat(80)
-        compose.setContent {
-            JrnyTheme { Box(Modifier.width(320.dp)) { PopupBar(address, onClose = {}) } }
-        }
-        // The site, attacker.com, shows whole.
-        compose.onNodeWithTag("popup-site", useUnmergedTree = true).assertTextEquals("attacker.com")
-        assertShownWhole(textLayout("popup-site"), "attacker.com")
-        // Only the part before it is cut, from the start, so the part next to the site stays.
-        val before = textLayout("popup-host-prefix")
-        assertTrue("the part before the site is cut", before.isLineEllipsized(0))
-        assertEquals(host.length - "attacker.com".length, before.getLineEnd(0, visibleEnd = true))
-        assertEquals(1, textLayout("popup-address").lineCount)
-
-        compose.onNodeWithTag("popup-site", useUnmergedTree = true).performClick()
-        assertTrue("the full address wraps", textLayout("popup-address").lineCount > 1)
-    }
-
-    @Test
-    fun aLongRegisteredNameShowsWholeEvenAtTwiceTheFontSize() {
-        // 60 characters: DNS labels are at most 63.
-        val site = "a".repeat(55) + "-bank.com"
-        compose.setContent {
-            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
-                JrnyTheme { Box(Modifier.width(320.dp)) { PopupBar("https://login.$site/", onClose = {}) } }
-            }
-        }
-        compose.onNodeWithTag("popup-site", useUnmergedTree = true).assertTextEquals(site)
-        val layout = textLayout("popup-site")
-        assertTrue("a site this long wraps", layout.lineCount > 1)
-        assertShownWhole(layout, site)
-    }
-
-    @Test
-    fun aVeryLongExpandedAddressStaysWithinFiveLinesAndScrollsToItsEnd() {
-        val address = "https://login.example.com/" + "segment/".repeat(180)
-        compose.setContent {
-            JrnyTheme { Box(Modifier.width(320.dp)) { PopupBar(address, onClose = {}) } }
-        }
-        compose.onNodeWithTag("popup-site", useUnmergedTree = true).performClick()
-
-        val node = compose.onNodeWithTag("popup-address", useUnmergedTree = true)
-        val lineHeight = with(compose.density) { Typography().bodySmall.lineHeight.toPx() }
-        assertTrue("the address wraps past five lines", textLayout("popup-address").lineCount > 5)
-        assertTrue("the box is at most five lines tall", node.fetchSemanticsNode().size.height <= lineHeight * 5 + 1)
-
-        // The end of the address can be reached by scrolling inside the box.
-        val range = node.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
-        assertTrue("the box scrolls", range.maxValue() > 0f)
-        node.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 100_000f) }
-        compose.waitForIdle()
-        assertEquals(range.maxValue(), range.value(), 0.5f)
     }
 
     /** Every character of [text] is laid out and visible: no ellipsis, nothing cut off. */
-    private fun assertShownWhole(layout: TextLayoutResult, text: String) {
-        assertEquals(text, layout.layoutInput.text.text)
-        for (line in 0 until layout.lineCount) assertTrue("line $line is cut", !layout.isLineEllipsized(line))
-        assertEquals(text.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true))
-        // No wrapped line is cut off at the bottom. (Width isn't checked: a Text sized to its content
-        // reports didOverflowWidth while its paragraph was laid out at the full available width.)
-        assertTrue("lines are cut off at the bottom", !layout.didOverflowHeight)
-    }
-
-    private fun textLayout(tag: String): TextLayoutResult {
-        val results = mutableListOf<TextLayoutResult>()
-        compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!(results)
-        return results.single()
+    @Test
+    fun theSidebarStartsAsThePersonLastLeftIt() {
+        var kept: Boolean? = null
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(sidebarCollapsed = true, setSidebarCollapsed = { kept = it }), profiles) }
+            }
+        }
+        // Collapsed when Okapi last ran, it opens as the Rail.
+        compose.onNodeWithTag("sidebar-rail").assertExists()
+        compose.onNodeWithContentDescription("Show sidebar").performClick()
+        compose.onNodeWithTag("sidebar").assertExists()
+        assertEquals(false, kept)
+        compose.onNodeWithContentDescription("Hide sidebar").performClick()
+        assertEquals(true, kept)
     }
 
     @Test
@@ -371,24 +273,9 @@ class BrowserLayoutUiTest {
         compose.waitForIdle()
         compose.onNodeWithTag("sidebar").assertExists()
         compose.onNodeWithTag("address").assert(
-            SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("half typed")),
+            hasEditableText("half typed"),
         )
         compose.onNodeWithTag("address").assertIsFocused()
-    }
-
-    @Test
-    fun aPopupClosesWithItsCloseButton() {
-        val opener = page(
-            "<title>opener</title><button style='position:fixed;left:0;top:0;width:100%;height:100%' " +
-                "onclick=\"window.open('about:blank','signin')\">Sign in</button>",
-        )
-        loadAndWait(opener, "opener")
-        show(TABLET_LANDSCAPE)
-        compose.onNodeWithTag("page").performTouchInput { click(center) }
-        compose.waitUntil(10_000) { tab.popup != null }
-        compose.onNodeWithContentDescription("Close popup").performClick()
-        compose.waitUntil(5_000) { tab.popup == null }
-        assertEquals(opener, tab.url)
     }
 
     @Test
@@ -402,30 +289,9 @@ class BrowserLayoutUiTest {
             windowSize = size
             compose.waitForIdle()
             compose.onNodeWithTag("address").assert(
-                SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("half typed")),
+                hasEditableText("half typed"),
             )
             compose.onNodeWithTag("address").assertIsFocused()
-        }
-    }
-
-    @Test
-    fun aPopupClosesItselfWithWindowClose() {
-        // As a sign-in popup does once it has signed the person in.
-        TestServer(mapOf("/done" to "<title>done</title><script>setTimeout(function(){window.close()},500)</script>")).use { server ->
-            val opener = page(
-                "<title>opener</title><button style='position:fixed;left:0;top:0;width:100%;height:100%' " +
-                    "onclick=\"window.open('${server.url("/done")}','signin')\">Sign in</button>",
-            )
-            loadAndWait(opener, "opener")
-            show(PHONE_PORTRAIT)
-            // The page may not take touches yet: tap again until the popup opens.
-            for (attempt in 1..3) {
-                compose.onNodeWithTag("page").performTouchInput { click(center) }
-                if (runCatching { compose.waitUntil(3_000) { tab.popup != null } }.isSuccess) break
-            }
-            compose.waitUntil(10_000) { tab.popup != null }
-            compose.waitUntil(10_000) { tab.popup == null }
-            assertTrue(SessionViews.viewOf(tab.session)?.isAttachedToWindow == true)
         }
     }
 

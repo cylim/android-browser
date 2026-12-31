@@ -7,6 +7,7 @@ The product page for Okapi, a browser by JRNY. It is a static site with no JavaS
 | `public/index.html`, `public/styles.css`, `public/assets/` | The page. Its paths are relative, so it works from any folder. |
 | `public/404.html` | Shown for any address that has no file. Its paths start with `__BASE_PATH__`, because it can be shown at any depth. |
 | `build.py` | Checks the site and copies it, with `__BASE_PATH__` filled in, into a folder ready to publish. Python 3.9+ standard library only. |
+| `claims.json` | What proves each protective sentence on the site. A sentence marked `data-claim="id"` needs an entry that names a test (`Class#method`) or a check script, and `build.py` fails when one is missing or renamed. |
 
 ## Preview it locally
 
@@ -37,6 +38,8 @@ The workflow reads the site's path from GitHub, so the 404 page keeps working wh
 The "Website" CI check isn't one of `main`'s required checks. To stop a failing site from being merged, add it under **Settings** → **Branches**. A pull request that doesn't touch `website/` skips the job, and a skipped job counts as passing.
 
 ## Security
+
+`public/.well-known/security.txt` (RFC 9116) says where to report a security problem. `build.py` fails once it expires within 30 days: set `Expires` up to a year ahead. The Pages workflow uploads it with `include-hidden-files`. RFC 9116 looks for it at the root of the domain, so a scanner finds it only once the site has a domain of its own; under `cy.my/android-browser/` it sits at that path.
 
 GitHub Pages can't send custom headers. Each page sets its Content Security Policy in a `<meta>` tag instead: only the site's own files load. A `<meta>` policy can't stop other sites from framing the page, and the page has no forms or scripts to abuse in a frame.
 

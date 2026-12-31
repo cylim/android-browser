@@ -62,4 +62,91 @@ class PrivateStorageTest {
             }
         }
     }
+
+    /**
+     * An ended private store's cookies go from the engine's memory, even while another Profile's
+     * Private Tab keeps the engine's private cookie store open. GeckoView's own clearing of a
+     * store reaches only the cookies on disk, so without Okapi's second pass this count stays at
+     * one. No page can reach that store again, so the test reads it through the engine.
+     */
+    @Test
+    fun anEndedPrivateStoresCookiesGoFromMemoryWhileAnotherPrivateTabStaysOpen() {
+        TestServer(mapOf("/cookie" to "<title>set</title><script>document.cookie='k=v; max-age=3600'; document.title='set'</script>")).use { server ->
+            val ended = WebProfile.privateOf(ProfileId("test-private-cookies"), 1)
+            val other = onMain { Tab(context, WebProfile.privateOf(ProfileId("test-private-cookies-other"), 1)) }
+            val tab = onMain { Tab(context, ended) }
+            var closed = false
+            try {
+                onMain { other.load(server.url("/cookie")) }
+                onMain { tab.load(server.url("/cookie")) }
+                await("both set their cookie") { tab.title == "set" && other.title == "set" }
+                assertEquals(1, count(ended))
+                onMain { tab.destroy() }
+                closed = true
+                val finished = java.util.concurrent.atomic.AtomicReference<Boolean>()
+                onMain { ended.clear(context) { finished.set(it) } }
+                await("cleared", timeoutMs = 20_000) { finished.get() != null }
+                assertEquals("the engine answered that the wipe finished", true, finished.get())
+                assertEquals("cookies left in memory", 0, count(ended))
+                // The other Profile's Private Tab keeps its own.
+                assertEquals(1, count(other.profile))
+            } finally {
+                onMain { other.destroy() }
+                if (!closed) onMain { tab.destroy() }
+            }
+        }
+    }
+
+    /**
+     * An ended private store's network cache goes from the engine's memory too, by the same wipe,
+     * while another Profile's Private Tab stays open. The cache is kept in memory for a private
+     * store, and no page can reach it again, so the test counts its entries through the engine.
+     */
+    @Test
+    fun anEndedPrivateStoresCacheGoesFromMemoryWhileAnotherPrivateTabStaysOpen() {
+        val pages = mapOf(
+            "/cached" to "<title>cached</title><img src='/picture' onload=\"document.title='shown'\">",
+            "/picture" to "",
+            "/other" to "<title>other</title>",
+        )
+        TestServer(pages).use { server ->
+            val ended = WebProfile.privateOf(ProfileId("test-private-cache"), 1)
+            val other = onMain { Tab(context, WebProfile.privateOf(ProfileId("test-private-cache-other"), 1)) }
+            val tab = onMain { Tab(context, ended) }
+            var closed = false
+            try {
+                onMain { other.load(server.url("/other")) }
+                onMain { tab.load(server.url("/cached")) }
+                await("both pages loaded") { !tab.isLoading && tab.title.isNotEmpty() && other.title == "other" }
+                assertTrue("the store's pages are in the cache", cacheEntries(other, ended).isNotEmpty())
+                onMain { tab.destroy() }
+                closed = true
+                val finished = java.util.concurrent.atomic.AtomicReference<Boolean>()
+                onMain { ended.clear(context) { finished.set(it) } }
+                await("cleared", timeoutMs = 20_000) { finished.get() != null }
+                assertEquals("the engine answered that the wipe finished", true, finished.get())
+                assertEquals("cache entries left in memory", emptyList<String>(), cacheEntries(other, ended))
+                // The other Profile's Private Tab keeps its own.
+                assertTrue(cacheEntries(other, other.profile).isNotEmpty())
+            } finally {
+                onMain { other.destroy() }
+                if (!closed) onMain { tab.destroy() }
+            }
+        }
+    }
+
+    /** The entries the network cache holds for [store], read through the debug extension in [page]. */
+    private fun cacheEntries(page: Tab, store: WebProfile): List<String> {
+        val contextId = app.jrny.browser.engine.InsecureSites.engineContextId(store.name)
+        val found = org.json.JSONArray(app.jrny.browser.TestPages.runInPage(page, "browser.runtime.sendMessage({ type: 'test-cache', contextId: '$contextId', private: ${store.isPrivate} })")!!)
+        return List(found.length()) { found.getString(it) }
+    }
+
+    private fun count(profile: WebProfile): Int? {
+        val found = java.util.concurrent.atomic.AtomicReference<Int?>()
+        val answered = java.util.concurrent.CountDownLatch(1)
+        onMain { app.jrny.browser.engine.InsecureSites.cookieCount(profile) { found.set(it); answered.countDown() } }
+        assertTrue("the engine answered", answered.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        return found.get()
+    }
 }

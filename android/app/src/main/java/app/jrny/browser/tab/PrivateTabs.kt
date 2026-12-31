@@ -25,8 +25,10 @@ data class PrivateSession(
  * place, or Android reclaiming the window in the background). When the person closes the app's
  * window, they are closed with it ([closeAll]), even if Android keeps the process around.
  *
- * A Profile's selected Private Tab, while it has one, is what the Profile shows instead of its
- * selected normal Tab.
+ * A window's selected Private Tab, while it has one, is what the window shows instead of its
+ * selected normal Tab. Each Private Tab belongs to a window ([SavedTab.slot]), as a saved Tab
+ * does, so while both windows show one Profile each has its own (ADR 0018). The Profile's session
+ * and its store are shared by both.
  */
 class PrivateTabs {
     private val sessions = MutableStateFlow<Map<ProfileId, PrivateSession>>(emptyMap())
@@ -42,23 +44,45 @@ class PrivateTabs {
     fun find(id: TabId): SavedTab? = sessions.value.values.firstNotNullOfOrNull { session -> session.tabs.firstOrNull { it.id == id } }
 
     /**
-     * Opens a Private Tab in [profile], showing [url] or nothing, and selects it, unless [select]
-     * is false. The first one starts a session.
+     * Opens a Private Tab in [list], showing [url] or nothing, and selects it, unless [select]
+     * is false. It goes at the end of the list, or right after the open Private Tab [after]. The
+     * Profile's first one starts a session.
      */
     @Synchronized
-    fun open(profile: ProfileId, url: String? = null, select: Boolean = true): TabId {
+    fun open(list: TabList, url: String? = null, select: Boolean = true, after: TabId? = null): TabId {
+        val profile = list.profile
         val id = TabId(nextId--)
-        val tab = SavedTab(id, profile, url, title = "", scrollY = 0, selected = select, isPrivate = true)
+        val tab = SavedTab(id, profile, url, title = "", scrollY = 0, selected = select, isPrivate = true, slot = list.slot)
         sessions.update { all ->
             val session = all[profile] ?: PrivateSession(profile, nextSession++, emptyList())
-            val others = if (select) session.tabs.map { it.copy(selected = false) } else session.tabs
-            all + (profile to session.copy(tabs = others + tab))
+            val others = if (select) session.tabs.map { if (list.has(it)) it.copy(selected = false) else it } else session.tabs
+            val at = others.indexOfFirst { it.id == after }.takeIf { it >= 0 }?.plus(1) ?: others.size
+            all + (profile to session.copy(tabs = others.take(at) + tab + others.drop(at)))
         }
         return id
     }
 
-    /** Makes [id] the Private Tab [profile] shows, or none of them with null: its normal Tab shows again. */
-    fun select(profile: ProfileId, id: TabId?) = change(profile) { tabs -> tabs.map { it.copy(selected = it.id == id) } }
+    /**
+     * Makes [id] the Private Tab [list]'s window shows, or none of them with null: its normal Tab
+     * shows again. The other window's Private Tabs keep theirs. [id] belongs to the window from now on.
+     */
+    fun select(list: TabList, id: TabId?) = change(list.profile) { tabs ->
+        tabs.map { if (it.id == id) it.copy(selected = true, slot = list.slot) else if (list.has(it)) it.copy(selected = false) else it }
+    }
+
+    /** "Move to the other window": [id] belongs to [to]'s window now, and shows there. */
+    fun moveToWindow(id: TabId, to: TabList) = select(to, id)
+
+    /**
+     * What [change] takes for the Private Tabs, as [TabRepository.apply] for the saved ones: those
+     * of the Profile the window leaves are the other window's, none of them shown there, and
+     * every one of a Profile it joins the other window in stays the other's.
+     */
+    fun apply(change: WindowChange) {
+        val from = change.slot
+        change.handsOver?.let { profile -> change(profile) { tabs -> tabs.map { if (it.slot == from) it.copy(slot = from.other, selected = false) else it } } }
+        change.joins?.let { list -> change(list.profile) { tabs -> tabs.map { it.copy(slot = list.slot.other) } } }
+    }
 
     fun savePage(profile: ProfileId, id: TabId, url: String?, title: String) =
         change(profile) { tabs -> tabs.map { if (it.id == id) it.copy(url = url, title = title) else it } }

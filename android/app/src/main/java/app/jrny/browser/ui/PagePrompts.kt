@@ -14,13 +14,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -79,50 +84,60 @@ fun PagePrompts(prompt: PagePrompt?, close: () -> Unit) {
     // Okapi names the site itself. GeckoView's own wording is long, and a page can't set it.
     val heading = if (site.isNotEmpty()) stringResource(R.string.page_says, site) else null
     when (prompt) {
-        is PagePrompt.Alert -> AlertDialog(
-            onDismissRequest = dismiss,
-            modifier = Modifier.testTag("page-alert"),
-            title = heading?.let { { Text(it) } },
-            text = { Text(prompt.message) },
-            confirmButton = {
-                TextButton(onClick = { prompt.ok(); close() }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
-            },
-        )
-        is PagePrompt.Confirm -> AlertDialog(
-            onDismissRequest = dismiss,
-            modifier = Modifier.testTag("page-confirm"),
-            title = heading?.let { { Text(it) } },
-            text = { Text(prompt.message) },
-            confirmButton = {
-                TextButton(onClick = { prompt.answer(true); close() }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { prompt.answer(false); close() }, modifier = Modifier.testTag("page-prompt-cancel")) { Text(stringResource(R.string.cancel)) }
-            },
-        )
+        is PagePrompt.Alert -> {
+            var stop by remember(prompt) { mutableStateOf(false) }
+            val answer = answering(prompt, { stop }, close)
+            AlertDialog(
+                onDismissRequest = answer(prompt::dismiss),
+                modifier = Modifier.testTag("page-alert"),
+                title = heading?.let { { Text(it) } },
+                text = { ScriptMessage(prompt, stop, { stop = it }) { Text(prompt.message) } },
+                confirmButton = {
+                    TextButton(onClick = answer(prompt::ok), modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
+                },
+            )
+        }
+        is PagePrompt.Confirm -> {
+            var stop by remember(prompt) { mutableStateOf(false) }
+            val answer = answering(prompt, { stop }, close)
+            AlertDialog(
+                onDismissRequest = answer(prompt::dismiss),
+                modifier = Modifier.testTag("page-confirm"),
+                title = heading?.let { { Text(it) } },
+                text = { ScriptMessage(prompt, stop, { stop = it }) { Text(prompt.message) } },
+                confirmButton = {
+                    ArmedButton(prompt, onClick = answer { prompt.answer(true) }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = answer { prompt.answer(false) }, modifier = Modifier.testTag("page-prompt-cancel")) { Text(stringResource(R.string.cancel)) }
+                },
+            )
+        }
         is PagePrompt.Text -> {
             var text by remember(prompt) { mutableStateOf(prompt.defaultValue) }
+            var stop by remember(prompt) { mutableStateOf(false) }
+            val answer = answering(prompt, { stop }, close)
             AlertDialog(
-                onDismissRequest = dismiss,
+                onDismissRequest = answer(prompt::dismiss),
                 modifier = Modifier.testTag("page-text-prompt"),
                 title = heading?.let { { Text(it) } },
                 text = {
-                    Column {
+                    ScriptMessage(prompt, stop, { stop = it }) {
                         if (prompt.message.isNotBlank()) Text(prompt.message, modifier = Modifier.padding(bottom = 8.dp))
                         OutlinedTextField(
                             value = text,
                             onValueChange = { text = it },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = { prompt.answer(text); close() }),
-                            modifier = Modifier.fillMaxWidth().testTag("page-prompt-field"),
+                            keyboardActions = KeyboardActions(onDone = { answer { prompt.answer(text) }() }),
+                            modifier = Modifier.fillMaxWidth().leftOutOfAutofill().testTag("page-prompt-field"),
                         )
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { prompt.answer(text); close() }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
+                    ArmedButton(prompt, onClick = answer { prompt.answer(text) }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
                 },
-                dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) } },
+                dismissButton = { TextButton(onClick = answer(prompt::dismiss)) { Text(stringResource(R.string.cancel)) } },
             )
         }
         is PagePrompt.LeavePage -> AlertDialog(
@@ -130,21 +145,67 @@ fun PagePrompts(prompt: PagePrompt?, close: () -> Unit) {
             modifier = Modifier.testTag("page-leave"),
             title = { Text(stringResource(R.string.leave_page_title)) },
             text = { Text(stringResource(R.string.leave_page_body)) },
-            confirmButton = { TextButton(onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.leave)) } },
+            confirmButton = { ArmedButton(prompt, onClick = { prompt.answer(true); close() }, modifier = Modifier.testTag("page-leave-ok")) { Text(stringResource(R.string.leave)) } },
             dismissButton = { TextButton(onClick = { prompt.answer(false); close() }) { Text(stringResource(R.string.stay)) } },
+        )
+        is PagePrompt.FolderUpload -> AlertDialog(
+            onDismissRequest = { prompt.answer(false); close() },
+            modifier = Modifier.testTag("page-folder-upload"),
+            title = { Text(stringResource(R.string.folder_upload_title, prompt.folder)) },
+            // How many go, as Chrome says it.
+            text = { Text(stringResource(R.string.folder_upload_body, prompt.site) + " " + pluralStringResource(R.plurals.folder_upload_files, prompt.files, prompt.files)) },
+            confirmButton = { ArmedButton(prompt, onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.upload)) } },
+            dismissButton = { TextButton(onClick = { prompt.answer(false); close() }) { Text(stringResource(R.string.cancel)) } },
         )
         is PagePrompt.Resend -> AlertDialog(
             onDismissRequest = { prompt.answer(false); close() },
             modifier = Modifier.testTag("page-resend"),
             title = { Text(stringResource(R.string.resend_title)) },
             text = { Text(stringResource(R.string.resend_body)) },
-            confirmButton = { TextButton(onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.resend)) } },
+            confirmButton = { ArmedButton(prompt, onClick = { prompt.answer(true); close() }, modifier = Modifier.testTag("page-resend-ok")) { Text(stringResource(R.string.resend)) } },
             dismissButton = { TextButton(onClick = { prompt.answer(false); close() }) { Text(stringResource(R.string.cancel)) } },
         )
         // A list field is the page's form, not a message from the site: no heading.
         is PagePrompt.Choice -> ChoiceDialog(prompt, null, close, dismiss)
         is PagePrompt.DateTime -> DateTimeDialog(prompt, close, dismiss)
         is PagePrompt.Color -> ColorDialog(prompt, close, dismiss)
+    }
+}
+
+/**
+ * Makes the answers of a script's dialog: each stops the site's dialogs first when the person
+ * ticked [stop], then answers and closes.
+ */
+private fun answering(prompt: PagePrompt, stop: () -> Boolean, close: () -> Unit): (() -> Unit) -> () -> Unit = { action ->
+    {
+        if (stop()) prompt.stopDialogs()
+        action()
+        close()
+    }
+}
+
+/**
+ * A script's dialog text, with "Don't let this site show more dialogs" under it when the dialog
+ * offers it ([PagePrompt.offersStop]).
+ */
+@Composable
+private fun ScriptMessage(prompt: PagePrompt, stop: Boolean, onStop: (Boolean) -> Unit, content: @Composable () -> Unit) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        content()
+        if (prompt.offersStop) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+                    .heightIn(min = 48.dp)
+                    .leftOutOfAutofill().toggleable(value = stop, role = Role.Checkbox, onValueChange = onStop)
+                    .testTag("page-stop-dialogs"),
+            ) {
+                Checkbox(checked = stop, onCheckedChange = null)
+                Text(stringResource(R.string.stop_page_dialogs), modifier = Modifier.padding(start = 16.dp))
+            }
+        }
     }
 }
 
@@ -225,18 +286,42 @@ private fun rows(items: List<PagePrompt.Choice.Item>, depth: Int): List<Pair<Pag
 private fun DateTimeDialog(prompt: PagePrompt.DateTime, close: () -> Unit, dismiss: () -> Unit) {
     val answer: (String) -> Unit = { prompt.answer(it); close() }
     val kind = prompt.kind
-    val initial = remember(prompt) { parseInitial(prompt) }
+    val initial = remember(prompt) { FormDates.firstDay(kind, prompt.value) to FormDates.time(kind, prompt.value) }
     var pickedDate by remember(prompt) { mutableStateOf<LocalDate?>(null) }
     val needsDate = kind != PagePrompt.DateTime.Kind.Time
     if (needsDate && pickedDate == null) {
-        val state = rememberDatePickerState(initialSelectedDateMillis = initial.first?.atStartOfDay()?.toInstant(ZoneOffset.UTC)?.toEpochMilli())
+        // Days outside the field's min and max are greyed out, and so are years with none.
+        val selectable = remember(prompt) {
+            object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long) =
+                    FormDates.allows(kind, prompt.min, prompt.max, Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate())
+
+                override fun isSelectableYear(year: Int): Boolean {
+                    val from = FormDates.firstDay(kind, prompt.min)?.year
+                    val to = FormDates.lastDay(kind, prompt.max)?.year
+                    return (from == null || year >= from) && (to == null || year <= to)
+                }
+            }
+        }
+        val millis: (LocalDate?) -> Long? = { it?.atStartOfDay()?.toInstant(ZoneOffset.UTC)?.toEpochMilli() }
+        // With no value, the picker opens at today's month, or at the nearest month a day can be picked in.
+        val today = LocalDate.now()
+        val opensAt = initial.first ?: FormDates.firstDay(kind, prompt.min)?.takeIf { it.isAfter(today) }
+            ?: FormDates.lastDay(kind, prompt.max)?.takeIf { it.isBefore(today) }
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = millis(initial.first),
+            initialDisplayedMonthMillis = millis(opensAt?.withDayOfMonth(1)),
+            selectableDates = selectable,
+        )
         DatePickerDialog(
             onDismissRequest = dismiss,
             modifier = Modifier.testTag("page-date"),
             confirmButton = {
                 TextButton(onClick = {
-                    val millis = state.selectedDateMillis ?: return@TextButton
-                    val date = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+                    val picked = state.selectedDateMillis ?: return@TextButton
+                    val date = Instant.ofEpochMilli(picked).atZone(ZoneOffset.UTC).toLocalDate()
+                    // A field's own value can lie outside its limits; it isn't picked again.
+                    if (!FormDates.allows(kind, prompt.min, prompt.max, date)) return@TextButton
                     when (kind) {
                         PagePrompt.DateTime.Kind.Date -> answer(date.format(DateTimeFormatter.ISO_LOCAL_DATE))
                         // The form's value is in ASCII digits whatever the device's language writes.
@@ -264,8 +349,9 @@ private fun DateTimeDialog(prompt: PagePrompt.DateTime, close: () -> Unit, dismi
         modifier = Modifier.testTag("page-time"),
         text = { TimePicker(state) },
         confirmButton = {
-            TextButton(onClick = {
-                val chosen = LocalTime.of(state.hour, state.minute)
+            // A time outside the field's min and max can't be confirmed; the picker can't grey it out.
+            val chosen = LocalTime.of(state.hour, state.minute)
+            TextButton(enabled = FormDates.allowsTime(kind, prompt.min, prompt.max, pickedDate, chosen), onClick = {
                 val date = pickedDate
                 if (date == null) {
                     answer(chosen.format(HOURS_MINUTES))
@@ -284,20 +370,6 @@ private fun DateTimeDialog(prompt: PagePrompt.DateTime, close: () -> Unit, dismi
 }
 
 private val HOURS_MINUTES = DateTimeFormatter.ofPattern("HH:mm")
-
-/** The field's own value, as a date and a time, where it has them. */
-private fun parseInitial(prompt: PagePrompt.DateTime): Pair<LocalDate?, LocalTime?> {
-    val value = prompt.value
-    return runCatching {
-        when (prompt.kind) {
-            PagePrompt.DateTime.Kind.Date -> LocalDate.parse(value) to null
-            PagePrompt.DateTime.Kind.Month -> LocalDate.parse("$value-01") to null
-            PagePrompt.DateTime.Kind.Week -> null to null
-            PagePrompt.DateTime.Kind.Time -> null to LocalTime.parse(value)
-            PagePrompt.DateTime.Kind.DateTimeLocal -> LocalDateTime.parse(value).let { it.toLocalDate() to it.toLocalTime() }
-        }
-    }.getOrDefault(null to null)
-}
 
 /** A color for a form field: one of a set of swatches, or a color code. */
 @Composable
@@ -328,7 +400,7 @@ private fun ColorDialog(prompt: PagePrompt.Color, close: () -> Unit, dismiss: ()
                     singleLine = true,
                     isError = !valid,
                     label = { Text(stringResource(R.string.color_hex)) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().leftOutOfAutofill(),
                 )
             }
         },

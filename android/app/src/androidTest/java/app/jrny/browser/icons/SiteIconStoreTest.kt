@@ -45,8 +45,8 @@ class SiteIconStoreTest {
         // Any page of the site has it, with or without "www.", and at once from memory.
         assertEquals(Color.RED, store.cached(personal, "https://example.com/other")?.getPixel(0, 0))
         assertEquals(Color.RED, store.load(personal, "http://EXAMPLE.com/")?.getPixel(0, 0))
-        // Another site of the same domain has its own.
-        assertNull(store.load(personal, "https://mail.example.com/"))
+        // Another host of the same site shows the site's icon until it has its own.
+        assertEquals(Color.RED, store.load(personal, "https://mail.example.com/")?.getPixel(0, 0))
 
         // As after the app restarts: nothing in memory, read from the file.
         val restarted = SiteIconStore(root)
@@ -57,6 +57,43 @@ class SiteIconStoreTest {
         // A newer icon replaces it.
         store.save(personal, "https://example.com/", icon(Color.BLUE))
         assertEquals(Color.BLUE, SiteIconStore(root).load(personal, "https://example.com/")?.getPixel(0, 0))
+    }
+
+    @Test
+    fun aHostWithoutAnIconTakesOnlyItsOwnSitesAndProfilesOne() = runBlocking {
+        val store = SiteIconStore(root)
+        store.save(personal, "https://m.example.com/", icon(Color.GREEN))
+        // A sibling never takes another host's icon, only that of the site itself.
+        assertNull(store.load(personal, "https://blog.example.com/"))
+        assertNull(store.load(personal, "https://example.com/"))
+        store.save(personal, "https://example.com/", icon(Color.RED))
+        assertEquals(Color.RED, store.load(personal, "https://blog.example.com/")?.getPixel(0, 0))
+        assertEquals(Color.GREEN, store.load(personal, "https://m.example.com/")?.getPixel(0, 0))
+        // Nor another Profile's.
+        assertNull(store.load(work, "https://blog.example.com/"))
+        // Sites under a public suffix belong to different people: one github.io site's icon is not another's.
+        store.save(personal, "https://github.io/", icon(Color.BLUE))
+        store.save(personal, "https://alice.github.io/", icon(Color.YELLOW))
+        assertNull(store.load(personal, "https://bob.github.io/"))
+        assertEquals(Color.YELLOW, store.load(personal, "https://docs.alice.github.io/")?.getPixel(0, 0))
+        // The site's new icon reaches the hosts that showed its old one, at once.
+        store.save(personal, "https://example.com/", icon(Color.BLUE))
+        assertEquals(Color.BLUE, store.cached(personal, "https://blog.example.com/")?.getPixel(0, 0) ?: store.load(personal, "https://blog.example.com/")?.getPixel(0, 0))
+    }
+
+    @Test
+    fun theSameIconAgainIsNotWrittenAgain() = runBlocking {
+        val store = SiteIconStore(root)
+        store.save(personal, "https://example.com/", icon(Color.RED))
+        val file = File(root, personal.value).listFiles()!!.single()
+        file.setLastModified(1_000)
+        // Every load of the site reports its icon again.
+        assertTrue(store.save(personal, "https://example.com/next", icon(Color.RED)))
+        assertEquals(1, store.version.value)
+        assertEquals(1_000L, file.lastModified())
+        // A changed icon is.
+        store.save(personal, "https://example.com/", icon(Color.BLUE))
+        assertEquals(2, store.version.value)
     }
 
     @Test
@@ -117,6 +154,24 @@ class SiteIconStoreTest {
         assertEquals(96 to 96, kept.width to kept.height)
         assertTrue(kept.getPixel(48, 48) in listOf(Color.RED, Color.BLUE))
         assertEquals(listOf(1), listOf(File(root, personal.value).list()?.size))
+    }
+
+    @Test
+    fun aDeletedProfileKeepsNoIconAPageReportsLateAndTheNextStartSweepsWhatWasLeft() = runBlocking {
+        val store = SiteIconStore(root)
+        store.save(personal, "https://example.com/", icon(Color.RED))
+        store.save(work, "https://example.com/", icon(Color.BLUE))
+        store.clear(personal)
+        // A page still on screen reports its icon after the Profile is gone.
+        assertEquals(false, store.save(personal, "https://late.example/", icon(Color.GREEN)))
+        assertTrue(!File(root, personal.value).exists())
+
+        // Android ended the app after the Profile's row was deleted but before its icons were.
+        val orphan = File(root, "3").apply { mkdirs() }
+        File(orphan, "x.png").writeBytes(byteArrayOf(1))
+        SiteIconStore(root).keepProfiles(setOf(personal, work))
+        assertTrue(!orphan.exists())
+        assertEquals(Color.BLUE, SiteIconStore(root).load(work, "https://example.com/")?.getPixel(0, 0))
     }
 
     @Test

@@ -11,9 +11,9 @@ A browser by JRNY.
 
 Okapi is an Android browser with separate Profiles, so you can stay signed in to a different account on the same site in each one. For example, work Google in one Profile and personal Google in another.
 
-> **Status:** early development. You can create, switch, edit and delete Profiles, each with its own Tabs and its own sign-ins. Tabs come back after Android kills the app (Private Tabs do not). Each Profile keeps its own history, bookmarks and downloads, and can open Private Tabs. Settings choose the search engine, suggestions, Safe Browsing and the theme. A Tab can be moved to another Profile or opened in one. Links from other apps open in the Active Profile, or in the Profile a Site Rule names for their site. This project is built in public. See the [roadmap](docs/ROADMAP.md).
+> **Status:** version 0.1.0, not released yet. Every v1 feature in the [specification](docs/SPEC.md) is in the code: Profiles with their own Tabs, sign-ins, history, bookmarks and downloads; Move and Open in Profile; Site Rules for links from other apps; Pinned Tabs and Folders; Private Tabs; locks for a Profile or Private Tabs; extensions, with uBlock Origin installed by default; and an encrypted backup. Pages render in GeckoView, Mozilla's engine. The first release waits for a signed APK on GitHub Releases. This project is built in public. See the [roadmap](docs/ROADMAP.md) and the [changelog](CHANGELOG.md).
 
-## What it will do
+## What it does
 
 - **Profiles**, each with its own cookies, site data, tabs, history, bookmarks and downloads.
 - **Move a tab to another Profile** to open the same page signed in as a different account.
@@ -24,7 +24,7 @@ Okapi is an Android browser with separate Profiles, so you can stay signed in to
 - **Extensions** from addons.mozilla.org, with uBlock Origin installed by default to block ads and trackers.
 - **No telemetry**: no analytics and no crash reporting, in the app or in its engine. No Google Play Services, no trackers.
 
-Requires Android 15 or later.
+Requires Android 10 or later.
 
 ## Repository layout
 

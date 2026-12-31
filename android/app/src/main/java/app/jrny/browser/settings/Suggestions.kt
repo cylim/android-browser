@@ -1,9 +1,16 @@
 package app.jrny.browser.settings
 
+import android.annotation.SuppressLint
+import android.content.Context
+import app.jrny.browser.engine.Engine
+import app.jrny.browser.engine.await
+import app.jrny.browser.readAtMost
+import app.jrny.browser.tab.TabId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.net.HttpURLConnection
-import java.net.URL
+import kotlinx.coroutines.withTimeoutOrNull
+import org.mozilla.geckoview.GeckoWebExecutor
+import org.mozilla.geckoview.WebRequest
 import java.net.URLEncoder
 
 /** Something offered while the person types in the address field. */
@@ -13,41 +20,54 @@ data class Suggestion(
     /** The page to open, or null for a search for [text]. */
     val url: String?,
     val kind: Kind,
+    /** For [Kind.OpenTab], the open Tab to show instead of loading [url] again. */
+    val tab: TabId? = null,
+    /** For a search the person named an engine for with its keyword, that engine. */
+    val engine: SearchChoice? = null,
 ) {
-    enum class Kind { Search, History, Bookmark }
+    /** [Site]: a name Go searches for, such as `node.js`, offered as the site it may also be. */
+    enum class Kind { Search, History, Bookmark, OpenTab, Site }
 }
 
 /** Where search suggestions come from. In the app, the chosen search engine; in tests, a fake. */
 fun interface SearchSuggestions {
     /** Searches the engine suggests for [query]. Empty when it can't be reached. */
-    suspend fun fetch(engine: SearchEngine, query: String): List<String>
+    suspend fun fetch(engine: SearchChoice, query: String): List<String>
 }
 
 /**
- * Asks the search engine itself. The request carries only the typed text: no cookies, so it isn't
- * tied to any Account or Profile, and a user agent that names a browser but no device.
+ * Asks the search engine itself, through the engine's own network stack, as Firefox for Android
+ * does: Secure DNS looks up the search engine's host as it does every site's (SPEC, "Secure DNS"),
+ * and certificates are checked against Mozilla's list. The request carries only the typed text: no
+ * cookies, so it isn't tied to any Account or Profile, nothing of it is cached, it follows no
+ * redirect, and its user agent names a browser but no device.
  */
-class HttpSearchSuggestions : SearchSuggestions {
-    override suspend fun fetch(engine: SearchEngine, query: String): List<String> = fetch(engine.suggestTemplate, query)
+class HttpSearchSuggestions(private val context: Context) : SearchSuggestions {
+    override suspend fun fetch(engine: SearchChoice, query: String): List<String> = engine.suggestTemplate?.let { fetch(it, query) } ?: emptyList()
 
     /** Asks the address made from [template], with `%s` replaced by the encoded [query]. */
-    internal suspend fun fetch(template: String, query: String): List<String> = withContext(Dispatchers.IO) {
-        runCatching {
-            val url = URL(template.replace("%s", URLEncoder.encode(query, Charsets.UTF_8)))
-            val connection = (url.openConnection() as HttpURLConnection).apply {
-                connectTimeout = TIMEOUT_MS
-                readTimeout = TIMEOUT_MS
-                instanceFollowRedirects = false
-                setRequestProperty("User-Agent", USER_AGENT)
-                setRequestProperty("Accept", "application/json")
-            }
-            try {
-                if (connection.responseCode != HttpURLConnection.HTTP_OK) return@runCatching emptyList()
-                val body = connection.inputStream.use { it.readNBytes(MAX_BYTES) }.toString(Charsets.UTF_8)
-                SuggestionParser.parse(body)
-            } finally {
-                connection.disconnect()
-            }
+    internal suspend fun fetch(template: String, query: String): List<String> {
+        val address = template.replace("%s", URLEncoder.encode(query, "UTF-8"))
+        if (!allowed(address)) return emptyList()
+        return runCatching {
+            withTimeoutOrNull(TIMEOUT_MS) {
+                val request = WebRequest.Builder(address)
+                    .header("User-Agent", USER_AGENT)
+                    .header("Accept", "application/json")
+                    .cacheMode(WebRequest.CACHE_MODE_NO_STORE)
+                    .build()
+                // The flags are bits to combine, as GeckoView's documentation says, though its IntDef doesn't mark them so.
+                @SuppressLint("WrongConstant")
+                val flags = GeckoWebExecutor.FETCH_FLAGS_ANONYMOUS or GeckoWebExecutor.FETCH_FLAGS_PRIVATE or GeckoWebExecutor.FETCH_FLAGS_NO_REDIRECTS
+                val response = withContext(Dispatchers.Main) { GeckoWebExecutor(Engine.runtime(context)).fetch(request, flags).await() }
+                    ?: return@withTimeoutOrNull emptyList()
+                withContext(Dispatchers.IO) {
+                    response.body?.use { body ->
+                        if (response.statusCode != 200) return@use emptyList()
+                        SuggestionParser.parse(body.readAtMost(MAX_BYTES).toString(Charsets.UTF_8))
+                    }.orEmpty()
+                }
+            }.orEmpty()
         }.getOrDefault(emptyList())
     }
 
@@ -58,8 +78,14 @@ class HttpSearchSuggestions : SearchSuggestions {
          */
         const val USER_AGENT =
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36"
-        const val TIMEOUT_MS = 3_000
+        const val TIMEOUT_MS = 3_000L
         const val MAX_BYTES = 64 * 1024
+
+        /** Only `https`, and `http` to this device itself, as tests use (SPEC, "Data protection"). */
+        fun allowed(address: String): Boolean {
+            val uri = runCatching { java.net.URI(address) }.getOrNull() ?: return false
+            return uri.scheme == "https" || (uri.scheme == "http" && uri.host in setOf("127.0.0.1", "localhost", "[::1]"))
+        }
     }
 }
 

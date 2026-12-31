@@ -15,10 +15,14 @@ class WebProfile private constructor(
     val isPrivate: Boolean,
 ) {
     /**
-     * Deletes everything the store keeps. GeckoView can do this while the app runs. [handedOver]
-     * runs once the engine has the wipe in hand; it gives no word when the wipe is done.
+     * Deletes everything the store keeps. GeckoView can do this while the app runs. [done] runs
+     * once the wipe has finished, with true, or, before the built-in extension runs, once the
+     * engine has it in hand, with false ([Engine.clearContext]).
      */
-    fun clear(context: Context, handedOver: () -> Unit = {}) = Engine.clearContext(context, name, handedOver)
+    fun clear(context: Context, done: (finished: Boolean) -> Unit = {}) = Engine.clearContext(context, name, done)
+
+    /** Ends every site's exception from the engine's fingerprinter and cryptominer lists here. */
+    fun clearTrackingExceptions(context: Context) = Engine.clearTrackingExceptions(context, name)
 
     override fun equals(other: Any?): Boolean = other is WebProfile && other.name == name && other.isPrivate == isPrivate
 
@@ -41,5 +45,23 @@ class WebProfile private constructor(
          * on disk until no private store is left.
          */
         fun privateOf(id: ProfileId, session: Int): WebProfile = WebProfile("jrny-private-${id.value}-$session", isPrivate = true)
+
+        /**
+         * The temporary store of one ephemeral Custom Tab of the Profile [id] (SPEC, "Custom
+         * Tabs"), kept as a private session's is, apart from every Private Tab's. [window] counts
+         * those windows since the app started, so each gets a store of its own.
+         */
+        fun ephemeralOf(id: ProfileId, window: Int): WebProfile = WebProfile("jrny-ephemeral-${id.value}-$window", isPrivate = true)
+
+        /** The Profile whose own store [store] is, or null for a private store or any other. */
+        fun idOf(store: WebProfile): ProfileId? =
+            store.name.takeIf { !store.isPrivate && it.startsWith(PREFIX) }?.removePrefix(PREFIX)?.let(::ProfileId)
+
+        /** The Profile [store] belongs to: its own store, or one of its private or ephemeral stores. */
+        fun ownerOf(store: WebProfile): ProfileId? = idOf(store)
+            ?: OWNED.matchEntire(store.name)?.groupValues?.get(1)?.let(::ProfileId)
+
+        private const val PREFIX = "jrny-profile-"
+        private val OWNED = Regex("jrny-(?:private|ephemeral)-(.+)-[0-9]+")
     }
 }

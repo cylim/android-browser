@@ -1,13 +1,11 @@
 package app.jrny.browser
 
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.TestPages.titled
 import app.jrny.browser.profile.Profile
@@ -30,7 +28,10 @@ import org.junit.runner.RunWith
 class ProfilesEndToEndTest {
 
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = patientActivityRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private fun browser(): BrowserState {
         var browser: BrowserState? = null
@@ -72,7 +73,7 @@ class ProfilesEndToEndTest {
         val firstTab = tabOf(first)
         load(firstTab, titled("first"), { it == "first navigate" })
         // The page focuses nothing, so the keyboard stays down while the test drives the UI.
-        Espresso.closeSoftKeyboard()
+        closeKeyboard()
 
         val nonce = System.nanoTime().toString()
         TestServer(mapOf("/set" to "set-cookie:jrny_e2e=$nonce", "/echo" to "echo-cookies")).use { server ->
@@ -94,7 +95,7 @@ class ProfilesEndToEndTest {
             assertTrue(createdTab.title, createdTab.title.contains("jrny_e2e=$nonce"))
 
             // ...is invisible in the first Profile, which kept its own page and Tab.
-            Espresso.closeSoftKeyboard()
+            closeKeyboard()
             openProfileList()
             compose.onNodeWithTag("profile-row-${first.id.value}").performClick()
             compose.waitUntil(10_000) { active().id == first.id }

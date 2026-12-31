@@ -10,7 +10,7 @@ This repository is public. Names, email addresses, phone numbers, postal address
 
 - [ROADMAP.md](../ROADMAP.md) lists "Google Play release" under "After v1". Milestone 6 comes first: a signed APK on GitHub Releases, built by GitHub Actions, and a check against F-Droid's requirements. Milestone 6 is not started.
 - No release signing key exists. [ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md) says release signing keys live only in encrypted GitHub Actions secrets and on the maintainer's machine.
-- `android/app/build.gradle.kts` has `versionCode = 1`, `versionName = "0.1.0"`, `minSdk = 35`, `targetSdk = 37` and `compileSdk = 37`. It has no `signingConfigs`. The `release` build type turns on R8 (`isMinifyEnabled = true`, `isShrinkResources = true`) with only the default ProGuard file.
+- `android/app/build.gradle.kts` has `versionCode = 1`, `versionName = "0.1.0"`, `minSdk = 29`, `targetSdk = 37` and `compileSdk = 37`. It has no `signingConfigs`. The `release` build type turns on R8 (`isMinifyEnabled = true`, `isShrinkResources = true`) with only the default ProGuard file.
 - CI (`.github/workflows/ci.yml`) builds and tests only the debug build. Nothing in the repository shows that a release build has ever run on a device.
 - `.gitignore` already ignores `*.jks`, `*.keystore`, `*.p12`, `keystore.properties`, `signing.properties`, `*.aab` and `*.apk`, and CI runs gitleaks over the full history. Those catch mistakes. They don't replace keeping the keystore outside the repository folder.
 - The targetSdk requirement is met. Since 31 August 2026, new Play apps must target API 36 or higher, and Okapi targets API 37.
@@ -52,14 +52,13 @@ This checklist recommends option A. It is the only option where a person can mov
 
 Do these before any upload to a testing track. The Data safety answers and the privacy policy describe what the app sends, so the app has to be right first.
 
-- [x] Turn off WebView usage statistics. `android/app/src/main/AndroidManifest.xml` sets `android.webkit.WebView.MetricsOptOut` to `true` inside `<application>`, and `ManifestTest.webViewMetricsAreOptedOut` checks it on a device. The opt-out doesn't stop WebView crash reports, which contain no URLs.
+- [x] Set up neither telemetry nor crash reports in the engine. `engine/Engine.kt` builds GeckoView's runtime without either ([ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md)).
 - [x] Fix the bug where search suggestions sent credential-shaped text before the `@` was typed. `AddressInput.isSearch` now keeps text with a colon before its first `/`, `?` or `#` on the device. Tests: `AddressInputTest` and `BrowserStateTest.whatIsTypedGoesToTheSearchEngineOnlyWhenItMay`.
-- [x] Write the privacy policy. The canonical text is [privacy-policy.md](privacy-policy.md), and `website/public/privacy.html` publishes it. It covers on-device data per Profile, Private Tabs, search suggestions, Safe Browsing, downloads, site icons, WebView's own reports, deletion, and what the app doesn't have.
-- [ ] Merge `website/public/privacy.html`, so `.github/workflows/pages.yml` publishes it at `https://cy.my/android-browser/privacy.html`.
+- [x] Write the privacy policy. The canonical text is [privacy-policy.md](privacy-policy.md), and `website/public/privacy.html` publishes it. It covers on-device data per Profile, Private Tabs, search suggestions, Safe Browsing, downloads, site icons, the engine's own traffic, deletion, and what the app doesn't have.
+- [x] Publish `website/public/privacy.html`: `.github/workflows/pages.yml` publishes it at `https://cy.my/android-browser/privacy.html`.
 - [ ] `TODO(owner)`: add the developer name, exactly as Google Play shows it, to both copies of the policy. Each copy marks the place with `TODO(owner)`.
-- [x] Replace the last paragraph of "Android System WebView's own reports" in both copies, now that the MetricsOptOut fix is in.
 - [x] Delete the "Known bug" paragraph from both copies, now that the suggestion bug is fixed.
-- [ ] `TODO(owner)`: resolve the two open checks in [privacy-policy.md](privacy-policy.md). One is whether androidx.webkit's `setRequestedWithHeaderOriginAllowList` can stop the `X-Requested-With` header. The other is whether androidx.emoji2's `EmojiCompatInitializer`, which the merged manifest registers, fetches an emoji font from Google Play Services. Change the policy, the listing and the website to match the result.
+- [x] Capture what the engine contacts by itself on a fresh start and while idle, and name each host in both copies of the policy ([#34](https://github.com/cylim/android-browser/issues/34)). The emoji font request is gone: the manifest removes androidx.emoji2's initializer.
 - [ ] Before you enter the policy's address in Play Console, check that no placeholder is left. This command must print nothing:
 
     ```sh
@@ -67,8 +66,8 @@ Do these before any upload to a testing track. The Data safety answers and the p
     ```
 
 - [ ] `TODO(owner)`: confirm the privacy contact. Both copies of the policy use GitHub issues for questions and the private **Report a vulnerability** route from SECURITY.md for privacy problems. Change both copies if you want an email address instead.
-- [x] Make the home page agree with `privacy.html` about telemetry. With the MetricsOptOut fix in, the "No telemetry" claims in `website/public/index.html` and README.md are accurate. The home page says that WebView's crash reports follow the device's setting.
-- [ ] Link the privacy policy from inside the app, for example from Settings. Play requires a link or text in the app, and the app has none yet.
+- [x] Make the home page agree with `privacy.html` about telemetry. The "No telemetry" claims in `website/public/index.html` and README.md are accurate for GeckoView.
+- [x] Link the privacy policy from inside the app: Settings → About.
 - [ ] `TODO(owner)`: decide whether search suggestions need a prominent in-app disclosure, such as a first-run notice or a line next to the setting. Play requires one when data handling is outside a person's reasonable expectation. Google's pages don't settle this for browser suggestions.
 
 ## 4. Generate the keys
@@ -130,7 +129,7 @@ These are changes for a pull request. This checklist describes them and doesn't 
     ```
 
     One set of variable names keeps one `signingConfig`. The workflow points them at the upload key for `bundleRelease` and, under option A, at K for `assembleRelease`. `providers.environmentVariable` keeps the build compatible with the configuration cache, which `android/gradle.properties` turns on.
-- [ ] Build an Android App Bundle for Play: `./gradlew bundleRelease` in `android/`. Play accepts only AABs from new apps. The GitHub Releases APK comes from `assembleRelease`.
+- [ ] Build an Android App Bundle for Play: `./gradlew bundleRelease -PplayStore` in `android/`. Play accepts only AABs from new apps. `-PplayStore` leaves out Okapi's own installer and its `REQUEST_INSTALL_PACKAGES` permission, since Google Play's policy forbids an app that updates itself other than through Play ([ADR 0020](../adr/0020-install-new-versions-from-github.md)). The GitHub Releases APK comes from `assembleRelease`, without the property.
 - [ ] Keep one `versionCode` sequence for every channel. Bump it by hand in `android/app/build.gradle.kts` in each release pull request, together with `versionName` and CHANGELOG.md.
   - Play rejects any upload whose `versionCode` it has seen before, on any track, even a discarded one. So every upload, internal testing included, needs a new `versionCode`.
   - Android refuses to downgrade. Under options A and C, a Play update can replace a GitHub install only if its `versionCode` is higher.
@@ -146,7 +145,7 @@ R8 removes and renames code in the release build. Anything reached through refle
 - [ ] Build the bundle and install it on the phone emulator with bundletool. Without signing flags, bundletool signs with the local debug keystore. The debug and release builds share `app.jrny.browser`, so uninstall first. That erases Okapi's data on the emulator.
 
     ```sh
-    cd android && ./gradlew bundleRelease
+    cd android && ./gradlew bundleRelease -PplayStore
     adb -s <serial> uninstall app.jrny.browser
     bundletool build-apks --bundle app/build/outputs/bundle/release/app-release.aab \
         --output /tmp/jrny.apks --connected-device --device-id <serial>
@@ -180,7 +179,7 @@ This describes the job's shape. The workflow is not added here. Milestone 6 need
   2. Set up Java with `actions/setup-java` (Temurin 21) and Gradle with `gradle/actions/setup-gradle`. Turn off the Gradle cache for this job (`cache-disabled: true`), so a cache written by another run can't change a signed release.
   3. Check that the tag matches `versionName` in `android/app/build.gradle.kts`, and fail if it doesn't.
   4. Decode `JRNY_UPLOAD_KEYSTORE_B64` into `$RUNNER_TEMP`, never into the workspace.
-  5. Run `./gradlew bundleRelease` with the `JRNY_SIGNING_*` variables pointing at the upload key.
+  5. Run `./gradlew bundleRelease -PplayStore` with the `JRNY_SIGNING_*` variables pointing at the upload key.
   6. Under option A with K in GitHub Actions, decode K the same way and run `./gradlew assembleRelease` with the variables pointing at K.
   7. Verify each signature against the public fingerprints from section 4: `jarsigner -verify -verbose -certs` for the AAB, `apksigner verify --print-certs` for the APK.
   8. Upload the AAB, the APK and `mapping.txt` as workflow artifacts.
@@ -205,7 +204,7 @@ This describes the job's shape. The workflow is not added here. Milestone 6 need
 
 Every item here lives in Play Console under Grow users → Store presence, or under Policy → App content. The values to enter are in [store-listing.md](store-listing.md), [app-content.md](app-content.md) and [data-safety.md](data-safety.md). The listing text is in `listing/en-US/`, and the graphics are in `graphics/`.
 
-- [ ] Store listing: a short description of 80 characters or fewer and a full description of 4,000 characters or fewer. Use GLOSSARY.md terms (Profile, Tab, Private Tab, Move, Open in Profile, Site Rule, Pinned Tab, Folder) and lead with what is specific to Okapi, so Play's spam policy doesn't read it as a generic WebView shell. Claim only what SPEC.md and CHANGELOG.md support. Don't claim passkeys, a Custom Tabs service or `blob:` and `data:` downloads. Claim "no telemetry" only for a build with the MetricsOptOut opt-out, which `ManifestTest` checks.
+- [ ] Store listing: a short description of 80 characters or fewer and a full description of 4,000 characters or fewer. Use GLOSSARY.md terms (Profile, Tab, Private Tab, Move, Open in Profile, Site Rule, Pinned Tab, Folder) and lead with what is specific to Okapi, so Play's spam policy doesn't read it as a generic browser shell. Claim only what SPEC.md and CHANGELOG.md support. Don't claim passkeys or a Custom Tabs service.
 - [ ] Graphics: upload `graphics/icon-512.png` (512 × 512) and `graphics/feature-graphic.png` (1024 × 500). `TODO(owner)`: capture at least 2 phone screenshots and at least 4 tablet screenshots, following the shot list in [graphics/README.md](graphics/README.md). A full Pixel 7 capture is 1080 × 2400, which breaks the 2:1 limit, so the capture commands set the display to 9:16. Private Tabs can't be captured. Show Okapi's own UI and Start Page, not third-party logos.
 - [ ] `TODO(owner)`: category and up to 5 tags. Google's category list names browsers under Communications.
 - [ ] `TODO(owner)`: the listing's support email. Play shows it publicly. The website is `https://cy.my/android-browser/` until a custom domain is chosen.
@@ -221,7 +220,7 @@ Every item here lives in Play Console under Grow users → Store presence, or un
 - [ ] News apps declaration: answer that Okapi is not a news app, if Play Console asks.
 - [ ] `TODO(owner)`: Data safety form. Answer it for a build with the section 3 fixes. Browsing data never leaves the device, so it is not "collected". Pages people open in a Tab are open-web browsing and need no declaration. Two answers are open, and Play's pages don't settle them:
   - Search suggestions. Either declare App activity → In-app search history as collected and shared, optional, for app functionality and encrypted in transit, or rely on the user-initiated exemption. All four suggestion endpoints in `android/app/src/main/java/app/jrny/browser/settings/Settings.kt` use HTTPS.
-  - Safe Browsing lookups, and WebView crash reports when the device shares usage and diagnostics. The system component sends both to Google.
+  - Safe Browsing lookups and the engine's own security updates, which the privacy policy lists host by host.
   - Write your reasoning down, and confirm both answers in Play Console's help at the time you fill in the form.
 - [ ] Permissions: no declaration form applies before 27 January 2027. After it, fill in the `ACCESS_FINE_LOCATION` declaration: a browser passes a precise location to a site the person allowed (see app-content.md, "Sensitive permissions").
 
@@ -251,7 +250,7 @@ The closed test can run in parallel with Milestone 6. ROADMAP.md puts the Play r
 Play Console runs an automated crawl of each build uploaded to a testing track on real devices, and publishes a pre-launch report under Test and release. Confirm in Play Console which tracks trigger it.
 
 - [ ] Read the report for every testing build. Look at crashes, ANRs, accessibility warnings and security warnings.
-- [ ] Expect a small device list. `minSdk = 35` excludes every device below Android 15.
+- [ ] Expect a small device list. `minSdk = 29` excludes every device below Android 10.
 - [ ] Fix every crash before production. Play's policy rejects apps that crash, freeze or fail to load.
 
 ## 14. Release to production with a staged rollout
@@ -314,7 +313,6 @@ Google's pages, read for this checklist. Play Console wording changes, so confir
 - Target audience: <https://support.google.com/googleplay/android-developer/answer/9867159>
 - Permissions policy: <https://support.google.com/googleplay/android-developer/answer/9888170>
 - Play Console requirements, package registration: <https://support.google.com/googleplay/android-developer/answer/17125096>
-- WebView privacy and MetricsOptOut: <https://developer.android.com/develop/ui/views/layout/webapps/webview-privacy>
 - Android developer verification: <https://developer.android.com/developer-verification/guides>
 - Developer verification FAQ: <https://developer.android.com/developer-verification/guides/faq>
 - Open-source app registration: <https://developer.android.com/developer-verification/guides/open-source-app-registration>

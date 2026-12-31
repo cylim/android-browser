@@ -1,6 +1,7 @@
 package app.jrny.browser.ui
 
 import android.text.format.Formatter
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
@@ -8,17 +9,26 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Switch
 import androidx.compose.ui.draw.scale
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -28,7 +38,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -54,6 +63,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import org.mozilla.geckoview.WebExtension
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,10 +71,13 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
+import app.jrny.browser.SavedFileNotice
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.tab.Tab
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 
 /** Which action the Profile picker is choosing a Profile for (SPEC, "Tabs"). */
 enum class ProfilePick { Move, OpenIn }
@@ -88,19 +101,36 @@ fun PageMenu(
     onFind: () -> Unit = {},
     /** Desktop site on or off for the page's site, or null where it can't be set. */
     onDesktopSite: ((Boolean) -> Unit)? = null,
+    /** Zooms the page's site to a percentage, or null where it can't be set (SPEC, "Zoom"). */
+    onZoom: ((Int) -> Unit)? = null,
+    /** Opens Translate page, or null where the page can't be translated (SPEC, "Translate pages"). */
+    onTranslate: (() -> Unit)? = null,
     /** Add to Home screen, or null where it isn't offered: a Private Tab, or a launcher without pinned shortcuts. */
     onAddToHome: (() -> Unit)? = null,
-    /** The extensions with a popup, in the order to list them. */
-    extensions: List<WebExtension> = emptyList(),
+    /** Saves the page as a PDF in Downloads. */
+    onSavePdf: () -> Unit = {},
+    /** Listen, or null where it isn't offered: a Private Tab or a Profile with a lock, whose text stays in Okapi (SPEC, "Listen"). */
+    onListen: (() -> Unit)? = null,
+    /** Send to device, or null where it isn't offered: no other device syncs, a Private Tab, or a Profile with a lock (SPEC, "Sync"). */
+    onSendToDevice: (() -> Unit)? = null,
+    /** The extensions with a button for this page, in the order to list them, each with its button. */
+    extensions: List<Pair<WebExtension, WebExtension.Action>> = emptyList(),
     /** Opens an extension's popup for the page. */
     onExtension: (WebExtension) -> Unit = {},
+    /** Opens the home page in the shown Tab, or null while Settings has none (SPEC, "Home page"). */
+    onHome: (() -> Unit)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
+    var readerOptions by remember { mutableStateOf(false) }
+    if (readerOptions) ReaderOptionsDialog(LocalReaderStyle.current, LocalSetReaderStyle.current, onDismiss = { readerOptions = false })
+    var qrCodeOf by remember { mutableStateOf<String?>(null) }
+    qrCodeOf?.let { QrCodeDialog(it, onDismiss = { qrCodeOf = null }) }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val private = tabs.selected.isPrivate
-    // Move and Open in Profile need an address to carry and another Profile to carry it to. A
-    // Private Tab stays private, so it offers neither.
-    val canUseOtherProfile = tab.url != null && profiles.all.size > 1 && !private
+    // Move and Open in Profile need a web page's address to carry and another Profile to carry it
+    // to. A Private Tab stays private, so it offers neither.
+    val canUseOtherProfile = WebAddress.isWebAddress(tab.url) && profiles.all.size > 1 && !private
     // Only a web page can be shared, copied, printed or bookmarked.
     val url = tab.url?.takeIf(WebAddress::isWebAddress)
     val linkLabel = stringResource(R.string.link)
@@ -108,11 +138,23 @@ fun PageMenu(
         IconButton(onClick = { open = true }, modifier = Modifier.testTag("page-menu")) {
             Icon(Icons.Filled.MoreVert, stringResource(R.string.more))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = RoundedCornerShape(12.dp)) {
+        // It opens at its top each time, with Find in page in sight, not where it was left.
+        val scroll = rememberScrollState()
+        LaunchedEffect(open) { if (open) scroll.scrollTo(0) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, scrollState = scroll, shape = RoundedCornerShape(12.dp)) {
             @Composable
-            fun Item(label: Int, icon: ImageVector, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+            fun Item(label: Int, icon: ImageVector, tag: String, enabled: Boolean = true, hint: Int? = null, onClick: () -> Unit) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(label)) },
+                    text = {
+                        if (hint == null) {
+                            Text(stringResource(label))
+                        } else {
+                            Column {
+                                Text(stringResource(label))
+                                Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    },
                     leadingIcon = { Icon(icon, contentDescription = null) },
                     enabled = enabled,
                     onClick = {
@@ -120,6 +162,27 @@ fun PageMenu(
                         onClick()
                     },
                     modifier = Modifier.testTag(tag),
+                )
+            }
+
+            /** A switch: it shows a state and changes it. The item carries the state, so a screen reader says "on" or "off". */
+            @Composable
+            fun SwitchItem(label: Int, icon: ImageVector, tag: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    leadingIcon = { Icon(icon, contentDescription = null) },
+                    trailingIcon = { Switch(checked = checked, onCheckedChange = null, modifier = Modifier.scale(0.8f)) },
+                    enabled = enabled,
+                    onClick = {
+                        open = false
+                        onChange(!checked)
+                    },
+                    modifier = Modifier
+                        .semantics {
+                            toggleableState = ToggleableState(checked)
+                            role = Role.Switch
+                        }
+                        .testTag(tag),
                 )
             }
 
@@ -163,37 +226,81 @@ fun PageMenu(
                 }
                 RowIcon(stringResource(R.string.reload), Icons.Filled.Refresh, "menu-reload", onClick = tab::reload)
             }
+            // What a person opens the menu for most, above the page tools, so a phone shows it unscrolled.
+            if (onHome != null) Item(R.string.homepage, Icons.Filled.Home, "menu-home", onClick = onHome)
+            Item(R.string.history, JrnyIcons.History, "menu-history") { onPanel(Panel.History) }
+            Item(R.string.downloads, JrnyIcons.Download, "menu-downloads") { onPanel(Panel.Downloads) }
+            Item(R.string.settings, Icons.Filled.Settings, "menu-settings") { onPanel(Panel.Settings) }
 
             Section(R.string.menu_page)
             Item(R.string.copy_link, JrnyIcons.ContentCopy, "menu-copy-link", enabled = url != null) {
-                Sharing.copy(context, linkLabel, url!!, private)
+                Sharing.copyAddress(context, linkLabel, url!!, private)
             }
+            Item(R.string.qr_code, JrnyIcons.QrCode, "menu-qr-code", enabled = url != null) { qrCodeOf = url }
             Item(R.string.find_in_page, Icons.Filled.Search, "menu-find", enabled = url != null, onClick = onFind)
-            // A switch: it shows whether the site gets its desktop version, and changes it.
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.site_setting_desktop)) },
-                leadingIcon = { Icon(JrnyIcons.Desktop, contentDescription = null) },
-                trailingIcon = { Switch(checked = tab.desktopSite, onCheckedChange = null, modifier = Modifier.scale(0.8f)) },
-                enabled = url != null && onDesktopSite != null,
-                onClick = {
-                    open = false
-                    onDesktopSite?.invoke(!tab.desktopSite)
-                },
-                modifier = Modifier.testTag("menu-desktop-site"),
-            )
-            Item(R.string.print, JrnyIcons.Print, "menu-print", enabled = url != null) {
-                Sharing.print(context, tab, tab.pageTitle ?: tab.displayHost)
+            if (onListen != null) {
+                val article = tab.readerable || tab.reader?.article?.say?.isNotEmpty() == true
+                // Greyed out on a page with no article, which says why.
+                Item(
+                    R.string.listen, JrnyIcons.Headphones, "menu-listen",
+                    enabled = url != null && article && tab.listen == null,
+                    hint = R.string.listen_articles_only.takeIf { url != null && !article },
+                    onClick = onListen,
+                )
             }
+            // Here, as in Firefox, so the address field keeps its room for the site (SPEC, "Reader view").
+            if (tab.reader != null) Item(R.string.reader_options, JrnyIcons.TextFormat, "menu-reader-options") { readerOptions = true }
+            // Never for a Private Tab, whose pages stay off the disk (SPEC, "Reading list").
+            val reading = library.isOnReadingList(url)
+            Item(if (reading) R.string.reading_list_remove_page else R.string.reading_list_add, JrnyIcons.ReadingList, "menu-reading-list-add", enabled = url != null && !private) {
+                library.toggleReading(url!!, tab.pageTitle.orEmpty())
+            }
+            Item(R.string.save_page, JrnyIcons.DownloadForOffline, "menu-save-page", enabled = url != null && !private, onClick = library.savePage)
+            // Whether the site gets its desktop version.
+            SwitchItem(R.string.site_setting_desktop, JrnyIcons.Desktop, "menu-desktop-site", tab.desktopSite, enabled = url != null && onDesktopSite != null) {
+                onDesktopSite?.invoke(it)
+            }
+            ZoomControl(tab.zoom, onZoom?.takeIf { url != null })
+            // A translated page offers its original instead.
+            if (tab.translation.status?.translation != null) {
+                Item(R.string.translate_show_original, JrnyIcons.Translate, "menu-translate") { tab.translation.showOriginal() }
+            } else {
+                Item(R.string.translate_page, JrnyIcons.Translate, "menu-translate", enabled = url != null && onTranslate != null) { onTranslate?.invoke() }
+            }
+            // The way out when the engine's list breaks a site (SPEC, "Fingerprinters and cryptominers").
+            SwitchItem(R.string.block_fingerprinters, JrnyIcons.Shield, "menu-fingerprinters", tab.blocksFingerprinters, enabled = url != null) {
+                tab.blockFingerprinters(it)
+            }
+            Item(R.string.print, JrnyIcons.Print, "menu-print", enabled = url != null) {
+                Sharing.print(context, tab)
+            }
+            Item(R.string.save_as_pdf, JrnyIcons.PictureAsPdf, "menu-save-pdf", enabled = url != null, onClick = onSavePdf)
+            // Never in a Private Tab, whose window Android keeps out of screenshots too.
+            if (!private) {
+                Item(R.string.share_as_image, JrnyIcons.PhotoCamera, "menu-share-image", enabled = url != null && tab.reader == null) {
+                    scope.launch {
+                        when (PageImage.share(context, tab)) {
+                            PageImage.Failure.TooLarge -> Toast.makeText(context, R.string.page_too_large_for_image, Toast.LENGTH_LONG).show()
+                            PageImage.Failure.Failed -> Toast.makeText(context, R.string.page_image_failed, Toast.LENGTH_LONG).show()
+                            null -> Unit
+                        }
+                    }
+                }
+            }
+            if (onSendToDevice != null) Item(R.string.send_to_device, JrnyIcons.Devices, "menu-send-to-device", enabled = url != null, onClick = onSendToDevice)
             if (onAddToHome != null) {
-                Item(R.string.add_to_home_screen, Icons.Filled.Home, "menu-add-to-home", enabled = url != null, onClick = onAddToHome)
+                // A page whose manifest asks for a window of its own is installed as a web app (SPEC, "Web apps").
+                Item(if (tab.webApp != null) R.string.install_app else R.string.add_to_home_screen, Icons.Filled.Home, "menu-add-to-home", enabled = url != null, onClick = onAddToHome)
             }
 
             Section(R.string.extensions)
-            extensions.forEach { extension ->
+            extensions.forEach { (extension, button) ->
                 DropdownMenuItem(
                     text = { Text(nameOf(extension)) },
                     leadingIcon = { ExtensionIcon(extension, 24.dp) },
-                    enabled = url != null,
+                    // The badge the extension shows for this page, such as uBlock Origin's count of what it blocked.
+                    trailingIcon = button.badgeText?.takeIf { it.isNotEmpty() }?.let { badge -> { ExtensionBadge(badge, button, extension.id) } },
+                    enabled = url != null && button.enabled != false,
                     onClick = {
                         open = false
                         onExtension(extension)
@@ -204,22 +311,30 @@ fun PageMenu(
             Item(R.string.manage_extensions, JrnyIcons.Extension, "menu-extensions") { onPanel(Panel.Extensions) }
 
             Section(R.string.menu_profile)
-            Item(R.string.move_to_profile, Icons.AutoMirrored.Filled.ExitToApp, "menu-move", enabled = canUseOtherProfile) {
+            // Greyed, the items say why: a Private Tab stays private, and with one Profile they wait for another.
+            val needsProfile = when {
+                private -> R.string.menu_not_in_private_tab
+                profiles.all.size < 2 -> R.string.menu_needs_second_profile
+                else -> null
+            }
+            Item(R.string.move_to_profile, Icons.AutoMirrored.Filled.ExitToApp, "menu-move", enabled = canUseOtherProfile, hint = needsProfile) {
                 onPick(ProfilePick.Move)
             }
-            Item(R.string.open_in_profile, Icons.Filled.AccountCircle, "menu-open-in", enabled = canUseOtherProfile) {
+            Item(R.string.open_in_profile, Icons.Filled.AccountCircle, "menu-open-in", enabled = canUseOtherProfile, hint = needsProfile) {
                 onPick(ProfilePick.OpenIn)
             }
 
             Section(R.string.menu_browser)
             Item(R.string.new_tab, Icons.Filled.Add, "menu-new-tab", onClick = tabs.open)
-            Item(R.string.new_private_tab, Icons.Filled.Lock, "menu-new-private-tab", onClick = tabs.openPrivate)
+            Item(R.string.new_private_tab, JrnyIcons.Private, "menu-new-private-tab", onClick = tabs.openPrivate)
             Item(R.string.bookmarks, Icons.Filled.Star, "menu-bookmarks") { onPanel(Panel.Bookmarks) }
-            Item(R.string.history, JrnyIcons.History, "menu-history") { onPanel(Panel.History) }
-            Item(R.string.downloads, JrnyIcons.Download, "menu-downloads") { onPanel(Panel.Downloads) }
-            Item(R.string.settings, Icons.Filled.Settings, "menu-settings") { onPanel(Panel.Settings) }
+            Item(R.string.reading_list, JrnyIcons.ReadingList, "menu-reading-list") { onPanel(Panel.ReadingList) }
             if (onSetDefaultBrowser != null) {
                 Item(R.string.set_default_browser, Icons.Filled.CheckCircle, "menu-default-browser", onClick = onSetDefaultBrowser)
+            }
+            // Closing the window is when "Clear when Okapi closes" clears (SPEC): a way to do it on purpose.
+            if (profiles.all.any { it.clearOnClose }) {
+                Item(R.string.close_okapi, Icons.Filled.Close, "menu-close-okapi") { context.findActivity()?.finishAndRemoveTask() }
             }
         }
     }
@@ -231,7 +346,14 @@ fun PageMenu(
  * a 48dp slot, like the Profile list's.
  */
 @Composable
-fun ProfilePickerDialog(pick: ProfilePick, others: List<Profile>, onChoose: (Profile) -> Unit, onDismiss: () -> Unit) {
+fun ProfilePickerDialog(
+    pick: ProfilePick,
+    others: List<Profile>,
+    onChoose: (Profile) -> Unit,
+    onDismiss: () -> Unit,
+    /** Whether several Tabs move, which the text then says. */
+    several: Boolean = false,
+) {
     val move = pick == ProfilePick.Move
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -239,7 +361,7 @@ fun ProfilePickerDialog(pick: ProfilePick, others: List<Profile>, onChoose: (Pro
         title = { Text(stringResource(if (move) R.string.move_to_profile_title else R.string.open_in_profile_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(if (move) R.string.move_to_profile_body else R.string.open_in_profile_body))
+                Text(stringResource(if (move && several) R.string.move_tabs_to_profile_body else if (move) R.string.move_to_profile_body else R.string.open_in_profile_body))
                 // Rows reach 8dp past the text on both sides, so each avatar's 32dp circle, centered
                 // in its 48dp slot, starts on the same line as the title and the text above.
                 Column(Modifier.padding(top = 16.dp).bleed(AVATAR_INSET)) {
@@ -287,9 +409,17 @@ internal fun Modifier.bleed(by: Dp): Modifier = layout { measurable, constraints
  * sent it there ([byRule]), and a one-tap "Move to Profile…" (SPEC, "Incoming Links").
  */
 @Composable
-fun IncomingLinkPrompt(profileName: String, onMove: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, byRule: Boolean = false) {
+fun IncomingLinkPrompt(profileName: String, onMove: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, byRule: Boolean = false, covered: Boolean = false) {
     PagePrompt(
-        text = stringResource(if (byRule) R.string.incoming_link_opened_by_rule else R.string.incoming_link_opened_in, profileName),
+        text = stringResource(
+            when {
+                // [profileName] is then the Profile a Site Rule sends this address to.
+                covered -> R.string.address_covered_by_rule
+                byRule -> R.string.incoming_link_opened_by_rule
+                else -> R.string.incoming_link_opened_in
+            },
+            profileName,
+        ),
         action = stringResource(R.string.move_to_profile),
         onAction = onMove,
         onDismiss = onDismiss,
@@ -327,12 +457,15 @@ fun SiteRuleSavedPrompt(site: String, profileName: String, onShow: () -> Unit, o
     )
 }
 
-/** Shown over the page once a download has started: the file's name, and a way to the Downloads list. */
+/**
+ * Shown over the page once a download has started: the file's name, and a way to the Downloads
+ * list, or, once it is [done], that it is downloaded and "Open".
+ */
 @Composable
-fun DownloadStartedPrompt(fileName: String, onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun DownloadStartedPrompt(fileName: String, onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, done: Boolean = false) {
     PagePrompt(
-        text = stringResource(R.string.downloading_file, fileName),
-        action = stringResource(R.string.show),
+        text = stringResource(if (done) R.string.notification_download_done else R.string.downloading_file, fileName),
+        action = stringResource(if (done) R.string.scan_open else R.string.show),
         onAction = onShow,
         onDismiss = onDismiss,
         tag = "download-started",
@@ -343,33 +476,118 @@ fun DownloadStartedPrompt(fileName: String, onShow: () -> Unit, onDismiss: () ->
 /**
  * Shown under a page that opened a link for another app (SPEC, "Links to other apps"): the app it
  * would open, when Android names it, and "Open". Nothing leaves the browser before "Open". When
- * no app can open it, it says so instead.
+ * no app can open it, it says so instead, and when the link names its app, offers "Find the app"
+ * in an app store on the device. A page can raise it, so "Open" waits a moment, for
+ * each [link] ([ArmedButton]).
  */
 @Composable
-fun HandoffPrompt(appName: String?, canOpen: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun HandoffPrompt(
+    link: Any,
+    appName: String?,
+    canOpen: Boolean,
+    onOpen: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    onFindApp: () -> Unit = {},
+) {
+    val inStore = !canOpen && (link as? app.jrny.browser.handoff.AppLink)?.inStore == true
+    // With nothing to do, it is a note, and goes by itself, longer when the person asked Android for more time.
+    if (!canOpen && !inStore) {
+        val accessibility = androidx.compose.ui.platform.LocalAccessibilityManager.current
+        LaunchedEffect(link) {
+            kotlinx.coroutines.delay(accessibility?.calculateRecommendedTimeoutMillis(HANDOFF_NOTE_MS, containsIcons = true, containsText = true, containsControls = true) ?: HANDOFF_NOTE_MS)
+            onDismiss()
+        }
+    }
     PagePrompt(
         text = when {
             !canOpen -> stringResource(R.string.handoff_none)
             appName != null -> stringResource(R.string.handoff_offer_named, appName)
             else -> stringResource(R.string.handoff_offer)
         },
-        action = if (canOpen) stringResource(R.string.open_app) else null,
-        onAction = onOpen,
+        action = when {
+            canOpen -> stringResource(R.string.open_app)
+            inStore -> stringResource(R.string.find_app)
+            else -> null
+        },
+        onAction = if (canOpen) onOpen else onFindApp,
         onDismiss = onDismiss,
         tag = "handoff",
+        question = link,
         modifier = modifier,
     )
 }
 
-/** Shown once a Tab closed, with "Undo" to open it again in its place (SPEC, "Reopen closed Tab"). */
+/** How long "No app on this device can open this link." shows, at least. */
+private const val HANDOFF_NOTE_MS = 8_000L
+
+/** Shown once a Tab, or Tabs closed together, closed, with "Undo" to open them again in their places (SPEC, "Reopen closed Tab"). */
 @Composable
-fun JustClosedPrompt(title: String, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun JustClosedPrompt(closed: List<app.jrny.browser.tab.ClosedTab>, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    val title = closed.singleOrNull()?.title
     PagePrompt(
-        text = if (title.isBlank()) stringResource(R.string.tab_closed_untitled) else stringResource(R.string.tab_closed, title),
+        text = when {
+            title == null -> pluralStringResource(R.plurals.tabs_closed, closed.size, closed.size)
+            title.isBlank() -> stringResource(R.string.tab_closed_untitled)
+            else -> stringResource(R.string.tab_closed, title)
+        },
         action = stringResource(R.string.undo),
         onAction = onUndo,
         onDismiss = onDismiss,
         tag = "tab-closed",
+        modifier = modifier,
+    )
+}
+
+/** Shown once a Move took [count] Tabs to the Profile [profile], with "Undo" to bring them back (SPEC, "Tabs"). */
+@Composable
+fun MovedPrompt(count: Int, profile: String, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    PagePrompt(
+        text = if (count == 1) stringResource(R.string.tab_moved, profile) else pluralStringResource(R.plurals.tabs_moved, count, count, profile),
+        action = stringResource(R.string.undo),
+        onAction = onUndo,
+        onDismiss = onDismiss,
+        tag = "tab-moved",
+        modifier = modifier,
+    )
+}
+
+/** Shown once a Pinned Tab was unpinned, with "Undo" to pin it again in its place (SPEC, "Pinned Tabs"). */
+@Composable
+fun UnpinnedPrompt(name: String, asPin: Boolean, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    PagePrompt(
+        // In the words of what the person tapped: "Unpin", or the star's "Remove bookmark".
+        text = stringResource(if (asPin) R.string.unpinned else R.string.bookmark_removed, name),
+        action = stringResource(R.string.undo),
+        onAction = onUndo,
+        onDismiss = onDismiss,
+        tag = "unpinned",
+        modifier = modifier,
+    )
+}
+
+/** Shown once a Folder is deleted, with "Undo", which puts it back with what it held (SPEC, "Tabs in Folders"). */
+@Composable
+fun FolderDeletedPrompt(name: String, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    PagePrompt(
+        text = stringResource(R.string.folder_deleted, name),
+        action = stringResource(R.string.undo),
+        onAction = onUndo,
+        onDismiss = onDismiss,
+        tag = "folder-deleted",
+        modifier = modifier,
+    )
+}
+
+/** Shown once several bookmarks picked together were deleted, [count] of them, with "Undo". */
+@Composable
+fun BookmarksDeletedPrompt(count: Int, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    PagePrompt(
+        text = stringResource(R.string.bookmarks_removed_count, count),
+        action = stringResource(R.string.undo),
+        onAction = onUndo,
+        onDismiss = onDismiss,
+        tag = "bookmarks-deleted",
         modifier = modifier,
     )
 }
@@ -387,12 +605,37 @@ fun OpenedBehindPrompt(onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modi
     )
 }
 
+/**
+ * Shown at start while the engine is old, at most once a week, or once a newer version is out, until
+ * dismissed, with a way to the newest version (SPEC, "About").
+ */
+@Composable
+fun UpdatePrompt(notice: app.jrny.browser.engine.UpdateNotice, onGet: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, action: String? = stringResource(R.string.get_newest_version)) {
+    PagePrompt(
+        text = updateText(notice) ?: stringResource(R.string.engine_old_prompt),
+        action = action,
+        onAction = onGet,
+        onDismiss = onDismiss,
+        tag = when (notice) {
+            is app.jrny.browser.engine.UpdateNotice.Newer -> "newer-version"
+            is app.jrny.browser.engine.UpdateNotice.Ready -> "update-ready"
+            is app.jrny.browser.engine.UpdateNotice.Installed -> "update-installed"
+            else -> "engine-old"
+        },
+        modifier = modifier,
+    )
+}
+
 /** Shown once a file the page made was saved to the Downloads folder, or couldn't be. */
 @Composable
-fun PageFileSavedPrompt(fileName: String, saved: Boolean, onShow: (() -> Unit)?, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun PageFileSavedPrompt(notice: SavedFileNotice, onShow: (() -> Unit)?, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     PagePrompt(
-        text = stringResource(if (saved) R.string.page_file_saved else R.string.page_file_failed, fileName),
-        action = if (saved && onShow != null) stringResource(R.string.show) else null,
+        text = listOfNotNull(
+            // The reason first: a long name can't push it out of the bar.
+            if (notice.noRoom) stringResource(R.string.download_no_space) else null,
+            stringResource(if (notice.saved) R.string.page_file_saved else R.string.page_file_failed, notice.fileName),
+        ).joinToString("\n"),
+        action = if (notice.saved && onShow != null) stringResource(R.string.show) else null,
         onAction = { onShow?.invoke() },
         onDismiss = onDismiss,
         tag = "page-file",
@@ -402,31 +645,57 @@ fun PageFileSavedPrompt(fileName: String, saved: Boolean, onShow: (() -> Unit)?,
 
 /**
  * A short message floating over the page with one action and a close button. Text starts 16dp
- * in and takes a second line when it needs one; the close icon ends 16dp in.
+ * in and takes a second line when it needs one; the close icon ends 16dp in. The action is an
+ * [ArmedButton], for the [question] a page raised or else for the bar. A screen reader reads it out once it shows.
  */
 @Composable
-private fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDismiss: () -> Unit, tag: String, modifier: Modifier = Modifier) {
+internal fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDismiss: () -> Unit, tag: String, modifier: Modifier = Modifier, question: Any? = null) {
     Surface(
         color = MaterialTheme.colorScheme.inverseSurface,
         shape = RoundedCornerShape(12.dp),
         shadowElevation = 6.dp,
-        modifier = modifier.widthIn(max = 480.dp).testTag("$tag-prompt"),
+        // Read out when it appears, as a snackbar is, without taking the screen reader's focus.
+        modifier = modifier.widthIn(max = 480.dp).semantics { liveRegion = LiveRegionMode.Polite; paneTitle = text }.testTag("$tag-prompt"),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 4.dp)) {
-            Text(
-                text,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp),
-            )
-            if (action != null) {
-                TextButton(onClick = onAction, modifier = Modifier.padding(start = 8.dp).testTag("$tag-action")) {
-                    Text(action, color = MaterialTheme.colorScheme.inversePrimary, maxLines = 1)
+        BoxWithConstraints {
+            // When the two don't fit side by side, the action gets a line of its own, under the
+            // message, so neither is cut inside a word.
+            val fit = promptFit(text, action, constraints.maxWidth)
+            val stacked = fit.stacked
+            val actionButton: @Composable () -> Unit = {
+                if (action != null) {
+                    val label: @Composable RowScope.() -> Unit = { Text(action, color = MaterialTheme.colorScheme.inversePrimary, maxLines = if (stacked) Int.MAX_VALUE else 1) }
+                    // A bar can take another's place under a finger that was about to tap the one
+                    // before, such as a tap meant for "Undo" as its time ran out: its action waits a
+                    // moment, as a page's question does.
+                    ArmedButton(question ?: (tag to text), onClick = onAction, modifier = Modifier.padding(start = 8.dp).testTag("$tag-action"), content = label)
                 }
             }
-            IconButton(onClick = onDismiss) {
-                Icon(Icons.Filled.Close, stringResource(R.string.dismiss))
+            val close: @Composable () -> Unit = {
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Filled.Close, stringResource(R.string.dismiss))
+                }
+            }
+            if (stacked) {
+                Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp)) {
+                    Text(text, style = fit.style, modifier = Modifier.padding(end = 12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.End)) {
+                        actionButton()
+                        close()
+                    }
+                }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 4.dp)) {
+                    Text(
+                        text,
+                        style = fit.style,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp),
+                    )
+                    actionButton()
+                    close()
+                }
             }
         }
     }
@@ -466,7 +735,7 @@ fun DownloadDialog(request: DownloadRequest, onDownload: () -> Unit, onDismiss: 
         },
         confirmButton = {
             if (request.supported) {
-                TextButton(onClick = onDownload, modifier = Modifier.testTag("confirm-download")) { Text(stringResource(R.string.download)) }
+                ArmedButton(request, onClick = onDownload, modifier = Modifier.testTag("confirm-download")) { Text(stringResource(R.string.download)) }
             } else {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
             }
@@ -475,4 +744,23 @@ fun DownloadDialog(request: DownloadRequest, onDownload: () -> Unit, onDismiss: 
             if (request.supported) TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
+}
+
+/**
+ * An extension's badge for the page, in the extension's colors when it gave both, so its count
+ * reads as it does in Firefox, and otherwise in the app's.
+ */
+@Composable
+private fun ExtensionBadge(text: String, button: WebExtension.Action, id: String) {
+    val background = button.badgeBackgroundColor
+    val foreground = button.badgeTextColor
+    val own = background != null && foreground != null
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = if (own) androidx.compose.ui.graphics.Color(background!!) else MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = if (own) androidx.compose.ui.graphics.Color(foreground!!) else MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier.testTag("menu-extension-badge-$id"),
+    ) {
+        Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
+    }
 }

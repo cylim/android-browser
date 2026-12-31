@@ -13,6 +13,12 @@ data class Profile(
     /** An emoji shown on the avatar in the icon's place, or null to show [icon]. */
     val emoji: String? = null,
     val tint: ProfileTint = ProfileTint.Medium,
+    /** Whether it opens only with the person's fingerprint, face or screen lock (SPEC, "Locks"). */
+    val locked: Boolean = false,
+    /** Whether its sites may push notifications while none of their pages is open (SPEC, "Push"). */
+    val push: Boolean = false,
+    /** Whether its Tabs close and its web data and history go each time Okapi closes (SPEC, "Clear when Okapi closes"). */
+    val clearOnClose: Boolean = false,
 ) {
     val look: ProfileLook get() = ProfileLook(color, icon, emoji, tint)
 }
@@ -28,20 +34,29 @@ data class ProfileLook(
     val tint: ProfileTint = ProfileTint.Medium,
 )
 
-/** The colors a Profile can have. Each is dark enough for a white icon on top. */
+/**
+ * The colors a Profile can have. Each is dark enough for a white icon on top, and for text and
+ * buttons in its color on a light surface (4.5:1), down to the tone 92 of a dialog in any wallpaper's palette.
+ */
 enum class ProfileColor(val argb: Long) {
     Blue(0xFF1E5AC8),
     Indigo(0xFF3949AB),
     Purple(0xFF6A1B9A),
     Pink(0xFFAD1457),
-    Red(0xFFC62828),
-    Orange(0xFFD84315),
-    Amber(0xFFA65F00),
-    Green(0xFF2E7D32),
-    Teal(0xFF00796B),
-    Cyan(0xFF00838F),
+    Red(0xFFB71C1C),
+    Orange(0xFFB23209),
+    Amber(0xFF945500),
+    Green(0xFF276C2B),
+    Teal(0xFF006B5F),
+    Cyan(0xFF006F7A),
     Brown(0xFF6D4C41),
     Slate(0xFF455A64),
+    ;
+
+    companion object {
+        /** The color called [name], or null for none or a name this version doesn't know, as a backup or another device may give. */
+        fun named(name: String?): ProfileColor? = entries.firstOrNull { it.name == name }
+    }
 }
 
 /**

@@ -1,12 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!--
+        A page's sound keeps playing with the app in the background (SPEC, "Media playback"), and
+        a download goes on after the person leaves the app, with a notification of its progress
+        (SPEC, "Browsing features"). The notification is asked for at the first download.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Downloads from Android 14 run in a user-initiated data transfer job (DownloadJob). -->
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- A locked Profile or Private Tab opens with Android's own fingerprint, face or screen-lock prompt (SPEC, "Locks"). -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!--
+        From Android 17, the router, printer or NAS whose address the person opens (SPEC, "Data
+        protection"). Asked for only then. Pages still can't reach these devices by themselves.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <!--
         Passed on to sites only, after the person allowed the site (SPEC, "Site permissions and
-        Site settings"). The app never uses them itself. MODIFY_AUDIO_SETTINGS lets a video call
-        route its sound.
+        Site settings"). The app itself uses only the camera, for the QR code scanner while it is
+        open (SPEC, "Scan a QR code"). MODIFY_AUDIO_SETTINGS lets a video call route its sound.
     -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -17,9 +39,33 @@
     <!--
         Lets the app name the app a phone, mail, message, map or store link would open in (SPEC,
         "Links to other apps"). Android hides other apps from an app unless it says which links it
-        asks about.
+        asks about. Web links: to offer the app, other than a browser, that opens a tapped link.
     -->
     <queries>
+        <!-- An app store, for the app a link names when no app can open it (SPEC, "Links to other apps"). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="market" />
+        </intent>
+        <!-- The device's text-to-speech app, for Listen (SPEC, "Listen"). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <!-- The device's speech recognizer, for voice search (SPEC, "Browsing features"). -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="http" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
@@ -50,6 +96,55 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="market" />
         </intent>
+        <!-- The meeting, chat and music apps most often linked from web pages, so the bar can name them (SPEC, "Links to other apps"). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="zoommtg" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="zoomus" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="msteams" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="slack" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="whatsapp" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="tg" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="sgnl" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="spotify" />
+        </intent>
+        <!-- UnifiedPush distributor apps, which the person may choose for sites' push (SPEC, "Push"). -->
+        <intent>
+            <action android:name="org.unifiedpush.android.distributor.REGISTER" />
+        </intent>
+        <!-- The password manager's name, for its row in Settings (SPEC, "Browsing features"). -->
+        <intent>
+            <action android:name="android.service.autofill.AutofillService" />
+        </intent>
     </queries>
 
     <!-- A device without a camera, microphone or location can still install the browser. -->
@@ -66,29 +161,72 @@
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.Jrny">
 
         <!--
-            configChanges: rotation, resizing and dark mode must not recreate the window and its pages.
+            configChanges: rotation, resizing, dark mode, text size, bold text and language must not
+            recreate the window and its pages: a rebuilt window would reload every live Tab.
             singleTask: one browser window, so a link from another app opens a Tab in it
             (onNewIntent) instead of starting a second copy of the activity.
         -->
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
             android:exported="true"
             android:launchMode="singleTask"
+            android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!--
-                Incoming Links (SPEC). Exactly this filter, web links with no host, is what makes
-                Android list the app as a browser and offer it as the default one.
+                Text another app shares, and its web searches (SPEC, "Incoming Links"). Only the
+                text is read.
             -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.WEB_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- New Tab and New Private Tab, held on the launcher icon (SPEC, "Launcher shortcuts and search widget"). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!--
+            The second browser window, beside the first, showing another Profile (SPEC, "Two
+            browser windows"). Its own task, so Recents keeps a card for each window. Only Okapi
+            opens it.
+        -->
+        <activity
+            android:name=".window.SecondWindowActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:supportsPictureInPicture="true"
+            android:taskAffinity="app.jrny.browser.window2"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!--
+            Incoming Links and Custom Tabs (SPEC). Exactly this filter, web links with no host, is
+            what makes Android list the app as a browser and offer it as the default one. It shows
+            nothing: a Custom Tab opens over the app that asked, in that app's task, and any other
+            link goes on to the browser window. Not singleTask, so it can start in the caller's task.
+        -->
+        <activity
+            android:name=".window.LinkActivity"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -97,6 +235,177 @@
                 <data android:scheme="https" />
             </intent-filter>
         </activity>
+
+        <!-- A Custom Tab (SPEC, "Custom Tabs"). Only LinkActivity opens it. -->
+        <activity
+            android:name=".window.CustomTabActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
+            android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- A Custom Tab at the height its app asked for, over the app (PartialCustomTabActivity). Only LinkActivity opens it. -->
+        <activity
+            android:name=".window.PartialCustomTabActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
+            android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:theme="@style/Theme.Jrny.Sheet"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!--
+            A web app (SPEC, "Web apps"): its Home Screen Shortcut opens it in a task of its own,
+            the same one each time, named by the shortcut's id in the intent's data. Exported for
+            the launcher; the intent carries only that random id.
+        -->
+        <activity
+            android:name=".window.WebAppActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
+            android:documentLaunchMode="intoExisting"
+            android:exported="true"
+            android:supportsPictureInPicture="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!--
+            A PDF or an HTML file another app opens, such as a file manager (SPEC, "Files from other
+            apps"). Over that app, as a Custom Tab, in a private store of its own. Only content:
+            addresses, which come with a grant to read that one file.
+        -->
+        <activity
+            android:name=".window.LocalFileActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="application/xhtml+xml" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            Apps look for this service to know that a browser shows Custom Tabs. It keeps only which
+            app made each session, and refuses preloading and messages to pages.
+        -->
+        <service
+            android:name=".window.CustomTabsService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.support.customtabs.action.CustomTabsService" />
+                <!-- An ephemeral Custom Tab opens in a private store of its own (CustomTabRequest.ephemeral). -->
+                <category android:name="androidx.browser.customtabs.category.EphemeralBrowsing" />
+            </intent-filter>
+        </service>
+
+        <!-- Syncs while Okapi is closed (SPEC, "Sync"). Only Android's job scheduler can start it. -->
+        <service
+            android:name=".sync.SyncJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!--
+        Keeps the process running while downloads are written or wait for the network, from
+        Android 14 (DownloadJob). Only Android's job scheduler can start it.
+        -->
+        <service
+            android:name=".download.DownloadJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- The same before Android 14 (DownloadService). -->
+        <service
+            android:name=".download.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <!-- "Cancel" on that service's notification. Only Okapi's own notification reaches it. -->
+        <receiver
+            android:name=".download.DownloadCancelReceiver"
+            android:exported="false" />
+
+        <!-- "Pause" on that notification, for one file from the web. Only Okapi's own notification reaches it. -->
+        <receiver
+            android:name=".download.DownloadPauseReceiver"
+            android:exported="false" />
+
+        <!-- The QR code scanner (SPEC, "Scan a QR code"). Only the address field opens it. -->
+        <activity
+            android:name=".scan.ScanActivity"
+            android:exported="false"
+            android:label="@string/scan_qr_code" />
+
+        <!--
+            "Search in Okapi" in the menu of selected text in other apps. An alias, so the menu
+            names the action, not only the app.
+        -->
+        <activity-alias
+            android:name=".SearchSelectedText"
+            android:exported="true"
+            android:label="@string/search_in_okapi"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
+        <!--
+            Where the launcher shortcuts and the search widget land, in a task of its own: a
+            launcher clears a shortcut's task, which must not be the browser window's.
+        -->
+        <activity
+            android:name=".shortcut.NewTabActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- The search widget. Exported for the launcher's widget host, which asks it to draw. -->
+        <receiver
+            android:name=".shortcut.SearchWidget"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/search_widget_info" />
+        </receiver>
+        <!--
+            What the UnifiedPush distributor sends (SPEC, "Push"). Exported, since the distributor is
+            another app; PushReceiver checks every broadcast, and drops one without a token it made.
+        -->
+        <receiver
+            android:name=".push.PushReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.MESSAGE" />
+                <action android:name="org.unifiedpush.android.connector.NEW_ENDPOINT" />
+                <action android:name="org.unifiedpush.android.connector.REGISTRATION_FAILED" />
+                <action android:name="org.unifiedpush.android.connector.UNREGISTERED" />
+            </intent-filter>
+        </receiver>
+        <!-- A site's notification swiped away; only its own delete intent reaches it. -->
+        <receiver
+            android:name=".notify.SiteNotificationSwiped"
+            android:exported="false" />
+        <!-- "Stop" on a recording notification; only its own intent reaches it (SPEC, "Camera and microphone"). -->
+        <receiver
+            android:name=".media.RecordingStop"
+            android:exported="false" />
+        <!-- Play and Pause on the media notification; only its own intents reach it. -->
+        <receiver
+            android:name=".media.MediaButton"
+            android:exported="false" />
+        <!-- The media notification, while a page plays (SPEC, "Media playback"). -->
+        <service
+            android:name=".media.MediaPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!--
             Hands the camera app a file in the app's cache to write a photo or video into, for a
@@ -111,6 +420,21 @@
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
+        </provider>
+
+        <!--
+            Off: at start, androidx.emoji2 asks the device's font provider, Google Play services on
+            most phones, for an emoji font. Android has its own; the emoji the Profile editor offers are in Android 10's.
+        -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:ignore="MissingClass"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
         </provider>
     </application>
 </manifest>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The search widget in the device's own palette (SPEC, "Launcher shortcuts and search widget"). -->
+    <color name="search_widget_surface">@android:color/system_neutral1_50</color>
+    <color name="search_widget_text">@android:color/system_neutral1_900</color>
+    <color name="search_widget_hint">@android:color/system_neutral2_700</color>
+    <dimen name="search_widget_radius">@android:dimen/system_app_widget_background_radius</dimen>
+</resources>

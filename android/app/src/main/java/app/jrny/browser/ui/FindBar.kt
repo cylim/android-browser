@@ -29,7 +29,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -67,14 +69,19 @@ fun FindBar(tab: Tab, shape: Shape, modifier: Modifier = Modifier) {
                     }
                     field()
                 },
-                modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = hint }.testTag("find-field"),
+                modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = hint }.leftOutOfAutofill().testTag("find-field"),
             )
             if (state.query.isNotEmpty()) {
+                // A screen reader says the count as it changes, as the person types or steps.
+                val spoken = if (state.total == 0) stringResource(R.string.find_no_matches) else stringResource(R.string.find_count_spoken, state.current, state.total)
                 Text(
-                    stringResource(R.string.find_count, state.current, state.total),
+                    if (state.total == 0) stringResource(R.string.find_no_matches) else stringResource(R.string.find_count, state.current, state.total),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 8.dp).testTag("find-count"),
+                    modifier = Modifier.padding(horizontal = 8.dp).semantics {
+                        contentDescription = spoken
+                        liveRegion = LiveRegionMode.Polite
+                    }.testTag("find-count"),
                 )
             }
             IconButton(onClick = { tab.findInPage.next(forward = false) }, enabled = state.total > 0, modifier = Modifier.testTag("find-previous")) {

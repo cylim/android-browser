@@ -3,10 +3,6 @@ package app.jrny.browser.backup
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.security.GeneralSecurityException
 import java.security.SecureRandom
 import java.util.Base64
@@ -28,7 +24,7 @@ enum class BackupProblem {
     /** The password doesn't open it, or the file was changed after it was made. */
     WrongPassword,
 
-    /** Larger than any backup Okapi makes. */
+    /** Larger than any backup Okapi makes, or holding more than [BackupLimits] allow. */
     TooLarge,
 }
 
@@ -60,8 +56,11 @@ object BackupFile {
     /** PBKDF2's work factor: OWASP's 2023 figure for HMAC-SHA256. */
     const val ITERATIONS = 600_000
 
-    /** A file that asks for more than this is refused, so a crafted file can't stall the app. */
-    private const val MAX_ITERATIONS = 10_000_000
+    /**
+     * A file that asks for more than this is refused, so a crafted file can't keep the phone busy
+     * for minutes after the password is typed: a little over three times [ITERATIONS].
+     */
+    private const val MAX_ITERATIONS = 2_000_000
 
     const val MIN_PASSWORD_LENGTH = 8
 
@@ -88,7 +87,8 @@ object BackupFile {
      * [BackupException] with [BackupProblem.TooLarge] for a file [read] would refuse.
      */
     fun write(backup: Backup, password: CharArray?, iterations: Int = ITERATIONS): ByteArray {
-        val plain = json.encodeToString(Backup.serializer(), backup).toByteArray(Charsets.UTF_8)
+        if (!backup.withinLimits) throw BackupException(BackupProblem.TooLarge)
+        val plain = json.encodeToString(Backup.serializer(), backup.versioned()).toByteArray(Charsets.UTF_8)
         if (password == null) return plain.also(::fitsTheLimit)
         val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
         val nonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
@@ -101,18 +101,72 @@ object BackupFile {
         return json.encodeToString(SealedBackup.serializer(), sealed).toByteArray(Charsets.UTF_8).also(::fitsTheLimit)
     }
 
+    /**
+     * Whether [write] takes [backup] with a password and [iterations], told without the work of
+     * a key: the encrypted file is the header and the Base64 of the JSON and its tag.
+     */
+    fun fitsEncrypted(backup: Backup, iterations: Int = ITERATIONS): Boolean {
+        if (!backup.withinLimits) return false
+        val plain = json.encodeToString(Backup.serializer(), backup.versioned()).toByteArray(Charsets.UTF_8).size.toLong()
+        val header = SealedBackup(SEALED_FORMAT, SEALED_VERSION, KDF, iterations, encode(ByteArray(SALT_BYTES)), encode(ByteArray(NONCE_BYTES)), data = "")
+        val data = 4 * ((plain + TAG_BITS / 8 + 2) / 3)
+        return json.encodeToString(SealedBackup.serializer(), header).toByteArray(Charsets.UTF_8).size + data <= MAX_BYTES
+    }
+
+    /** Whether [write] takes [backup], encrypted or not, told without the work of a key. */
+    fun fits(backup: Backup, encrypted: Boolean, iterations: Int = ITERATIONS): Boolean =
+        if (encrypted) {
+            fitsEncrypted(backup, iterations)
+        } else {
+            backup.withinLimits && json.encodeToString(Backup.serializer(), backup.versioned()).toByteArray(Charsets.UTF_8).size <= MAX_BYTES
+        }
+
+    /**
+     * [backup] as [write] takes it (SPEC, "Backup"): whole when it fits, or else with the newest
+     * visits that fit across all Profiles, as a sync file keeps them, and how many older visits
+     * stay out. Null when it doesn't fit even without any visit.
+     */
+    fun newestVisitsThatFit(backup: Backup, encrypted: Boolean, iterations: Int = ITERATIONS): Pair<Backup, Int>? {
+        if (fits(backup, encrypted, iterations)) return backup to 0
+        val newest = backup.profiles.flatMap { it.history }.map { it.visitedAt }.sortedDescending()
+        // The visits at least as new as the [count]th newest, at most [count] of them.
+        fun first(count: Int): Backup {
+            if (count == 0) return backup.copy(profiles = backup.profiles.map { it.copy(history = emptyList()) })
+            val since = newest[count - 1]
+            var atSince = count - newest.indexOfFirst { it == since }
+            return backup.copy(
+                profiles = backup.profiles.map { profile ->
+                    profile.copy(history = profile.history.filter { visit -> visit.visitedAt > since || visit.visitedAt == since && atSince-- > 0 })
+                },
+            )
+        }
+        if (!fits(first(0), encrypted, iterations)) return null
+        // The largest count that fits, found to within a percent: each look writes the JSON once.
+        var fitting = 0
+        var tooMany = newest.size
+        val close = maxOf(1, newest.size / 100)
+        while (tooMany - fitting > close) {
+            val middle = (fitting + tooMany) / 2
+            if (fits(first(middle), encrypted, iterations)) fitting = middle else tooMany = middle
+        }
+        return first(fitting) to newest.size - fitting
+    }
+
     /** No file is written that [read] would refuse: Base64 makes an encrypted one about a third larger. */
     private fun fitsTheLimit(file: ByteArray) {
         if (file.size > MAX_BYTES) throw BackupException(BackupProblem.TooLarge)
     }
 
-    /** Reads [bytes] as a backup file. Throws [BackupException] when it isn't one this version can read. */
-    fun read(bytes: ByteArray): OpenedBackup {
+    /**
+     * Reads [bytes] as a backup file. Throws [BackupException] when it isn't one this version can
+     * read, or an encrypted one that asks for more than [maxIterations].
+     */
+    fun read(bytes: ByteArray, maxIterations: Int = MAX_ITERATIONS): OpenedBackup {
         if (bytes.size > MAX_BYTES) throw BackupException(BackupProblem.TooLarge)
         val text = bytes.toString(Charsets.UTF_8)
-        val fields = decoding { json.parseToJsonElement(text).jsonObject }
-        val format = fields["format"]?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }
-        val version = fields["version"]?.let { runCatching { it.jsonPrimitive.intOrNull }.getOrNull() } ?: throw BackupException(BackupProblem.NotABackup)
+        // Only the header, read as it streams past: a tree of the whole file could fill the memory.
+        val (format, version) = decoding { json.decodeFromString(Header.serializer(), text) }
+        if (version == null) throw BackupException(BackupProblem.NotABackup)
         return when (format) {
             Backup.FORMAT -> {
                 checkVersion(version, Backup.VERSION)
@@ -121,15 +175,19 @@ object BackupFile {
             SEALED_FORMAT -> {
                 checkVersion(version, SEALED_VERSION)
                 val sealed = decoding { json.decodeFromString(SealedBackup.serializer(), text) }
-                if (sealed.kdf != KDF || sealed.iterations !in 1..MAX_ITERATIONS) throw BackupException(BackupProblem.NotABackup)
+                if (sealed.kdf != KDF || sealed.iterations !in 1..minOf(maxIterations, MAX_ITERATIONS)) throw BackupException(BackupProblem.NotABackup)
                 OpenedBackup.Locked(sealed)
             }
             else -> throw BackupException(BackupProblem.NotABackup)
         }
     }
 
-    /** Opens [locked] with [password]. Throws [BackupException] with [BackupProblem.WrongPassword] when it doesn't. */
-    fun unlock(locked: OpenedBackup.Locked, password: CharArray): Backup {
+    /**
+     * Opens [locked] with [password]. Throws [BackupException] with [BackupProblem.WrongPassword]
+     * when it doesn't. A device's sync file may hold no Profile, when each of that device's has a
+     * lock (ADR 0014); only [sync] reads one.
+     */
+    fun unlock(locked: OpenedBackup.Locked, password: CharArray, sync: Boolean = false): Backup {
         val sealed = locked.sealed
         val plain = try {
             val salt = decode(sealed.salt)
@@ -148,7 +206,7 @@ object BackupFile {
         }
         try {
             val text = plain.toString(Charsets.UTF_8)
-            val inner = OpenedBackup.Plain(decodeBackup(text))
+            val inner = OpenedBackup.Plain(decodeBackup(text, empty = sync))
             // What was inside must itself be a backup this version reads.
             if (inner.backup.format != Backup.FORMAT) throw BackupException(BackupProblem.NotABackup)
             checkVersion(inner.backup.version, Backup.VERSION)
@@ -164,9 +222,10 @@ object BackupFile {
         if (version < 1) throw BackupException(BackupProblem.NotABackup)
     }
 
-    private fun decodeBackup(text: String): Backup {
+    private fun decodeBackup(text: String, empty: Boolean = false): Backup {
         val backup = decoding { json.decodeFromString(Backup.serializer(), text) }
-        if (backup.profiles.isEmpty()) throw BackupException(BackupProblem.NotABackup)
+        if (backup.profiles.isEmpty() && !(empty && backup.sync != null)) throw BackupException(BackupProblem.NotABackup)
+        if (!backup.withinLimits) throw BackupException(BackupProblem.TooLarge)
         return backup
     }
 
@@ -197,6 +256,10 @@ object BackupFile {
 
     private fun decode(text: String): ByteArray = Base64.getDecoder().decode(text)
 }
+
+/** What every backup file starts with, plain or encrypted: which kind it is, and its version. */
+@Serializable
+private data class Header(val format: String? = null, val version: Int? = null)
 
 /** An encrypted backup file. [data] is the ciphertext with GCM's tag at its end, in Base64. */
 @Serializable

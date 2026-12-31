@@ -1,16 +1,21 @@
 version: 2
 updates:
+  # Daily, because GeckoView's security fixes come this way (ADR 0006). It gets a pull request of
+  # its own, so an unrelated update that fails its tests never holds an engine fix back.
   - package-ecosystem: gradle
     directory: /android
     schedule:
-      interval: weekly
+      interval: daily
     groups:
+      geckoview:
+        patterns: ["org.mozilla.geckoview:*"]
       gradle-dependencies:
         patterns: ["*"]
-    # The Compose BOM is held at 2026.09.00. See the note in android/gradle/libs.versions.toml.
+        exclude-patterns: ["org.mozilla.geckoview:*"]
+    # Held for a layout bug. See the note in android/gradle/libs.versions.toml.
     ignore:
       - dependency-name: androidx.compose:compose-bom
-        versions: ["2026.11.01"]
+        versions: [">= 2026.11"]
 
   - package-ecosystem: github-actions
     directory: /

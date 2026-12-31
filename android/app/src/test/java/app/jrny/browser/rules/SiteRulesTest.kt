@@ -14,7 +14,7 @@ class SiteRulesTest {
     private fun rule(id: Long, pattern: String, profile: ProfileId) = SiteRule(id, requireNotNull(SitePattern.parse(pattern)), profile)
 
     private fun safeLink(inner: String) =
-        "https://nam12.safelinks.protection.outlook.com/?url=" + java.net.URLEncoder.encode(inner, Charsets.UTF_8) + "&data=05"
+        "https://nam12.safelinks.protection.outlook.com/?url=" + java.net.URLEncoder.encode(inner, "UTF-8") + "&data=05"
 
     @Test
     fun `a wrapped link opens where the address it carries would`() {
@@ -37,9 +37,9 @@ class SiteRulesTest {
     @Test
     fun `in a wrapped wrapper, the innermost address decides first`() {
         val rules = listOf(rule(1, "safelinks.protection.outlook.com", work), rule(2, "example.com", personal))
-        val wrapped = "https://www.google.com/url?q=" + java.net.URLEncoder.encode(safeLink("https://example.com/"), Charsets.UTF_8)
+        val wrapped = "https://www.google.com/url?q=" + java.net.URLEncoder.encode(safeLink("https://example.com/"), "UTF-8")
         assertEquals(personal, rules.ruleFor(wrapped, wrappers)?.profileId)
-        val toGithub = "https://www.google.com/url?q=" + java.net.URLEncoder.encode(safeLink("https://github.com/"), Charsets.UTF_8)
+        val toGithub = "https://www.google.com/url?q=" + java.net.URLEncoder.encode(safeLink("https://github.com/"), "UTF-8")
         assertEquals(work, rules.ruleFor(toGithub, wrappers)?.profileId)
     }
 
