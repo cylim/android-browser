@@ -188,12 +188,18 @@ class SignInDriver(
     private var probes = 0
 
     /**
+     * A name for one load of [host]'s status page. It holds this run's [nonce]: after a restart a
+     * Tab opens its last address again, which must not look like a load of the new run.
+     */
+    private fun nextProbe(host: String) = "${host.substringBefore('.')}-$nonce-${++probes}"
+
+    /**
      * What the status page of [host] says in [place], loaded afresh, as each kind of storage and
      * the Account it holds ("" for none), and the Accounts the server saw from that load on: the
      * page's own request and those its scripts made with their tokens.
      */
     fun status(place: Place, host: String): Pair<Map<String, String>, Set<String>> {
-        val probe = "${host.substringBefore('.')}-${++probes}"
+        val probe = nextProbe(host)
         val tab = load(place, site.url(host, "/?probe=$probe"))
         val rows = readStatus(tab)
         val seen = site.store.seen.toList()
@@ -210,7 +216,7 @@ class SignInDriver(
      * that went where it shouldn't, or one the browser kept after the site dropped it.
      */
     fun sessionCookiesSent(place: Place, host: String): Set<String> {
-        val probe = "${host.substringBefore('.')}-${++probes}"
+        val probe = nextProbe(host)
         load(place, site.url(host, "/?probe=$probe"))
         return site.store.seen.single { it.probe == probe }.cookies intersect COOKIES
     }
