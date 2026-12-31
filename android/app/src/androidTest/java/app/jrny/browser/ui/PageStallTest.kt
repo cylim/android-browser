@@ -20,6 +20,7 @@ import app.jrny.browser.BrowserState
 import app.jrny.browser.MainActivity
 import app.jrny.browser.TestServer
 import app.jrny.browser.tab.Tab
+import app.jrny.browser.tapArmed
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -84,7 +85,7 @@ class PageStallTest {
                     stalls.during("page dialog") {
                         compose.runOnUiThread { tab.load(server.url("/moving") + "#$round") }
                         compose.waitUntil(10_000) { compose.onAllNodesWithTag("page-alert").fetchSemanticsNodes().isNotEmpty() }
-                        compose.onNodeWithTag("page-prompt-ok").performClick()
+                        compose.tapArmed("page-prompt-ok")
                         compose.waitForIdle()
                     }
                     // The keyboard goes down as the menu takes the focus, and the page grows.

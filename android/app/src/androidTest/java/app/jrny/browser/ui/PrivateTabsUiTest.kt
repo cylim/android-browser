@@ -26,6 +26,7 @@ import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tapArmed
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -128,7 +129,7 @@ class PrivateTabsUiTest {
         compose.runOnUiThread { tab.load(page("<title>asking</title><script>onload=function(){setTimeout(function(){alert('Secret plans')},0)}</script>")) }
         compose.waitUntil(15_000) { compose.onAllNodesWithTag("page-alert").fetchSemanticsNodes().isNotEmpty() }
         assertEveryWindowSecure("the page's alert", more = alone)
-        compose.onNodeWithTag("page-prompt-ok").performClick()
+        compose.tapArmed("page-prompt-ok")
         compose.waitUntil(15_000) { windows().size == alone }
 
         compose.onNodeWithTag("page-menu").performClick()

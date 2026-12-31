@@ -36,6 +36,7 @@ import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tapArmed
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -151,7 +152,7 @@ class DownloadsUiTest {
         compose.onNodeWithText(size, substring = true).assertExists()
         assertEquals(emptyList<DownloadRequest>(), started)
 
-        compose.onNodeWithTag("confirm-download").performClick()
+        compose.tapArmed("confirm-download")
         assertEquals(listOf("report.pdf"), started.map { it.fileName })
         compose.onNodeWithTag("download-dialog").assertDoesNotExist()
 
@@ -165,7 +166,7 @@ class DownloadsUiTest {
     fun theNoteNamesTheFileAsSavedAndOpensItOnceDone() {
         show(PHONE_PORTRAIT)
         clickLink("f")
-        compose.onNodeWithTag("confirm-download").performClick()
+        compose.tapArmed("confirm-download")
         val saved = Download(7, 107, server.url("/file"), "report (1).pdf", "application/pdf", startedAt = System.currentTimeMillis())
         statuses = mapOf(7L to DownloadStatus.Running(written = 4, size = 10))
         downloads = listOf(download(1, "report.pdf"), saved)
@@ -181,7 +182,7 @@ class DownloadsUiTest {
     fun theDownloadingNoteGoesByItself() {
         show(PHONE_PORTRAIT)
         clickLink("f")
-        compose.onNodeWithTag("confirm-download").performClick()
+        compose.tapArmed("confirm-download")
         compose.onNodeWithText("Downloading report.pdf").assertExists()
         // A note, not a question: it doesn't stay over the page after the file is done.
         compose.mainClock.autoAdvance = false
@@ -195,7 +196,7 @@ class DownloadsUiTest {
     fun aFileThatCantBeSavedAfterAllSaysSoInPlaceOfDownloading() {
         show(PHONE_PORTRAIT)
         clickLink("f")
-        compose.onNodeWithTag("confirm-download").performClick()
+        compose.tapArmed("confirm-download")
         compose.onNodeWithText("Downloading report.pdf").assertExists()
 
         // The Downloads folder refused the file.
@@ -218,14 +219,14 @@ class DownloadsUiTest {
         val failed = InstrumentationRegistry.getInstrumentation().targetContext.getString(app.jrny.browser.R.string.page_file_failed, "report.pdf")
         show(PHONE_PORTRAIT)
         clickLink("f")
-        compose.onNodeWithTag("confirm-download").performClick()
+        compose.tapArmed("confirm-download")
         compose.runOnUiThread { pageFileSaved = notSaved }
         compose.onNodeWithText(failed).assertExists()
 
         // Tried again without closing the notice. The new save clears it, and fails the same way
         // before the screen draws again.
         clickLink("f")
-        compose.onNodeWithTag("confirm-download").performClick()
+        compose.tapArmed("confirm-download")
         compose.runOnUiThread {
             pageFileSaved = null
             pageFileSaved = notSaved

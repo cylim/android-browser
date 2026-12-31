@@ -7,6 +7,7 @@ import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Tab
+import app.jrny.browser.tab.ErrorPages
 import org.junit.After
 import app.jrny.browser.settings.HttpSearchSuggestions
 import kotlinx.coroutines.runBlocking
@@ -31,7 +32,9 @@ class SecureDnsTest {
     fun withOnlySecureDnsAResolverThatCantBeReachedLoadsNothing() {
         // Nothing listens there, so no name can be looked up.
         onMain { dns("https://127.0.0.1:9/dns-query", strict = true) }
-        val tab = load("https://example.com/")
+        // An address no run used before: a page in the cache opens without looking its name up.
+        val tab = load("https://example.com/?${System.nanoTime()}")
+        assertEquals("the name wasn't found", ErrorPages.Kind.NotFound, onMain { tab.loadError })
         Thread.sleep(1_000)
         assertEquals("the page didn't open", "", onMain { tab.title })
     }
@@ -66,7 +69,8 @@ class SecureDnsTest {
 
     private fun load(url: String): Tab {
         val tab = onMain { Tab(context, WebProfile.of(ProfileId("test-dns"))).also { tabs += it; it.load(url) } }
-        await("loading $url", timeoutMs = 30_000) { tab.isLoading || tab.title.isNotEmpty() }
+        // A load that fails at once starts and stops between two looks, so its error counts too.
+        await("loading $url", timeoutMs = 30_000) { tab.isLoading || tab.title.isNotEmpty() || tab.loadError != null }
         await("loaded $url", timeoutMs = 30_000) { !tab.isLoading }
         return tab
     }

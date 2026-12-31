@@ -34,6 +34,7 @@ import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tapArmed
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.mozilla.geckoview.GeckoSession
@@ -175,7 +176,7 @@ class PageAsksUiTest {
 
         tapPage()
         compose.waitUntil(15_000) { exists("storage-access-dialog") }
-        compose.onNodeWithTag("storage-access-allow").performClick()
+        compose.tapArmed("storage-access-allow")
         awaitTitle("granted 2")
     }
 
@@ -231,7 +232,7 @@ class PageAsksUiTest {
                 Thread.sleep(1_000)
                 tapPage()
                 compose.waitUntil(15_000) { exists("storage-access-dialog") }
-                compose.onNodeWithTag("storage-access-allow").performClick()
+                compose.tapArmed("storage-access-allow")
                 awaitTitle("granted 1")
             }
             // The engine writes its permissions in moments; the Profile's own answer shows it did.
@@ -350,14 +351,14 @@ class PageAsksUiTest {
         app.jrny.browser.typeInSignIn("http-auth-password", "wrong")
         // Sign in takes no tap for half a second after the dialog shows.
         Thread.sleep(700)
-        compose.onNodeWithTag("http-auth-sign-in").performClick()
+        compose.tapArmed("http-auth-sign-in")
         compose.waitUntil(15_000) { exists("http-auth-failed") }
         compose.waitForIdle()
         app.jrny.browser.typeInSignIn("http-auth-username", "ana")
         app.jrny.browser.typeInSignIn("http-auth-password", "s3cret")
         // Sign in takes no tap for half a second after the dialog shows.
         Thread.sleep(700)
-        compose.onNodeWithTag("http-auth-sign-in").performClick()
+        compose.tapArmed("http-auth-sign-in")
         awaitTitle("secret page")
         assertNull(compose.runOnUiThread { tab.httpAuth })
     }
@@ -779,7 +780,7 @@ class PageAsksUiTest {
         compose.waitUntil(15_000) { exists("page-alert") }
         compose.onNodeWithText("127.0.0.1 says").assertExists()
         compose.onNodeWithText("Hello there").assertExists()
-        compose.onNodeWithTag("page-prompt-ok").performClick()
+        compose.tapArmed("page-prompt-ok")
         awaitTitle("after")
         assertNull(compose.runOnUiThread { tab.prompt })
     }
@@ -794,7 +795,7 @@ class PageAsksUiTest {
             compose.onNodeWithText("From the frame").assertExists()
             compose.onNodeWithText("127.0.0.1 says").assertExists()
             compose.onNodeWithText("${compose.runOnUiThread { tab.displayHost }} says").assertDoesNotExist()
-            compose.onNodeWithTag("page-prompt-ok").performClick()
+            compose.tapArmed("page-prompt-ok")
         }
     }
 
@@ -830,11 +831,11 @@ class PageAsksUiTest {
         repeat(2) {
             compose.waitUntil(15_000) { exists("page-alert") }
             compose.onNodeWithTag("page-stop-dialogs").assertDoesNotExist()
-            compose.onNodeWithTag("page-prompt-ok").performClick()
+            compose.tapArmed("page-prompt-ok")
         }
         compose.waitUntil(15_000) { exists("page-alert") && exists("page-stop-dialogs") }
         compose.onNodeWithTag("page-stop-dialogs").performClick()
-        compose.onNodeWithTag("page-prompt-ok").performClick()
+        compose.tapArmed("page-prompt-ok")
         // The other two are dismissed at once, and the page runs on.
         awaitTitle("after")
         assertNull(compose.runOnUiThread { tab.prompt })
@@ -849,7 +850,7 @@ class PageAsksUiTest {
         compose.runOnUiThread { tab.restore(page, "trap", 0) }
         compose.waitUntil(15_000) { exists("page-alert") && exists("page-stop-dialogs") }
         compose.onNodeWithTag("page-stop-dialogs").performClick()
-        compose.onNodeWithTag("page-prompt-ok").performClick()
+        compose.tapArmed("page-prompt-ok")
         compose.waitForIdle()
         Thread.sleep(1_000)
         assertTrue(!exists("page-alert"))

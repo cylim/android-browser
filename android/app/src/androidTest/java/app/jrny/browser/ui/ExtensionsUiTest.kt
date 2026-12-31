@@ -19,6 +19,7 @@ import app.jrny.browser.engine.Extensions
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Tab
+import app.jrny.browser.tapArmed
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -176,7 +177,7 @@ class ExtensionsUiTest {
         compose.onNodeWithText("Not from addons.mozilla.org. Add it only if you trust where the file came from.").assertIsDisplayed()
         compose.onNodeWithTag("extension-add-one-store").assertExists()
         compose.onNodeWithTag("extension-add-private").performClick()
-        compose.onNodeWithTag("extension-add-confirm").performClick()
+        compose.tapArmed("extension-add-confirm")
 
         compose.waitUntil(30_000) { Extensions.installed.any { it.id == ublock.id && it.metaData.allowedInPrivateBrowsing } }
         compose.onNodeWithTag("extension-notice").assertIsDisplayed()

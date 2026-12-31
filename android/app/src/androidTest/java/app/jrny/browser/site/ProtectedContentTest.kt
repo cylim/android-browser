@@ -13,6 +13,7 @@ import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.TestServer
 import app.jrny.browser.tab.Tab
+import app.jrny.browser.tapArmed
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -94,7 +95,7 @@ class ProtectedContentTest {
         runCatching { compose.waitUntil(20_000) { asking() } }.onFailure { throw AssertionError("no ask: title=" + onMain { tab.title }, it) }
         compose.mainClock.advanceTimeBy(1_000)
         Thread.sleep(1_000)
-        compose.onNodeWithTag("permission-allow-once").performClick()
+        compose.tapArmed("permission-allow-once")
         compose.waitUntil(10_000) { onMain { tab.title != "-" } }
         assertEquals("granted", onMain { tab.title })
     }

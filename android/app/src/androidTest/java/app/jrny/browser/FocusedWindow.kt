@@ -3,6 +3,9 @@ package app.jrny.browser
 import android.view.View
 import android.view.WindowManager
 import android.view.inspector.WindowInspector
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso
 
 /**
@@ -20,6 +23,17 @@ fun pressBack() {
 fun closeKeyboard() {
     awaitFocusOnTop()
     Espresso.closeSoftKeyboard()
+}
+
+/**
+ * Taps [tag], a button that takes no tap for a moment after its question shows (SPEC, "Page
+ * dialogs"). That moment starts once the window has the focus, so this waits for the focus; the
+ * tap then waits for Compose, which is busy until the moment is over.
+ */
+fun ComposeTestRule.tapArmed(tag: String) {
+    awaitFocusOnTop()
+    waitForIdle()
+    onNodeWithTag(tag).performClick()
 }
 
 /** Waits until the last window opened that can take the focus has it. After [FOCUS_MS], Espresso's own wait and error follow. */

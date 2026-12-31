@@ -26,6 +26,7 @@ import app.jrny.browser.TestPages.tapPage
 import app.jrny.browser.TestServer
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.tab.Tab
+import app.jrny.browser.tapArmed
 import app.jrny.browser.ui.SessionViews
 import org.json.JSONObject
 import org.junit.After
@@ -151,7 +152,7 @@ class PushTest {
         }
         if (!asking()) throw AssertionError("Not asked; the page's title is ${onMain { tab.title }}")
         Thread.sleep(1_200)
-        compose.onNodeWithTag("permission-always").performClick()
+        compose.tapArmed("permission-always")
     }
 
     /** The subscription the page sent its server, once it has. */

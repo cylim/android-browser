@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.TestPages.page
 import app.jrny.browser.TestPages.tapUntil
+import app.jrny.browser.library.Bookmark
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
 import org.junit.Assert.assertEquals
@@ -70,6 +71,12 @@ class TabsEndToEndTest {
         compose.runOnUiThread { tab.load(url) }
         compose.waitUntil(15_000) { !tab.isLoading && tab.title == title }
         compose.waitUntil(10_000) { selected().url == url && selected().title == title }
+    }
+
+    /** The one bookmark of [url]. The list is read from the database, and can come after the Tab says it is pinned. */
+    private fun bookmarkOf(url: String): Bookmark {
+        compose.waitUntil(10_000) { browser().bookmarks.value.any { it.url == url } }
+        return browser().bookmarks.value.single { it.url == url }
     }
 
     /** Opens a Tab from the UI: the Sidebar's button, or the Tab Overview's. */
@@ -183,7 +190,7 @@ class TabsEndToEndTest {
         val tab = selected()
         compose.runOnUiThread { browser().pinTab(tab) }
         compose.waitUntil(10_000) { selected().isPinned }
-        val bookmark = browser().bookmarks.value.single { it.url == url }
+        val bookmark = bookmarkOf(url)
 
         // On a phone, from the Tab Overview.
         if (compose.onAllNodesWithTag("tab-count").fetchSemanticsNodes().isNotEmpty()) {
@@ -198,7 +205,7 @@ class TabsEndToEndTest {
         compose.onNode(hasText("Unpinned pinned page") and hasAnyAncestor(hasTestTag("unpinned-prompt"))).assertIsDisplayed()
 
         tapUntil(compose, "unpinned-action") { selected().isPinned }
-        assertEquals(bookmark, browser().bookmarks.value.single { it.url == url })
+        assertEquals(bookmark, bookmarkOf(url))
         compose.onNodeWithTag("unpinned-prompt").assertDoesNotExist()
 
         // The app's data as it was.
@@ -213,13 +220,13 @@ class TabsEndToEndTest {
         load(url, "pay page")
         compose.runOnUiThread { browser().pinTab(selected()) }
         compose.waitUntil(10_000) { selected().isPinned }
-        val pinned = browser().bookmarks.value.single { it.url == url }
+        val pinned = bookmarkOf(url)
         compose.runOnUiThread {
             browser().addFolder(browser().active.value!!.profile, "Work", first = pinned)
             browser().renameBookmark(pinned, "Payroll")
         }
         compose.waitUntil(10_000) { browser().bookmarks.value.single { it.url == url }.let { it.folderId != null && it.title == "Payroll" } }
-        val bookmark = browser().bookmarks.value.single { it.url == url }
+        val bookmark = bookmarkOf(url)
 
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-bookmark").performScrollTo().performClick()
@@ -228,7 +235,7 @@ class TabsEndToEndTest {
 
         tapUntil(compose, "unpinned-action") { selected().isPinned }
         // The same bookmark, with its name and its Folder, pinned to the Tab again.
-        assertEquals(bookmark, browser().bookmarks.value.single { it.url == url })
+        assertEquals(bookmark, bookmarkOf(url))
 
         // The app's data as it was.
         compose.runOnUiThread { browser().deleteBookmark(bookmark) }
@@ -247,7 +254,7 @@ class TabsEndToEndTest {
         load(url, "trip page")
         compose.runOnUiThread { browser().pinTab(selected()) }
         compose.waitUntil(10_000) { selected().isPinned }
-        val pinned = browser().bookmarks.value.single { it.url == url }
+        val pinned = bookmarkOf(url)
         compose.runOnUiThread { browser().addFolder(browser().active.value!!.profile, "Japan", first = pinned) }
         compose.waitUntil(10_000) { browser().bookmarks.value.single { it.url == url }.folderId != null }
         val folder = browser().bookmarks.value.single { it.url == url }.folderId!!

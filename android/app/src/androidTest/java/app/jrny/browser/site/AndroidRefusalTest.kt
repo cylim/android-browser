@@ -14,6 +14,7 @@ import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.TestServer
 import app.jrny.browser.tab.Tab
+import app.jrny.browser.tapArmed
 import app.jrny.browser.ui.androidAllows
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -87,7 +88,7 @@ class AndroidRefusalTest {
         runCatching { compose.waitUntil(20_000) { asking() } }.onFailure { throw AssertionError("no ask: title=" + onMain { first.title }, it) }
         compose.mainClock.advanceTimeBy(1_000)
         Thread.sleep(1_000)
-        compose.onNodeWithTag("permission-always").performClick()
+        compose.tapArmed("permission-always")
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("android-refused-dialog").fetchSemanticsNodes().isNotEmpty() }
         compose.waitUntil(10_000) { onMain { first.title != "-" } }
         assertEquals("refused NotAllowedError", onMain { first.title })

@@ -235,7 +235,7 @@ class NewWindowTest {
             // The page's other tries are over.
             Thread.sleep(1_500)
             val before = tabs().size
-            compose.onNodeWithTag("popup-always").performClick()
+            compose.tapArmed("popup-always")
             compose.waitUntil(10_000) { runBlocking { siteSettings.get(profile.id, site, app.jrny.browser.site.SiteSetting.Popups) } == true }
             // The blocked pop-up opens.
             compose.waitUntil(10_000) { tabs().size == before + 1 }

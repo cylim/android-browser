@@ -1,6 +1,7 @@
 package app.jrny.browser.notify
 
 import app.jrny.browser.closeKeyboard
+import app.jrny.browser.tapArmed
 import app.jrny.browser.LeavesTabsAsFound
 import app.jrny.browser.TestPages.settle
 import android.Manifest
@@ -143,7 +144,7 @@ class WebNotificationsTest {
         compose.onNodeWithText("Let $site show notifications?").assertExists()
         // The button waits a moment before it takes a tap (ArmedButton).
         Thread.sleep(1_200)
-        compose.onNodeWithTag(answer).performClick()
+        compose.tapArmed(answer)
     }
 
     @Test

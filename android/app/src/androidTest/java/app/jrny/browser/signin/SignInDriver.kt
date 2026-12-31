@@ -14,6 +14,7 @@ import app.jrny.browser.profile.ProfileLook
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tapArmed
 import app.jrny.signin.SignInSite
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -164,7 +165,7 @@ class SignInDriver(
         }
         if (!asks()) throw AssertionError("The frame in ${tab.url} never asked for its cookies")
         if (allow) Thread.sleep(700)
-        compose.onNodeWithTag(if (allow) "storage-access-allow" else "storage-access-block").performClick()
+        compose.tapArmed(if (allow) "storage-access-allow" else "storage-access-block")
     }
 
     /** Answers the HTTP sign-in dialog with [account] and its password. */
@@ -173,7 +174,7 @@ class SignInDriver(
         app.jrny.browser.typeInSignIn("http-auth-username", account)
         app.jrny.browser.typeInSignIn("http-auth-password", "$account-password")
         Thread.sleep(700)
-        compose.onNodeWithTag("http-auth-sign-in").performClick()
+        compose.tapArmed("http-auth-sign-in")
     }
 
     /** Waits until [tab] shows a page titled [title]. */
