@@ -43,6 +43,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,6 +55,7 @@ import app.jrny.browser.R
 import app.jrny.browser.backup.AddedSiteRule
 import app.jrny.browser.backup.BackupFailure
 import app.jrny.browser.backup.BackupFile
+import app.jrny.browser.backup.PasswordStrength
 import app.jrny.browser.backup.BackupStep
 import app.jrny.browser.backup.BackupSummary
 import app.jrny.browser.backup.BookmarkSummary
@@ -122,7 +125,7 @@ fun ExportBackupDialog(onExport: (password: CharArray?, history: Boolean) -> Uni
                     Switch(checked = encrypt, onCheckedChange = null)
                 }
                 if (encrypt) {
-                    PasswordField(password, { password = it }, R.string.password, "backup-password", ImeAction.Next, Modifier.padding(top = 8.dp))
+                    PasswordField(password, { password = it }, R.string.password, "backup-password", ImeAction.Next, Modifier.padding(top = 8.dp), warnIfEasy = true)
                     PasswordField(
                         again,
                         { again = it },
@@ -189,14 +192,21 @@ internal fun PasswordField(
     error: String? = null,
     errorTag: String = "$tag-error",
     autofill: ContentType = ContentType.NewPassword,
+    /** Says so under the field when the password is long enough but easy to guess ([PasswordStrength]). */
+    warnIfEasy: Boolean = false,
 ) {
+    val easy = warnIfEasy && value.length >= BackupFile.MIN_PASSWORD_LENGTH && PasswordStrength.isEasy(value)
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(stringResource(label)) },
         singleLine = true,
         isError = error != null,
-        supportingText = error?.let { { Text(it, modifier = Modifier.testTag(errorTag)) } },
+        supportingText = when {
+            error != null -> { { Text(error, modifier = Modifier.testTag(errorTag)) } }
+            easy -> { { Text(stringResource(R.string.password_easy), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("$tag-easy")) } }
+            else -> null
+        },
         visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ime, autoCorrectEnabled = false),
         modifier = modifier.fillMaxWidth().semantics { contentType = autofill }.testTag(tag),

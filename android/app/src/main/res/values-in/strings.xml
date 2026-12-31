@@ -582,6 +582,7 @@
     <string name="import_backup_explanation">Pulihkan file cadangan. Anda memilih apakah file itu bergabung dengan yang ada di sini atau menggantikannya.</string>
     <string name="backup_encrypt">Lindungi dengan sandi</string>
     <string name="backup_encrypt_explanation">Hanya sandi ini yang membuka file. Okapi tidak dapat memulihkan sandi yang terlupa.</string>
+    <string name="password_easy">Mudah ditebak. Siapa pun yang memiliki file dapat terus mencoba sandi. Beberapa kata lebih aman.</string>
     <string name="backup_plain_warning">Tanpa sandi, siapa pun yang memiliki file dapat membaca riwayat dan bookmark Anda.</string>
     <string name="backup_password_again">Ulangi sandi</string>
     <plurals name="backup_password_too_short">

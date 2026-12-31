@@ -582,6 +582,7 @@
     <string name="import_backup_explanation">Khôi phục từ tệp sao lưu. Bạn chọn để tệp gộp vào dữ liệu ở đây hay thay thế nó.</string>
     <string name="backup_encrypt">Bảo vệ bằng mật khẩu</string>
     <string name="backup_encrypt_explanation">Chỉ mật khẩu này mở được tệp. Okapi không thể khôi phục mật khẩu bị quên.</string>
+    <string name="password_easy">Dễ đoán. Ai có tệp đều có thể thử mật khẩu không giới hạn. Dùng nhiều từ sẽ an toàn hơn.</string>
     <string name="backup_plain_warning">Không có mật khẩu, bất kỳ ai có tệp đều đọc được lịch sử và dấu trang của bạn.</string>
     <string name="backup_password_again">Nhập lại mật khẩu</string>
     <plurals name="backup_password_too_short">

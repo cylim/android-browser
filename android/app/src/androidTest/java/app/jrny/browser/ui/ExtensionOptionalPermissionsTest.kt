@@ -15,6 +15,8 @@ import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -72,6 +74,43 @@ class ExtensionOptionalPermissionsTest {
         ) { _, _ -> }
         compose.setContent { JrnyTheme { AddDialog(ask) } }
         compose.onNodeWithText("Mozilla doesn't review this extension's updates.").assertExists()
+    }
+
+    /** Two extensions ask at once, as when both have an update: the second question comes after the first. */
+    @Test
+    fun aSecondExtensionsQuestionWaitsForTheFirstOnesAnswer() {
+        await("uBlock Origin", 60_000) { Extensions.installed.any { it.id != ID } }
+        val (first, second) = onMain { Extensions.installed.first { it.id == ID } to Extensions.installed.first { it.id != ID } }
+        val answers = mutableListOf<String>()
+        fun ask(extension: org.mozilla.geckoview.WebExtension, name: String) = app.jrny.browser.engine.ExtensionAsk.Allow(
+            extension, app.jrny.browser.engine.ExtensionPermissions.of(arrayOf("tabs"), emptyArray(), emptyArray()), update = true, endsLimit = false,
+        ) { allow ->
+            Extensions.askAnswered()
+            answers += "$name $allow"
+        }
+        compose.setContent { JrnyTheme { ExtensionAsks() } }
+        onMain {
+            assertTrue(Extensions.askNext(ask(first, "first")))
+            assertTrue(Extensions.askNext(ask(second, "second")))
+            assertFalse("one waiting question for each extension", Extensions.askNext(ask(second, "again")))
+        }
+        val notNow = compose.onNodeWithText(context.getString(app.jrny.browser.R.string.not_now))
+        val allow = compose.onNodeWithText(context.getString(app.jrny.browser.R.string.allow))
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        notNow.performClick()
+        repeat(3) { compose.mainClock.advanceTimeByFrame() }
+        assertEquals(listOf("first false"), answers)
+        // Neither answer of the next question takes a tap in its first moment, as a double tap is.
+        compose.onNodeWithText(second.metaData.name!!, substring = true).assertExists()
+        notNow.performClick()
+        allow.performClick()
+        assertEquals("a second tap at once", listOf("first false"), answers)
+        compose.mainClock.autoAdvance = true
+        compose.mainClock.advanceTimeBy(1_000)
+        allow.performClick()
+        compose.waitUntil(5_000) { answers == listOf("first false", "second true") }
+        onMain { assertTrue("no question left", Extensions.ask == null) }
     }
 
     @Test

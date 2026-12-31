@@ -2186,6 +2186,17 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aFileTheDeviceHasNoRoomForNamesTheReason() {
+        val browser = newBrowser()
+        val shown = active(browser).selected
+        val tab = show(browser, shown.id)
+        downloader.room = false
+        val file = DownloadSource.Response(java.io.ByteArrayInputStream(ByteArray(4)))
+        onMain { browser.saveDownload(shown, tab, DownloadRequest("https://files.example/big.iso", "big.iso", "application/octet-stream", 4, source = file)) }
+        await("told") { browser.pageFileSaved == SavedFileNotice(shown.id, "big.iso", saved = false, noRoom = true) }
+    }
+
+    @Test
     fun deletingAProfileEmptiesItsListOfDownloads() {
         val browser = newBrowser()
         val personal = active(browser).profile

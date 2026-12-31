@@ -594,6 +594,7 @@
     <string name="import_backup_explanation">Een back-upbestand terugzetten. Je kiest of het wordt toegevoegd aan wat hier is, of het vervangt.</string>
     <string name="backup_encrypt">Beveiligen met een wachtwoord</string>
     <string name="backup_encrypt_explanation">Alleen dit wachtwoord opent het bestand. Okapi kan een vergeten wachtwoord niet herstellen.</string>
+    <string name="password_easy">Makkelijk te raden. Wie het bestand heeft, kan wachtwoorden blijven proberen. Meerdere woorden zijn veiliger.</string>
     <string name="backup_plain_warning">Zonder wachtwoord kan iedereen die het bestand heeft, je geschiedenis en bladwijzers lezen.</string>
     <string name="backup_password_again">Wachtwoord herhalen</string>
     <plurals name="backup_password_too_short">

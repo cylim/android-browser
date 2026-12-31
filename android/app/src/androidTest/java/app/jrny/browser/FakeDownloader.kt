@@ -18,12 +18,18 @@ class FakeDownloader : Downloader {
     val status = java.util.concurrent.ConcurrentHashMap<String, DownloadStatus>()
     var canOpen = true
 
+    /** Whether the device has room for any file. Without it, none is received. */
+    var room = true
+
+    override fun hasRoom(size: Long): Boolean = room
+
     private val next = java.util.concurrent.atomic.AtomicLong(1)
 
     /** What each received file's notifications may say, by its address. */
     val notice = java.util.concurrent.ConcurrentHashMap<String, FileNotice>()
 
-    override fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream, notice: FileNotice): String {
+    override fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream, notice: FileNotice): String? {
+        if (!room) return null
         val address = "content://test/received/${next.getAndIncrement()}/$fileName"
         val bytes = body.use { it.readBytes() }
         received += Received(address, fileName, mimeType, size, bytes)

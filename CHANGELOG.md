@@ -1108,6 +1108,9 @@ Everything below is new in 0.1.0, in the order it landed.
 - Okapi's own fields and switches, such as the address field, no longer go through Android Autofill, and their text menu no longer offers it. Android asked your password manager about the address field each time you tapped it, in a Private Tab too, though it handed over no text. When you agreed to save a sign-in, your password manager also got the page's whole address, and now gets the site and the sign-in alone.
 - Fixed: on Android 10, a slow password manager could miss a page's form after you typed an address.
 - Fixed: an address sent within about half a second of another could be lost, and the first page stayed. Okapi now asks for the second again. Its address also stays in the address field while it loads.
+- Fixed: when two extensions asked for more permissions at once, the second was refused without a word. It now asks once you have answered the first.
+- When the device has no room for a file, the message says "Not enough storage".
+- A backup password or sync passphrase that is easy to guess gets a warning.
 
 ### Known limits
 

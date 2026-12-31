@@ -606,6 +606,7 @@
     <string name="import_backup_explanation">Traga de volta um arquivo de backup. Você escolhe se ele se junta ao que está aqui ou o substitui.</string>
     <string name="backup_encrypt">Proteger com uma senha</string>
     <string name="backup_encrypt_explanation">Só esta senha abre o arquivo. O Okapi não consegue recuperar uma senha esquecida.</string>
+    <string name="password_easy">Fácil de adivinhar. Quem tiver o arquivo pode tentar senhas sem limite. Várias palavras são mais seguras.</string>
     <string name="backup_plain_warning">Sem senha, qualquer pessoa com o arquivo pode ler seu histórico e seus favoritos.</string>
     <string name="backup_password_again">Repita a senha</string>
     <plurals name="backup_password_too_short">

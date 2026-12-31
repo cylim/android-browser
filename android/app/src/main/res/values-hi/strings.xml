@@ -594,6 +594,7 @@
     <string name="import_backup_explanation">बैकअप फ़ाइल वापस लाएं। आप चुनते हैं कि यह यहां की चीज़ों में मिले या उनकी जगह ले।</string>
     <string name="backup_encrypt">पासवर्ड से सुरक्षित करें</string>
     <string name="backup_encrypt_explanation">केवल यह पासवर्ड फ़ाइल खोलता है। Okapi भूला हुआ पासवर्ड वापस नहीं ला सकता।</string>
+    <string name="password_easy">इसका अंदाज़ा लगाना आसान है। जिसके पास फ़ाइल है, वह पासवर्ड आज़माता रह सकता है। कई शब्द ज़्यादा सुरक्षित हैं।</string>
     <string name="backup_plain_warning">पासवर्ड के बिना, फ़ाइल वाला कोई भी आपका इतिहास और बुकमार्क पढ़ सकता है।</string>
     <string name="backup_password_again">पासवर्ड दोबारा लिखें</string>
     <plurals name="backup_password_too_short">

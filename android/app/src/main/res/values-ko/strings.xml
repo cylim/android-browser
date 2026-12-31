@@ -582,6 +582,7 @@
     <string name="import_backup_explanation">백업 파일을 복원합니다. 여기 있는 것과 합칠지, 대체할지 선택합니다.</string>
     <string name="backup_encrypt">비밀번호로 보호</string>
     <string name="backup_encrypt_explanation">이 비밀번호로만 파일을 열 수 있습니다. 잊은 비밀번호는 Okapi에서 복구할 수 없습니다.</string>
+    <string name="password_easy">추측하기 쉽습니다. 파일을 가진 사람은 비밀번호를 계속 시도할 수 있습니다. 여러 단어를 쓰면 더 안전합니다.</string>
     <string name="backup_plain_warning">비밀번호가 없으면 파일을 가진 누구나 방문 기록과 북마크를 읽을 수 있습니다.</string>
     <string name="backup_password_again">비밀번호 다시 입력</string>
     <plurals name="backup_password_too_short">

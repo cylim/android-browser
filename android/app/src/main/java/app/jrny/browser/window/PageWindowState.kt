@@ -249,8 +249,9 @@ class PageWindowState(
                 DownloadSource.FromPage -> saveFromPage(context, app.downloader, tab, request)
             }
             if (saved != null && !private) repositories.downloads.addSaved(profile.id, saved.first, request.copy(mimeType = saved.second))
-            val message = if (saved != null) R.string.window_download_started else R.string.window_download_failed
-            Toast.makeText(context, context.getString(message, request.fileName), Toast.LENGTH_SHORT).show()
+            val full = saved == null && withContext(Dispatchers.IO) { !app.downloader.hasRoom(request.size) }
+            val message = context.getString(if (saved != null) R.string.window_download_started else R.string.window_download_failed, request.fileName)
+            Toast.makeText(context, if (full) context.getString(R.string.download_no_space) + "\n" + message else message, Toast.LENGTH_SHORT).show()
         }
     }
 

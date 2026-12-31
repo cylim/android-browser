@@ -642,6 +642,7 @@
     <string name="import_backup_explanation">استعادة ملف نسخة احتياطية. أنت تختار ما إذا كان ينضم إلى ما هنا أو يحل محله.</string>
     <string name="backup_encrypt">الحماية بكلمة مرور</string>
     <string name="backup_encrypt_explanation">لا يفتح الملف إلا كلمة المرور هذه. لا يمكن لـ Okapi استعادة كلمة مرور منسية.</string>
+    <string name="password_easy">يسهل تخمينها. يمكن لمن لديه الملف مواصلة تجربة كلمات المرور. عدة كلمات أكثر أمانًا.</string>
     <string name="backup_plain_warning">بدون كلمة مرور، يمكن لأي شخص لديه الملف قراءة سجلك وإشاراتك المرجعية.</string>
     <string name="backup_password_again">كلمة المرور مرة أخرى</string>
     <plurals name="backup_password_too_short">

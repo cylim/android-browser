@@ -236,6 +236,9 @@ interface Downloader {
      */
     fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream, notice: FileNotice): String?
 
+    /** Whether the device has room for a file of [size] bytes. A size the site didn't give, -1, always counts as room. */
+    fun hasRoom(size: Long): Boolean
+
     /**
      * Writes [body] into [fileUri], a file that failed, after what it holds when [append] and in
      * its place otherwise. [size] is the whole file's size, or -1. Its notifications follow [notice].

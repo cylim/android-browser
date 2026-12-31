@@ -67,6 +67,21 @@ class FingerprintersTest {
         assertTrue(fingerprinter.requests.none { it.first == "/fp.js" })
     }
 
+    /** The same script, listed as a cryptominer and not as a fingerprinter. */
+    @Test
+    fun aListedCryptominerDoesntLoad() {
+        onMain {
+            GeckoPreferenceController.clearGeckoUserPref(LIST)
+            GeckoPreferenceController.setGeckoPref(MINER_LIST, HOST, GeckoPreferenceController.PREF_BRANCH_USER)
+        }
+        try {
+            assertEquals("blocked", loaded(tab))
+            assertTrue(fingerprinter.requests.none { it.first == "/fp.js" })
+        } finally {
+            onMain { GeckoPreferenceController.clearGeckoUserPref(MINER_LIST) }
+        }
+    }
+
     @Test
     fun turningBlockingOffForTheSiteLetsItLoadAndOnBlocksItAgain() {
         onMain { tab.load(site.url("/")) }
@@ -181,5 +196,6 @@ class FingerprintersTest {
     private companion object {
         const val HOST = "okapi-fingerprinter.test"
         const val LIST = "urlclassifier.features.fingerprinting.blacklistHosts"
+        const val MINER_LIST = "urlclassifier.features.cryptomining.blacklistHosts"
     }
 }

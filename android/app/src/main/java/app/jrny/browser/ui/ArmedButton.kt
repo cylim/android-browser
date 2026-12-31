@@ -35,10 +35,9 @@ fun ArmedButton(question: Any?, onClick: () -> Unit, modifier: Modifier = Modifi
  * clock see the wait in their own time.
  */
 @Composable
-private fun rememberArmed(question: Any?): Boolean {
+internal fun rememberArmed(question: Any?, focused: Boolean = LocalWindowInfo.current.isWindowFocused): Boolean {
     val context = LocalContext.current
     val talkBack = remember { context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true }
-    val focused = LocalWindowInfo.current.isWindowFocused
     var armed by remember(question) { mutableStateOf(false) }
     LaunchedEffect(question, focused) {
         armed = false

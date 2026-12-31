@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
+import app.jrny.browser.SavedFileNotice
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.download.FetchedImage
 import app.jrny.browser.profile.Profile
@@ -52,8 +53,8 @@ class LinksUi(
     /** The Tab "Open in new Tab" just opened, to offer showing it, or null. */
     val openedBehind: SavedTab? = null,
     val dismissOpenedBehind: () -> Unit = {},
-    /** The name of a file the page made and whether it was saved, once Okapi tried, or null. */
-    val pageFileSaved: Pair<String, Boolean>? = null,
+    /** What became of a file Okapi tried to save for the shown Tab, or null. */
+    val pageFileSaved: SavedFileNotice? = null,
     val dismissPageFileSaved: () -> Unit = {},
     /** Desktop site on or off for the shown page's site, or null where it can't be set. */
     val setDesktopSite: ((Boolean) -> Unit)? = null,

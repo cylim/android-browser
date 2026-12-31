@@ -582,6 +582,7 @@
     <string name="import_backup_explanation">恢复备份文件。你可以选择让它与这里的内容合并，或替换这里的内容。</string>
     <string name="backup_encrypt">用密码保护</string>
     <string name="backup_encrypt_explanation">只有此密码能打开文件。Okapi 无法找回忘记的密码。</string>
+    <string name="password_easy">容易被猜到。拿到文件的人可以不断尝试密码。使用多个词更安全。</string>
     <string name="backup_plain_warning">没有密码时，任何拿到文件的人都能读取你的历史记录和书签。</string>
     <string name="backup_password_again">再次输入密码</string>
     <plurals name="backup_password_too_short">

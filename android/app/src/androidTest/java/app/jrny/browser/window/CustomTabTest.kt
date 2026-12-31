@@ -20,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
+import app.jrny.browser.AccessibleWindows
 import app.jrny.browser.BrowsingData
 import app.jrny.browser.JrnyApplication
 import app.jrny.browser.MainActivity
@@ -164,6 +165,25 @@ class CustomTabTest {
             }
         } finally {
             CheckoutForms.restore(before)
+        }
+    }
+
+    @androidx.test.filters.SdkSuppress(minSdkVersion = 34)
+    @Test
+    fun itsBarMenuAndFindBarPassTheAccessibilityChecks() {
+        TestServer(mapOf("/a" to "<title>A</title><p>Page")).use { server ->
+            TestCustomTabClient.start(context, server.url("/a"), true)
+            val window = shown(server.url("/a"))
+            await("the page loaded") { !window.tab.isLoading && window.tab.title == "A" }
+            settle(compose, 500)
+            AccessibleWindows.check("the Custom Tab")
+            compose.onNodeWithTag("window-menu").performClick()
+            compose.onNodeWithTag("window-find").assertExists()
+            settle(compose, 500)
+            AccessibleWindows.check("its menu")
+            compose.onNodeWithTag("window-find").performClick()
+            settle(compose, 500)
+            AccessibleWindows.check("Find in page")
         }
     }
 

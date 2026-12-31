@@ -606,6 +606,7 @@
     <string name="import_backup_explanation">Restaurer un fichier de sauvegarde. Vous choisissez s\'il s\'ajoute à ce qui est ici ou le remplace.</string>
     <string name="backup_encrypt">Protéger par un mot de passe</string>
     <string name="backup_encrypt_explanation">Seul ce mot de passe ouvre le fichier. Okapi ne peut pas retrouver un mot de passe oublié.</string>
+    <string name="password_easy">Facile à deviner. Quiconque a le fichier peut essayer des mots de passe sans limite. Plusieurs mots sont plus sûrs.</string>
     <string name="backup_plain_warning">Sans mot de passe, toute personne qui a le fichier peut lire votre historique et vos marque-pages.</string>
     <string name="backup_password_again">Confirmer le mot de passe</string>
     <plurals name="backup_password_too_short">

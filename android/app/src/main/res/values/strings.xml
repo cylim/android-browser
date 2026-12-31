@@ -613,6 +613,7 @@
     <string name="import_backup_explanation">Bring back a backup file. You choose whether it joins what is here or replaces it.</string>
     <string name="backup_encrypt">Protect with a password</string>
     <string name="backup_encrypt_explanation">Only this password opens the file. Okapi can\'t recover a forgotten one.</string>
+    <string name="password_easy">Easy to guess. Whoever has the file can keep trying passwords. Several words are safer.</string>
     <string name="backup_plain_warning">Without a password, anyone who has the file can read your history and bookmarks.</string>
     <string name="backup_password_again">Password again</string>
     <plurals name="backup_password_too_short">

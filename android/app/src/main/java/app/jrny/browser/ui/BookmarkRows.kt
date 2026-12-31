@@ -28,8 +28,10 @@ internal class BookmarkRows(bookmarks: List<Bookmark>, folders: List<Folder>) {
             folders.flatMap { folder -> listOf(FolderHeadingRow(folder, paths.getValue(folder.id))) + inFolder[folder.id].orEmpty() }
     }
 
-    /** Each bookmark with its name, address and Folder's path, folded by [SearchText]. */
-    private val searched = bookmarks.map { it to SearchText.fold(it.title + "\n" + it.url + "\n" + it.folderId?.let(paths::get).orEmpty()) }
+    /** Each bookmark with its name, address and Folder's path, folded by [SearchText]. Made only once something is searched for. */
+    private val searched by lazy(LazyThreadSafetyMode.NONE) {
+        bookmarks.map { it to SearchText.fold(it.title + "\n" + it.url + "\n" + it.folderId?.let(paths::get).orEmpty()) }
+    }
 
     /**
      * The bookmarks whose name, address or Folder's path holds each word of [query], in any

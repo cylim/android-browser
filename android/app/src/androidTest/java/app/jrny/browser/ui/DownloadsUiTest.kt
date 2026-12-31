@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.tapUntil
+import app.jrny.browser.SavedFileNotice
 import app.jrny.browser.TestServer
 import app.jrny.browser.stopClockUntilShown
 import app.jrny.browser.tapOnceArmed
@@ -34,6 +35,7 @@ import app.jrny.browser.download.Failure
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Tab
+import app.jrny.browser.tab.TabId
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -68,7 +70,8 @@ class DownloadsUiTest {
     private val paused = mutableListOf<Download>()
     private val deleted = mutableListOf<Download>()
     private var canOpen = true
-    private var pageFileSaved by mutableStateOf<Pair<String, Boolean>?>(null)
+    private var pageFileSaved by mutableStateOf<SavedFileNotice?>(null)
+    private val notSaved = SavedFileNotice(TabId(1), "report.pdf", saved = false)
     private var retriedByItself by mutableStateOf(0)
 
     @Before
@@ -196,10 +199,18 @@ class DownloadsUiTest {
         compose.onNodeWithText("Downloading report.pdf").assertExists()
 
         // The Downloads folder refused the file.
-        compose.runOnUiThread { pageFileSaved = "report.pdf" to false }
+        compose.runOnUiThread { pageFileSaved = notSaved }
         compose.waitForIdle()
         compose.onNodeWithText("Downloading report.pdf").assertDoesNotExist()
         compose.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext.getString(app.jrny.browser.R.string.page_file_failed, "report.pdf")).assertExists()
+    }
+
+    /** The reason comes first, so a long name can't hide it. */
+    @Test
+    fun aFileTheDeviceHasNoRoomForSaysSo() {
+        show(PHONE_PORTRAIT)
+        compose.runOnUiThread { pageFileSaved = notSaved.copy(noRoom = true) }
+        compose.onNodeWithText("Not enough storage\nreport.pdf couldn't be saved").assertExists()
     }
 
     @Test
@@ -208,7 +219,7 @@ class DownloadsUiTest {
         show(PHONE_PORTRAIT)
         clickLink("f")
         compose.onNodeWithTag("confirm-download").performClick()
-        compose.runOnUiThread { pageFileSaved = "report.pdf" to false }
+        compose.runOnUiThread { pageFileSaved = notSaved }
         compose.onNodeWithText(failed).assertExists()
 
         // Tried again without closing the notice. The new save clears it, and fails the same way
@@ -217,7 +228,7 @@ class DownloadsUiTest {
         compose.onNodeWithTag("confirm-download").performClick()
         compose.runOnUiThread {
             pageFileSaved = null
-            pageFileSaved = "report.pdf" to false
+            pageFileSaved = notSaved
         }
         compose.onNodeWithText("Downloading report.pdf").assertDoesNotExist()
         compose.onNodeWithText(failed).assertExists()

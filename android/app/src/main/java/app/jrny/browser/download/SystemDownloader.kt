@@ -59,7 +59,7 @@ class SystemDownloader(private val context: Context) : Downloader {
     override fun receive(fileName: String, mimeType: String, size: Long, body: InputStream, notice: FileNotice): String? {
         // A file larger than the room left isn't started: it would fail at the end of that room
         // and keep it all, pending, from the camera and every other app until it is removed.
-        val file = if (size > 0 && size > room()) null else newPendingFile(fileName, mimeType)
+        val file = if (!hasRoom(size)) null else newPendingFile(fileName, mimeType)
         if (file == null) {
             runCatching { body.close() }
             return null
@@ -67,6 +67,8 @@ class SystemDownloader(private val context: Context) : Downloader {
         write(file, Writing(savedName(file.toString()) ?: fileName, mimeType, size, notice, body = body), append = false)
         return file.toString()
     }
+
+    override fun hasRoom(size: Long): Boolean = size <= 0 || size <= room()
 
     override fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: InputStream, append: Boolean, notice: FileNotice) {
         write(fileUri.toUri(), Writing(fileName, mimeType, size, notice, written = if (append) written(fileUri) else 0, body = body), append)

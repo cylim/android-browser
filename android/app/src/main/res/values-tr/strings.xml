@@ -594,6 +594,7 @@
     <string name="import_backup_explanation">Bir yedek dosyasını geri yükleyin. Buradakilere katılmasını veya onların yerini almasını siz seçersiniz.</string>
     <string name="backup_encrypt">Parolayla koru</string>
     <string name="backup_encrypt_explanation">Dosyayı yalnızca bu parola açar. Okapi unutulan bir parolayı kurtaramaz.</string>
+    <string name="password_easy">Tahmin etmesi kolay. Dosyaya sahip olan kişi parolaları sınırsızca deneyebilir. Birkaç sözcük daha güvenlidir.</string>
     <string name="backup_plain_warning">Parola olmadan dosyaya sahip olan herkes geçmişinizi ve yer işaretlerinizi okuyabilir.</string>
     <string name="backup_password_again">Parolayı tekrar girin</string>
     <plurals name="backup_password_too_short">

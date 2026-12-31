@@ -618,6 +618,7 @@
     <string name="import_backup_explanation">Восстановите файл резервной копии. Вы выберете, объединить его с тем, что здесь есть, или заменить.</string>
     <string name="backup_encrypt">Защитить паролем</string>
     <string name="backup_encrypt_explanation">Открыть файл можно только этим паролем. Okapi не может восстановить забытый пароль.</string>
+    <string name="password_easy">Легко угадать. Тот, у кого есть файл, может подбирать пароли без ограничений. Несколько слов надёжнее.</string>
     <string name="backup_plain_warning">Без пароля любой, у кого есть файл, может прочитать вашу историю и закладки.</string>
     <string name="backup_password_again">Повторите пароль</string>
     <plurals name="backup_password_too_short">

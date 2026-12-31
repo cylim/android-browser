@@ -606,6 +606,7 @@
     <string name="import_backup_explanation">Ripristina un file di backup. Scegli tu se si unisce a ciò che c\'è qui o lo sostituisce.</string>
     <string name="backup_encrypt">Proteggi con una password</string>
     <string name="backup_encrypt_explanation">Solo questa password apre il file. Okapi non può recuperare una password dimenticata.</string>
+    <string name="password_easy">Facile da indovinare. Chi ha il file può provare password senza limiti. Più parole sono più sicure.</string>
     <string name="backup_plain_warning">Senza password, chiunque abbia il file può leggere la tua cronologia e i tuoi segnalibri.</string>
     <string name="backup_password_again">Ripeti la password</string>
     <plurals name="backup_password_too_short">

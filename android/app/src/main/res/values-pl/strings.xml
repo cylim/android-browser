@@ -618,6 +618,7 @@
     <string name="import_backup_explanation">Przywróć plik kopii zapasowej. Wybierzesz, czy dołączy do tego, co tu jest, czy to zastąpi.</string>
     <string name="backup_encrypt">Chroń hasłem</string>
     <string name="backup_encrypt_explanation">Tylko to hasło otworzy plik. Okapi nie odzyska zapomnianego hasła.</string>
+    <string name="password_easy">Łatwe do odgadnięcia. Kto ma plik, może próbować haseł bez ograniczeń. Hasło z kilku słów jest bezpieczniejsze.</string>
     <string name="backup_plain_warning">Bez hasła każdy, kto ma plik, może odczytać Twoją historię i zakładki.</string>
     <string name="backup_password_again">Powtórz hasło</string>
     <plurals name="backup_password_too_short">

@@ -126,6 +126,24 @@ object Extensions : ExtensionSwitch {
     var ask: ExtensionAsk? by mutableStateOf(null)
         private set
 
+    /** The questions that came while the person was answering [ask], first one first. */
+    private val laterAsks = ArrayDeque<ExtensionAsk>()
+
+    /**
+     * Shows [next], or keeps it until the ones before are answered. False when [next]'s extension
+     * already has a question waiting, so none can pile them up: that one is refused.
+     */
+    internal fun askNext(next: ExtensionAsk): Boolean {
+        if ((laterAsks + listOfNotNull(ask)).any { it.extension.id == next.extension.id }) return false
+        if (ask == null) ask = next else laterAsks += next
+        return true
+    }
+
+    /** The person answered [ask]: the next question shows. */
+    internal fun askAnswered() {
+        ask = laterAsks.removeFirstOrNull()
+    }
+
     /** What happened that the person should hear about, such as an extension added or refused. */
     var notice: ExtensionNotice? by mutableStateOf(null)
         private set
@@ -734,18 +752,15 @@ object Extensions : ExtensionSwitch {
             val default = DEFAULTS.firstOrNull { it.id == extension.id && it.id in addingByDefault }
             if (default != null) return GeckoResult.fromValue(WebExtension.PermissionPromptResponse(true, default.privateTabs, false))
             val answer = GeckoResult<WebExtension.PermissionPromptResponse>()
-            if (ask != null) {
-                answer.complete(WebExtension.PermissionPromptResponse(false, false, false))
-                return answer
-            }
             // The engine names the address it installs from; with one install under way, it is that one.
             val source = if (extension.location in sources) sources[extension.location] else sources.values.singleOrNull()
             // Whether Mozilla's Recommended program reviews it, from the signature of its file.
             val recommended = extension.metaData.isRecommended
-            ask = ExtensionAsk.Add(extension, ExtensionPermissions.of(permissions, origins, dataCollectionPermissions), source, recommended) { add, privateTabs ->
-                ask = null
+            val next = ExtensionAsk.Add(extension, ExtensionPermissions.of(permissions, origins, dataCollectionPermissions), source, recommended) { add, privateTabs ->
+                askAnswered()
                 answer.complete(WebExtension.PermissionPromptResponse(add, privateTabs, false))
             }
+            if (!askNext(next)) answer.complete(WebExtension.PermissionPromptResponse(false, false, false))
             return answer
         }
 
@@ -771,17 +786,14 @@ object Extensions : ExtensionSwitch {
             update: Boolean,
         ): GeckoResult<AllowOrDeny> {
             val answer = GeckoResult<AllowOrDeny>()
-            if (ask != null) {
-                answer.complete(AllowOrDeny.DENY)
-                return answer
-            }
             // A limited extension that may read cookies reads every Profile's: its limit ends.
             val endsLimit = limits.isLimited(extension.id) && !ExtensionLimits.canLimit(permissions.toList())
-            ask = ExtensionAsk.Allow(extension, ExtensionPermissions.of(permissions, origins, data), update, endsLimit) { allow ->
-                ask = null
+            val next = ExtensionAsk.Allow(extension, ExtensionPermissions.of(permissions, origins, data), update, endsLimit) { allow ->
+                askAnswered()
                 if (allow && endsLimit) forgetLimit(extension.id)
                 answer.complete(if (allow) AllowOrDeny.ALLOW else AllowOrDeny.DENY)
             }
+            if (!askNext(next)) answer.complete(AllowOrDeny.DENY)
             return answer
         }
     }

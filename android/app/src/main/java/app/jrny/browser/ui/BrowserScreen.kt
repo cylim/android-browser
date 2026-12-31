@@ -371,7 +371,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         openedBehind = browser.openedBehind?.takeIf { it.profileId == profile.id },
         dismissOpenedBehind = browser::dismissOpenedBehind,
         // Only in the Tab the file came from.
-        pageFileSaved = browser.pageFileSaved?.takeIf { it.tab == current.selected.id }?.let { it.fileName to it.saved },
+        pageFileSaved = browser.pageFileSaved?.takeIf { it.tab == current.selected.id },
         dismissPageFileSaved = browser::dismissPageFileSaved,
         update = browser.updateBar.collectAsState().value,
         dismissUpdate = browser::dismissUpdateBar,
@@ -909,7 +909,7 @@ fun BrowserWindow(
                     val savedFile = links.pageFileSaved
                     // A file that couldn't be saved after all says so, in place of "Downloading". Read
                     // from the notice as it is, so the same file failing twice is told twice.
-                    val failed = savedFile != null && !savedFile.second && savedFile.first == started?.requested
+                    val failed = savedFile != null && !savedFile.saved && savedFile.fileName == started?.requested
                     val behind = links.openedBehind
                     val handoff = tab.handoff
                     val popup = tab.blockedPopup
@@ -991,8 +991,7 @@ fun BrowserWindow(
                             )
                         }
                         PageBar.FileSaved -> PageFileSavedPrompt(
-                            savedFile!!.first,
-                            savedFile.second,
+                            savedFile!!,
                             // A Private Tab's files aren't on the list.
                             onShow = if (private) null else ({
                                 panel = Panel.Downloads

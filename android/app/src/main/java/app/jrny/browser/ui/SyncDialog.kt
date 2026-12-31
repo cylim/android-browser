@@ -122,7 +122,7 @@ internal fun SyncDialog(sync: SyncUi, onDismiss: () -> Unit) {
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp).leftOutOfAutofill().testTag("sync-name"),
                     )
-                    PasswordField(passphrase, { passphrase = it }, R.string.sync_passphrase, "sync-passphrase", ImeAction.Next, Modifier.padding(top = 8.dp))
+                    PasswordField(passphrase, { passphrase = it }, R.string.sync_passphrase, "sync-passphrase", ImeAction.Next, Modifier.padding(top = 8.dp), warnIfEasy = true)
                     PasswordField(
                         again,
                         { again = it },

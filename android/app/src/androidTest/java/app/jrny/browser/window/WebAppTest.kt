@@ -12,6 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import app.jrny.browser.BrowsingData
+import app.jrny.browser.AccessibleWindows
 import app.jrny.browser.JrnyApplication
 import app.jrny.browser.MainActivity
 import app.jrny.browser.TestPages
@@ -201,6 +202,24 @@ class WebAppTest {
         // One that leaves its corners clear sits on white, not black, at the icon's edge.
         val clear = androidx.core.graphics.createBitmap(96, 96).apply { eraseColor(android.graphics.Color.TRANSPARENT); setPixel(48, 48, android.graphics.Color.RED) }
         assertEquals(android.graphics.Color.WHITE, HomeShortcuts.icon(clear, "G", android.graphics.Color.BLUE, android.graphics.Color.GREEN, "W", maskable = true).getPixel(96, 2))
+    }
+
+    @androidx.test.filters.SdkSuppress(minSdkVersion = 34)
+    @Test
+    fun itsWindowPassesTheAccessibilityChecksInsideAndOutsideItsScope() {
+        TestServer(pages).use { server ->
+            install(server)
+            await("the web app shows its start", 20_000) { webApp()?.pages?.tab?.let { it.url == server.url("/app/") && !it.isLoading } == true }
+            val window = onMain { webApp()!!.pages!! }
+            compose.onNodeWithTag("window-app-name").assertExists()
+            TestPages.settle(compose, 500)
+            AccessibleWindows.check("the web app")
+            onMain { window.tab.load(server.url("/other")) }
+            await("the page outside the scope") { window.tab.url == server.url("/other") && !window.tab.isLoading }
+            compose.waitUntil(10_000) { compose.onAllNodesWithTagCount("window-close") == 1 }
+            TestPages.settle(compose, 500)
+            AccessibleWindows.check("a page outside its scope")
+        }
     }
 
     @Test

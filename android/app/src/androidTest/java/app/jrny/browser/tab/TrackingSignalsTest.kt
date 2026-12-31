@@ -36,14 +36,20 @@ class TrackingSignalsTest {
             onMain { gpc(true) }
             val tab = open(WebProfile.of(ProfileId("test-gpc")), server.url("/"))
             assertEquals("true", runInPage(tab, "navigator.globalPrivacyControl"))
+            assertEquals("the header", listOf("Sec-GPC: 1"), signalsTo(server))
 
             onMain { gpc(false) }
             val off = open(WebProfile.of(ProfileId("test-gpc")), server.url("/"))
             assertEquals("false", runInPage(off, "navigator.globalPrivacyControl"))
+            assertEquals("the header, turned off", emptyList<String>(), signalsTo(server))
             val private = open(WebProfile.privateOf(ProfileId("test-gpc"), 1), server.url("/"))
             assertEquals("true", runInPage(private, "navigator.globalPrivacyControl"))
+            assertEquals("the header of a Private Tab", listOf("Sec-GPC: 1"), signalsTo(server))
         }
     }
+
+    /** The Global Privacy Control lines of the last request for the page. */
+    private fun signalsTo(server: TestServer) = server.headers.last { it.first == "/" }.second.filter { it.startsWith("Sec-GPC", ignoreCase = true) }
 
     @Test
     fun aRedirectLosesItsClickIdsButKeepsTheRest() {

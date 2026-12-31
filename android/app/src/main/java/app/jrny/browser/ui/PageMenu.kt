@@ -71,6 +71,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
+import app.jrny.browser.SavedFileNotice
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.profile.Profile
@@ -627,10 +628,14 @@ fun UpdatePrompt(notice: app.jrny.browser.engine.UpdateNotice, onGet: () -> Unit
 
 /** Shown once a file the page made was saved to the Downloads folder, or couldn't be. */
 @Composable
-fun PageFileSavedPrompt(fileName: String, saved: Boolean, onShow: (() -> Unit)?, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun PageFileSavedPrompt(notice: SavedFileNotice, onShow: (() -> Unit)?, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     PagePrompt(
-        text = stringResource(if (saved) R.string.page_file_saved else R.string.page_file_failed, fileName),
-        action = if (saved && onShow != null) stringResource(R.string.show) else null,
+        text = listOfNotNull(
+            // The reason first: a long name can't push it out of the bar.
+            if (notice.noRoom) stringResource(R.string.download_no_space) else null,
+            stringResource(if (notice.saved) R.string.page_file_saved else R.string.page_file_failed, notice.fileName),
+        ).joinToString("\n"),
+        action = if (notice.saved && onShow != null) stringResource(R.string.show) else null,
         onAction = { onShow?.invoke() },
         onDismiss = onDismiss,
         tag = "page-file",

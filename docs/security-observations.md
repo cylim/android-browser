@@ -139,6 +139,7 @@ A test proves a protection only if it fails without it. Each row names the prote
 | The same, for a field, a switch and a field's text menu (`leftOutOfAutofill`) | The modifier, made to do nothing | All three tests of `OwnFieldsAutofillTest` on Android 17: one request for the field, one for the switch, and "Autofill" in the menu | 2026-12-31 |
 | Okapi's own screen isn't described to a password manager (`PageAutofillRoot.dispatchProvideAutofillStructure`) | The app before the change | `AutofillTest#sendingASignInFormOffersThePasswordManagerToSaveIt`, on Android 10: the save handed over `http://10.0.2.16:38253/sign-in` from the address field | 2026-12-31 |
 | A page can't keep the typed address over its own content by starting the same load again (`Tab`, `stopsToCome`) | The first version of the change, which kept the address at every stop of that load | `QuickLoadsTest#aPageThatStartsTheSameLoadAgainCantKeepTheTypedAddress` on Android 17: the typed address stayed after the page's own load ended | 2027-01-01 |
+| A script on the engine's list of cryptominers doesn't load (`Engine`, `AntiTracking.CRYPTOMINING`) | That flag | `FingerprintersTest#aListedCryptominerDoesntLoad` on Android 17: the script ran | 2027-01-01 |
 
 ## A Private Tab's site permissions never reach disk
 

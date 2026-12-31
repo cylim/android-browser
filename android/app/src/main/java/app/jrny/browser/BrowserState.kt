@@ -1672,7 +1672,8 @@ class BrowserState(
                     val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body, notice) }
                     if (file == null) {
                         release()
-                        pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = false)
+                        val full = withContext(Dispatchers.IO) { !downloader.hasRoom(request.size) }
+                        pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = false, noRoom = full)
                         return@launch
                     }
                     // Listed under the name it has in Downloads, which tells two files of one name apart.
@@ -3779,5 +3780,5 @@ class BrowserState(
     }
 }
 
-/** A file Okapi tried to save for the Tab [tab]: its name, and whether it was saved. */
-data class SavedFileNotice(val tab: TabId, val fileName: String, val saved: Boolean)
+/** A file Okapi tried to save for the Tab [tab]: its name, whether it was saved, and whether the device had no room for it. */
+data class SavedFileNotice(val tab: TabId, val fileName: String, val saved: Boolean, val noRoom: Boolean = false)

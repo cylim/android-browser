@@ -31,6 +31,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -334,8 +335,9 @@ fun ExtensionAsks() {
     LaunchedEffect(file) { if (file != null) save.launch(file.fileName) }
 
     when (val ask = Extensions.ask) {
-        is ExtensionAsk.Add -> AddDialog(ask)
-        is ExtensionAsk.Allow -> AllowDialog(ask)
+        // Each question gets a dialog of its own, so nothing of the one before carries over.
+        is ExtensionAsk.Add -> key(ask) { AddDialog(ask) }
+        is ExtensionAsk.Allow -> key(ask) { AllowDialog(ask) }
         null -> Unit
     }
     Extensions.notice?.let { NoticeDialog(it) }
@@ -344,8 +346,11 @@ fun ExtensionAsks() {
 @Composable
 internal fun AddDialog(ask: ExtensionAsk.Add) {
     var privateTabs by remember(ask) { mutableStateOf(false) }
+    // A second tap or Back meant for the question before doesn't refuse this one unseen.
+    val seen = rememberArmed(ask, focused = true)
+    val refuse = { if (seen) ask.answer(false, false) }
     AlertDialog(
-        onDismissRequest = { ask.answer(false, false) },
+        onDismissRequest = refuse,
         modifier = Modifier.testTag("extension-add-dialog"),
         icon = { ExtensionIcon(ask.extension, 40.dp) },
         title = { Text(stringResource(R.string.add_extension_title, nameOf(ask.extension))) },
@@ -376,7 +381,7 @@ internal fun AddDialog(ask: ExtensionAsk.Add) {
         confirmButton = {
             ArmedButton(ask, onClick = { ask.answer(true, privateTabs) }, modifier = Modifier.testTag("extension-add-confirm")) { Text(stringResource(R.string.add_extension)) }
         },
-        dismissButton = { TextButton(onClick = { ask.answer(false, false) }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = refuse) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -402,8 +407,10 @@ private fun ExtensionSource(source: String?) {
 @Composable
 private fun AllowDialog(ask: ExtensionAsk.Allow) {
     val name = nameOf(ask.extension)
+    val seen = rememberArmed(ask, focused = true)
+    val refuse = { if (seen) ask.answer(false) }
     AlertDialog(
-        onDismissRequest = { ask.answer(false) },
+        onDismissRequest = refuse,
         modifier = Modifier.testTag("extension-allow-dialog"),
         icon = { ExtensionIcon(ask.extension, 40.dp) },
         title = { Text(stringResource(if (ask.update) R.string.extension_update_title else R.string.extension_optional_title, name)) },
@@ -416,7 +423,7 @@ private fun AllowDialog(ask: ExtensionAsk.Allow) {
             }
         },
         confirmButton = { ArmedButton(ask, onClick = { ask.answer(true) }) { Text(stringResource(R.string.allow)) } },
-        dismissButton = { TextButton(onClick = { ask.answer(false) }) { Text(stringResource(R.string.not_now)) } },
+        dismissButton = { TextButton(onClick = refuse) { Text(stringResource(R.string.not_now)) } },
     )
 }
 
