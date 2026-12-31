@@ -170,7 +170,7 @@ class SignInDriver(
         try {
             compose.waitUntil(timeoutMs) { !tab.isLoading && tab.title == title }
         } catch (e: Throwable) {
-            throw AssertionError("Expected the title \"$title\", but the page at ${tab.url} is titled \"${tab.title}\"", e)
+            throw AssertionError("Expected the title \"$title\", but the page at ${tab.url} is titled \"${tab.title}\". The server last saw: ${site.store.seen.takeLast(8)}", e)
         }
     }
 
@@ -179,7 +179,8 @@ class SignInDriver(
         val fill = fields.joinToString("") { (name, value) ->
             "var e=f.elements['$name'];if(e.type==='checkbox')e.checked=${value == "on"};else e.value='$value';"
         }
-        TestPages.runInPage(tab, "var f=document.getElementById('$form');$fill f.requestSubmit();true")
+        val sent = TestPages.runInPage(tab, "var f=document.getElementById('$form');$fill f.requestSubmit();true")
+        if (sent != "true") throw AssertionError("The form $form wasn't sent on ${tab.url}: the page answered $sent")
     }
 
     /** Runs [script] in [tab]'s page and returns its result as JSON. */
