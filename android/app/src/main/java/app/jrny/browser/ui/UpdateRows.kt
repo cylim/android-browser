@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -136,7 +135,7 @@ private fun UpdateRow(text: String, detail: String?, action: String, tag: String
         // Read out as it changes, so a screen reader hears the download end.
         Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(end = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
         if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 8.dp))
-        if (progress != null) LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp, end = 8.dp))
+        if (progress != null) ProgressLine(progress, Modifier.fillMaxWidth().padding(top = 4.dp, end = 8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-action")) { Text(action) }
         }

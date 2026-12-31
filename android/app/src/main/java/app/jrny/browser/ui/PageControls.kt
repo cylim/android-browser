@@ -46,8 +46,11 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -332,11 +335,20 @@ fun LoadProgress(tab: Tab, modifier: Modifier = Modifier) =
 @Composable
 internal fun LoadProgress(loading: Boolean, progress: Int, modifier: Modifier = Modifier) {
     if (!loading) return
-    val bar = modifier.fillMaxWidth().height(2.dp).testTag("load-progress")
-    if (progress < ANSWERED_PROGRESS) {
-        LinearProgressIndicator(modifier = bar)
-    } else {
-        LinearProgressIndicator(progress = { progress / 100f }, modifier = bar)
+    ProgressLine(if (progress < ANSWERED_PROGRESS) null else progress / 100f, modifier.fillMaxWidth().height(2.dp).testTag("load-progress"))
+}
+
+/**
+ * Material's progress bar, which runs when [progress] is null. Material's own reaches 10 dp
+ * further up and down for a screen reader, which cuts that much from the buttons beside it.
+ * This one is told at the size it has.
+ */
+@Composable
+internal fun ProgressLine(progress: Float?, modifier: Modifier = Modifier) {
+    val range = progress?.let { ProgressBarRangeInfo(it, 0f..1f) } ?: ProgressBarRangeInfo.Indeterminate
+    Box(modifier.semantics { progressBarRangeInfo = range }) {
+        val bar = Modifier.fillMaxWidth().clearAndSetSemantics {}
+        if (progress == null) LinearProgressIndicator(modifier = bar) else LinearProgressIndicator(progress = { progress }, modifier = bar)
     }
 }
 

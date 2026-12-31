@@ -1111,6 +1111,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: when two extensions asked for more permissions at once, the second was refused without a word. It now asks once you have answered the first.
 - When the device has no room for a file, the message says "Not enough storage".
 - A backup password or sync passphrase that is easy to guess gets a warning.
+- Fixed: while a page loaded or an update downloaded, the progress bar took part of the buttons next to it away from screen readers.
 
 ### Known limits
 
