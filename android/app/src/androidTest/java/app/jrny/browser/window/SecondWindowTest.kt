@@ -13,6 +13,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import app.jrny.browser.BrowserState
 import app.jrny.browser.JrnyApplication
+import app.jrny.browser.LeavesTabsAsFound
 import app.jrny.browser.MainActivity
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
@@ -28,6 +29,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import app.jrny.browser.R
 import app.jrny.browser.Shortcut
 import app.jrny.browser.ShortcutRequests
@@ -50,6 +52,10 @@ class SecondWindowTest {
     private lateinit var personal: Profile
     private lateinit var work: Profile
     private lateinit var scenario: ActivityScenario<MainActivity>
+
+    /** Both windows are closed by the time it runs, so it closes the Tabs in the database. */
+    @get:Rule
+    val tabsAsFound = LeavesTabsAsFound { scenario }
 
     @Before
     fun start() {
