@@ -391,10 +391,11 @@ class PageAsksUiTest {
         compose.waitUntil(5_000) { !exists("slow-script-dialog") }
         compose.waitUntil(30_000) { exists("slow-script-dialog") }
 
-        // Stop ends it: the page responds again, and the script never finished.
+        // Stop ends it: the page responds again, and the script never finished. The engine ends it
+        // when it next looks at how long the script has run, about 10 seconds later.
         compose.onNodeWithTag("slow-script-stop").performClick()
         compose.waitUntil(5_000) { !exists("slow-script-dialog") }
-        assertEquals("1", app.jrny.browser.TestPages.runInPage(tab, "1", timeoutMs = 10_000))
+        assertEquals("1", app.jrny.browser.TestPages.runInPage(tab, "1", timeoutMs = 30_000))
         assertEquals("busy", compose.runOnUiThread { tab.title })
     }
 

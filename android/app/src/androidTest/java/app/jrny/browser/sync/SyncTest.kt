@@ -17,8 +17,9 @@ import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.rules.LinkWrapperRepository
 import app.jrny.browser.settings.SettingsRepository
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -101,8 +102,9 @@ class SyncTest {
 
     @After
     fun close() {
+        // Its last query ends before the databases close.
+        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
         devices.forEach { it.close() }
-        scope.cancel()
         root.deleteRecursively()
     }
 

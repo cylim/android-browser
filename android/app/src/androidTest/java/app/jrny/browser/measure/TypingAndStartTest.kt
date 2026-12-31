@@ -252,7 +252,8 @@ class TypingAndStartTest {
             report("History scrolled to its 50,000th visit in $scrolled ms; a visit then shows in $took ms, median $median; the oldest left ${(System.nanoTime() - dropped) / 1_000_000} ms later")
             assertTrue("A visit showed in $median ms in the middle: $took", median < MAX_REREAD_MS)
         } finally {
-            reading.cancel()
+            // Its last query ends before the database closes.
+            runBlocking { reading.cancelAndJoin() }
         }
     }
 

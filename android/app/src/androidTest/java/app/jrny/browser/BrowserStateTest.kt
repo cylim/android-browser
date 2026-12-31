@@ -2026,7 +2026,7 @@ class BrowserStateTest {
             assertTrue("the screen shows another Tab than the engine's", onMain { shown!!.session === given })
             assertTrue(onMain { shown!!.isWindow })
         } finally {
-            screen.cancel()
+            runBlocking { screen.cancelAndJoin() }
         }
     }
 
@@ -3520,7 +3520,7 @@ class BrowserStateTest {
             val every = (0 until count).map { server.url("/p$it") }.toSet()
             await("every page on the list of closed Tabs") { browser.recentlyClosed.value?.second.orEmpty().map { it.url }.toSet() == every }
             Thread.sleep(500)
-            watching.cancel()
+            runBlocking { watching.cancelAndJoin() }
             assertTrue("the Tab list changed ${lists.get()} times", lists.get() <= 3)
 
             onMain { browser.undoClose() }
