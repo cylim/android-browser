@@ -95,7 +95,7 @@ Gradle checks every dependency's PGP signature against the publisher keys that `
 
 To update GeckoView or uBlock Origin, follow [docs/engine-releases.md](docs/engine-releases.md).
 
-A device test class that opens the browser window (`patientActivityRule<MainActivity>()`) also has the rule `LeavesTabsAsFound`, which closes the Tabs it opened, so the next class finds the Tabs this one found. A unit test, `DeviceTestsCleanUpTest`, fails for a class without it. `RestartSignInTest` is the one exception: it leaves its Profiles for its second run, in a new process.
+A device test class that opens the browser window (`patientActivityRule<MainActivity>()`) also has the rule `LeavesTabsAsFound`, which closes the Tabs it opened and removes its bookmarks, so the next class finds the Tabs this one found. A unit test, `DeviceTestsCleanUpTest`, fails for a class without it. `RestartSignInTest` is the one exception: it leaves its Profiles for its second run, in a new process.
 
 A device test that uses Compose takes its rule from `PatientComposeRule.kt`: `patientActivityRule`, `patientComposeRule` or `patientEmptyComposeRule`. Its `onNode` waits up to a second for the node, since a slow machine can show a window before it lays it out. For Back and the keyboard, call `pressBack` and `closeKeyboard` of `FocusedWindow.kt`, which wait until the window on top has the focus. `DeviceTestsCleanUpTest` fails for a test that uses Compose's own rule or calls Espresso for these.
 
