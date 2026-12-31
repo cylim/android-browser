@@ -63,8 +63,13 @@ class PageFocusTest {
     private fun load(tab: Tab, name: String) {
         compose.runOnUiThread { tab.load(server.url("/$name")) }
         // The engine may hold the first request until the content blocker's lists are read.
-        compose.waitUntil(60_000) { !tab.isLoading && tab.title == name }
+        // A Tab that comes back has its saved title before its page, so the title alone won't do.
+        compose.waitUntil(60_000) { !tab.isLoading && tab.title == name && tab.shows(server.url("/$name")) }
     }
+
+    /** Whether [address] has arrived in the Tab, not only its name. */
+    private fun Tab.shows(address: String) =
+        runCatching { TestPages.runInPage(this, "location.href") }.getOrNull()?.contains(address) == true
 
     private fun focused(session: GeckoSession) = TestPages.onMain { SessionViews.viewOf(session)?.hasFocus() == true }
 

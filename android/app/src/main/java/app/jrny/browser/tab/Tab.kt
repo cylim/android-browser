@@ -1023,6 +1023,23 @@ class Tab(
     private var outrunUrl: String? = null
 
     /**
+     * The pages the person asked for that hadn't arrived when they asked for the next one. The
+     * engine can still bring one, once it has moved the page to a process of its own site, and it
+     * then drops the next one. Empty once a page arrives, or the last one asked for brings none.
+     */
+    private var overtaken: Set<String> = emptySet()
+
+    /**
+     * The loads the person's next one stops, each until its stop is told. Each keeps the address
+     * the person asked for only once: a page that starts the same load again and again can't keep
+     * that address over its own content.
+     */
+    private var stopsToCome: Set<String> = emptySet()
+
+    /** The one of these addresses that names the page [uri]. The engine ends a bare host's address with a slash. */
+    private fun Set<String>.naming(uri: String?) = uri?.let { page -> firstOrNull { it.removeSuffix("/") == page.removeSuffix("/") } }
+
+    /**
      * The page the person asked for that the engine may drop: it can stop the page on its way as
      * it reports the failure of the one before. If the load then ends with no page, it goes again.
      */
@@ -1204,6 +1221,10 @@ class Tab(
         restoring = false
         restoringTitle = null
         addressRequested = true
+        val onItsWay = startedUrl.takeIf { pageStarting }
+        // A load the page started itself is none the person asked for, so it never brings theirs back.
+        overtaken = if (byPerson) overtaken + setOfNotNull(personLoadUri, onItsWay.takeIf { personLoadUri != null }) - address else emptySet()
+        stopsToCome = if (byPerson) stopsToCome + setOfNotNull(personLoadUri, onItsWay) - address else emptySet()
         personLoadUri = address.takeIf { byPerson }
         outrunUrl = startedUrl.takeIf { isLoading && byPerson }
         loadsDecided++
@@ -2105,8 +2126,16 @@ class Tab(
             // A new session starts at an empty page of its own, which no one went to. It can
             // arrive after the load the person started, which stays theirs.
             val ownBlank = url == "about:blank" && this@Tab.url != "about:blank"
+            // An earlier page arrived in place of the one the person asked for since: that one is
+            // asked for again below. Not when it still waits to be sent, after Back or Forward, or
+            // when the shown page only changed its own address.
+            val dropped = personLoadUri?.takeIf { pageStarting && overtaken.naming(url) != null && setOf(it).naming(url) == null && !waitsForClear && !historyStep }
             // A page has arrived: what loads from here on wasn't the person's tap.
-            if (!ownBlank) personLoadUri = null
+            if (!ownBlank) {
+                personLoadUri = null
+                overtaken = emptySet()
+                stopsToCome = emptySet()
+            }
             // Okapi's error page shows in the failed page's place: the address stays the page's.
             if (ErrorPages.isErrorPage(url) || (loadFailed && url == "about:blank")) return
             if (ownBlank) return
@@ -2156,6 +2185,8 @@ class Tab(
                 // A new page's title can come before its address does: it is reported now.
                 if (title.isNotBlank()) onPageSeen(url, title)
             }
+            // Last, so the Tab names the page it shows if the one asked for brings none.
+            dropped?.let(::load)
         }
 
         override fun onCanGoBack(session: GeckoSession, canGoBack: Boolean) {
@@ -2306,8 +2337,15 @@ class Tab(
             // No page arrived: a 204, a stop, a file. The Tab goes back to the page it shows.
             if (pageStarting) {
                 titleBeforeStart?.let { title = it }
-                url = loadedUrl
-                addressRequested = false
+                // Stopped for the next page the person asked for, whose address stays, this once.
+                val stopped = stopsToCome.naming(startedUrl)
+                if (stopped != null) {
+                    stopsToCome = stopsToCome - stopped
+                } else {
+                    url = loadedUrl
+                    addressRequested = false
+                    overtaken = emptySet()
+                }
             } else {
                 // A later page arrived, so the earlier pages' forms have been sent.
                 deleteHandedFiles(all = false)
